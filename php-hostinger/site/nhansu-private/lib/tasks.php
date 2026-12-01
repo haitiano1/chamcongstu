@@ -408,7 +408,7 @@ const TASK_TG_HELP="Cách giao việc:\n/task Huy, Cường | Dọn phòng chụ
 //   /log Huy | Quên checkout ca 2
 //   /log all | Họp rút kinh nghiệm cả studio        (nhật ký chung, không trừ điểm)
 //   /log Huy, Cường | Quên chấm ra ca 2 | CC-01     (phần 3: mã luật hoặc điểm 20/100/300)
-const LOG_TG_HELP="Cách ghi Event log (tên trước, giống /task):\n/log Huy | Quên checkout ca 2\n/log all | Họp rút kinh nghiệm\n/log Huy, Cường | Quên chấm ra ca 2 | CC-01\n\n• Phần 1: người liên quan — tên gọi, tên đầy đủ, mã NV, nhiều người cách nhau dấu phẩy; all = nhật ký chung studio\n• Phần 2: nội dung sự việc (từ 5 ký tự)\n• Phần 3 (không bắt buộc): mã luật hoặc điểm KPI 20/100/300. Luật thường tự tính theo số lần mắc lỗi đó trong tháng: lần 1 −20, lần 2 −100, lần 3 trở đi −300; luật nặng (từ 100 điểm) trừ đúng điểm của luật. Nhật ký chung không trừ điểm.\n• Ngày ghi nhận: hôm nay. Sửa hoặc xử lý tiếp trên web.";
+const LOG_TG_HELP="Cách ghi Event log (tên trước, giống /task):\n/log Huy | Quên checkout ca 2\n/log all | Họp rút kinh nghiệm\n/log Huy, Cường | Quên chấm ra ca 2 | CC-01\n\n• Phần 1: người liên quan — tên gọi, tên đầy đủ, mã NV, nhiều người cách nhau dấu phẩy; all = nhật ký chung studio\n• Phần 2: nội dung sự việc (từ 5 ký tự)\n• Phần 3 (không bắt buộc): mã luật hoặc điểm KPI 20/100/300. Luật thường tự tính theo số lần mắc lỗi đó trong tháng: lần 1 −20, lần 2 −100, lần 3 trở đi −300; luật nặng (từ 100 điểm) trừ đúng điểm của luật. Bỏ trống phần 3 thì ghi mức Lỗi (−20). Nhật ký chung không trừ điểm.\n• Ngày ghi nhận: hôm nay. Sửa hoặc xử lý tiếp trên web.";
 function log_telegram_command(App $a,Telegram $tg,array $m,string $args): bool {
  $chat=(string)$m['chat']['id'];$reply=fn(string $msg)=>$tg->call('sendMessage',['chat_id'=>$chat,'text'=>$msg,'reply_to_message_id'=>$m['message_id'],'disable_web_page_preview'=>true]);
  $previous=$a->user;
@@ -433,14 +433,14 @@ function log_telegram_command(App $a,Telegram $tg,array $m,string $args): bool {
   try{[$all,$subjects]=$resolve($parts[0]);}
   catch(HttpError $e){try{[$all,$subjects]=$resolve($parts[1]);}catch(HttpError){throw $e;}[$parts[0],$parts[1]]=[$parts[1],$parts[0]];}
   $text=$parts[1];
-  $extra=['deduction'=>0];$rule=null;$kpi=$parts[2]??'';
+  $extra=[];$rule=null;$kpi=$parts[2]??'';
   if($kpi!==''){
-   if(preg_match('/^\d+$/D',$kpi)){if(!in_array((int)$kpi,[0,20,100,300],true))fail('Điểm KPI cần là 20, 100 hoặc 300.');$extra=['deduction'=>(int)$kpi];}
+   if(preg_match('/^\d+$/D',$kpi)){if(!in_array((int)$kpi,[20,100,300],true))fail('Điểm KPI cần là 20, 100 hoặc 300.');$extra=['deduction'=>(int)$kpi];}
    else{$rule=$a->one("SELECT id,code,name,points FROM {{studio_rules}} WHERE code=? AND status='active'",[strtoupper($kpi)]);if(!$rule)fail('Không tìm thấy luật "'.$kpi.'" đang áp dụng. Xem mã trong Luật Studio trên web.');$extra=['rule_id'=>$rule['id']];}
   }
   // Luật thường: log_routes tự đếm số lần trong tháng cho từng người; luật nặng trừ đúng điểm của luật.
   $fixed=$rule&&(int)$rule['points']>=LOG_FIXED_POINTS;
-  if($all&&($rule?$fixed:$extra['deduction']!==0))fail('Nhật ký chung studio (all) không trừ điểm. Ghi tên người liên quan để áp '.($rule?'luật '.$rule['code']:'điểm KPI').'.');
+  if($all&&($rule?$fixed:($extra['deduction']??0)!==0))fail('Nhật ký chung studio (all) không trừ điểm. Ghi tên người liên quan để áp '.($rule?'luật '.$rule['code']:'điểm KPI').'.');
   $day=local_day(now_ms());$lines=[];
   foreach($all?[null]:array_keys($subjects) as $uid){
    $id=uuid_v4();log_routes($a,'/event-log',['id'=>$id,'user_id'=>$uid,'event_date'=>$day,'category'=>'other','description'=>$text,'notify_group'=>true]+$extra,'POST');

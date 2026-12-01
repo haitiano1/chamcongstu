@@ -88,7 +88,7 @@ function tg_group_text(App $a,array $q): ?array {
   $r=$a->one('SELECT e.*,(SELECT name FROM {{users}} WHERE id=e.user_id) person,(SELECT name FROM {{users}} WHERE id=e.created_by) creator FROM {{event_log}} e WHERE e.id=?',[$q['ref_id']]);
   if(!$r||in_array($r['status'],['deleted','void'],true))return null;
   $pts=-(int)$r['points'];$n=$r['offense']===null?null:(int)$r['offense'];$fixed=$r['rule_code']!==''&&$pts>=LOG_FIXED_POINTS&&$n===null;
-  $kpi=$pts>0?'➖ Trừ '.$pts.' điểm KPI ('.number_format($pts*1000,0,',','.').'đ)'.($n?' · Lần '.$n.' trong tháng ('.LOG_TIER_NAMES[$n].')':($fixed?' · lỗi nặng, điểm cố định':'')):($r['user_id']===null?'Nhật ký chung · không trừ điểm':'Nhắc nhở · không trừ điểm');
+  $kpi=$pts>0?'➖ Trừ '.$pts.' điểm KPI'.($n?' · Lần '.$n.' trong tháng ('.LOG_TIER_NAMES[$n].')':($fixed?' · lỗi nặng, điểm cố định':'')):($r['user_id']===null?'Nhật ký chung · không trừ điểm':'Không trừ điểm');
   $text=($q['kind']==='logdm'?'📝 Bạn có Event log mới · ':'📝 Event log mới · ').tg_group_day($r['event_date'])."\nNgười liên quan: ".($r['person']??'Nhật ký chung studio')
    ."\nLoại: ".(LOG_CATEGORY_LABELS[$r['category']]??$r['category'])
    .($r['rule_code']!==''?"\nLuật: ".$r['rule_code'].' · '.$r['rule_name']:'')

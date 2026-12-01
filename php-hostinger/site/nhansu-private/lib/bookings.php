@@ -363,7 +363,7 @@ function attendance_issues(App $a,string $month,?int $person=null): array {
     if($now>$w['end']+1800000&&(!$ins||!$outs))$types[]=['kind'=>!$ins&&!$outs?'missing_both':'missing_punch','late_minutes'=>0,'over_30'=>false];
     foreach($types as $type){$key=$p['id'].'_'.$day.'_'.$shift.'_'.$type['kind'];$existing=$a->one('SELECT r.id,r.status FROM {{attendance_issue_links}} l JOIN {{event_log}} r ON r.id=l.event_log_id WHERE l.source_key=?',[$key]);$ordinal=null;
      if($type['kind']==='late')$ordinal=$late['ordinal'];
-     $deduction=$type['kind']==='late'?($ordinal===null?0:late_points($ordinal)):20;
+     $deduction=$type['kind']==='late'?($ordinal===null?20:late_points($ordinal,substr($day,0,7))):20;
      $issues[]=$p+['source_key'=>$key,'day'=>$day,'shift'=>$shift,'expected_at'=>$expected,'late_after'=>$expected+1800000,'expected_source'=>$e['source'],'frozen'=>$e['frozen'],'actual_in'=>$ins[0]['time']??null,'actual_out'=>$outs[0]['time']??null,'late_ordinal'=>$ordinal,'suggested_deduction'=>$deduction,'event_log_id'=>$existing['id']??null,'event_log_status'=>$existing['status']??null]+$type;
     }
    }
@@ -372,8 +372,9 @@ function attendance_issues(App $a,string $month,?int $person=null): array {
  usort($issues,fn($x,$y)=>[$y['day'],$y['expected_at'],$x['id']]<=>[$x['day'],$x['expected_at'],$y['id']]);return $issues;
 }
 // Đi muộn (chủ dự án chốt 01/11/2026). Mốc đến = khách đầu tiên được giao trong ca (giữ lúc checkin); checkin quá 30 phút sau mốc là
-// đi muộn. Đếm theo tháng: lần 1 miễn, lần 2 trừ 20, lần 3 trừ 100, từ lần 4 trừ 300 điểm KPI. Lần có Event log bị hủy/xóa không đếm.
-// Cron xử lý mỗi lượt một lần (bảng late_checkins): từ lần 2 tự ghi Event log trừ điểm; mọi lần đều báo Telegram cho người đi muộn và Admin/Quản lý.
+// đi muộn. Đếm theo tháng. Từ 12/2026 (chủ dự án yêu cầu 01/12/2026, bỏ mức Nhắc nhở): lần 1 Lỗi 20, lần 2 Cảnh cáo 100, từ lần 3 Kỷ luật 300;
+// trước đó lần 1 miễn, lần 2 trừ 20, lần 3 trừ 100, từ lần 4 trừ 300 (LATE_STRICT_FROM). Lần có Event log bị hủy/xóa không đếm.
+// Cron xử lý mỗi lượt một lần (bảng late_checkins): lượt có điểm thì tự ghi Event log trừ điểm; mọi lần đều báo Telegram cho người đi muộn và Admin/Quản lý.
 const LATE_GRACE_MS=1800000;
 // Đóng điểm danh (chủ dự án yêu cầu 08/11/2026): chấm vào lần đầu của ca quá 1 tiếng sau khách đầu tiên được giao (VD khách 10:00, 11:01 mới chấm)
 // thì không cho chấm công bình thường, ca đó không tính công. Nhân viên vẫn bấm "Ghi có mặt" (ảnh + GPS như thường, events.no_credit=1)
@@ -388,9 +389,10 @@ function checkin_closed(App $a,array $user,string $shift,int $now): ?array {
 function checkin_closed_message(string $shift,array $c): string {return 'Đã đóng điểm danh '.($shift==='day_first'?'Ca 1':'Ca 2').': khách đầu tiên '.late_hm($c['expected_at']).', điểm danh đóng lúc '.late_hm($c['closed_at']).'. Ca này không tính công; bấm Ghi có mặt để vẫn tính hoa hồng khách bạn chụp.';}
 const LATE_RULE_CODE='DM-01';
 const LATE_AUTO_LABEL='Tự động ghi khi checkin muộn';
-function late_points(int $ordinal): int {return $ordinal<=1?0:($ordinal===2?20:($ordinal===3?100:300));}
-function late_level(int $ordinal): string {return $ordinal<=1?'nhắc nhở, miễn trừ điểm':($ordinal===2?'Lỗi, trừ 20 điểm KPI':($ordinal===3?'Cảnh cáo, trừ 100 điểm KPI':'Kỷ luật, trừ 300 điểm KPI'));}
-function late_rule_lines(): array {return ['Lần 1: nhắc nhở, miễn trừ điểm','Lần 2: Lỗi, trừ 20 điểm KPI','Lần 3: Cảnh cáo, trừ 100 điểm KPI','Từ lần 4 trở đi: Kỷ luật, trừ 300 điểm KPI mỗi lần'];}
+const LATE_STRICT_FROM='2026-12';
+function late_points(int $ordinal,string $month=LATE_STRICT_FROM): int {if($month<LATE_STRICT_FROM)return $ordinal<=1?0:($ordinal===2?20:($ordinal===3?100:300));return $ordinal<=1?20:($ordinal===2?100:300);}
+function late_level(int $ordinal,string $month=LATE_STRICT_FROM): string {if($month<LATE_STRICT_FROM)return $ordinal<=1?'nhắc nhở, miễn trừ điểm':($ordinal===2?'Lỗi, trừ 20 điểm KPI':($ordinal===3?'Cảnh cáo, trừ 100 điểm KPI':'Kỷ luật, trừ 300 điểm KPI'));return $ordinal<=1?'Lỗi, trừ 20 điểm KPI':($ordinal===2?'Cảnh cáo, trừ 100 điểm KPI':'Kỷ luật, trừ 300 điểm KPI');}
+function late_rule_lines(string $month=LATE_STRICT_FROM): array {if($month<LATE_STRICT_FROM)return ['Lần 1: nhắc nhở, miễn trừ điểm','Lần 2: Lỗi, trừ 20 điểm KPI','Lần 3: Cảnh cáo, trừ 100 điểm KPI','Từ lần 4 trở đi: Kỷ luật, trừ 300 điểm KPI mỗi lần'];return ['Lần 1: Lỗi, trừ 20 điểm KPI','Lần 2: Cảnh cáo, trừ 100 điểm KPI','Từ lần 3 trở đi: Kỷ luật, trừ 300 điểm KPI mỗi lần'];}
 function late_rule_text(): string {
  return "Mốc đến của mỗi ca là giờ khách đầu tiên được giao cho bạn trong ca đó, không phải 9:00 / 14:00. Checkin quá 30 phút sau mốc là đi muộn. VD khách đầu tiên 9:00: checkin đến 9:30 vẫn đúng giờ, sau 9:30 là muộn. Ca không có khách được giao thì không tính muộn.\n\n"
   ."Số lần đi muộn đếm theo từng tháng, sang tháng mới đếm lại từ đầu:\n- ".implode("\n- ",late_rule_lines())."\n\n"
@@ -412,7 +414,7 @@ function late_checkins(App $a,int $user,string $month,?array $events=null): arra
   $key=$user.'_'.$k.'_late';$log=$a->one('SELECT r.id,r.status FROM {{attendance_issue_links}} l JOIN {{event_log}} r ON r.id=l.event_log_id WHERE l.source_key=?',[$key]);
   if(!$log&&!empty($done[$k]['event_log_id']))$log=$a->one('SELECT id,status FROM {{event_log}} WHERE id=?',[$done[$k]['event_log_id']]);
   $excused=$log!==null&&in_array($log['status'],['void','deleted'],true);$ordinal=$excused?null:++$count;
-  $out[$k]=['user_id'=>$user,'day'=>$in['work_date'],'shift'=>$in['shift'],'event_id'=>(int)$in['id'],'expected_at'=>$expected,'checkin_at'=>(int)$in['time'],'late_minutes'=>intdiv((int)$in['time']-$expected,60000),'ordinal'=>$ordinal,'points'=>$ordinal?late_points($ordinal):0,'excused'=>$excused,'source_key'=>$key,'event_log_id'=>$log['id']??null,'event_log_status'=>$log['status']??null,'processed'=>isset($done[$k])];
+  $out[$k]=['user_id'=>$user,'day'=>$in['work_date'],'shift'=>$in['shift'],'event_id'=>(int)$in['id'],'expected_at'=>$expected,'checkin_at'=>(int)$in['time'],'late_minutes'=>intdiv((int)$in['time']-$expected,60000),'ordinal'=>$ordinal,'points'=>$ordinal?late_points($ordinal,substr($in['work_date'],0,7)):0,'excused'=>$excused,'source_key'=>$key,'event_log_id'=>$log['id']??null,'event_log_status'=>$log['status']??null,'processed'=>isset($done[$k])];
  }
  return $out;
 }
@@ -420,11 +422,14 @@ function late_checkins(App $a,int $user,string $month,?array $events=null): arra
 function with_late_marks(App $a,array $events,?string $month=null): array {
  $groups=[];foreach($events as $e)if($e['type']==='in'&&in_array($e['shift'],['day_first','day_second'],true)&&$e['work_date']&&($month===null||str_starts_with($e['work_date'],$month.'-')))$groups[(int)$e['user_id']][substr($e['work_date'],0,7)]=true;
  $marks=[];foreach($groups as $user=>$months){$own=array_values(array_filter($events,fn($e)=>(int)$e['user_id']===$user));foreach(array_keys($months) as $m)foreach(late_checkins($a,$user,$m,$own) as $l)$marks[$l['event_id']]=$l;}
- foreach($events as &$e)if(isset($marks[$e['id']])){$l=$marks[$e['id']];$e['late']=['minutes'=>$l['late_minutes'],'expected_at'=>$l['expected_at'],'deadline'=>$l['expected_at']+LATE_GRACE_MS,'ordinal'=>$l['ordinal'],'points'=>$l['points'],'level'=>$l['ordinal']?late_level($l['ordinal']):'','excused'=>$l['excused'],'logged'=>$l['event_log_id']!==null&&!$l['excused']];}unset($e);
+ foreach($events as &$e)if(isset($marks[$e['id']])){$l=$marks[$e['id']];$e['late']=['minutes'=>$l['late_minutes'],'expected_at'=>$l['expected_at'],'deadline'=>$l['expected_at']+LATE_GRACE_MS,'ordinal'=>$l['ordinal'],'points'=>$l['points'],'level'=>$l['ordinal']?late_level($l['ordinal'],substr($l['day'],0,7)):'','excused'=>$l['excused'],'logged'=>$l['event_log_id']!==null&&!$l['excused']];}unset($e);
  return $events;
 }
 // Luật Studio DM-01 cài sẵn một lần; Admin sửa/xóa sau đó thì không tạo lại.
 function late_rule_seed(App $a): void {
+ // 12/2026 bỏ mức Nhắc nhở: sửa đoạn mức phạt trong nội dung DM-01 đã cài (chỉ khi còn đúng chữ cũ), một lần.
+ if($a->meta('late_rule_seeded')==='1'&&$a->meta('late_rule_strict')!=='1'){$a->meta('late_rule_strict','1');$old="- Lần 1: nhắc nhở, miễn trừ điểm\n- Lần 2: Lỗi, trừ 20 điểm KPI\n- Lần 3: Cảnh cáo, trừ 100 điểm KPI\n- Từ lần 4 trở đi: Kỷ luật, trừ 300 điểm KPI mỗi lần";
+  $r=$a->one('SELECT id,content FROM {{studio_rules}} WHERE code=?',[LATE_RULE_CODE]);if($r&&str_contains((string)$r['content'],$old))$a->run('UPDATE {{studio_rules}} SET content=?,updated_at=? WHERE id=?',[str_replace($old,'- '.implode("\n- ",late_rule_lines()),(string)$r['content']),now_ms(),$r['id']]);}
  if($a->meta('late_rule_seeded')==='1')return;
  $a->tx(function()use($a){if($a->meta('late_rule_seeded')==='1')return;$admin=$a->scalar("SELECT id FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");if(!$admin)return;
   if(!$a->one('SELECT id FROM {{studio_rules}} WHERE code=?',[LATE_RULE_CODE])){$id=uuid_v4();$now=now_ms();$rule=['code'=>LATE_RULE_CODE,'name'=>'Đi muộn quá 30 phút','category'=>'Chuyên cần','content'=>late_rule_text(),'points'=>20];
@@ -436,12 +441,12 @@ function late_summary(array $l): string {return 'Đi muộn '.$l['late_minutes']
 function late_auto_log(App $a,array $l): ?string {
  $admin=$a->scalar("SELECT id FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");if(!$admin)return null;
  $rule=$a->one("SELECT id,code,name FROM {{studio_rules}} WHERE code=? AND status='active'",[LATE_RULE_CODE]);$id=uuid_v4();$now=now_ms();
- $a->run("INSERT INTO {{event_log}}(id,user_id,event_date,category,description,source_label,rule_id,rule_code,rule_name,points,status,created_by,created_at,updated_by,updated_at,resolution) VALUES(?,?,?,'late',?,?,?,?,?,?,'confirmed',?,?,?,?,'')",[$id,$l['user_id'],$l['day'],late_summary($l).' · Lần '.$l['ordinal'].' trong tháng: '.late_level($l['ordinal']).'.',LATE_AUTO_LABEL,$rule['id']??null,$rule['code']??'',$rule['name']??'',-$l['points'],$admin,$now,$admin,$now]);
+ $a->run("INSERT INTO {{event_log}}(id,user_id,event_date,category,description,source_label,rule_id,rule_code,rule_name,points,status,created_by,created_at,updated_by,updated_at,resolution) VALUES(?,?,?,'late',?,?,?,?,?,?,'confirmed',?,?,?,?,'')",[$id,$l['user_id'],$l['day'],late_summary($l).' · Lần '.$l['ordinal'].' trong tháng: '.late_level($l['ordinal'],substr($l['day'],0,7)).'.',LATE_AUTO_LABEL,$rule['id']??null,$rule['code']??'',$rule['name']??'',-$l['points'],$admin,$now,$admin,$now]);
  $a->run('INSERT IGNORE INTO {{attendance_issue_links}} VALUES(?,?)',[$l['source_key'],$id]);
  $a->run('INSERT INTO {{event_log_audit}}(event_log_id,actor_id,action,note,time) VALUES(?,?,?,?,?)',[$id,$admin,'created','Hệ thống tự ghi: đi muộn lần '.$l['ordinal'].' trong tháng, trừ '.$l['points'].' điểm KPI theo nội quy '.LATE_RULE_CODE.'.',$now]);
  return $id;
 }
-// Ghi nhận các lượt đi muộn hôm nay, mỗi lượt một lần; từ lần 2 trong tháng tự ghi Event log (trạng thái Đã xác nhận nên trừ KPI ngay).
+// Ghi nhận các lượt đi muộn hôm nay, mỗi lượt một lần; lượt có điểm (từ 12/2026: mọi lần) tự ghi Event log (trạng thái Đã xác nhận nên trừ KPI ngay).
 function late_checkins_record(App $a,int $now): void {
  $day=local_day($now);$month=substr($day,0,7);
  foreach($a->all("SELECT DISTINCT e.user_id FROM {{events}} e JOIN {{users}} u ON u.id=e.user_id WHERE e.work_date=? AND e.type='in' AND e.shift IN ('day_first','day_second') AND u.archived=0 AND u.role='employee'",[$day]) as $u)
@@ -455,10 +460,10 @@ function late_telegram_text(array $l,string $name,bool $self): string {
  $shift=$l['shift']==='day_first'?SHIFTS[0]:SHIFTS[1];$who=$self?'Bạn':$name;$ordinal=(int)$l['ordinal'];$points=(int)$l['points'];
  $lines=['⏰ Anh Gấu Studio · Đi muộn',$who.' checkin muộn '.$l['late_minutes'].' phút',$shift['name'].' ('.$shift['start'].':00–'.$shift['end'].':00) · '.late_day_label($l['day']),
   'Khách đầu tiên '.late_hm((int)$l['expected_at']).' · checkin sau '.late_hm((int)$l['expected_at']+LATE_GRACE_MS).' là muộn · '.($self?'bạn':$name).' checkin lúc '.late_hm((int)$l['checkin_at']),'',
-  'Đây là lần đi muộn thứ '.$ordinal.' trong tháng '.substr($l['day'],5,2).'/'.substr($l['day'],0,4).': '.late_level($ordinal).'.'];
+  'Đây là lần đi muộn thứ '.$ordinal.' trong tháng '.substr($l['day'],5,2).'/'.substr($l['day'],0,4).': '.late_level($ordinal,substr($l['day'],0,7)).'.'];
  if($points>0)$lines[]=$l['event_log_id']?'Đã ghi vào Event log, trừ '.$points.' điểm KPI.':'Chưa ghi được Event log, Quản lý/Admin kiểm tra ở Đối soát chấm công.';
- $lines[]='Lần tới (lần '.($ordinal+1).'): '.late_level($ordinal+1).'.';
- $lines[]='';$lines[]='Nội quy đi muộn ('.LATE_RULE_CODE.'): checkin quá 30 phút sau khách đầu tiên của ca. Đếm theo tháng, sang tháng mới đếm lại:';foreach(late_rule_lines() as $x)$lines[]='• '.$x;
+ $lines[]='Lần tới (lần '.($ordinal+1).'): '.late_level($ordinal+1,substr($l['day'],0,7)).'.';
+ $lines[]='';$lines[]='Nội quy đi muộn ('.LATE_RULE_CODE.'): checkin quá 30 phút sau khách đầu tiên của ca. Đếm theo tháng, sang tháng mới đếm lại:';foreach(late_rule_lines(substr($l['day'],0,7)) as $x)$lines[]='• '.$x;
  return implode("\n",$lines);
 }
 // Cron mỗi phút: ghi nhận đi muộn rồi báo Telegram cho người đi muộn và Admin/Quản lý (mỗi người nhận một lần, telegram_deliveries kind 'late').
