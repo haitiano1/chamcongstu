@@ -132,38 +132,29 @@ function booking_payment_label(string $raw): string {
  if(in_array($v,['chuyen khoan','ck','chuyenkhoan','bank','banking','transfer','stk'],true))return BOOKING_PAYMENT['transfer'];
  return $raw;
 }
-// Tiền mặt kèm ảnh (chủ dự án yêu cầu 02/12/2026, tiền mặt hay bị sót): chọn Tiền mặt ở Sửa lịch phải chụp 1 ảnh phong bì tiền của khách
-// (bỏ riêng từng khách, dán băng keo, ký tên), bảng booking_payment_photos. Chuyển khoản như cũ. Lịch từ BOOKING_CASH_PHOTO_FROM ghi Tiền mặt
-// mà chưa có ảnh (VD ghi trên Sheet) vẫn coi là chưa ghi thanh toán.
-const BOOKING_CASH_PHOTO_FROM='2026-12-02';
-const BOOKING_CASH_PHOTO_HINT='Bỏ tiền mặt của từng khách vào phong bì riêng, dán băng keo, ký tên lên mép dán rồi chụp lại phong bì.';
-function booking_cash_photo_missing(array $row,bool $hasPhoto): bool {return $row['payment_label']===BOOKING_PAYMENT['cash']&&!$hasPhoto&&$row['shoot_day']>=BOOKING_CASH_PHOTO_FROM;}
+// Tiền mặt (chủ dự án yêu cầu 02/12/2026): bản đầu bắt chụp ảnh phong bì cho từng lịch Tiền mặt; chủ dự án bỏ, thay bằng Việc hằng ngày
+// "chỉ giao khi hôm nay có khách trả tiền mặt" (task_templates.cash_only, cài sẵn cho Cường) chụp 1 lần cuối ngày. Bảng booking_payment_photos giữ ảnh cũ.
+const BOOKING_CASH_FROM='2026-12-02';
+// Có lịch đang hoạt động trong ngày ghi Tiền mặt (Việc hằng ngày loại tiền mặt mới được giao).
+function booking_cash_day(App $a,string $day): bool {return (bool)$a->one("SELECT id FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active' AND payment_label=?",[$day,BOOKING_PAYMENT['cash']]);}
 // Khóa chấm ra (chủ dự án yêu cầu 02/12/2026): nhân viên được tick Lên lịch chụp không chấm ra Ca 2 (vào OT thì khóa lúc kết thúc OT, như việc hằng ngày)
-// khi lịch đang hoạt động hôm nay đã chụp xong (giờ + độ dài gói) mà còn thiếu gói, thiếu Tiền mặt/Chuyển khoản hoặc Tiền mặt chưa có ảnh.
+// khi lịch đang hoạt động hôm nay đã chụp xong (giờ + độ dài gói) mà còn chưa chọn gói hoặc chưa ghi Tiền mặt/Chuyển khoản.
 // Vào OT vẫn chấm bình thường. Admin/Quản lý và nhân viên không có quyền Lên lịch chụp không bị khóa.
 function booking_checkout_locked_user(App $a): bool {return $a->user['role']==='employee'&&(bool)$a->one('SELECT user_id FROM {{booking_creators}} WHERE user_id=?',[$a->user['id']]);}
 function booking_checkout_missing(App $a,string $day): array {
- if($day<BOOKING_CASH_PHOTO_FROM)return [];$nowMs=now_ms();if($day>local_day($nowMs))return [];$nowMin=$day<local_day($nowMs)?PHP_INT_MAX:intdiv($nowMs-day_time($day),60000);$out=[];
- foreach($a->all("SELECT b.id,b.shoot_day,b.minutes,b.customer_name,b.package_label,b.payment_label,b.note,EXISTS(SELECT 1 FROM {{booking_payment_photos}} p WHERE p.booking_id=b.id) photo FROM {{shoot_bookings}} b WHERE b.shoot_day=? AND b.status='active' ORDER BY b.minutes,b.id",[$day]) as $r){
+ if($day<BOOKING_CASH_FROM)return [];$nowMs=now_ms();if($day>local_day($nowMs))return [];$nowMin=$day<local_day($nowMs)?PHP_INT_MAX:intdiv($nowMs-day_time($day),60000);$out=[];
+ foreach($a->all("SELECT b.id,b.shoot_day,b.minutes,b.customer_name,b.package_label,b.payment_label,b.note FROM {{shoot_bookings}} b WHERE b.shoot_day=? AND b.status='active' ORDER BY b.minutes,b.id",[$day]) as $r){
   if((int)$r['minutes']+booking_length($r['package_label'],$r['note'])>$nowMin)continue;$miss=[];
-  if(trim($r['package_label'])==='')$miss[]='package';if(trim($r['payment_label'])==='')$miss[]='payment';elseif(booking_cash_photo_missing($r,(bool)$r['photo']))$miss[]='cash_photo';
+  if(trim($r['package_label'])==='')$miss[]='package';if(trim($r['payment_label'])==='')$miss[]='payment';
   if($miss)$out[]=['id'=>$r['id'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'missing'=>$miss];}
  return $out;
 }
-function booking_missing_text(array $r): string {return booking_hm($r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:'').' ('.implode(', ',array_map(fn($m)=>['package'=>'chưa chọn gói','payment'=>'chưa ghi thanh toán','cash_photo'=>'Tiền mặt chưa có ảnh'][$m],$r['missing'])).')';}
+function booking_missing_text(array $r): string {return booking_hm($r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:'').' ('.implode(', ',array_map(fn($m)=>['package'=>'chưa chọn gói','payment'=>'chưa ghi thanh toán'][$m],$r['missing'])).')';}
 function booking_payment_block_checkout(App $a,array $b): void {
  $shift=$b['shift']??'';if(($b['type']??'')!=='out'||!in_array($shift,['day_second','ot'],true)||!booking_checkout_locked_user($a))return;$day=local_day(now_ms());
  if($shift==='ot'){$open=array_values(array_filter(pairs($a->events($a->user['id']))['pending'],fn($e)=>$e['shift']==='ot'));if(!$open||$open[0]['work_date']!==$day)return;}
  $left=booking_checkout_missing($a,$day);
  if($left)fail('Lịch đã chụp xong còn thiếu, cần ghi trước khi chấm ra '.($shift==='ot'?'OT':'ca 2').': '.implode('; ',array_map('booking_missing_text',$left)).'. Vào Lịch chụp, mở lịch để chọn gói / ghi thanh toán.',409);
-}
-function booking_cash_photo(mixed $value): ?string {
- if($value===null||$value==='')return null;
- if(!is_string($value)||strlen($value)>350000||!preg_match('~^data:image/jpeg;base64,([A-Za-z0-9+/]+={0,2})$~D',$value,$m))fail('Ảnh tiền mặt cần là JPEG dưới 250 KB.');
- $bytes=base64_decode($m[1],true);if($bytes===false||strlen($bytes)>250000)fail('Ảnh tiền mặt quá lớn hoặc không hợp lệ.');
- $size=@getimagesizefromstring($bytes);if(!$size||$size[2]!==IMAGETYPE_JPEG||min($size[0],$size[1])<120||max($size[0],$size[1])>1280||$size[0]*$size[1]>2000000)fail('Ảnh tiền mặt không hợp lệ. Hãy chụp lại.');
- $image=@imagecreatefromstring($bytes);if(!$image)fail('Không đọc được ảnh tiền mặt.');
- ob_start();imagejpeg($image,null,80);$clean=ob_get_clean();imagedestroy($image);return $clean;
 }
 // Một lựa chọn hoặc để trống; app cũ còn trong bộ nhớ đệm gửi mảng thì nhận mảng tối đa 1 phần tử.
 function booking_pick(mixed $value,array $options,string $label): string {
@@ -621,13 +612,7 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
    // Ghi chú trên Sheet gồm "Giữ N tiếng" của gói Team: đổi giữ chỗ hoặc đổi sang/khỏi gói Team cũng là sửa Ghi chú.
    'note'=>$in['plain']!==$was['note']||$in['price']!==$was['package']&&in_array(BOOKING_TEAM_PRICE,[$in['price'],$was['package']],true)||$in['team']&&$in['hold']!==$was['hold'],
    'surcharge'=>$money['surcharge']!==($old['surcharge_label']??''),'tip'=>$money['tip']!==($old['tip_label']??''),'payment'=>$payment!==($old['payment_label']??'')]));
-  // Tiền mặt bắt buộc kèm ảnh: chọn mới Tiền mặt mà lịch chưa có ảnh thì phải gửi ảnh; gửi ảnh mới thì thay ảnh cũ (kể cả không đổi lựa chọn).
-  $cashPhoto=booking_cash_photo($b['payment_photo']??null);if($cashPhoto!==null&&$payment!==BOOKING_PAYMENT['cash'])fail('Ảnh tiền mặt chỉ gửi khi chọn Tiền mặt.');
-  $hadPhoto=(bool)$a->one('SELECT booking_id FROM {{booking_payment_photos}} WHERE booking_id=?',[$id]);
-  if($payment===BOOKING_PAYMENT['cash']&&$payment!==($old['payment_label']??'')&&$cashPhoto===null&&!$hadPhoto)fail('Chọn Tiền mặt cần chụp ảnh phong bì tiền của khách. '.BOOKING_CASH_PHOTO_HINT);
-  if($cashPhoto!==null){$a->run('INSERT INTO {{booking_payment_photos}}(booking_id,photo_jpeg,user_id,created_at) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE photo_jpeg=VALUES(photo_jpeg),user_id=VALUES(user_id),created_at=VALUES(created_at)',[$id,$cashPhoto,$a->user['id'],now_ms()]);
-   $a->run('INSERT INTO {{booking_audit}}(booking_id,actor_id,action,before_json,after_json,time) VALUES(?,?,?,?,?,?)',[$id,$a->user['id'],'cash_photo',null,json_encode(['replaced'=>$hadPhoto],JSON_THROW_ON_ERROR),now_ms()]);}
-  if(!$changed)return [200,['ok'=>true,'changed'=>$cashPhoto!==null?['cash_photo']:[]]];
+  if(!$changed)return [200,['ok'=>true,'changed'=>[]]];
   $row=['shoot_day'=>$in['day'],'minutes'=>$in['start'],'customer_name'=>$in['customer_name'],'customer_phone'=>$in['customer_phone'],'package_label'=>in_array('package_label',$changed,true)?booking_package_cell($in['price']):$old['package_label'],'note'=>array_intersect($changed,['makeup','special','note'])?$in['note']:$old['note'],'surcharge_label'=>$money['surcharge'],'tip_label'=>$money['tip'],'payment_label'=>$payment];
   // Chỉ kiểm tra khi đổi khung giờ (ngày, giờ, độ dài gói): sửa tên, Phụ thu, Tip… của lịch đang vướng thì không hỏi lại.
   $length=booking_length($row['package_label'],$row['note']);
@@ -730,8 +715,8 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   $photos=$rows?array_flip(array_column($a->all('SELECT booking_id FROM {{booking_payment_photos}} WHERE booking_id IN ('.implode(',',array_fill(0,count($rows),'?')).')',array_column($rows,'id')),'booking_id')):[];
   $states=booking_sheet_states($a,array_column($rows,'id'));$perms=booking_permissions($a);$teams=booking_team_counts($a,array_column($rows,'id'));$nowMs=now_ms();$todayDay=local_day($nowMs);$nowMin=intdiv($nowMs-day_time($todayDay),60000);
   foreach($rows as &$row){if($perms['can_create']&&$row['status']==='active')$row['edit']=booking_form($row);$row['makeup']=booking_makeup_label($row);$row['sheet_fields']=json_decode($row['sheet_fields_json']??'null',true);unset($row['sheet_fields_json']);$row['sheet_state']=$states[$row['id']]??null;$row['staff']=$a->all('SELECT s.user_id,s.staff_role,u.name FROM {{booking_staff}} s JOIN {{users}} u ON u.id=s.user_id WHERE s.booking_id=?',[$row['id']]);if(booking_package_price($row['package_label'])===BOOKING_TEAM_PRICE){$row['team_counts']=(object)($teams[$row['id']]??[]);$row['team_edit']=$row['status']==='active'&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']<=$nowMin))&&($perms['can_create']||($a->user['role']==='employee'&&in_array((int)$a->user['id'],array_map(fn($s)=>(int)$s['user_id'],$row['staff']),true)));}$row['shift']=booking_shift($row['minutes'])??($row['minutes']>=1140?'ot':'outside');
-   $row['payment_photo']=isset($photos[$row['id']]);if(booking_cash_photo_missing($row,$row['payment_photo']))$row['cash_photo_missing']=true;
-   if($perms['can_create']&&$row['status']==='active'&&($row['payment_label']===''||!empty($row['cash_photo_missing']))&&$row['shoot_day']>=BOOKING_PAYMENT_FROM&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']+booking_length($row['package_label'],$row['note'])<=$nowMin)))$row['payment_due']=true;}
+   $row['payment_photo']=isset($photos[$row['id']]);
+   if($perms['can_create']&&$row['status']==='active'&&$row['payment_label']===''&&$row['shoot_day']>=BOOKING_PAYMENT_FROM&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']+booking_length($row['package_label'],$row['note'])<=$nowMin)))$row['payment_due']=true;}
   // Lịch của tôi: kèm ca đã Đăng ký ca và ca nghỉ gấp của chính mình trong tháng để hiện trên từng ngày (chủ dự án yêu cầu 31/10/2026; chỉ để xem).
   $mine=$person!==null&&$page===1?['registered'=>array_map(fn($s)=>['day'=>$s['day'],'shift'=>$s['shift']],avail_shifts($a,$start,$end,[$person])),'urgent_cancels'=>$a->all('SELECT day,shift FROM {{shift_cancellations}} WHERE user_id=? AND day>=? AND day<=?',[$person,$start,$end])]:[];
   return [200,['rows'=>$rows,'total'=>$total,'page'=>$page,'start'=>$start,'end'=>$end,'permissions'=>$perms,'default_staff'=>booking_default_staff($a)]+$mine];

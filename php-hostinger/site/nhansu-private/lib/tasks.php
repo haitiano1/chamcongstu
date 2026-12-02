@@ -120,7 +120,7 @@ function task_routes(App $a,string $path,array $b,string $method): ?array {
   $own=fn($r)=>$manager||$giver&&(int)$r['created_by']===(int)$me;$ownIds=array_column(array_filter($rows,$own),'id');
   $names=[];if($ownIds)foreach($a->all('SELECT r.task_id,u.name FROM {{task_recipients}} r JOIN {{users}} u ON u.id=r.user_id WHERE r.task_id IN ('.implode(',',array_fill(0,count($ownIds),'?')).') ORDER BY u.name',$ownIds) as $x)$names[$x['task_id']][]=$x['name'];
   foreach($rows as &$r){$r['mine']=(bool)$r['mine'];$r['my_has_proof']=(bool)$r['my_has_proof'];$r['own']=$own($r);if(!$r['own'])unset($r['seen'],$r['done'],$r['total'],$r['reviewing']);else $r['recipients']=$names[$r['id']]??[];}unset($r);
-  return [200,['rows'=>$rows,'reviews'=>$manager?task_reviews($a):[],'pending'=>task_pending($a),'support'=>support_pending($a),'can_manage'=>$manager,'can_give'=>$giver,'group_chat'=>$giver&&function_exists('tg_group_chat')&&tg_group_chat($a)!==null,'decline_requests'=>$manager?task_decline_list($a,null):[],'my_declines'=>task_decline_list($a,$me),'decline_followups'=>$manager?task_decline_followups($a):[],'today'=>local_day(now_ms()),'templates'=>$manager?$a->all('SELECT d.id,d.user_id,d.title,d.require_photo,d.active,d.version,u.name FROM {{task_templates}} d JOIN {{users}} u ON u.id=d.user_id WHERE u.archived=0 ORDER BY u.name,d.created_at'):[],'people'=>$giver?array_map(fn($p)=>['id'=>$p['id'],'name'=>$p['name'],'role'=>$p['role']],finance_people($a)):[]]];
+  return [200,['rows'=>$rows,'reviews'=>$manager?task_reviews($a):[],'pending'=>task_pending($a),'support'=>support_pending($a),'can_manage'=>$manager,'can_give'=>$giver,'group_chat'=>$giver&&function_exists('tg_group_chat')&&tg_group_chat($a)!==null,'decline_requests'=>$manager?task_decline_list($a,null):[],'my_declines'=>task_decline_list($a,$me),'decline_followups'=>$manager?task_decline_followups($a):[],'today'=>local_day(now_ms()),'templates'=>$manager?$a->all('SELECT d.id,d.user_id,d.title,d.require_photo,d.cash_only,d.active,d.version,u.name FROM {{task_templates}} d JOIN {{users}} u ON u.id=d.user_id WHERE u.archived=0 ORDER BY u.name,d.created_at'):[],'people'=>$giver?array_map(fn($p)=>['id'=>$p['id'],'name'=>$p['name'],'role'=>$p['role']],finance_people($a)):[]]];
  }
  if($path==='/tasks'&&$method==='POST'){
   if(!$giver)fail('Bạn chưa được Admin cấp quyền Tạo Task / Nhắc nhở.',403);$r=task_create($a,$me,$b);
@@ -323,12 +323,31 @@ function daily_tasks_seed(App $a): void {
   task_audit($a,$id,'template_created',null,['user_id'=>$hits[0]['id'],'title'=>$title,'require_photo'=>(bool)$photo],'Cài sẵn khi cập nhật',(int)$admin);
  }
 }
+// Việc hằng ngày loại tiền mặt (chủ dự án yêu cầu 02/12/2026, task_templates.cash_only): chỉ giao khi trong ngày có lịch đang hoạt động ghi Tiền mặt;
+// cả ngày toàn Chuyển khoản thì không giao. Đã giao mà lịch đổi hết sang Chuyển khoản (chưa báo xong) thì ẩn (status deleted, cancel_reason TASK_CASH_HIDDEN),
+// có Tiền mặt lại thì mở lại. Cài sẵn một lần cho Cường: chụp 1 lần cuối ngày, 1 ảnh. Việc hằng ngày vẫn khóa chấm ra Ca 2 / kết thúc OT như cũ.
+const TASK_CASH_HIDDEN='Hôm nay không có khách trả tiền mặt';
+const TASK_CASH_SEED=['cuong','Cuối ngày: tiền mặt của từng khách bỏ phong bì riêng, dán băng keo, ký tên rồi chụp ảnh các phong bì'];
+function daily_tasks_cash_seed(App $a): void {
+ if($a->meta('cash_task_seeded'))return;$a->meta('cash_task_seeded','1');
+ $admin=$a->scalar("SELECT id FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");if(!$admin)return;
+ $hits=array_values(array_filter($a->all("SELECT id,name FROM {{users}} WHERE archived=0 AND status!='inactive' AND role='employee'"),fn($p)=>(explode(' ',task_fold($p['name']))[substr_count(task_fold($p['name']),' ')]??'')===TASK_CASH_SEED[0]));
+ if(count($hits)!==1)return;$id=task_uuid();$now=now_ms();
+ $a->run('INSERT INTO {{task_templates}}(id,user_id,title,require_photo,cash_only,active,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,1,1,1,?,?,?,?)',[$id,$hits[0]['id'],TASK_CASH_SEED[1],$admin,$now,$admin,$now]);
+ task_audit($a,$id,'template_created',null,['user_id'=>$hits[0]['id'],'title'=>TASK_CASH_SEED[1],'require_photo'=>1,'cash_only'=>1],'Cài sẵn khi cập nhật',(int)$admin);
+}
 function daily_tasks_ensure(App $a,string $day,?int $user=null): void {
- $a->tx(function()use($a,$day,$user){daily_tasks_seed($a);
+ $a->tx(function()use($a,$day,$user){daily_tasks_seed($a);daily_tasks_cash_seed($a);$cash=function_exists('booking_cash_day')&&booking_cash_day($a,$day);
   $rows=$a->all("SELECT d.* FROM {{task_templates}} d JOIN {{users}} u ON u.id=d.user_id WHERE d.active=1 AND u.archived=0 AND u.status!='inactive'".($user!==null?' AND d.user_id=?':'').' AND NOT EXISTS(SELECT 1 FROM {{tasks}} t WHERE t.template_id=d.id AND t.task_day=?)',[...($user!==null?[$user]:[]),$day]);
-  foreach($rows as $d){$id=task_uuid();$now=now_ms();
+  foreach($rows as $d){if((int)($d['cash_only']??0)&&!$cash)continue;$id=task_uuid();$now=now_ms();
    if(!$a->run("INSERT IGNORE INTO {{tasks}}(id,kind,title,body,due_at,require_photo,audience,status,cancel_reason,created_by,created_at,updated_by,updated_at,template_id,task_day) VALUES(?,'task',?,'',NULL,?,'people','open','',?,?,?,?,?,?)",[$id,$d['title'],$d['require_photo'],$d['created_by'],$now,$d['created_by'],$now,$d['id'],$day])->rowCount())continue;
    $a->run("INSERT INTO {{task_recipients}}(task_id,user_id,done_note,notify_state) VALUES(?,?,'','skipped')",[$id,$d['user_id']]);
+  }
+  // Ẩn / mở lại việc tiền mặt theo lịch trong ngày (việc đã báo xong giữ nguyên).
+  foreach($a->all("SELECT t.id,t.status,t.cancel_reason,d.cash_only,d.active FROM {{tasks}} t JOIN {{task_templates}} d ON d.id=t.template_id WHERE t.task_day=? AND (d.cash_only=1 OR t.cancel_reason=?)".($user!==null?' AND d.user_id=?':''),[$day,TASK_CASH_HIDDEN,...($user!==null?[$user]:[])]) as $t){
+   $want=(int)$t['active']===1&&(!(int)$t['cash_only']||$cash);
+   if($want&&$t['status']==='deleted'&&$t['cancel_reason']===TASK_CASH_HIDDEN)$a->run("UPDATE {{tasks}} SET status='open',cancel_reason='',updated_at=?,version=version+1 WHERE id=?",[now_ms(),$t['id']]);
+   elseif(!$want&&$t['status']==='open'&&(int)$t['active']===1&&!$a->one('SELECT 1 FROM {{task_recipients}} WHERE task_id=? AND done_at IS NOT NULL',[$t['id']]))$a->run("UPDATE {{tasks}} SET status='deleted',cancel_reason=?,updated_at=?,version=version+1 WHERE id=?",[TASK_CASH_HIDDEN,now_ms(),$t['id']]);
   }
   return null;});
 }
@@ -356,25 +375,25 @@ function daily_tasks_block_checkout(App $a,array $b): void {
 function daily_template_routes(App $a,string $path,array $b,string $method): ?array {
  if($path!=='/tasks/templates'&&!str_starts_with($path,'/tasks/templates/'))return null;
  $a->requireManager();if($method!=='POST')fail('Chỉ nhận POST.',405);$me=$a->user['id'];$today=local_day(now_ms());
- $fields=function()use($b){$title=task_text($b['title']??null,'Tên việc',3,150);if(!is_bool($b['require_photo']??null)&&!is_int($b['require_photo']??null))fail('Chọn số ảnh bắt buộc.');return ['title'=>$title,'require_photo'=>task_photo_count($b['require_photo'])];};
+ $fields=function()use($b){$title=task_text($b['title']??null,'Tên việc',3,150);if(!is_bool($b['require_photo']??null)&&!is_int($b['require_photo']??null))fail('Chọn số ảnh bắt buộc.');if(array_key_exists('cash_only',$b)&&!is_bool($b['cash_only']))fail('Ô Chỉ khi có khách tiền mặt không hợp lệ.');return ['title'=>$title,'require_photo'=>task_photo_count($b['require_photo'])]+(array_key_exists('cash_only',$b)?['cash_only'=>(int)$b['cash_only']]:[]);};
  if($path==='/tasks/templates'){
   $f=$fields();$uid=$b['user_id']??null;if(!is_int($uid)||!$a->one("SELECT id FROM {{users}} WHERE id=? AND archived=0 AND status!='inactive' AND role='employee'",[$uid]))fail('Chọn nhân viên đang làm.');
-  $id=task_uuid();$now=now_ms();$a->run('INSERT INTO {{task_templates}}(id,user_id,title,require_photo,active,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,1,?,?,?,?)',[$id,$uid,$f['title'],$f['require_photo'],$me,$now,$me,$now]);
+  $id=task_uuid();$now=now_ms();$a->run('INSERT INTO {{task_templates}}(id,user_id,title,require_photo,cash_only,active,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,1,?,?,?,?)',[$id,$uid,$f['title'],$f['require_photo'],$f['cash_only']??0,$me,$now,$me,$now]);
   task_audit($a,$id,'template_created',null,['user_id'=>$uid]+$f);daily_tasks_ensure($a,$today,$uid);return [201,['id'=>$id]];
  }
  if(!preg_match('~^/tasks/templates/([a-f0-9-]{36})/(edit|pause|resume|delete)$~D',$path,$m))fail('Không tìm thấy chức năng Việc hằng ngày.',404);
  $d=$a->one('SELECT * FROM {{task_templates}} WHERE id=?',[entry_uuid($m[1])]);if(!$d)fail('Không tìm thấy việc hằng ngày.',404);entry_version($b,$d);
- $before=['title'=>$d['title'],'require_photo'=>(int)$d['require_photo'],'active'=>(int)$d['active']];
+ $before=['title'=>$d['title'],'require_photo'=>(int)$d['require_photo'],'cash_only'=>(int)$d['cash_only'],'active'=>(int)$d['active']];
  // Việc hôm nay chưa xong thì đổi theo mẫu; việc đã xong và các ngày trước giữ nguyên.
  $todayTask=$a->one('SELECT t.id FROM {{tasks}} t JOIN {{task_recipients}} r ON r.task_id=t.id WHERE t.template_id=? AND t.task_day=? AND t.status=\'open\' AND r.done_at IS NULL',[$d['id'],$today]);
- if($m[2]==='edit'){$f=$fields();
+ if($m[2]==='edit'){$f=$fields();$f+=['cash_only'=>(int)$d['cash_only']];
   // Đổi người làm (chủ dự án yêu cầu 30/10/2026): việc hôm nay chưa xong chuyển sang người mới; việc đã xong và các ngày trước giữ nguyên.
   $was=(int)$d['user_id'];$uid=$b['user_id']??$was;if(!is_int($uid)||$uid!==$was&&!$a->one("SELECT id FROM {{users}} WHERE id=? AND archived=0 AND status!='inactive' AND role='employee'",[$uid]))fail('Chọn nhân viên đang làm.');
-  if($f===['title'=>$d['title'],'require_photo'=>(int)$d['require_photo']]&&$uid===$was)fail('Chưa có thay đổi nào.');
-  $a->run('UPDATE {{task_templates}} SET user_id=?,title=?,require_photo=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?',[$uid,$f['title'],$f['require_photo'],$me,now_ms(),$d['id']]);
+  if($f===['title'=>$d['title'],'require_photo'=>(int)$d['require_photo'],'cash_only'=>(int)$d['cash_only']]&&$uid===$was)fail('Chưa có thay đổi nào.');
+  $a->run('UPDATE {{task_templates}} SET user_id=?,title=?,require_photo=?,cash_only=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?',[$uid,$f['title'],$f['require_photo'],$f['cash_only'],$me,now_ms(),$d['id']]);
   if($todayTask){$a->run('UPDATE {{tasks}} SET title=?,require_photo=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?',[$f['title'],$f['require_photo'],$me,now_ms(),$todayTask['id']]);
    if($uid!==$was)$a->run('UPDATE {{task_recipients}} SET user_id=?,seen_at=NULL WHERE task_id=? AND user_id=?',[$uid,$todayTask['id'],$was]);}
-  task_audit($a,$d['id'],'template_edited',$before+['user_id'=>$was],$f+['active'=>(int)$d['active'],'user_id'=>$uid]);return [200,['ok'=>true]];}
+  task_audit($a,$d['id'],'template_edited',$before+['user_id'=>$was],$f+['active'=>(int)$d['active'],'user_id'=>$uid]);daily_tasks_ensure($a,$today);return [200,['ok'=>true]];}
  // Xóa việc hằng ngày (chủ dự án yêu cầu 01/11/2026): bỏ mẫu, từ mai không giao nữa; việc hôm nay chưa xong thì hủy, việc đã xong và các ngày trước giữ nguyên.
  if($m[2]==='delete'){
   if($todayTask)$a->run("UPDATE {{tasks}} SET status='cancelled',cancel_reason='Đã xóa việc hằng ngày',updated_by=?,updated_at=?,version=version+1 WHERE id=?",[$me,now_ms(),$todayTask['id']]);

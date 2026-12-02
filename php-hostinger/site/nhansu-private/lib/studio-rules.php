@@ -107,7 +107,7 @@ const GUIDE_ITEMS=[
   'Mỗi thẻ: giờ - tên khách - gói - ca - make up, dòng dưới là thợ. Bấm vào thẻ để xem đủ thông tin khách.',
   'Lịch Team: chụp xong mở lịch, nhập số khách theo từng gói bằng nút − / + rồi bấm Lưu số khách (tính vào hoa hồng).',
   'Hoa hồng khách chỉ tính khi bạn có chấm công trong giờ chụp của khách đó.',
-  'Người được cấp quyền Lên lịch chụp: chụp xong mở lịch → chọn Gói khách chụp; Sửa lịch → Sau khi chụp → Khách trả tiền bằng. Bấm Tiền mặt sẽ hiện hướng dẫn: bỏ tiền từng khách vào phong bì riêng, dán băng keo, ký tên lên mép dán, rồi bấm Mở camera chụp trực tiếp phong bì (không chọn ảnh có sẵn); chụp xong mới chọn được Tiền mặt. Còn lịch đã chụp chưa chọn gói / chưa ghi thanh toán thì không chấm ra Ca 2 (có OT thì không kết thúc OT) được.']],
+  'Người được cấp quyền Lên lịch chụp: chụp xong mở lịch → chọn Gói khách chụp; Sửa lịch → Sau khi chụp → Khách trả tiền bằng Tiền mặt hoặc Chuyển khoản. Hôm nào có khách Tiền mặt thì người được giao có thêm Việc hằng ngày chụp phong bì tiền cuối ngày. Còn lịch đã chụp chưa chọn gói / chưa ghi thanh toán thì không chấm ra Ca 2 (có OT thì không kết thúc OT) được.']],
  'availability'=>['v'=>2,'page'=>'availability','title'=>'Đăng ký ca','steps'=>[
   'Bấm Lịch → Đăng ký ca. Thứ 7, Chủ nhật trang mở sẵn tuần tới.',
   'Thứ 7, Chủ nhật bắt buộc đi làm: 4 ca đã tự tính, không bỏ được.',
