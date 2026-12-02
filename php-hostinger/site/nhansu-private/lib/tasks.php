@@ -69,6 +69,11 @@ function task_create(App $a,int $me,array $b,string $note=''): array {
   task_audit($a,$id,'created',null,['kind'=>$kind,'title'=>$title,'body'=>$body,'due_at'=>$due,'require_photo'=>$photo,'require_review'=>$review,'audience'=>$audience,'recipients'=>$ids],$note,$me);
   return ['id'=>$id,'recipients'=>$ids,'kind'=>$kind,'title'=>$title,'due_at'=>$due,'require_photo'=>$photo,'require_review'=>$review,'audience'=>$audience];
 }
+// Quyền Tạo Task / Nhắc nhở (chủ dự án yêu cầu 02/12/2026): Admin, Quản lý luôn có; Nhân viên cần Admin tick trong hồ sơ (task_creators).
+// Nhân viên được cấp quyền giao Task / Nhắc nhở cho Nhân viên khác, xem tiến độ, sửa / hủy / xóa / chỉnh hạn / giao lại / duyệt việc do chính mình giao;
+// không có Việc hằng ngày, không duyệt yêu cầu từ chối, không thấy việc người khác giao.
+function task_can_give(App $a): bool {return in_array($a->user['role'],['admin','manager'],true)||$a->user['role']==='employee'&&(bool)$a->one('SELECT user_id FROM {{task_creators}} WHERE user_id=?',[$a->user['id']]);}
+function task_owner(App $a,array $t): bool {return in_array($a->user['role'],['admin','manager'],true)||(int)$t['created_by']===(int)$a->user['id']&&task_can_give($a);}
 function task_list_sql(): string {
  return "SELECT t.template_id,t.task_day,t.id,t.kind,t.title,t.body,t.due_at,t.require_photo,t.require_review,t.audience,t.status,t.cancel_reason,t.created_by,t.created_at,t.updated_at,t.version,(SELECT name FROM {{users}} WHERE id=t.created_by) creator_name,
  (SELECT COUNT(*) FROM {{task_recipients}} WHERE task_id=t.id) total,(SELECT COUNT(*) FROM {{task_recipients}} WHERE task_id=t.id AND seen_at IS NOT NULL) seen,(SELECT COUNT(*) FROM {{task_recipients}} WHERE task_id=t.id AND done_at IS NOT NULL AND COALESCE(review_state,'')<>'pending') done,(SELECT COUNT(*) FROM {{task_recipients}} WHERE task_id=t.id AND done_at IS NOT NULL AND review_state='pending') reviewing,
@@ -89,7 +94,7 @@ function task_review_notify(App $a,array $t,string $note,?string $photo,int $cou
  if(!class_exists('Telegram'))return 0;$tg=support_telegram()??new Telegram($a);if(!$tg->configured())return 0;$sent=0;
  $text="📋 {$a->user['name']} báo xong việc · chờ duyệt\n📝 {$t['title']}".($note!==''?"\n💬 ".support_clip($note):'').($count?"\n📷 $count ảnh bằng chứng":'')."\n\nMở mục Việc để Duyệt hoặc Chưa duyệt.";
  $button=$tg->button('Mở Việc',$a->config['app_url'].'/#tasks');
- foreach($a->all("SELECT l.chat_id FROM {{telegram_links}} l JOIN {{users}} u ON u.id=l.user_id WHERE u.role IN ('admin','manager') AND u.archived=0 AND u.status!='inactive' AND u.id!=? ORDER BY u.id",[$a->user['id']]) as $m){
+ foreach($a->all("SELECT l.chat_id FROM {{telegram_links}} l JOIN {{users}} u ON u.id=l.user_id WHERE (u.role IN ('admin','manager') OR u.id=? AND u.role='employee') AND u.archived=0 AND u.status!='inactive' AND u.id!=? ORDER BY u.id",[(int)$t['created_by'],$a->user['id']]) as $m){
   if($photo!==null&&$tg->photo($m['chat_id'],$photo,$text,$button)){$sent++;continue;}
   try{$tg->call('sendMessage',['chat_id'=>$m['chat_id'],'text'=>$text,'disable_web_page_preview'=>true]+$button);$sent++;}catch(Throwable $e){$a->meta('telegram_error',$e->getMessage());}
  }
@@ -105,32 +110,33 @@ function task_pending(App $a): int {
 function task_routes(App $a,string $path,array $b,string $method): ?array {
  if($path!=='/tasks'&&!str_starts_with($path,'/tasks/'))return null;
  if($path==='/tasks/support'||str_starts_with($path,'/tasks/support/'))return support_routes($a,$path,$b,$method);
- $manager=$a->user['role']!=='employee';$me=$a->user['id'];
+ $manager=$a->user['role']!=='employee';$me=$a->user['id'];$giver=task_can_give($a);
  daily_tasks_ensure($a,local_day(now_ms()));
  $r=daily_template_routes($a,$path,$b,$method);if($r!==null)return $r;
  if($path==='/tasks/summary'&&$method==='GET')return [200,['pending'=>task_pending($a),'support'=>support_pending($a)]];
  if($path==='/tasks'&&$method==='GET'){
-  $rows=$manager?$a->all(task_list_sql()."LEFT JOIN {{task_recipients}} my ON my.task_id=t.id AND my.user_id=? WHERE t.status<>'deleted' ORDER BY t.created_at DESC LIMIT 300",[$me]):$a->all(task_list_sql()."JOIN {{task_recipients}} my ON my.task_id=t.id AND my.user_id=? WHERE t.status<>'deleted' ORDER BY t.created_at DESC LIMIT 300",[$me]);
+  $rows=$manager?$a->all(task_list_sql()."LEFT JOIN {{task_recipients}} my ON my.task_id=t.id AND my.user_id=? WHERE t.status<>'deleted' ORDER BY t.created_at DESC LIMIT 300",[$me]):($giver?$a->all(task_list_sql()."LEFT JOIN {{task_recipients}} my ON my.task_id=t.id AND my.user_id=? WHERE t.status<>'deleted' AND (my.user_id IS NOT NULL OR t.created_by=?) ORDER BY t.created_at DESC LIMIT 300",[$me,$me]):$a->all(task_list_sql()."JOIN {{task_recipients}} my ON my.task_id=t.id AND my.user_id=? WHERE t.status<>'deleted' ORDER BY t.created_at DESC LIMIT 300",[$me]));
   // Danh sách việc chia theo ngày (chủ dự án yêu cầu 03/11/2026): Admin/Quản lý thấy tên người nhận trên từng thẻ.
-  $names=[];if($manager&&$rows)foreach($a->all('SELECT r.task_id,u.name FROM {{task_recipients}} r JOIN {{users}} u ON u.id=r.user_id WHERE r.task_id IN ('.implode(',',array_fill(0,count($rows),'?')).') ORDER BY u.name',array_column($rows,'id')) as $x)$names[$x['task_id']][]=$x['name'];
-  foreach($rows as &$r){$r['mine']=(bool)$r['mine'];$r['my_has_proof']=(bool)$r['my_has_proof'];if(!$manager)unset($r['seen'],$r['done']);else $r['recipients']=$names[$r['id']]??[];}unset($r);
-  return [200,['rows'=>$rows,'reviews'=>$manager?task_reviews($a):[],'pending'=>task_pending($a),'support'=>support_pending($a),'can_manage'=>$manager,'group_chat'=>$manager&&function_exists('tg_group_chat')&&tg_group_chat($a)!==null,'decline_requests'=>$manager?task_decline_list($a,null):[],'my_declines'=>task_decline_list($a,$me),'decline_followups'=>$manager?task_decline_followups($a):[],'today'=>local_day(now_ms()),'templates'=>$manager?$a->all('SELECT d.id,d.user_id,d.title,d.require_photo,d.active,d.version,u.name FROM {{task_templates}} d JOIN {{users}} u ON u.id=d.user_id WHERE u.archived=0 ORDER BY u.name,d.created_at'):[],'people'=>$manager?array_map(fn($p)=>['id'=>$p['id'],'name'=>$p['name'],'role'=>$p['role']],finance_people($a)):[]]];
+  $own=fn($r)=>$manager||$giver&&(int)$r['created_by']===(int)$me;$ownIds=array_column(array_filter($rows,$own),'id');
+  $names=[];if($ownIds)foreach($a->all('SELECT r.task_id,u.name FROM {{task_recipients}} r JOIN {{users}} u ON u.id=r.user_id WHERE r.task_id IN ('.implode(',',array_fill(0,count($ownIds),'?')).') ORDER BY u.name',$ownIds) as $x)$names[$x['task_id']][]=$x['name'];
+  foreach($rows as &$r){$r['mine']=(bool)$r['mine'];$r['my_has_proof']=(bool)$r['my_has_proof'];$r['own']=$own($r);if(!$r['own'])unset($r['seen'],$r['done'],$r['total'],$r['reviewing']);else $r['recipients']=$names[$r['id']]??[];}unset($r);
+  return [200,['rows'=>$rows,'reviews'=>$manager?task_reviews($a):[],'pending'=>task_pending($a),'support'=>support_pending($a),'can_manage'=>$manager,'can_give'=>$giver,'group_chat'=>$giver&&function_exists('tg_group_chat')&&tg_group_chat($a)!==null,'decline_requests'=>$manager?task_decline_list($a,null):[],'my_declines'=>task_decline_list($a,$me),'decline_followups'=>$manager?task_decline_followups($a):[],'today'=>local_day(now_ms()),'templates'=>$manager?$a->all('SELECT d.id,d.user_id,d.title,d.require_photo,d.active,d.version,u.name FROM {{task_templates}} d JOIN {{users}} u ON u.id=d.user_id WHERE u.archived=0 ORDER BY u.name,d.created_at'):[],'people'=>$giver?array_map(fn($p)=>['id'=>$p['id'],'name'=>$p['name'],'role'=>$p['role']],finance_people($a)):[]]];
  }
  if($path==='/tasks'&&$method==='POST'){
-  $a->requireManager();$r=task_create($a,$me,$b);
+  if(!$giver)fail('Bạn chưa được Admin cấp quyền Tạo Task / Nhắc nhở.',403);$r=task_create($a,$me,$b);
   return [201,['id'=>$r['id'],'recipients'=>count($r['recipients'])]];
  }
  if(preg_match('~^/tasks/([a-f0-9-]{36})$~D',$path,$m)&&$method==='GET'){
   $t=task_row($a,$m[1]);$mine=$a->one('SELECT 1 FROM {{task_recipients}} WHERE task_id=? AND user_id=?',[$t['id'],$me]);
-  if(!$manager&&!$mine)fail('Bạn không có quyền xem việc này.',403);
+  $owner=task_owner($a,$t);if(!$owner&&!$mine)fail('Bạn không có quyền xem việc này.',403);
   $t['creator_name']=$a->scalar('SELECT name FROM {{users}} WHERE id=?',[$t['created_by']]);
   $recipients=$a->all('SELECT r.user_id,u.name,r.seen_at,r.done_at,r.done_note,r.review_state,r.review_note,r.reviewed_at,(SELECT name FROM {{users}} WHERE id=r.reviewed_by) reviewer_name,(r.proof_jpeg IS NOT NULL) has_proof,(r.proof_jpeg IS NOT NULL)+(SELECT COUNT(*) FROM {{task_proofs}} p WHERE p.task_id=r.task_id AND p.user_id=r.user_id) proof_count,r.notify_state FROM {{task_recipients}} r JOIN {{users}} u ON u.id=r.user_id WHERE r.task_id=?'.($manager?'':' AND r.user_id=?').' ORDER BY u.name',$manager?[$t['id']]:[$t['id'],$me]);
   foreach($recipients as &$r){$r['has_proof']=(bool)$r['has_proof'];$r['proof_count']=(int)$r['proof_count'];}unset($r);
-  $audit=$manager?$a->all('SELECT x.action,x.before_json,x.after_json,x.note,x.time,u.name actor_name FROM {{task_audit}} x JOIN {{users}} u ON u.id=x.actor_id WHERE x.task_id=? ORDER BY x.id',[$t['id']]):[];
-  return [200,['task'=>$t,'recipients'=>$recipients,'audit'=>$audit,'can_manage'=>$manager]];
+  $audit=$owner?$a->all('SELECT x.action,x.before_json,x.after_json,x.note,x.time,u.name actor_name FROM {{task_audit}} x JOIN {{users}} u ON u.id=x.actor_id WHERE x.task_id=? ORDER BY x.id',[$t['id']]):[];
+  return [200,['task'=>$t,'recipients'=>$recipients,'audit'=>$audit,'can_manage'=>$owner]];
  }
  if(preg_match('~^/tasks/([a-f0-9-]{36})/photo/(\d+)(?:/(\d+))?$~D',$path,$m)&&$method==='GET'){
-  $uid=(int)$m[2];$n=(int)($m[3]??1);if(!$manager&&$uid!==$me)fail('Bạn không có quyền xem ảnh này.',403);
+  $uid=(int)$m[2];$n=(int)($m[3]??1);if($uid!==$me&&!task_owner($a,task_row($a,$m[1])))fail('Bạn không có quyền xem ảnh này.',403);
   $photo=$n<=1?$a->scalar('SELECT proof_jpeg FROM {{task_recipients}} WHERE task_id=? AND user_id=?',[entry_uuid($m[1]),$uid]):$a->scalar('SELECT photo_jpeg FROM {{task_proofs}} WHERE task_id=? AND user_id=? AND idx=?',[entry_uuid($m[1]),$uid,$n]);if(!$photo)fail('Không có ảnh bằng chứng.',404);
   header('Content-Type: image/jpeg');header('Content-Disposition: inline');echo $photo;exit;
  }
@@ -163,7 +169,7 @@ function task_routes(App $a,string $path,array $b,string $method): ?array {
  // Duyệt / Chưa duyệt lượt báo xong của Task cần duyệt (chủ dự án yêu cầu 03/11/2026). Chưa duyệt: bắt buộc lý do, việc quay lại Cần làm
  // cho người đó (ảnh cũ giữ tới khi báo xong lại), Telegram báo người làm. Không tự duyệt lượt của mình.
  if($action==='review'){
-  if(!$manager||$a->user['role']==='makeup')fail('Chỉ Admin hoặc Quản lý duyệt việc.',403);if($t['status']!=='open')fail('Việc không còn mở.',409);
+  if(!task_owner($a,$t)||$a->user['role']==='makeup')fail('Chỉ Admin, Quản lý hoặc người giao việc duyệt việc.',403);if($t['status']!=='open')fail('Việc không còn mở.',409);
   $uid=$b['user_id']??null;if(!is_int($uid))fail('Thiếu người làm.');if($uid===$me)fail('Không tự duyệt việc của chính mình.',403);
   $decision=$b['decision']??'';if(!in_array($decision,['approve','reject'],true))fail('Chọn Duyệt hoặc Chưa duyệt.');
   $note=task_text($b['note']??'','Lý do',$decision==='reject'?3:0,1000);
@@ -180,7 +186,7 @@ function task_routes(App $a,string $path,array $b,string $method): ?array {
  // Xóa mềm: status='deleted', ẩn khỏi mọi danh sách, không còn tính việc chờ, không khóa chấm ra, không nhắn Telegram; giữ dòng + lịch sử.
  // Việc hằng ngày chỉ xóa việc của ngày đó (không tự tạo lại trong ngày); muốn ngừng hẳn thì xóa mẫu ở Việc hằng ngày.
  if($action==='delete'){
-  $a->requireManager();entry_version($b,$t);if($t['status']==='deleted')fail('Việc đã bị xóa.',409);
+  if(!task_owner($a,$t))fail('Chỉ Admin, Quản lý hoặc người giao việc được xóa.',403);entry_version($b,$t);if($t['status']==='deleted')fail('Việc đã bị xóa.',409);
   $note=task_text($b['reason']??'','Lý do xóa',0,500);
   $a->run("UPDATE {{tasks}} SET status='deleted',updated_by=?,updated_at=?,version=version+1 WHERE id=?",[$me,now_ms(),$t['id']]);
   $a->run("UPDATE {{task_recipients}} SET notify_state='skipped' WHERE task_id=? AND notify_state='pending'",[$t['id']]);
@@ -188,7 +194,7 @@ function task_routes(App $a,string $path,array $b,string $method): ?array {
   task_audit($a,$t['id'],'deleted',['status'=>$t['status']],['status'=>'deleted'],$note);
   return [200,['ok'=>true,'pending'=>task_pending($a)]];
  }
- $a->requireManager();entry_version($b,$t);if($t['status']!=='open')fail('Việc đã bị hủy.',409);
+ if(!task_owner($a,$t))fail('Chỉ Admin, Quản lý hoặc người giao việc được sửa việc này.',403);entry_version($b,$t);if($t['status']!=='open')fail('Việc đã bị hủy.',409);
  // Chỉnh hạn ở khung Theo dõi hạn (chủ dự án yêu cầu 01/11/2026): chỉ đổi hạn, để trống là bỏ hạn.
  if($action==='due'){
   $old=$t['due_at']===null?null:(int)$t['due_at'];$raw=$b['due_at']??null;$due=$raw===null||$raw===''?null:($raw===$old?$old:task_due($raw,$t['kind']));
@@ -408,7 +414,7 @@ const TASK_TG_HELP="Cách giao việc:\n/task Huy, Cường | Dọn phòng chụ
 //   /log Huy | Quên checkout ca 2
 //   /log all | Họp rút kinh nghiệm cả studio        (nhật ký chung, không trừ điểm)
 //   /log Huy, Cường | Quên chấm ra ca 2 | CC-01     (phần 3: mã luật hoặc điểm 20/100/300)
-const LOG_TG_HELP="Cách ghi Event log (tên trước, giống /task):\n/log Huy | Quên checkout ca 2\n/log all | Họp rút kinh nghiệm\n/log Huy, Cường | Quên chấm ra ca 2 | CC-01\n\n• Phần 1: người liên quan — tên gọi, tên đầy đủ, mã NV, nhiều người cách nhau dấu phẩy; all = nhật ký chung studio\n• Phần 2: nội dung sự việc (từ 5 ký tự)\n• Phần 3 (không bắt buộc): mã luật hoặc điểm KPI 20/100/300. Luật thường tự tính theo số lần mắc lỗi đó trong tháng: lần 1 −20, lần 2 −100, lần 3 trở đi −300; luật nặng (từ 100 điểm) trừ đúng điểm của luật. Nhật ký chung không trừ điểm.\n• Ngày ghi nhận: hôm nay. Sửa hoặc xử lý tiếp trên web.";
+const LOG_TG_HELP="Cách ghi Event log (tên trước, giống /task):\n/log Huy | Quên checkout ca 2\n/log all | Họp rút kinh nghiệm\n/log Huy, Cường | Quên chấm ra ca 2 | CC-01\n\n• Phần 1: người liên quan — tên gọi, tên đầy đủ, mã NV, nhiều người cách nhau dấu phẩy; all = nhật ký chung studio\n• Phần 2: nội dung sự việc (từ 5 ký tự)\n• Phần 3 (không bắt buộc): mã luật hoặc điểm KPI 20/100/300. Luật thường tự tính theo số lần mắc lỗi đó trong tháng: lần 1 −20, lần 2 −100, lần 3 trở đi −300; luật nặng (từ 100 điểm) trừ đúng điểm của luật. Bỏ trống phần 3 thì ghi mức Lỗi (−20). Nhật ký chung không trừ điểm.\n• Ngày ghi nhận: hôm nay. Sửa hoặc xử lý tiếp trên web.";
 function log_telegram_command(App $a,Telegram $tg,array $m,string $args): bool {
  $chat=(string)$m['chat']['id'];$reply=fn(string $msg)=>$tg->call('sendMessage',['chat_id'=>$chat,'text'=>$msg,'reply_to_message_id'=>$m['message_id'],'disable_web_page_preview'=>true]);
  $previous=$a->user;
@@ -433,14 +439,14 @@ function log_telegram_command(App $a,Telegram $tg,array $m,string $args): bool {
   try{[$all,$subjects]=$resolve($parts[0]);}
   catch(HttpError $e){try{[$all,$subjects]=$resolve($parts[1]);}catch(HttpError){throw $e;}[$parts[0],$parts[1]]=[$parts[1],$parts[0]];}
   $text=$parts[1];
-  $extra=['deduction'=>0];$rule=null;$kpi=$parts[2]??'';
+  $extra=[];$rule=null;$kpi=$parts[2]??'';
   if($kpi!==''){
-   if(preg_match('/^\d+$/D',$kpi)){if(!in_array((int)$kpi,[0,20,100,300],true))fail('Điểm KPI cần là 20, 100 hoặc 300.');$extra=['deduction'=>(int)$kpi];}
+   if(preg_match('/^\d+$/D',$kpi)){if(!in_array((int)$kpi,[20,100,300],true))fail('Điểm KPI cần là 20, 100 hoặc 300.');$extra=['deduction'=>(int)$kpi];}
    else{$rule=$a->one("SELECT id,code,name,points FROM {{studio_rules}} WHERE code=? AND status='active'",[strtoupper($kpi)]);if(!$rule)fail('Không tìm thấy luật "'.$kpi.'" đang áp dụng. Xem mã trong Luật Studio trên web.');$extra=['rule_id'=>$rule['id']];}
   }
   // Luật thường: log_routes tự đếm số lần trong tháng cho từng người; luật nặng trừ đúng điểm của luật.
   $fixed=$rule&&(int)$rule['points']>=LOG_FIXED_POINTS;
-  if($all&&($rule?$fixed:$extra['deduction']!==0))fail('Nhật ký chung studio (all) không trừ điểm. Ghi tên người liên quan để áp '.($rule?'luật '.$rule['code']:'điểm KPI').'.');
+  if($all&&($rule?$fixed:($extra['deduction']??0)!==0))fail('Nhật ký chung studio (all) không trừ điểm. Ghi tên người liên quan để áp '.($rule?'luật '.$rule['code']:'điểm KPI').'.');
   $day=local_day(now_ms());$lines=[];
   foreach($all?[null]:array_keys($subjects) as $uid){
    $id=uuid_v4();log_routes($a,'/event-log',['id'=>$id,'user_id'=>$uid,'event_date'=>$day,'category'=>'other','description'=>$text,'notify_group'=>true]+$extra,'POST');
@@ -490,7 +496,7 @@ function task_telegram_command(App $a,Telegram $tg,array $m): bool {
   if($cmd[1]==='viec'||trim($cmd[2]??'')===''){$reply(TASK_TG_HELP);return true;}
   $sender=$a->one("SELECT u.id,u.name,u.role FROM {{telegram_links}} l JOIN {{users}} u ON u.id=l.user_id WHERE l.chat_id=? AND u.archived=0 AND u.status!='inactive'",[(string)($m['from']['id']??'')]);
   if(!$sender)fail('Telegram của bạn chưa liên kết với tài khoản trên web. Vào web → Chấm công → Liên kết Telegram.');
-  if(!in_array($sender['role'],['admin','manager'],true))fail('Chỉ Admin và Quản lý được giao việc.');
+  if(!in_array($sender['role'],['admin','manager'],true)&&!($sender['role']==='employee'&&$a->one('SELECT user_id FROM {{task_creators}} WHERE user_id=?',[$sender['id']])))fail('Chỉ Admin, Quản lý và nhân viên được cấp quyền Tạo Task / Nhắc nhở được giao việc.');
   $parts=array_map('trim',explode('|',$cmd[2]));
   if(count($parts)<2||$parts[1]==='')fail("Thiếu nội dung.\n\n".TASK_TG_HELP);
   if(count($parts)>3)fail("Dùng tối đa 3 phần: người nhận | nội dung | hạn.");

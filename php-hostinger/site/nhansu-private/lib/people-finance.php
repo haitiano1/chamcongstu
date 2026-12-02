@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const LOG_CATEGORIES=['missing_punch','late','early_out','absence','customer','task','other'];
-// Điểm KPI theo số lần mắc cùng một lỗi trong tháng (chủ dự án chốt 02/11/2026): lần 1 Lỗi 20, lần 2 Cảnh cáo 100, lần 3 trở đi Kỷ luật 300; Nhắc nhở 0 điểm (offense 0) do người ghi chọn, chủ dự án đổi tên 06/11/2026.
+// Điểm KPI theo số lần mắc cùng một lỗi trong tháng: lần 1 Lỗi 20, lần 2 Cảnh cáo 100, lần 3 trở đi Kỷ luật 300.
 // Luật nặng có điểm riêng từ LOG_FIXED_POINTS trở lên luôn trừ đúng điểm đó. Đi muộn DM-01 do hệ thống tự tính (late_points).
 const LOG_TIER_POINTS=[1=>20,2=>100,3=>300];
 const LOG_TIER_NAMES=[1=>'Lỗi',2=>'Cảnh cáo',3=>'Kỷ luật'];
@@ -185,6 +185,7 @@ function bonus_set(App $a,string $month,int $user,string $kind,int $amount): voi
  else $a->run('DELETE FROM {{payroll_bonuses}} WHERE month=? AND user_id=? AND kind=?',[$month,$user,$kind]);
 }
 function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?array {
+ if(($r=payroll_line_routes($a,$path,$b,$method))!==null)return $r;
  if($path==='/payroll/bonus-entries'&&$method==='GET'){
   $month=valid_month($_GET['month']??'');$can=bonus_can_enter($a);$me=(int)$a->user['id'];$staff=$a->user['role']==='employee';
   $where='e.month=?';$params=[$month];if(!$can){$where.=' AND e.user_id=?';$params[]=$me;}
@@ -297,7 +298,7 @@ function shift_credits(App $a,string $month): array {
 // Gắn KPI vào từng dòng bảng lương. $money=false: tháng đã chốt từ trước khi có KPI, chỉ thêm điểm, giữ nguyên tiền đã chốt.
 function payroll_apply(App $a,string $month,array $rows,bool $money=true): array {
  $kpi=kpi_month_deductions($a,$month);
- $progress=$month>=PROGRESS_BONUS_FROM;$bookings=$progress?booking_month_commissions($a,$month,now_ms()):[];$bonuses=$money?payroll_bonuses($a,$month):[];$tips=$money&&$progress?tip_month($a,$month):null;$outdoor=$tips?outdoor_month($a,$month,now_ms()):[];$profiles=$progress?payroll_profiles($a):[];
+ $progress=$month>=PROGRESS_BONUS_FROM;$bookings=$progress?booking_month_commissions($a,$month,now_ms()):[];$bonuses=$money?payroll_bonuses($a,$month):[];$tips=$money&&$progress?tip_month($a,$month):null;$outdoor=$tips?outdoor_month($a,$month,now_ms()):[];$profiles=$progress?payroll_profiles($a):[];$overrides=$money?payroll_overrides($a,$month):[];$custom=$money?payroll_custom($a,$month):[];
  foreach($rows as &$p){$used=$kpi[$p['id']]??0;$p['kpi_quota']=KPI_MONTHLY_POINTS;$p['kpi_deducted']=$used;$p['kpi_left']=KPI_MONTHLY_POINTS-$used;$profile=$progress?($profiles[(int)$p['id']]??'photo'):null;
   if($progress&&$p['role']==='employee'){$p['attendance_target']=attendance_target($month);$p['attendance_bonus_vnd']=ATTENDANCE_BONUS_VND;$p['attendance_bonus']=$p['days']>=$p['attendance_target']?ATTENDANCE_BONUS_VND:0;}
   // Trực Fanpage không có hoa hồng khách chụp.
@@ -315,10 +316,81 @@ function payroll_apply(App $a,string $month,array $rows,bool $money=true): array
     if($share!==null)$items['tips']=$share;else unset($items['tips']);
     if($o=$outdoor[(int)$p['id']]??null){$items['outdoor']=$o['amount'];$p['outdoor_count']=$o['count'];$p['outdoor_days']=$o['days'];$p['outdoor_missed']=$o['missed'];$p['outdoor_rate']=OUTDOOR_BONUS_VND;}else unset($items['outdoor']);}}
   // Từ 11/2026 thưởng OT = hoa hồng khách OT (cả nhóm Trực Fanpage); tháng trước giữ lượt OT × đơn giá nhập tay.
-  $p['ot_bonus']=$progress?($p['ot_booking_customers']??0)*($p['ot_booking_rate']??0):$p['otSessions']*$p['ot_rate'];if($progress)$p['ot_rate']=0;$p['bonus_items']=$items;$p['bonus_updated_at']=$extra['at']??null;$p['bonus_updated_by']=$extra['by']??null;
-  $p['bonus_total']=(int)$p['commission']+($p['booking_commission']??0)+($p['attendance_bonus']??0)+$p['ot_bonus']+array_sum($items);$p['kpi_money']=$used*KPI_POINT_VND;$p['kpi_applied']=max(0,min($p['kpi_money'],$p['bonus_total']));
+  $p['ot_bonus']=$progress?($p['ot_booking_customers']??0)*($p['ot_booking_rate']??0):$p['otSessions']*$p['ot_rate'];if($progress)$p['ot_rate']=0;
+  // Điều chỉnh tay từng khoản (chủ dự án yêu cầu 01/12/2026: thưởng không set cứng) và khoản thưởng tự thêm.
+  [$p,$items]=payroll_line_apply($p,$items,$overrides[(int)$p['id']]??[],$custom[(int)$p['id']]??[]);$p['bonus_items']=$items;$p['bonus_updated_at']=$extra['at']??null;$p['bonus_updated_by']=$extra['by']??null;
+  $p['bonus_total']=(int)$p['commission']+($p['booking_commission']??0)+($p['attendance_bonus']??0)+$p['ot_bonus']+array_sum($items)+array_sum(array_column($p['custom_bonuses'],'amount'));$p['kpi_money']=$used*KPI_POINT_VND;$p['kpi_applied']=max(0,min($p['kpi_money'],$p['bonus_total']));
   $p['gross_salary']=(int)$p['base_salary']+$p['bonus_total'];$p['salary']=$p['gross_salary']-$p['kpi_applied'];}
  unset($p);return $rows;
+}
+// Thưởng linh hoạt (chủ dự án yêu cầu 01/12/2026: "mỗi mục Thưởng tôi có thể thêm sửa xoá tuỳ ý, chứ không được set cứng").
+// Khoản tự tính (Chuyên cần, Hoa hồng khách chụp, Hoa hồng khách OT, Tips, Ngoại cảnh, Ca không khách, Trực Fanpage, Chỉnh ảnh) giữ cách tính cũ làm
+// mặc định; Admin/Quản lý sửa số tiền trên phiếu lương thì lưu payroll_overrides (0 = xóa khoản), Về tự tính thì bỏ dòng đó.
+// Khoản nhập tay (Nóng/Khen, Giới thiệu khách, Full khách ngày, Ăn uống, số ảnh chỉnh, đơn giá OT cũ) sửa thẳng tổng ở payroll_bonuses như trước.
+// Khoản tự thêm (tên tùy ý) ở payroll_custom_bonuses. Mỗi lần đổi ghi payroll_bonus_entries để nhân viên xem lịch sử.
+const PAYROLL_OVERRIDE_KINDS=['attendance'=>'Chuyên cần','booking'=>'Hoa hồng khách chụp','ot'=>'Hoa hồng khách OT','tips'=>'Tiền khách Tips','outdoor'=>'Ngoại cảnh','retouch'=>'Chỉnh ảnh','no_customer'=>'Ca làm không có khách','fanpage'=>'Trực Fanpage'];
+const PAYROLL_LINE_MANUAL=['praise','referral','full_day','meal','ot_rate','retouch_count'];
+function payroll_overrides(App $a,string $month): array {
+ $out=[];foreach($a->all('SELECT o.user_id,o.kind,o.amount,o.note,o.updated_at,u.name FROM {{payroll_overrides}} o LEFT JOIN {{users}} u ON u.id=o.updated_by WHERE o.month=?',[$month]) as $r)$out[(int)$r['user_id']][$r['kind']]=['amount'=>(int)$r['amount'],'note'=>$r['note'],'by'=>(string)$r['name'],'at'=>(int)$r['updated_at']];
+ return $out;
+}
+function payroll_custom(App $a,string $month): array {
+ $out=[];foreach($a->all('SELECT c.id,c.user_id,c.name,c.amount,c.note,c.updated_at,u.name by_name FROM {{payroll_custom_bonuses}} c LEFT JOIN {{users}} u ON u.id=c.updated_by WHERE c.month=? ORDER BY c.created_at',[$month]) as $r)$out[(int)$r['user_id']][]=['id'=>$r['id'],'name'=>$r['name'],'amount'=>(int)$r['amount'],'note'=>$r['note'],'by'=>(string)$r['by_name'],'at'=>(int)$r['updated_at']];
+ return $out;
+}
+function payroll_line_apply(array $p,array $items,array $ov,array $custom): array {
+ $done=[];foreach($ov as $k=>$o){
+  if($k==='attendance'){$auto=(int)($p['attendance_bonus']??0);$p['attendance_bonus']=$o['amount'];}
+  elseif($k==='booking'){$auto=(int)($p['booking_commission']??0);$p['booking_commission']=$o['amount'];}
+  elseif($k==='ot'){$auto=(int)$p['ot_bonus'];$p['ot_bonus']=$o['amount'];}
+  elseif(isset(PAYROLL_OVERRIDE_KINDS[$k])){$auto=(int)($items[$k]??0);$items[$k]=$o['amount'];}
+  else continue;
+  $done[$k]=$o+['auto'=>$auto];}
+ $p['bonus_overrides']=(object)$done;$p['custom_bonuses']=$custom;return [$p,$items];
+}
+// Giá trị một khoản trên phiếu lương lúc này (để ghi lịch sử chênh lệch khi sửa).
+function payroll_line_value(App $a,string $month,int $user,string $kind): int {
+ $row=array_values(array_filter(payroll_apply($a,$month,$a->summaries($month)),fn($p)=>(int)$p['id']===$user))[0]??null;if(!$row)fail('Nhân viên không tồn tại hoặc đã nghỉ.');
+ return (int)match($kind){'attendance'=>$row['attendance_bonus']??0,'booking'=>$row['booking_commission']??0,'ot'=>$row['ot_bonus']??0,default=>$row['bonus_items'][$kind]??0};
+}
+function payroll_entry_day(string $month): string {$today=local_day(now_ms());return $month===substr($today,0,7)?$today:($month<substr($today,0,7)?date('Y-m-t',strtotime($month.'-01T00:00:00Z')):$month.'-01');}
+function payroll_line_routes(App $a,string $path,array $b,string $method): ?array {
+ if(!in_array($path,['/payroll/line','/payroll/custom','/payroll/custom/delete'],true)||$method!=='POST')return null;
+ $a->requireManager();
+ if($path==='/payroll/custom/delete'){
+  $row=$a->one('SELECT * FROM {{payroll_custom_bonuses}} WHERE id=?',[entry_uuid($b['id']??null)]);if(!$row)fail('Khoản thưởng không còn. Tải lại.',404);
+  if($a->closure($row['month']))fail('Tháng này đã chốt lương. Admin cần mở lại trước khi sửa thưởng.',409);
+  $a->tx(function()use($a,$row){$a->run('DELETE FROM {{payroll_custom_bonuses}} WHERE id=?',[$row['id']]);
+   bonus_entry_add($a,uuid_v4(),$row['month'],payroll_entry_day($row['month']),(int)$row['user_id'],'custom',-(int)$row['amount'],'Xóa khoản "'.$row['name'].'"');$a->audit((int)$row['user_id'],'bonus_custom:'.$row['month'].':delete:'.$row['name']);});
+  return [200,['ok'=>true]];
+ }
+ $month=valid_month($b['month']??'');if($a->closure($month))fail('Tháng này đã chốt lương. Admin cần mở lại trước khi sửa thưởng.',409);
+ $user=$b['user_id']??null;if(!is_int($user)||!$a->one("SELECT id FROM {{users}} WHERE id=? AND role='employee' AND archived=0 AND status!='inactive'",[$user]))fail('Nhân viên không tồn tại hoặc đã nghỉ.');
+ $note=trim((string)($b['note']??''));if(mb_strlen($note)>300)fail('Ghi chú tối đa 300 ký tự.');
+ $amount=$b['amount']??null;if($amount!==null&&(!is_int($amount)||$amount<0||$amount>100000000))fail('Số tiền cần từ 0 đến 100.000.000đ.');
+ if($path==='/payroll/custom'){
+  $name=trim((string)($b['name']??''));if(mb_strlen($name)<2||mb_strlen($name)>100)fail('Tên khoản thưởng cần 2–100 ký tự.');if($amount===null)fail('Nhập số tiền.');
+  $id=$b['id']??null;$now=now_ms();$day=payroll_entry_day($month);
+  $a->tx(function()use($a,$id,$month,$user,$name,$amount,$note,$now,$day){
+   if($id!==null){$old=$a->one('SELECT * FROM {{payroll_custom_bonuses}} WHERE id=? FOR UPDATE',[entry_uuid($id)]);if(!$old||$old['month']!==$month||(int)$old['user_id']!==$user)fail('Khoản thưởng không còn. Tải lại.',404);
+    $a->run('UPDATE {{payroll_custom_bonuses}} SET name=?,amount=?,note=?,updated_by=?,updated_at=? WHERE id=?',[$name,$amount,$note,$a->user['id'],$now,$old['id']]);
+    if((int)$old['amount']!==$amount||$old['name']!==$name)bonus_entry_add($a,uuid_v4(),$month,$day,$user,'custom',$amount-(int)$old['amount'],'Sửa khoản "'.$name.'": '.number_format((int)$old['amount'],0,',','.').'đ → '.number_format($amount,0,',','.').'đ'.($note!==''?' · '.$note:''));}
+   else{$a->run('INSERT INTO {{payroll_custom_bonuses}}(id,month,user_id,name,amount,note,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)',[uuid_v4(),$month,$user,$name,$amount,$note,$a->user['id'],$now,$a->user['id'],$now]);
+    bonus_entry_add($a,uuid_v4(),$month,$day,$user,'custom',$amount,'Thêm khoản "'.$name.'"'.($note!==''?' · '.$note:''));}
+   $a->audit($user,'bonus_custom:'.$month.':'.$name.':'.$amount);});
+  return [200,['ok'=>true]];
+ }
+ $kind=$b['kind']??'';
+ if(in_array($kind,PAYROLL_LINE_MANUAL,true)){if($amount===null)$amount=0;return payroll_bonus_routes($a,'/payroll/bonuses',['month'=>$month,'user_id'=>$user,'items'=>[$kind=>$amount]],'POST');}
+ if(!is_string($kind)||!isset(PAYROLL_OVERRIDE_KINDS[$kind]))fail('Khoản thưởng không hợp lệ.');
+ $before=payroll_line_value($a,$month,$user,$kind);
+ $a->tx(function()use($a,$month,$user,$kind,$amount,$note){
+  if($amount===null)$a->run('DELETE FROM {{payroll_overrides}} WHERE month=? AND user_id=? AND kind=?',[$month,$user,$kind]);
+  else $a->run('INSERT INTO {{payroll_overrides}}(month,user_id,kind,amount,note,updated_by,updated_at) VALUES(?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE amount=VALUES(amount),note=VALUES(note),updated_by=VALUES(updated_by),updated_at=VALUES(updated_at)',[$month,$user,$kind,$amount,$note,$a->user['id'],now_ms()]);});
+ $after=payroll_line_value($a,$month,$user,$kind);$label=PAYROLL_OVERRIDE_KINDS[$kind];
+ if($after!==$before)bonus_entry_add($a,uuid_v4(),$month,payroll_entry_day($month),$user,$kind,$after-$before,($amount===null?'Về tự tính ':($amount===0?'Xóa khoản ':'Sửa ')).$label.': '.number_format($before,0,',','.').'đ → '.number_format($after,0,',','.').'đ'.($note!==''?' · '.$note:''));
+ $a->audit($user,'bonus_override:'.$month.':'.$kind.':'.$before.'>'.$after);
+ return [200,['ok'=>true]];
 }
 // Ứng lương trên phiếu lương (chủ dự án yêu cầu 04/11/2026): phiếu Đã chi có ngày chi trong tháng trừ vào Tổng tiền cuối cùng.
 // Tính trực tiếp từ mục Ứng lương (cả tháng đã chốt), nên Sửa ngày phiếu ứng thì phiếu lương tháng đó đổi theo.
@@ -439,15 +511,18 @@ function log_permissions(App $a): array {
  return ['can_record'=>$full||$delegated,'can_manage'=>$full||$delegated,'can_delete'=>$full,'can_grant'=>$a->user['role']==='admin','delegated'=>$delegated];
 }
 // Điểm KPI khi ghi Event log: [điểm trừ, lần mắc lỗi trong tháng hoặc null]. Luật nặng: điểm cố định của luật.
-// offense 1/2/3 → 20/100/300, 0 = Nhắc nhở, không trừ điểm. Không gửi offense mà chọn luật thường (Telegram /log, giao diện cũ) thì tự đếm số lần trong tháng;
-// hộp ghi nhanh (nghỉ gấp, đối soát chấm công) gửi offense=null kèm deduction để giữ đúng điểm đã chọn.
+// Từ 01/12/2026 bỏ mức Nhắc nhở (chủ dự án yêu cầu): offense 1/2/3 → Lỗi 20 / Cảnh cáo 100 / Kỷ luật 300, vi phạm lần đầu là Lỗi.
+// Không gửi offense mà chọn luật thường thì tự đếm số lần trong tháng; không chọn luật, không ghi điểm thì là Lỗi 20.
+// Nhật ký chung studio (không gắn nhân viên) không trừ điểm.
 function log_points(App $a,?array $rule,array $b,?int $subject,string $day,?string $except=null): array {
  if($rule&&(int)$rule['points']>=LOG_FIXED_POINTS)return [(int)$rule['points'],null];
  $n=$b['offense']??null;
- if($n!==null){if(!is_int($n)||$n<0||$n>3)fail('Chọn lần mắc lỗi trong tháng: Lần 1, Lần 2 hoặc Lần 3.');return [$n?LOG_TIER_POINTS[$n]:0,$n?:null];}
+ if($n!==null){if(!is_int($n)||$n<1||$n>3)fail('Chọn mức: Lỗi, Cảnh cáo hoặc Kỷ luật.');return [LOG_TIER_POINTS[$n],$n];}
+ if($subject===null)return [0,null];
  $d=$b['deduction']??0;
- if($rule&&!array_key_exists('offense',$b)&&$d===0){if($subject===null)return [0,null];$n=min(3,log_offense_count($a,$subject,$rule['id'],$day,$except)+1);return [LOG_TIER_POINTS[$n],$n];}
- if(!is_int($d)||!in_array($d,[0,20,100,300],true))fail('Điểm KPI cần là 0, 20, 100 hoặc 300.');
+ if($rule&&$d===0){$n=min(3,log_offense_count($a,$subject,$rule['id'],$day,$except)+1);return [LOG_TIER_POINTS[$n],$n];}
+ if($d===0)return [LOG_TIER_POINTS[1],1];
+ if(!is_int($d)||!in_array($d,[20,100,300],true))fail('Điểm KPI cần là 20, 100 hoặc 300.');
  return [$d,null];
 }
 // Số lần người này đã bị ghi cùng luật trong tháng của $day (log chờ xác nhận, đã xác nhận, đã xử lý; không tính log đã hủy / đã xóa).
@@ -461,7 +536,7 @@ function log_points_note(int $deduction,?int $offense,?array $rule): string {
 }
 // Cấp quyền trong hồ sơ nhân viên (chủ dự án yêu cầu 30/10/2026): Viết Event Log, Lên lịch chụp; thêm Sửa Biên bản họp (02/11/2026). Chỉ Admin tick;
 // Admin và Quản lý luôn có đủ các quyền nên không giữ dòng cấp quyền cho họ; Makeup không được cấp quyền nào.
-const USER_GRANTS=['event_log'=>['event_log_recorders','grant_event_log','revoke_event_log'],'bookings'=>['booking_creators','grant_booking_create','revoke_booking_create'],'meetings'=>['meeting_editors','grant_meeting_edit','revoke_meeting_edit'],'bonus'=>['payroll_bonus_editors','grant_bonus_entry','revoke_bonus_entry'],'booking_delete'=>['booking_deleters','grant_booking_delete','revoke_booking_delete']];
+const USER_GRANTS=['event_log'=>['event_log_recorders','grant_event_log','revoke_event_log'],'bookings'=>['booking_creators','grant_booking_create','revoke_booking_create'],'meetings'=>['meeting_editors','grant_meeting_edit','revoke_meeting_edit'],'bonus'=>['payroll_bonus_editors','grant_bonus_entry','revoke_bonus_entry'],'booking_delete'=>['booking_deleters','grant_booking_delete','revoke_booking_delete'],'tasks'=>['task_creators','grant_task_create','revoke_task_create']];
 function user_grants(App $a): array {$out=[];foreach(USER_GRANTS as $k=>[$table])$out[$k]=array_fill_keys(array_map('intval',array_column($a->all('SELECT user_id FROM {{'.$table.'}}'),'user_id')),true);return $out;}
 function save_user_grants(App $a,int $id,string $role,mixed $grants): void {
  if(!is_array($grants))fail('Cấp quyền không hợp lệ.');
