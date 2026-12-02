@@ -75,7 +75,7 @@ function task_create(App $a,int $me,array $b,string $note=''): array {
 function task_can_give(App $a): bool {return in_array($a->user['role'],['admin','manager'],true)||$a->user['role']==='employee'&&(bool)$a->one('SELECT user_id FROM {{task_creators}} WHERE user_id=?',[$a->user['id']]);}
 function task_owner(App $a,array $t): bool {return in_array($a->user['role'],['admin','manager'],true)||(int)$t['created_by']===(int)$a->user['id']&&task_can_give($a);}
 function task_list_sql(): string {
- return "SELECT t.template_id,t.task_day,t.id,t.kind,t.title,t.body,t.due_at,t.require_photo,t.require_review,t.audience,t.status,t.cancel_reason,t.created_by,t.created_at,t.updated_at,t.version,(SELECT name FROM {{users}} WHERE id=t.created_by) creator_name,
+ return "SELECT t.template_id,t.task_day,t.id,t.kind,t.title,t.body,t.due_at,t.require_photo,t.require_review,t.audience,t.status,t.cancel_reason,t.created_by,t.created_at,t.updated_at,t.version,(SELECT name FROM {{users}} WHERE id=t.created_by) creator_name,(SELECT cash_only FROM {{task_templates}} WHERE id=t.template_id) cash_only,my.cash_amount my_cash_amount,
  (SELECT COUNT(*) FROM {{task_recipients}} WHERE task_id=t.id) total,(SELECT COUNT(*) FROM {{task_recipients}} WHERE task_id=t.id AND seen_at IS NOT NULL) seen,(SELECT COUNT(*) FROM {{task_recipients}} WHERE task_id=t.id AND done_at IS NOT NULL AND COALESCE(review_state,'')<>'pending') done,(SELECT COUNT(*) FROM {{task_recipients}} WHERE task_id=t.id AND done_at IS NOT NULL AND review_state='pending') reviewing,
  my.seen_at my_seen_at,my.done_at my_done_at,my.done_note my_done_note,my.review_state my_review_state,my.review_note my_review_note,my.reviewed_at my_reviewed_at,(SELECT name FROM {{users}} WHERE id=my.reviewed_by) my_reviewer_name,(my.proof_jpeg IS NOT NULL) my_has_proof,(my.proof_jpeg IS NOT NULL)+(SELECT COUNT(*) FROM {{task_proofs}} p WHERE p.task_id=t.id AND p.user_id=my.user_id) my_proof_count,(my.user_id IS NOT NULL) mine
  FROM {{tasks}} t ";
@@ -95,6 +95,25 @@ function task_review_notify(App $a,array $t,string $note,?string $photo,int $cou
  $text="📋 {$a->user['name']} báo xong việc · chờ duyệt\n📝 {$t['title']}".($note!==''?"\n💬 ".support_clip($note):'').($count?"\n📷 $count ảnh bằng chứng":'')."\n\nMở mục Việc để Duyệt hoặc Chưa duyệt.";
  $button=$tg->button('Mở Việc',$a->config['app_url'].'/#tasks');
  foreach($a->all("SELECT l.chat_id FROM {{telegram_links}} l JOIN {{users}} u ON u.id=l.user_id WHERE (u.role IN ('admin','manager') OR u.id=? AND u.role='employee') AND u.archived=0 AND u.status!='inactive' AND u.id!=? ORDER BY u.id",[(int)$t['created_by'],$a->user['id']]) as $m){
+  if($photo!==null&&$tg->photo($m['chat_id'],$photo,$text,$button)){$sent++;continue;}
+  try{$tg->call('sendMessage',['chat_id'=>$m['chat_id'],'text'=>$text,'disable_web_page_preview'=>true]+$button);$sent++;}catch(Throwable $e){$a->meta('telegram_error',$e->getMessage());}
+ }
+ return $sent;
+}
+// Báo Admin + Quản lý khi xong việc tiền mặt cuối ngày: số tiền nhập, ghi chú, danh sách khách Tiền mặt trong ngày, kèm ảnh đầu tiên.
+function task_cash_notify(App $a,array $t,int $amount,string $note,?string $photo,int $count): int {
+ if(!class_exists('Telegram'))return 0;$tg=support_telegram()??new Telegram($a);if(!$tg->configured())return 0;$sent=0;$day=$t['task_day']??local_day(now_ms());
+ $list=function_exists('booking_hm')?array_map(fn($r)=>'• '.booking_hm((int)$r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:''),$a->all("SELECT minutes,customer_name FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active' AND payment_label='Tiền mặt' ORDER BY minutes",[$day])):[];
+ $text="💵 {$a->user['name']} đã xong việc tiền mặt cuối ngày ".date('d/m',strtotime($day.'T12:00:00Z'))."
+📝 {$t['title']}
+💰 Tiền mặt hôm nay: ".number_format($amount,0,',','.').'đ'.($list?"
+👥 Khách trả tiền mặt (".count($list)."):
+".implode("
+",$list):'').($note!==''?"
+💬 ".support_clip($note):'').($count?"
+📷 $count ảnh":'');
+ $button=$tg->button('Mở Việc',$a->config['app_url'].'/#tasks');
+ foreach($a->all("SELECT l.chat_id FROM {{telegram_links}} l JOIN {{users}} u ON u.id=l.user_id WHERE u.role IN ('admin','manager') AND u.archived=0 AND u.status!='inactive' AND u.id!=? ORDER BY u.id",[$a->user['id']]) as $m){
   if($photo!==null&&$tg->photo($m['chat_id'],$photo,$text,$button)){$sent++;continue;}
   try{$tg->call('sendMessage',['chat_id'=>$m['chat_id'],'text'=>$text,'disable_web_page_preview'=>true]+$button);$sent++;}catch(Throwable $e){$a->meta('telegram_error',$e->getMessage());}
  }
@@ -130,7 +149,7 @@ function task_routes(App $a,string $path,array $b,string $method): ?array {
   $t=task_row($a,$m[1]);$mine=$a->one('SELECT 1 FROM {{task_recipients}} WHERE task_id=? AND user_id=?',[$t['id'],$me]);
   $owner=task_owner($a,$t);if(!$owner&&!$mine)fail('Bạn không có quyền xem việc này.',403);
   $t['creator_name']=$a->scalar('SELECT name FROM {{users}} WHERE id=?',[$t['created_by']]);
-  $recipients=$a->all('SELECT r.user_id,u.name,r.seen_at,r.done_at,r.done_note,r.review_state,r.review_note,r.reviewed_at,(SELECT name FROM {{users}} WHERE id=r.reviewed_by) reviewer_name,(r.proof_jpeg IS NOT NULL) has_proof,(r.proof_jpeg IS NOT NULL)+(SELECT COUNT(*) FROM {{task_proofs}} p WHERE p.task_id=r.task_id AND p.user_id=r.user_id) proof_count,r.notify_state FROM {{task_recipients}} r JOIN {{users}} u ON u.id=r.user_id WHERE r.task_id=?'.($manager?'':' AND r.user_id=?').' ORDER BY u.name',$manager?[$t['id']]:[$t['id'],$me]);
+  $recipients=$a->all('SELECT r.user_id,u.name,r.seen_at,r.done_at,r.done_note,r.cash_amount,r.review_state,r.review_note,r.reviewed_at,(SELECT name FROM {{users}} WHERE id=r.reviewed_by) reviewer_name,(r.proof_jpeg IS NOT NULL) has_proof,(r.proof_jpeg IS NOT NULL)+(SELECT COUNT(*) FROM {{task_proofs}} p WHERE p.task_id=r.task_id AND p.user_id=r.user_id) proof_count,r.notify_state FROM {{task_recipients}} r JOIN {{users}} u ON u.id=r.user_id WHERE r.task_id=?'.($manager?'':' AND r.user_id=?').' ORDER BY u.name',$manager?[$t['id']]:[$t['id'],$me]);
   foreach($recipients as &$r){$r['has_proof']=(bool)$r['has_proof'];$r['proof_count']=(int)$r['proof_count'];}unset($r);
   $audit=$owner?$a->all('SELECT x.action,x.before_json,x.after_json,x.note,x.time,u.name actor_name FROM {{task_audit}} x JOIN {{users}} u ON u.id=x.actor_id WHERE x.task_id=? ORDER BY x.id',[$t['id']]):[];
   return [200,['task'=>$t,'recipients'=>$recipients,'audit'=>$audit,'can_manage'=>$owner]];
@@ -147,6 +166,9 @@ function task_routes(App $a,string $path,array $b,string $method): ?array {
  if($action==='done'){
   $r=task_mine($a,$t);if($t['kind']!=='task')fail('Nhắc nhở chỉ cần bấm Đã xem.');if($r['done_at']!==null)fail('Bạn đã báo xong việc này.',409);
   $note=task_text($b['note']??'','Ghi chú',0,500);
+  // Việc tiền mặt cuối ngày (chủ dự án yêu cầu 02/12/2026): nhập tổng tiền mặt hôm nay, báo Telegram Admin + Quản lý kèm ảnh.
+  $cashTask=$t['template_id']!==null&&(int)$a->scalar('SELECT cash_only FROM {{task_templates}} WHERE id=?',[$t['template_id']])===1;$cashAmount=null;
+  if($cashTask){$cashAmount=$b['cash_amount']??null;if(!is_int($cashAmount)||$cashAmount<=0||$cashAmount>1000000000)fail('Nhập tổng số tiền mặt thu được hôm nay.');}
   // Bản cũ gửi một ảnh ở 'photo'; bản mới gửi danh sách 'photos'.
   $list=array_key_exists('photos',$b)?$b['photos']:(($b['photo']??null)!==null&&$b['photo']!==''?[$b['photo']]:[]);if(!is_array($list)||!array_is_list($list)||count($list)>TASK_MAX_PHOTOS)fail('Gửi tối đa '.TASK_MAX_PHOTOS.' ảnh bằng chứng.');
   $photos=array_values(array_filter(array_map('task_photo',$list),fn($x)=>$x!==null));$need=(int)$t['require_photo'];
@@ -154,14 +176,16 @@ function task_routes(App $a,string $path,array $b,string $method): ?array {
   $review=(int)($t['require_review']??0)===1;
   $a->run('UPDATE {{task_recipients}} SET seen_at=COALESCE(seen_at,?),done_at=?,done_note=?,proof_jpeg=?,review_state=?,reviewed_by=NULL,reviewed_at=NULL WHERE task_id=? AND user_id=?',[$now,$now,$note,$photos[0]??null,$review?'pending':null,$t['id'],$me]);
   $a->run('DELETE FROM {{task_proofs}} WHERE task_id=? AND user_id=?',[$t['id'],$me]);foreach(array_slice($photos,1) as $i=>$photo)$a->run('INSERT INTO {{task_proofs}} VALUES(?,?,?,?)',[$t['id'],$me,$i+2,$photo]);
-  task_audit($a,$t['id'],$review?'submitted':'done',null,['note'=>$note,'photo'=>(bool)$photos,'photos'=>count($photos)]);
+  if($cashTask)$a->run('UPDATE {{task_recipients}} SET cash_amount=? WHERE task_id=? AND user_id=?',[$cashAmount,$t['id'],$me]);
+  task_audit($a,$t['id'],$review?'submitted':'done',null,['note'=>$note,'photo'=>(bool)$photos,'photos'=>count($photos)]+($cashTask?['cash_amount'=>$cashAmount]:[]));
+  if($cashTask)task_cash_notify($a,$t,$cashAmount,$note,$photos[0]??null,count($photos));
   $a->run("UPDATE {{task_declines}} SET status='withdrawn',reviewed_at=? WHERE task_id=? AND user_id=? AND status='pending'",[$now,$t['id'],$me]);
   $notified=$review?task_review_notify($a,$t,$note,$photos[0]??null,count($photos)):0;
   return [200,['ok'=>true,'pending'=>task_pending($a),'review'=>$review,'notified'=>$notified]];
  }
  if($action==='undo'){
   $r=task_mine($a,$t);if($r['done_at']===null)fail('Việc chưa được báo xong.',409);if(($r['review_state']??null)==='approved')fail('Việc đã được duyệt, không hoàn tác được.',409);
-  $a->run("UPDATE {{task_recipients}} SET done_at=NULL,done_note='',proof_jpeg=NULL,review_state=NULL WHERE task_id=? AND user_id=?",[$t['id'],$me]);$a->run('DELETE FROM {{task_proofs}} WHERE task_id=? AND user_id=?',[$t['id'],$me]);
+  $a->run("UPDATE {{task_recipients}} SET done_at=NULL,done_note='',proof_jpeg=NULL,review_state=NULL,cash_amount=NULL WHERE task_id=? AND user_id=?",[$t['id'],$me]);$a->run('DELETE FROM {{task_proofs}} WHERE task_id=? AND user_id=?',[$t['id'],$me]);
   task_audit($a,$t['id'],'undone',['note'=>$r['done_note'],'photo'=>$r['proof_jpeg']!==null],null);
   return [200,['ok'=>true,'pending'=>task_pending($a)]];
  }
