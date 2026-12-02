@@ -102,11 +102,12 @@ const GUIDE_ITEMS=[
   'Bấm Ca 1, Ca 2, OT hoặc Cả 2 ca. Quên chấm cả lượt thì chọn "Cả vào và ra", nhập giờ vào, giờ ra thực tế, ghi rõ lý do → gửi.',
   'Quản lý duyệt mới được tính công. Xem trạng thái ở "Xem yêu cầu".',
   'Gửi nhầm: khi yêu cầu còn Chờ xử lý, bấm 🗑 góc phải yêu cầu để xóa.']],
- 'bookings'=>['v'=>1,'page'=>'bookings','title'=>'Lịch chụp','steps'=>[
+ 'bookings'=>['v'=>2,'page'=>'bookings','title'=>'Lịch chụp','steps'=>[
   'Bấm Lịch → Lịch chụp. Xem Toàn studio hoặc Lịch của tôi; điện thoại mở sẵn ngày hôm nay, bấm ‹ › để đổi ngày.',
   'Mỗi thẻ: giờ - tên khách - gói - ca - make up, dòng dưới là thợ. Bấm vào thẻ để xem đủ thông tin khách.',
   'Lịch Team: chụp xong mở lịch, nhập số khách theo từng gói bằng nút − / + rồi bấm Lưu số khách (tính vào hoa hồng).',
-  'Hoa hồng khách chỉ tính khi bạn có chấm công trong giờ chụp của khách đó.']],
+  'Hoa hồng khách chỉ tính khi bạn có chấm công trong giờ chụp của khách đó.',
+  'Người được cấp quyền Lên lịch chụp: chụp xong mở lịch → chọn Gói khách chụp; Sửa lịch → Sau khi chụp → Khách trả tiền bằng. Tiền mặt: bỏ tiền từng khách vào phong bì riêng, dán băng keo, ký tên lên mép dán, bấm 📷 chụp ảnh phong bì rồi mới chọn được Tiền mặt. Còn lịch đã chụp chưa chọn gói / chưa ghi thanh toán thì không chấm ra Ca 2 (có OT thì không kết thúc OT) được.']],
  'availability'=>['v'=>2,'page'=>'availability','title'=>'Đăng ký ca','steps'=>[
   'Bấm Lịch → Đăng ký ca. Thứ 7, Chủ nhật trang mở sẵn tuần tới.',
   'Thứ 7, Chủ nhật bắt buộc đi làm: 4 ca đã tự tính, không bỏ được.',
