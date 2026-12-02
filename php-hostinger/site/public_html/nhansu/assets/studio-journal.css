@@ -136,7 +136,7 @@
 .booking-side-summary .booking-stat.unpaid strong{color:#b54708}
 
 /* Tiền mặt kèm ảnh phong bì (02/12/2026) */
-.booking-cash{display:grid;gap:8px;margin:10px 0 0;padding:10px 12px;border:1px dashed #f79009;border-radius:10px;background:#fffaeb}.booking-cash-rule{margin:0;font-size:.92rem;line-height:1.45}
-.booking-cash-pick{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;font-weight:600;cursor:pointer}
+.booking-cash{display:grid;gap:8px;margin:10px 0 0}.booking-cash[hidden]{display:none}.booking-cash-retake{justify-self:start;min-height:44px}
+.booking-cash-steps{text-align:left;margin:8px 0;padding-left:22px;line-height:1.6}
 .booking-cash-thumb{max-width:100%;max-height:220px;border-radius:8px;object-fit:contain;justify-self:start}
 .booking-cash-view{margin:12px 0 0}.booking-cash-view figcaption{font-weight:600;margin:0 0 6px}.booking-cash-view img{max-width:100%;max-height:320px;border-radius:10px;border:1px solid #eaecf0}
