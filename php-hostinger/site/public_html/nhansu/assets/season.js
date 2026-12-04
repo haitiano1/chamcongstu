@@ -2,7 +2,7 @@
 // Chỉ là lớp trang trí: class "noel" trên <html> + noel.css; không đổi màu báo nghĩa (đỏ lỗi/muộn, xanh xong), nút bấm, thẻ lịch.
 // Công tắc: Admin bật/tắt ở Quản lý studio (POST /season, meta theme_noel), /me trả season.noel cho mọi máy.
 // Trang đăng nhập chưa có /me nên dùng trạng thái lần trước của máy đó (localStorage).
-const KEY='ags-season-noel',THEME={noel:'#b81f2b',plain:'#293246'};
+const KEY='ags-season-noel',THEME={noel:'#7e2f34',plain:'#293246'};
 const vnDay=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10);
 let snowDone=false;
 export function applySeason(noel){
