@@ -6,6 +6,8 @@ import {launch,sleep} from './cdp.mjs';import fs from 'node:fs';
 const OUT=process.argv[2],only=process.argv[3]||'';const W=390,H=844;
 const b=await launch(9351,'ags-guide-cap',{width:W,height:H,dpr:1.5});
 await b.login('nhanvien.test@local.test','X1l6MQDDSZsV');
+// Ảnh hướng dẫn luôn chụp giao diện thường, kể cả khi đang bật giao diện Noel (season.js).
+await b.ev(`document.querySelector('link[href*="noel.css"]')?.remove();document.documentElement.classList.remove('noel');document.head.insertAdjacentHTML('beforeend','<style>.noel-snow,.noel-greeting{display:none!important}</style>');1`);
 await b.ev(`window.__find=(sel,text,up)=>{const vis=e=>e.getClientRects().length>0;let list=[...document.querySelectorAll(sel)].filter(vis);if(text){list=list.filter(e=>e.textContent.includes(text));list=list.filter(e=>![...e.children].some(c=>c.textContent.includes(text)&&vis(c)&&c.matches(sel)));}let e=list[0];if(e&&up)e=e.closest(up)||e;return e;};window.__close=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close());1`);
 await b.ev(`window.__avail=()=>{[...document.querySelectorAll('[data-page="availability"] button')].find(e=>e.textContent.includes('›'))?.click();setTimeout(()=>{[...document.querySelectorAll('.avail-shift:not(:disabled)')].slice(0,3).forEach((e,k)=>setTimeout(()=>e.click(),k*400));},1800);};1`);
 const nav=v=>`window.__close();document.querySelector('[data-view="${v}"]').click();`;

@@ -1,0 +1,45 @@
+/* Giao diện Noel (season.js): chỉ có hiệu lực khi <html class="noel">. Tông xanh thông dịu + vàng ánh kim, đỏ chỉ để điểm xuyết.
+   Không đổi màu báo nghĩa (đỏ lỗi/muộn, xanh xong), nút thao tác, thẻ lịch. */
+html.noel{--noel-pine:#1f3d2b;--noel-pine2:#2a5039;--noel-soft:#eaf2ec;--noel-ink:#2b5a3c;--noel-gold:#c9a24a;--noel-cream:#faf7f0;--m-bg:#faf7f0}
+html.noel body:not(.login-screen){background:var(--noel-cream)}
+html.noel .topbar{background:linear-gradient(180deg,var(--noel-pine2),var(--noel-pine))}
+/* Dải đèn mảnh dưới thanh đầu trang */
+html.noel .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:9px;pointer-events:none;
+ background:radial-gradient(circle at 9px 5px,#e8b04b 0 2.6px,transparent 3.2px),radial-gradient(circle at 31px 5px,#d9675b 0 2.6px,transparent 3.2px),radial-gradient(circle at 53px 5px,#7fb68f 0 2.6px,transparent 3.2px),radial-gradient(circle at 75px 5px,#f3e3b3 0 2.6px,transparent 3.2px);
+ background-size:88px 9px;background-repeat:repeat-x;opacity:.9;filter:drop-shadow(0 0 2px #f3d38a88)}
+html.noel .topbar .role-badge{color:#f1dfae;border-color:#c9a24a55;background:#c9a24a14}
+html.noel .topbar .app-refresh{border-color:#c9a24a66}
+/* Mũ Noel nhỏ trên avatar */
+html.noel .topbar .avatar-button{position:relative;overflow:visible}
+html.noel .topbar .avatar-button::before{content:"";position:absolute;top:-11px;right:-7px;width:22px;height:18px;transform:rotate(18deg);pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cpath d='M6 28C10 12 22 2 34 6c4 1 6 6 5 12-3-3-7-5-10-3-5 3-8 9-10 14z' fill='%23c8463d'/%3E%3Crect x='3' y='26' width='26' height='8' rx='4' fill='%23fbf6ea'/%3E%3Ccircle cx='38' cy='20' r='4.5' fill='%23fbf6ea'/%3E%3C/svg%3E") no-repeat center/contain}
+/* Menu bên, thanh dưới điện thoại */
+html.noel .nav-item.active,html.noel .sidebar .nav-item.active{background:var(--noel-soft);color:var(--noel-ink)}
+html.noel .nav-item.active .nav-arrow{color:var(--noel-ink)}
+html.noel .sidebar{background:#fffdf8}
+html.noel .studio-symbol{background:var(--noel-soft);color:var(--noel-ink)}
+html.noel .bottom-nav{background:#fffdf8f2}
+html.noel .bottom-nav button.active{color:var(--noel-ink)}
+html.noel .bottom-nav button.active svg{background:var(--noel-soft)}
+html.noel .menu-open .bottom-nav #bottom-more{color:var(--noel-ink)}
+/* Tuyết rơi trên thanh đầu trang */
+.noel-snow{position:fixed;left:0;right:0;top:0;height:120px;overflow:hidden;pointer-events:none;z-index:31}
+.noel-snow i{position:absolute;top:-16px;color:#fffdf6;opacity:0;font-style:normal;text-shadow:0 0 3px #ffffff99;animation:noel-fall 6s linear 2}
+@keyframes noel-fall{0%{transform:translate(0,0);opacity:0}12%{opacity:.85}80%{opacity:.6}100%{transform:translate(14px,120px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.noel-snow{display:none}}
+/* Lời chào */
+.noel-greeting{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #dbe7dd;border-left:4px solid var(--noel-gold,#c9a24a);border-radius:16px;background:linear-gradient(135deg,#f3f8f2,#fffaf0)}
+.noel-greeting[hidden]{display:none}
+.noel-greeting-tree{font-size:28px;line-height:1;flex:none}
+.noel-greeting div{flex:1;min-width:0}
+.noel-greeting strong{display:block;font-size:14px;color:#24452f}
+.noel-greeting small{display:block;font-size:12px;line-height:1.5;color:#5d6b62;margin-top:2px}
+.noel-greeting-close{flex:none;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:50%;background:#ffffffb0;color:#6b7a70;font-size:20px;line-height:1}
+/* Công tắc Admin */
+.season-switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer;margin-top:6px}
+.season-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.season-switch-track{width:46px;height:26px;border-radius:13px;background:#cfd6df;position:relative;transition:background .15s;flex:none}
+.season-switch-track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.season-switch input:checked+.season-switch-track{background:#2a5039}
+.season-switch input:checked+.season-switch-track::after{transform:translateX(20px)}
+.season-switch input:focus-visible+.season-switch-track{outline:3px solid #c9a24a;outline-offset:2px}
