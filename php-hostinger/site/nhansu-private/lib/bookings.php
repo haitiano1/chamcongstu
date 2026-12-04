@@ -688,17 +688,16 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   $items=booking_customer_items($a,$shot);
   return [200,['month'=>$month,'active'=>count($active),'today'=>count(array_filter($active,fn($r)=>$r['shoot_day']===$today)),'upcoming'=>count($active)-count($shot),'shot'=>array_sum(array_column($items,'customers')),'cancelled'=>count($rows)-count($active),'unassigned'=>count(array_filter($active,fn($r)=>(bool)$r['unassigned'])),'unpaid'=>booking_permissions($a)['can_create']?count(array_filter($shot,fn($r)=>$r['payment_label']===''&&$r['shoot_day']>=BOOKING_PAYMENT_FROM)):null,'day'=>$today,'scope'=>$person!==null?'my_bookings':'all_synced_bookings']];
  }
- // Lịch Team: chụp xong thợ (người được gán vào lịch), Admin, Quản lý, người được cấp Lên lịch chụp nhập số khách theo từng gói.
+ // Lịch Team: chụp xong thợ (người được gán vào lịch), Admin, Quản lý, người được cấp Lên lịch chụp nhập số người (Team 349k/người, từ 04/12/2026).
  if($path==='/bookings/team'&&$method==='POST'){
   $id=entry_uuid($b['id']??null);$old=$a->one('SELECT * FROM {{shoot_bookings}} WHERE id=?',[$id]);
   if(!$old||$old['status']==='deleted'||$old['status']==='missing')fail('Không tìm thấy lịch.',404);if($old['status']!=='active')fail('Lịch đã hủy.',409);
   if(!booking_team_editable($a,$old))fail('Chỉ thợ của lịch này, Quản lý hoặc Admin được nhập số khách.',403);
-  if(booking_package_price($old['package_label'])!==BOOKING_TEAM_PRICE)fail('Chỉ lịch Team mới nhập số khách theo gói.');
+  if(booking_package_price($old['package_label'])!==BOOKING_TEAM_PRICE)fail('Chỉ lịch Team mới nhập số khách.');
   $now=now_ms();if($old['shoot_day']>local_day($now)||($old['shoot_day']===local_day($now)&&(int)$old['minutes']>intdiv($now-day_time($old['shoot_day']),60000)))fail('Chụp xong mới nhập số khách.');
   if($a->closure(substr($old['shoot_day'],0,7)))fail('Tháng này đã chốt lương, không sửa số khách được.',409);
-  $in=$b['counts']??null;if(!is_array($in))fail('Nhập số khách theo gói.');$counts=[];
-  foreach($in as $price=>$n){$price=(int)$price;if(!isset(BOOKING_PACKAGE_UNITS[$price]))fail('Gói không hợp lệ.');if(!is_int($n)||$n<0||$n>200)fail('Số khách mỗi gói từ 0 đến 200.');if($n)$counts[$price]=$n;}
-  ksort($counts);$before=booking_team_counts($a,[$id])[$id]??[];if($before===$counts)return [200,['ok'=>true,'changed'=>false,'counts'=>$counts]];
+  $n=$b['count']??(is_array($b['counts']??null)?array_sum(array_map('intval',$b['counts'])):null);if(!is_int($n)||$n<0||$n>200)fail('Số khách Team từ 0 đến 200.');
+  $counts=$n?[BOOKING_TEAM_PRICE=>$n]:[];$before=booking_team_counts($a,[$id])[$id]??[];if($before===$counts)return [200,['ok'=>true,'changed'=>false,'counts'=>$counts]];
   $a->tx(function()use($a,$id,$counts,$before,$now){
    $a->run('DELETE FROM {{booking_team_counts}} WHERE booking_id=?',[$id]);
    foreach($counts as $price=>$n)$a->run('INSERT INTO {{booking_team_counts}}(booking_id,price,count,updated_by,updated_at) VALUES(?,?,?,?,?)',[$id,$price,$n,$a->user['id'],$now]);

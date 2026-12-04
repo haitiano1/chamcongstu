@@ -49,8 +49,9 @@ const BOOKING_RATE_SEED=[['huy',17500],['cuong',15000]];
 const BOOKING_OT_FACTOR=2;const BOOKING_RATE_SEED_OT=[['tin',10000]];
 function attendance_target(string $month): int {return substr($month,5,2)==='02'?26:28;}
 // "399", "1.499", "1499k", "1.499.000", "Gói 699 + ..." → 399 / 1499 / 699; chỉ ghi chữ "Couple" hoặc "Body" → 999, "Team" → 349.
-// Lịch Team (chủ dự án yêu cầu 03/11/2026): chụp xong thợ nhập số khách theo từng gói (team 10 người, mỗi người một gói),
-// bảng booking_team_counts, chỉ lưu trên web. Lịch Team đã nhập thì cả nhóm Team cùng ngày, cùng giờ tính theo số đã nhập
+// Lịch Team (chủ dự án yêu cầu 03/11/2026): chụp xong thợ nhập số khách, bảng booking_team_counts, chỉ lưu trên web.
+// Từ 04/12/2026 chủ dự án chốt Team luôn 349k/người (bỏ nhập theo từng gói): chỉ một số người, lưu price=349; dữ liệu cũ theo gói
+// khác cộng lại thành số người, mỗi người 1 suất. Lịch Team đã nhập thì cả nhóm Team cùng ngày, cùng giờ tính theo số đã nhập
 // (các dòng Team khác cùng giờ trên Sheet không đếm thêm); chưa nhập thì mỗi dòng Team vẫn là 1 khách như trước.
 function booking_team_counts(App $a,array $ids): array {
  $ids=array_values(array_unique($ids));if(!$ids)return [];$out=[];
@@ -62,7 +63,7 @@ function booking_customer_items(App $a,array $rows): array {
  $team=[];foreach($rows as $r)if(booking_package_price($r['package_label'])===BOOKING_TEAM_PRICE)$team[$r['id']]=$r['shoot_day'].'|'.$r['minutes'];
  $counts=booking_team_counts($a,array_keys($team));$entered=[];foreach($counts as $id=>$c)$entered[$team[$id]]=true;$out=[];
  foreach($rows as $r){$id=$r['id'];if(isset($out[$id]))continue;
-  if(isset($counts[$id])){$units=0;foreach($counts[$id] as $price=>$n)$units+=$n*(BOOKING_PACKAGE_UNITS[$price]??0);$out[$id]=['customers'=>array_sum($counts[$id]),'units'=>$units,'unpriced'=>false,'team'=>$counts[$id]];continue;}
+  if(isset($counts[$id])){$n=array_sum($counts[$id]);$out[$id]=['customers'=>$n,'units'=>$n,'unpriced'=>false,'team'=>$counts[$id]];continue;}
   if(isset($team[$id])&&isset($entered[$team[$id]])){$out[$id]=['customers'=>0,'units'=>0,'unpriced'=>false,'team'=>null];continue;}
   $units=BOOKING_PACKAGE_UNITS[booking_package_price($r['package_label'])??0]??0;$out[$id]=['customers'=>1,'units'=>$units,'unpriced'=>!$units,'team'=>null];}
  return $out;

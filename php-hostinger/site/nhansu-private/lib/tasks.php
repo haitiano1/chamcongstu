@@ -100,20 +100,24 @@ function task_review_notify(App $a,array $t,string $note,?string $photo,int $cou
  }
  return $sent;
 }
-// Từng khách Tiền mặt trong ngày (chủ dự án yêu cầu 04/12/2026: biết từng khoản, không chỉ tổng): giờ, tên, gói, số tiền theo gói
-// (Team theo số khách đã nhập × giá gói), phụ thu cộng vào; Tip chỉ ghi kèm, không cộng. Trả [dòng, tổng tạm tính, số lịch chưa có gói].
+// Từng khách Tiền mặt trong ngày (chủ dự án yêu cầu 04/12/2026: biết từng khoản, không chỉ tổng): giờ, tên, gói, số tiền theo gói, phụ thu
+// cộng vào; Tip chỉ ghi kèm, không cộng. Team luôn 349k/người: nhóm Team cùng giờ đã nhập số người (booking_team_counts, ở dòng nào
+// cũng được) thì gộp một dòng = số người × 349k, giống booking_customer_items(); chưa nhập thì mỗi dòng Team là 1 người.
+// Trả [dòng, tổng tạm tính, số lịch chưa có gói].
 function task_cash_lines(App $a,string $day): array {
  if(!function_exists('booking_hm'))return [[],0,0];
  $rows=$a->all("SELECT id,minutes,customer_name,package_label,surcharge_label,tip_label FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active' AND payment_label='Tiền mặt' ORDER BY minutes,id",[$day]);
- $teams=function_exists('booking_team_counts')?booking_team_counts($a,array_column($rows,'id')):[];$vnd=fn(int $v)=>number_format($v,0,',','.').'đ';$lines=[];$total=0;$unknown=0;
+ $teamIds=[];foreach($a->all("SELECT id,minutes,package_label FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active'",[$day]) as $r)if(booking_package_price((string)$r['package_label'])===BOOKING_TEAM_PRICE)$teamIds[$r['id']]=(int)$r['minutes'];
+ $people=[];foreach(booking_team_counts($a,array_keys($teamIds)) as $id=>$c)$people[$teamIds[$id]]=($people[$teamIds[$id]]??0)+array_sum($c);
+ $vnd=fn(int $v)=>number_format($v,0,',','.').'đ';$lines=[];$total=0;$unknown=0;$done=[];
  foreach($rows as $r){
-  $label=trim((string)$r['package_label']);$price=$label!==''&&function_exists('booking_package_price')?booking_package_price($label):null;$counts=$teams[$r['id']]??[];
-  if($counts){$money=0;$parts=[];foreach($counts as $p=>$n){$money+=$p*1000*$n;$parts[]=$n."×{$p}k";}$pack='Team '.implode(' + ',$parts);}
+  $label=trim((string)$r['package_label']);$price=$label!==''?booking_package_price($label):null;$min=(int)$r['minutes'];
+  if($price===BOOKING_TEAM_PRICE){if(isset($done[$min]))continue;$n=1;if(isset($people[$min])){$n=$people[$min];$done[$min]=true;}$money=$n*BOOKING_TEAM_PRICE*1000;$pack="Team $n người × 349k";}
   elseif($price){$money=$price*1000;$pack='Gói '.(preg_match('/\pL/u',$label)?$label:$price.'k');}
   else{$money=null;$pack='chưa chọn gói';$unknown++;}
   $sur=booking_tip_vnd($r['surcharge_label']??'');$tip=booking_tip_vnd($r['tip_label']??'');
   if($money!==null)$total+=$money+$sur;
-  $lines[]='• '.booking_hm((int)$r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:'').' - '.$pack.($money!==null?' = '.$vnd($money):'').($sur?' + phụ thu '.$vnd($sur):'').($tip?' (Tip '.$vnd($tip).')':'');
+  $lines[]='• '.booking_hm($min).($r['customer_name']!==''?' '.$r['customer_name']:'').' - '.$pack.($money!==null?' = '.$vnd($money):'').($sur?' + phụ thu '.$vnd($sur):'').($tip?' (Tip '.$vnd($tip).')':'');
  }
  return [$lines,$total,$unknown];
 }

@@ -102,10 +102,10 @@ const GUIDE_ITEMS=[
   'Bấm Ca 1, Ca 2, OT hoặc Cả 2 ca. Quên chấm cả lượt thì chọn "Cả vào và ra", nhập giờ vào, giờ ra thực tế, ghi rõ lý do → gửi.',
   'Quản lý duyệt mới được tính công. Xem trạng thái ở "Xem yêu cầu".',
   'Gửi nhầm: khi yêu cầu còn Chờ xử lý, bấm 🗑 góc phải yêu cầu để xóa.']],
- 'bookings'=>['v'=>2,'page'=>'bookings','title'=>'Lịch chụp','steps'=>[
+ 'bookings'=>['v'=>3,'page'=>'bookings','title'=>'Lịch chụp','steps'=>[
   'Bấm Lịch → Lịch chụp. Xem Toàn studio hoặc Lịch của tôi; điện thoại mở sẵn ngày hôm nay, bấm ‹ › để đổi ngày.',
   'Mỗi thẻ: giờ - tên khách - gói - ca - make up, dòng dưới là thợ. Bấm vào thẻ để xem đủ thông tin khách.',
-  'Lịch Team: chụp xong mở lịch, nhập số khách theo từng gói bằng nút − / + rồi bấm Lưu số khách (tính vào hoa hồng).',
+  'Lịch Team: chụp xong mở lịch, nhập số người của team (349k/người) bằng nút − / + rồi bấm Lưu số khách (tính vào hoa hồng).',
   'Hoa hồng khách chỉ tính khi bạn có chấm công trong giờ chụp của khách đó.',
   'Người được cấp quyền Lên lịch chụp: chụp xong mở lịch → chọn Gói khách chụp; Sửa lịch → Sau khi chụp → Khách trả tiền bằng Tiền mặt hoặc Chuyển khoản. Hôm nào có khách Tiền mặt thì người được giao có thêm Việc hằng ngày chụp phong bì tiền cuối ngày. Còn lịch đã chụp chưa chọn gói / chưa ghi thanh toán thì không chấm ra Ca 2 (có OT thì không kết thúc OT) được.']],
  'availability'=>['v'=>2,'page'=>'availability','title'=>'Đăng ký ca','steps'=>[
