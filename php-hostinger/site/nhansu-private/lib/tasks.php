@@ -100,16 +100,36 @@ function task_review_notify(App $a,array $t,string $note,?string $photo,int $cou
  }
  return $sent;
 }
+// Từng khách Tiền mặt trong ngày (chủ dự án yêu cầu 04/12/2026: biết từng khoản, không chỉ tổng): giờ, tên, gói, số tiền theo gói
+// (Team theo số khách đã nhập × giá gói), phụ thu cộng vào; Tip chỉ ghi kèm, không cộng. Trả [dòng, tổng tạm tính, số lịch chưa có gói].
+function task_cash_lines(App $a,string $day): array {
+ if(!function_exists('booking_hm'))return [[],0,0];
+ $rows=$a->all("SELECT id,minutes,customer_name,package_label,surcharge_label,tip_label FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active' AND payment_label='Tiền mặt' ORDER BY minutes,id",[$day]);
+ $teams=function_exists('booking_team_counts')?booking_team_counts($a,array_column($rows,'id')):[];$vnd=fn(int $v)=>number_format($v,0,',','.').'đ';$lines=[];$total=0;$unknown=0;
+ foreach($rows as $r){
+  $label=trim((string)$r['package_label']);$price=$label!==''&&function_exists('booking_package_price')?booking_package_price($label):null;$counts=$teams[$r['id']]??[];
+  if($counts){$money=0;$parts=[];foreach($counts as $p=>$n){$money+=$p*1000*$n;$parts[]=$n."×{$p}k";}$pack='Team '.implode(' + ',$parts);}
+  elseif($price){$money=$price*1000;$pack='Gói '.(preg_match('/\pL/u',$label)?$label:$price.'k');}
+  else{$money=null;$pack='chưa chọn gói';$unknown++;}
+  $sur=booking_tip_vnd($r['surcharge_label']??'');$tip=booking_tip_vnd($r['tip_label']??'');
+  if($money!==null)$total+=$money+$sur;
+  $lines[]='• '.booking_hm((int)$r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:'').' - '.$pack.($money!==null?' = '.$vnd($money):'').($sur?' + phụ thu '.$vnd($sur):'').($tip?' (Tip '.$vnd($tip).')':'');
+ }
+ return [$lines,$total,$unknown];
+}
 // Báo Admin + Quản lý khi xong việc tiền mặt cuối ngày: số tiền nhập, ghi chú, danh sách khách Tiền mặt trong ngày, kèm ảnh đầu tiên.
 function task_cash_notify(App $a,array $t,int $amount,string $note,?string $photo,int $count): int {
  if(!class_exists('Telegram'))return 0;$tg=support_telegram()??new Telegram($a);if(!$tg->configured())return 0;$sent=0;$day=$t['task_day']??local_day(now_ms());
- $list=function_exists('booking_hm')?array_map(fn($r)=>'• '.booking_hm((int)$r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:''),$a->all("SELECT minutes,customer_name FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active' AND payment_label='Tiền mặt' ORDER BY minutes",[$day])):[];
+ [$list,$expect,$unknown]=task_cash_lines($a,$day);$vnd=fn(int $v)=>number_format($v,0,',','.').'đ';
+ $check=$list?"
+🧮 Tạm tính theo gói + phụ thu: ".$vnd($expect).($unknown?" (chưa tính $unknown lịch chưa có gói)":'').($expect!==$amount&&!$unknown?"
+⚠ Lệch ".($amount>$expect?'+':'−').$vnd(abs($amount-$expect))." so với tiền mặt đã nhập":($expect===$amount?" ✓ khớp":'')):'';
  $text="💵 {$a->user['name']} đã xong việc tiền mặt cuối ngày ".date('d/m',strtotime($day.'T12:00:00Z'))."
 📝 {$t['title']}
-💰 Tiền mặt hôm nay: ".number_format($amount,0,',','.').'đ'.($list?"
+💰 Tiền mặt hôm nay: ".$vnd($amount).($list?"
 👥 Khách trả tiền mặt (".count($list)."):
 ".implode("
-",$list):'').($note!==''?"
+",$list).$check:'').($note!==''?"
 💬 ".support_clip($note):'').($count?"
 📷 $count ảnh":'');
  $button=$tg->button('Mở Việc',$a->config['app_url'].'/#tasks');
