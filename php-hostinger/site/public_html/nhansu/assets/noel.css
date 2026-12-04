@@ -60,3 +60,5 @@ html.noel .booking-card.cancelled::after{filter:grayscale(1);opacity:.45}
 .season-switch input:checked+.season-switch-track{background:#8a3439}
 .season-switch input:checked+.season-switch-track::after{transform:translateX(20px)}
 .season-switch input:focus-visible+.season-switch-track{outline:3px solid #e3b448;outline-offset:2px}
+/* Thanh chuyên cần giữ xanh lá (chủ dự án yêu cầu 04/12/2026: tạo động lực đi làm) */
+html.noel .kpi-meter.progress{--kpi-color:#16a34a}
