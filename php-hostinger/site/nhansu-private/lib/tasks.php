@@ -126,8 +126,7 @@ function task_cash_notify(App $a,array $t,int $amount,string $note,?string $phot
  if(!class_exists('Telegram'))return 0;$tg=support_telegram()??new Telegram($a);if(!$tg->configured())return 0;$sent=0;$day=$t['task_day']??local_day(now_ms());
  [$list,$expect,$unknown]=task_cash_lines($a,$day);$vnd=fn(int $v)=>number_format($v,0,',','.').'đ';
  $check=$list?"
-🧮 Tạm tính theo gói + phụ thu: ".$vnd($expect).($unknown?" (chưa tính $unknown lịch chưa có gói)":'').($expect!==$amount&&!$unknown?"
-⚠ Lệch ".($amount>$expect?'+':'−').$vnd(abs($amount-$expect))." so với tiền mặt đã nhập":($expect===$amount?" ✓ khớp":'')):'';
+🧮 Tạm tính theo gói + phụ thu: ".$vnd($expect).($unknown?" (chưa tính $unknown lịch chưa có gói)":''):'';
  $text="💵 {$a->user['name']} đã xong việc tiền mặt cuối ngày ".date('d/m',strtotime($day.'T12:00:00Z'))."
 📝 {$t['title']}
 💰 Tiền mặt hôm nay: ".$vnd($amount).($list?"

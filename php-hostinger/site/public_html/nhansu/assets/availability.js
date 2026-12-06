@@ -38,12 +38,24 @@ export function bindAvailability({api,user,toast}){
  }
  function renderTeam(){
   const list=$('#avail-team-list');if(!list||!data.people)return;
-  const short=['T2','T3','T4','T5','T6','T7','CN'];
+  const short=['T2','T3','T4','T5','T6','T7','CN'],forced=new Set(data.forced_days);
   list.innerHTML=data.people.map(p=>{const by=new Set(p.shifts.map(s=>s.day+'|'+s.shift)),cx=new Set(p.cancels.map(c=>c.day+'|'+c.shift));const state=!p.committed?['draft','Chưa chốt']:p.active<data.min?['warn','Dưới '+data.min+' ca']:['done','Đã chốt'];
-   return `<article class="avail-person"><div class="avail-person-head"><strong>${esc(p.name)}</strong><span class="avail-badge ${state[0]}">${state[1]}</span><span class="avail-person-count">${p.active} ca${p.cancels.length?` · <b class="avail-red">${p.cancels.length} nghỉ gấp</b>`:''}</span></div><div class="avail-mini">${data.days.map((day,i)=>`<div><small>${short[i]}</small>${Object.keys(SHIFT).map(s=>{const k=day+'|'+s;return `<i class="${by.has(k)?'on':cx.has(k)?'cx':''}" title="${SHIFT[s].name}">${by.has(k)?SHIFT[s].name.slice(-1):cx.has(k)?'!':''}</i>`;}).join('')}</div>`).join('')}</div></article>`;}).join('')||'<p class="hint">Chưa có nhân viên.</p>';
+   return `<article class="avail-person"><div class="avail-person-head"><strong>${esc(p.name)}</strong><span class="avail-badge ${state[0]}">${state[1]}</span><span class="avail-person-count">${p.active} ca${p.cancels.length?` · <b class="avail-red">${p.cancels.length} nghỉ gấp</b>`:''}</span></div><div class="avail-mini">${data.days.map((day,i)=>`<div><small>${short[i]}</small>${Object.keys(SHIFT).map(s=>{const k=day+'|'+s;return `<button type="button" class="${by.has(k)?'on':cx.has(k)?'cx':''}${forced.has(day)?' must':''}" title="${SHIFT[s].name}" data-user="${p.id}" data-day="${day}" data-shift="${s}" data-on="${by.has(k)}">${by.has(k)?SHIFT[s].name.slice(-1):cx.has(k)?'!':''}</button>`;}).join('')}</div>`).join('')}</div></article>`;}).join('')||'<p class="hint">Chưa có nhân viên.</p>';
+  if(data.people.length)list.insertAdjacentHTML('afterbegin','<p class="hint avail-manage-hint">Bấm vào ô ca để đăng ký ca hộ nhân viên (VD không tick mà hôm đó vẫn đi làm) hoặc bỏ ca.</p>');
+  for(const b of list.querySelectorAll('.avail-mini button'))b.onclick=()=>manageDialog(data.people.find(p=>p.id===Number(b.dataset.user)),b.dataset.day,b.dataset.shift,b.dataset.on==='true');
   const cancels=$('#avail-cancels');
   cancels.innerHTML=data.cancels.length?`<div class="avail-cancel-box"><h3>⚠️ Nghỉ gấp trong tuần (${data.cancels.length})</h3>${data.cancels.map(c=>`<div class="avail-cancel"><div><strong>${esc(c.name)}</strong> · ${SHIFT[c.shift].name} ${dm(c.day)}<small>Báo lúc ${stamp(c.cancelled_at)} · Lý do: ${esc(c.reason)}</small><small>Lần ${c.ordinal} trong tháng · đề xuất ${c.suggested_deduction} điểm KPI</small></div>${c.event_log_id?'<span class="avail-badge done">Đã ghi Event log</span>':data.can_record_log?`<button class="secondary" type="button" data-cancel-log="${c.id}">Ghi Event log</button>`:''}</div>`).join('')}</div>`:'';
   for(const b of cancels.querySelectorAll('[data-cancel-log]'))b.onclick=()=>logDialog(data.cancels.find(c=>c.id===Number(b.dataset.cancelLog)));
+ }
+ // Admin/Quản lý đăng ký / bỏ ca hộ nhân viên, kể cả ngày đã qua; không tính nghỉ gấp.
+ function manageDialog(p,day,shift,on){
+  const label=`${SHIFT[shift].name} (${SHIFT[shift].time}) · ${WEEKDAY[data.days.indexOf(day)]} ${dm(day)}`;
+  if(data.forced_days.includes(day)){dialog('Ca bắt buộc',`<p><strong>${esc(p.name)}</strong> · ${label}</p>${WEEKEND_RULE}`);return;}
+  const d=dialog(on?'Bỏ ca đã đăng ký':'Đăng ký ca hộ nhân viên',`<form><p class="avail-urgent-shift"><strong>${esc(p.name)}</strong> · ${label}</p><p class="hint">${on?'Bỏ ca này khỏi đăng ký của nhân viên. Không tính nghỉ gấp.':'Ghi ca này là nhân viên đã đăng ký đi làm.'}</p><p class="error" role="alert"></p><div class="avail-urgent-actions"><button class="secondary" type="button" data-cancel>Thôi</button><button class="${on?'danger-button':'primary'}" type="submit">${on?'Bỏ ca':'Đăng ký ca'}</button></div></form>`);
+  d.querySelector('[data-cancel]').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
+   try{await api('availability/manage',{user_id:p.id,day,shift,on:!on});d.close();toast(on?`Đã bỏ ${SHIFT[shift].name} ${dm(day)} của ${p.name}.`:`Đã đăng ký ${SHIFT[shift].name} ${dm(day)} cho ${p.name}.`);load();}
+   catch(err){d.querySelector('.error').textContent=err.message;btn.disabled=false;}};
  }
  async function logDialog(c){let rules=[];try{rules=await loadRules(api);}catch{}
   ruleLogDialog({title:'Ghi Event log · Nghỉ gấp',intro:`<strong>${esc(c.name)}</strong> nghỉ gấp ${SHIFT[c.shift].name} ngày ${dm(c.day)} (lần ${c.ordinal} trong tháng).`,description:`Nghỉ gấp ${SHIFT[c.shift].name} (${SHIFT[c.shift].time}) ngày ${dm(c.day)}. Báo lúc ${stamp(c.cancelled_at)}. Lý do: ${c.reason}`,suggested:c.suggested_deduction,choices:[0,100,300],rules,submit:async b=>{await api('availability/cancel-log',{id:c.id,...b});toast('Đã ghi vào Event log.');load();}});}
