@@ -107,6 +107,19 @@ function availability_routes(App $a,string $path,array $b,string $method): ?arra
   }
   return [200,$out];
  }
+ // Admin/Quản lý đăng ký / bỏ ca hộ nhân viên (chủ dự án yêu cầu 06/12/2026: nhân viên không tick nhưng hôm đó vẫn đi làm).
+ // Được cả ngày đã qua (trong khoảng 4 tuần trước – 4 tuần tới), không xét tối thiểu, không tính nghỉ gấp; ghi availability_audit kèm người làm.
+ if($path==='/availability/manage'&&$method==='POST'){
+  $a->requireManager();$user=$b['user_id']??null;if(!is_int($user))fail('Chọn nhân viên.');
+  if(!$a->one("SELECT 1 FROM {{users}} WHERE id=? AND role='employee' AND archived=0 AND status!='inactive'",[$user]))fail('Chỉ đăng ký ca cho tài khoản Nhân viên đang làm.');
+  $day=valid_day($b['day']??null);$shift=$b['shift']??'';if(!in_array($shift,AVAIL_SHIFTS,true))fail('Ca không hợp lệ.');$on=$b['on']??null;if(!is_bool($on))fail('Thiếu trạng thái chọn ca.');
+  $week=avail_week_of($day);$t=strtotime($thisWeek.'T00:00:00Z');if($week<date('Y-m-d',$t-28*86400)||$week>date('Y-m-d',$t+28*86400))fail('Chỉ đăng ký được trong khoảng 4 tuần trước tới 4 tuần tới.');
+  if(avail_forced($day)){if($on)return [200,['ok'=>true]];fail('Thứ 7, Chủ nhật bắt buộc đi làm, không bỏ được ca.',409);}
+  $active=(bool)$a->one('SELECT 1 FROM {{shift_availability}} WHERE user_id=? AND day=? AND shift=?',[$user,$day,$shift]);
+  if($on&&!$active){$a->run('INSERT INTO {{shift_availability}}(user_id,day,shift,created_at) VALUES(?,?,?,?)',[$user,$day,$shift,$now]);avail_audit($a,$user,$day,$shift,'manager_added');}
+  if(!$on&&$active){$a->run('DELETE FROM {{shift_availability}} WHERE user_id=? AND day=? AND shift=?',[$user,$day,$shift]);avail_audit($a,$user,$day,$shift,'manager_removed');}
+  return [200,['ok'=>true]];
+ }
  if(in_array($path,['/availability/toggle','/availability/commit'],true)&&$method==='POST'&&$a->user['role']!=='employee')fail('Đăng ký ca chỉ dành cho tài khoản Nhân viên.',403);
  if($path==='/availability/toggle'&&$method==='POST'){
   $day=valid_day($b['day']??null);$shift=$b['shift']??'';if(!in_array($shift,AVAIL_SHIFTS,true))fail('Ca không hợp lệ.');$on=$b['on']??null;if(!is_bool($on))fail('Thiếu trạng thái chọn ca.');

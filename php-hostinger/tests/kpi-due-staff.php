@@ -21,7 +21,7 @@ try{$a->tx(function()use($a){
  $as($admin);
  $r=$log(['user_id'=>(int)$e['id'],'offense'=>2]);verify((int)$r['points']===-100&&(int)$r['offense']===2,'Tick Lần 2 thì trừ 100 (Cảnh cáo)');
  $r=$log(['user_id'=>(int)$e['id'],'offense'=>3,'rule_id'=>$thuong]);verify((int)$r['points']===-300&&(int)$r['offense']===3&&$r['rule_code']==='KD-01','Luật thường tick Lần 3 thì trừ 300, không theo điểm luật');
- $r=$log(['user_id'=>(int)$e['id'],'offense'=>0,'rule_id'=>$thuong]);verify((int)$r['points']===0&&$r['offense']===null,'Nhắc nhở: 0 điểm');
+ try{$log(['user_id'=>(int)$e['id'],'offense'=>0,'rule_id'=>$thuong]);verify(false,'Không còn mức Nhắc nhở');}catch(HttpError $x){verify($x->status===400,'Không còn mức Nhắc nhở (12/2026)');}
  $r=$log(['user_id'=>(int)$e['id'],'offense'=>1,'rule_id'=>$nang]);verify((int)$r['points']===-300&&$r['offense']===null,'Luật nặng giữ điểm riêng −300 dù tick Lần 1');
  $r=$log(['user_id'=>(int)$e['id'],'offense'=>3,'rule_id'=>$canh]);verify((int)$r['points']===-100,'Luật 100 điểm là luật nặng, trừ đúng 100');
  verify(str_contains((string)$a->scalar("SELECT note FROM {{event_log_audit}} WHERE event_log_id=? AND action='created'",[$r['id']]),'Luật nặng KD-100'),'Lịch sử ghi rõ luật nặng');
@@ -31,10 +31,10 @@ try{$a->tx(function()use($a){
  verify(str_contains((string)$a->scalar("SELECT note FROM {{event_log_audit}} WHERE event_log_id=? AND action='created'",[$r['id']]),'Lần 2 trong tháng (Cảnh cáo)'),'Lịch sử ghi lần mắc lỗi');
  $r=$log(['user_id'=>(int)$e2['id'],'deduction'=>100]);verify((int)$r['points']===-100&&$r['offense']===null,'Không chọn luật, gửi điểm 100 như cũ');
  // Hộp ghi nhanh (nghỉ gấp, đối soát): offense=null giữ đúng điểm đã chọn.
- verify(log_points($a,['id'=>$thuong,'code'=>'KD-01','points'=>20],['deduction'=>0,'offense'=>null],(int)$e2['id'],$today)===[0,null],'Ghi nhanh chọn 0 điểm thì giữ 0');
+ verify(log_points($a,['id'=>$thuong,'code'=>'KD-01','points'=>20],['deduction'=>0,'offense'=>null],(int)$e2['id'],$today)[0]>=20,'Ghi nhanh không còn 0 điểm: tính Lỗi lần 1 (12/2026)');
  verify(log_points($a,['id'=>$thuong,'code'=>'KD-01','points'=>20],['deduction'=>300,'offense'=>null],(int)$e2['id'],$today)===[300,null],'Ghi nhanh chọn 300 thì giữ 300');
  denied(fn()=>$log(['user_id'=>null,'offense'=>1]),400,'Nhật ký chung không trừ điểm');
- $r=$log(['user_id'=>null,'offense'=>0,'rule_id'=>$thuong]);verify((int)$r['points']===0,'Nhật ký chung kèm luật thường: chỉ ghi nhận');
+ $r=$log(['user_id'=>null,'rule_id'=>$thuong]);verify((int)$r['points']===0,'Nhật ký chung kèm luật thường: chỉ ghi nhận');
  denied(fn()=>$log(['user_id'=>null,'rule_id'=>$nang]),400,'Nhật ký chung không áp luật nặng');
  denied(fn()=>$log(['user_id'=>(int)$e['id'],'offense'=>4]),400,'Lần mắc lỗi chỉ 1–3');
  denied(fn()=>$log(['user_id'=>(int)$m['id'],'offense'=>1]),400,'Không ghi Event log cho Quản lý');

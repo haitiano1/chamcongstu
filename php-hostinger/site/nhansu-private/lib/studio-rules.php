@@ -75,11 +75,11 @@ const GUIDE_ITEMS=[
   'Bấm "Mở Telegram, nhấn Start" → Telegram mở bot của studio → bấm Start. Quay lại app là khung xanh tự ẩn.',
   'Bot nhắc chấm vào ca, nhắc chấm ra, báo việc mới, kết quả duyệt, trả lời hỗ trợ và biên bản họp.',
   'Không liên kết thì không nhận được nhắc. Quên chấm công vẫn tính theo quy định.']],
- 'checkin'=>['v'=>3,'page'=>'attendance','title'=>'Chấm công vào ca','steps'=>[
+ 'checkin'=>['v'=>4,'page'=>'attendance','title'=>'Chấm công vào ca','steps'=>[
   'Vào trang Chấm công. Ca 1: 09:00–14:00, Ca 2: 14:00–19:00.',
   'Bấm đúng ca mình làm: Ca 1, Ca 2 hoặc Làm cả ngày. Chưa chọn ca thì nút chấm công bị khóa.',
   'Bấm nút Chấm công vào, cho phép camera và vị trí (GPS), chụp rõ mặt tại studio.',
-  'Mốc đi muộn là khách đầu tiên của ca: tới sau giờ khách đầu tiên quá 30 phút là muộn. Trong tháng: lần 1 miễn, lần 2 trừ 20, lần 3 trừ 100, từ lần 4 trừ 300 điểm KPI.',
+  'Mốc đi muộn là khách đầu tiên của ca: tới sau giờ khách đầu tiên quá 30 phút là muộn. Trong tháng: lần 1 Lỗi trừ 20, lần 2 Cảnh cáo trừ 100, từ lần 3 Kỷ luật trừ 300 điểm KPI.',
   'Đóng điểm danh: quá 1 tiếng sau khách đầu tiên (VD khách 10:00, 11:01 mới tới) thì ca đó không tính công. Bấm Ghi có mặt (chụp ảnh, GPS như thường) để khách bạn chụp vẫn tính hoa hồng.',
   'Ca mà cả studio không có khách (theo lịch chụp): chấm vào phải chọn Xin off (không chấm công, không tính tiền) hoặc Ở lại làm cho studio tối thiểu 2 tiếng. Chấm ra phải ghi rõ công việc đã làm; về trước 2 tiếng thì ca không tính. Thứ 7, Chủ nhật bắt buộc đi làm, không xin off. Ở lại đủ thì được thưởng "Ca làm không có khách" (xem Phiếu thưởng).']],
  'fullday'=>['v'=>1,'page'=>'attendance','title'=>'Làm cả ngày','steps'=>[
@@ -102,11 +102,12 @@ const GUIDE_ITEMS=[
   'Bấm Ca 1, Ca 2, OT hoặc Cả 2 ca. Quên chấm cả lượt thì chọn "Cả vào và ra", nhập giờ vào, giờ ra thực tế, ghi rõ lý do → gửi.',
   'Quản lý duyệt mới được tính công. Xem trạng thái ở "Xem yêu cầu".',
   'Gửi nhầm: khi yêu cầu còn Chờ xử lý, bấm 🗑 góc phải yêu cầu để xóa.']],
- 'bookings'=>['v'=>1,'page'=>'bookings','title'=>'Lịch chụp','steps'=>[
+ 'bookings'=>['v'=>3,'page'=>'bookings','title'=>'Lịch chụp','steps'=>[
   'Bấm Lịch → Lịch chụp. Xem Toàn studio hoặc Lịch của tôi; điện thoại mở sẵn ngày hôm nay, bấm ‹ › để đổi ngày.',
   'Mỗi thẻ: giờ - tên khách - gói - ca - make up, dòng dưới là thợ. Bấm vào thẻ để xem đủ thông tin khách.',
-  'Lịch Team: chụp xong mở lịch, nhập số khách theo từng gói bằng nút − / + rồi bấm Lưu số khách (tính vào hoa hồng).',
-  'Hoa hồng khách chỉ tính khi bạn có chấm công trong giờ chụp của khách đó.']],
+  'Lịch Team: chụp xong mở lịch, nhập số người của team (349k/người) bằng nút − / + rồi bấm Lưu số khách (tính vào hoa hồng).',
+  'Hoa hồng khách chỉ tính khi bạn có chấm công trong giờ chụp của khách đó.',
+  'Người được cấp quyền Lên lịch chụp: chụp xong mở lịch → chọn Gói khách chụp; Sửa lịch → Sau khi chụp → Khách trả tiền bằng Tiền mặt hoặc Chuyển khoản. Hôm nào có khách Tiền mặt thì người được giao có thêm Việc hằng ngày chụp phong bì tiền cuối ngày. Còn lịch đã chụp chưa chọn gói / chưa ghi thanh toán thì không chấm ra Ca 2 (có OT thì không kết thúc OT) được.']],
  'availability'=>['v'=>2,'page'=>'availability','title'=>'Đăng ký ca','steps'=>[
   'Bấm Lịch → Đăng ký ca. Thứ 7, Chủ nhật trang mở sẵn tuần tới.',
   'Thứ 7, Chủ nhật bắt buộc đi làm: 4 ca đã tự tính, không bỏ được.',
@@ -127,9 +128,9 @@ const GUIDE_ITEMS=[
   'Bấm Bảng công. Phần trên: ngày đi làm, ca, OT, công, KPI còn lại, thanh chuyên cần (đủ 28 ngày / tháng được 500.000đ).',
   'Phiếu thưởng: từng khoản thưởng (chuyên cần, hoa hồng khách, Tips chia đều, ngoại cảnh, ăn uống…), KPI bị trừ và Thưởng thực nhận.',
   'Thấy sai: gửi Hỗ trợ loại Lương / thưởng để Quản lý kiểm tra.']],
- 'kpi'=>['v'=>2,'page'=>'rules','title'=>'KPI, Luật Studio và Event log','steps'=>[
+ 'kpi'=>['v'=>3,'page'=>'rules','title'=>'KPI, Luật Studio và Event log','steps'=>[
   'Mỗi tháng có 2.000 điểm KPI. 1 điểm bị trừ = 1.000đ, trừ vào Tổng thưởng.',
-  'Có 4 mức: Nhắc nhở 0 KPI, Lỗi −20, Cảnh cáo −100, Kỷ luật −300. Mỗi lỗi đếm riêng trong tháng: Lần 1 Lỗi, Lần 2 Cảnh cáo, Lần 3 trở đi Kỷ luật. Luật nặng trừ đúng điểm của luật.',
+  'Có 3 mức: Lỗi −20, Cảnh cáo −100, Kỷ luật −300. Lần đầu luôn là Lỗi, các lần sau tăng theo số lần mắc cùng lỗi trong tháng. Luật nặng trừ đúng điểm của luật.',
   'Đọc kỹ Thêm → Luật Studio. Lỗi được ghi ở Thêm → Event log, ai cũng xem được.']],
  'advances'=>['v'=>1,'page'=>'advances','title'=>'Ứng lương','steps'=>[
   'Bấm Bảng công → Ứng lương → Gửi yêu cầu: chọn ngày muốn ứng, số tiền, ghi lý do.',
