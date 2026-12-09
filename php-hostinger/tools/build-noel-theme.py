@@ -17,18 +17,30 @@ OUT = ASSETS / 'noel-theme.css'
 SKIP_SEL = re.compile(r'telegram|tg-|noel|season|ts-chip|status|state', re.I)
 
 
+# Giao diện ngày lễ / 4 mùa (09/12/2026): mỗi giao diện một file theme-<mã>.css, chỉ tải file của giao diện đang dùng (season.js).
+# (sắc độ màu đậm, độ bão hòa màu đậm, sắc độ nền rất nhạt). Noel giữ file noel-theme.css như cũ.
+THEMES = {
+    'noel': (356, 0.42, 6), 'tet': (357, 0.58, 10), 'newyear': (262, 0.40, 262), 'reunify': (358, 0.55, 6), 'national': (358, 0.55, 6),
+    'hung': (22, 0.45, 28), 'midautumn': (26, 0.62, 34), 'women83': (330, 0.42, 330), 'women2010': (345, 0.44, 345),
+    'teacher': (165, 0.42, 160), 'children': (182, 0.55, 182), 'valentine': (345, 0.52, 350), 'halloween': (24, 0.62, 30),
+    'spring': (152, 0.36, 340), 'summer': (188, 0.55, 188), 'autumn': (22, 0.48, 30), 'winter': (224, 0.26, 220),
+}
+CUR = THEMES['noel']
+
+
 def conv(r, g, b):
     h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    dh, ds, lh = CUR
     hue = h * 360
     # Xanh đậm/nhạt rõ màu, và nền/viền xám xanh rất nhạt (cho tông ấm đồng bộ).
     if not (190 <= hue <= 240 and 0.25 <= l <= 0.985 and (s >= 0.45 or (l >= 0.88 and s >= 0.2))):
         return None
     if l >= 0.88:
-        nh, ns, nl = 6, min(s, 0.55) * (0.8 if s >= 0.45 else 0.6), l
+        nh, ns, nl = lh, min(s, 0.55) * (0.8 if s >= 0.45 else 0.6), l
     elif l >= 0.7:
-        nh, ns, nl = 356, 0.35, l
+        nh, ns, nl = dh, ds * 5 / 6, l
     else:
-        nh, ns, nl = 356, 0.42, max(0.28, l * 0.78)
+        nh, ns, nl = dh, ds, max(0.28, l * 0.78)
     return tuple(round(x * 255) for x in colorsys.hls_to_rgb(nh / 360, nl, ns))
 
 
@@ -80,6 +92,9 @@ def blocks(css):
     return out
 
 
+CLS = 'noel'
+
+
 def prefix(sel):
     """:where() không cộng độ ưu tiên: luật đổi màu giữ đúng thứ tự cascade như CSS gốc."""
     res = []
@@ -88,11 +103,11 @@ def prefix(sel):
         if not s:
             continue
         if s.startswith(':root'):
-            res.append(':root:where(.noel)' + s[5:])
+            res.append(':root:where(.' + CLS + ')' + s[5:])
         elif re.match(r'html\b', s):
-            res.append('html:where(.noel)' + s[4:])
+            res.append('html:where(.' + CLS + ')' + s[4:])
         else:
-            res.append(':where(html.noel) ' + s)
+            res.append(':where(html.' + CLS + ') ' + s)
     return ','.join(res)
 
 
@@ -141,7 +156,7 @@ def walk(css, props):
 def main():
     order = ['style.css', 'people-finance.css', 'studio-journal.css', 'tasks.css', 'availability.css',
              'studio-rules.css', 'meetings.css', 'mobile.css']
-    files = order + sorted(p.name for p in ASSETS.glob('*.css') if p.name not in order and not p.name.startswith('noel'))
+    files = order + sorted(p.name for p in ASSETS.glob('*.css') if p.name not in order and not p.name.startswith(('noel', 'theme-', 'season')))
     sources = []
     for name in files:
         p = ASSETS / name
@@ -150,13 +165,17 @@ def main():
     props = set()
     for _, css in sources:
         recolored_props(css, props)
-    parts = ['/* TỰ TẠO bởi php-hostinger/tools/build-noel-theme.py: đừng sửa tay. Đổi màu chủ đạo xanh dương sang đỏ rượu vang khi <html class="noel">. */\n']
-    for name, css in sources:
-        rules = walk(css, props)
-        if rules:
-            parts.append(f'/* {name} */\n' + ''.join(rules))
-    OUT.write_text(''.join(parts), encoding='utf-8')
-    print(f'Đã ghi {OUT.name}: {sum(x.count("{") for x in parts)} khối, {OUT.stat().st_size} byte')
+    global CUR, CLS
+    for key, pal in THEMES.items():
+        CUR, CLS = pal, ('noel' if key == 'noel' else 't-' + key)
+        out = OUT if key == 'noel' else ASSETS / f'theme-{key}.css'
+        parts = [f'/* TỰ TẠO bởi php-hostinger/tools/build-noel-theme.py: đừng sửa tay. Đổi màu chủ đạo xanh dương theo giao diện {key} khi <html class="{CLS}">. */\n']
+        for name, css in sources:
+            rules = walk(css, props)
+            if rules:
+                parts.append(f'/* {name} */\n' + ''.join(rules))
+        out.write_text(''.join(parts), encoding='utf-8')
+    print(f'Đã ghi noel-theme.css + {len(THEMES) - 1} file theme-*.css ({OUT.stat().st_size} byte mỗi file)')
 
 
 if __name__ == '__main__':

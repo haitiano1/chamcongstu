@@ -210,21 +210,56 @@ function entryList(entries,withName){if(!entries.length)return '<p class="hint">
  return `<ul class="bonus-entries">${entries.map(e=>`<li><span class="bonus-entry-day">${dayLabel(e.day)}</span><div><strong>${withName?esc(e.name)+' · ':''}${esc(KIND_LABEL[e.kind]||e.kind)}</strong>${e.note?`<small>${esc(e.note)}</small>`:''}<small>Nhập bởi ${esc(e.created_by_name||'')}</small></div><b class="${e.amount<0?'minus':'plus'}">${signed(e.amount)}</b></li>`).join('')}</ul>`;}
 // Nhân viên chỉ thấy khoản đã được Quản lý điều chỉnh, không kèm số tự tính.
 const staffTag=(p,k)=>p.bonus_overrides?.[k]?' · <em class="slip-override">Quản lý điều chỉnh</em>':'';
-function staffSlip(p,entries,month){
- const line=(label,formula,amount,cls='',extra='')=>`<div class="slip-line ${cls}"><span>${label}</span><small>${formula}</small><b>${amount}</b>${extra}</div>`;
- const head=`<div class="section-head"><h2>🎁 Phiếu thưởng của tôi · Tháng ${month.slice(5)}/${month.slice(0,4)}</h2></div>`;
- if(!p||p.bonus_total===undefined)return `<section class="card bonus-card">${head}<p class="hint">Tháng này chưa có phiếu thưởng.</p></section>`;
- const items=p.bonus_items||{},kpi=p.kpi_applied??0;
- const work=(p.attendance_target?line('Chuyên cần tháng',`${p.days}/${p.attendance_target} ngày${p.days>=p.attendance_target?' · đạt':` · còn ${p.attendance_target-p.days} ngày`}${staffTag(p,'attendance')}`,money(p.attendance_bonus??0),p.attendance_bonus?'':'muted'):'')
-  +(p.booking_commission!==undefined?line('Hoa hồng khách chụp',`${num(p.booking_customers??0)} khách${p.booking_units!==p.booking_customers?` · ${num(p.booking_units??0)} suất`:''} × ${money(p.booking_rate??0)}${staffTag(p,'booking')}`,money(p.booking_commission),p.booking_commission?'':'muted'):'')
-  +(p.booking_absent?line('',`<span class="out">${p.booking_absent} khách ngoài giờ chấm công · không tính</span>`,''):'')
-  +(p.commission?line('Hoa hồng nhập tay','',money(p.commission)):'')
-  +(p.ot_booking_rate!==undefined?(p.ot_booking_customers||p.ot_booking_rate?otLines(line,p):''):!noKind(p,'ot')&&(p.otSessions||p.ot_rate)?line('Thưởng OT',`${p.otSessions} lượt × ${money(p.ot_rate??0)}`,money(p.ot_bonus??0),p.ot_bonus?'':'muted'):'');
+// Phiếu thưởng (chủ dự án yêu cầu 09/12/2026, "cho nhân viên nhìn vào thấy thưởng là có động lực đi làm"): trên trang chỉ có thẻ tổng thưởng
+// + nút Xem chi tiết; popup hiện từng khoản thưởng dạng thẻ có biểu tượng, chuyên cần, KPI, thưởng thực nhận và lịch sử ghi thưởng.
+const BONUS_ICONS=[[/chuyên cần/i,'📅'],[/OT/,'🌙'],[/khách chụp|hoa hồng/i,'📸'],[/tips/i,'💝'],[/ngoại cảnh/i,'🌿'],[/chỉnh ảnh/i,'🖼️'],[/không có khách/i,'⏳'],[/ăn uống/i,'🍜'],[/fanpage/i,'💬'],[/nóng|khen/i,'🔥'],[/giới thiệu/i,'🤝'],[/full khách/i,'🏆']];
+const plainText=s=>String(s??'').replace(/<[^>]*>/g,'');
+function bonusItem(label,formula,amount,cls='',extra=''){
+ if(!label)return formula?`<div class="bd-extra">${formula}</div>`:'';
+ const ic=(BONUS_ICONS.find(([r])=>r.test(plainText(label)))||[,'🎁'])[1],zero=cls.includes('muted');
+ return `<div class="bd-item${zero?' zero':''}"><span class="bd-ic" aria-hidden="true">${ic}</span><div class="bd-body"><strong>${label}</strong>${formula?`<small>${formula}</small>`:''}${extra?`<div class="bd-extra">${extra}</div>`:''}</div><b class="bd-amt">${zero&&/^0/.test(plainText(amount))?'Chưa có':amount}</b></div>`;}
+function bonusParts(p,month){
+ const work=(p.attendance_target?bonusItem('Chuyên cần tháng',staffTag(p,'attendance').replace(/^ · /,''),money(p.attendance_bonus??0),p.attendance_bonus?'':'muted',attendanceBar(p)):'')
+  +(p.booking_commission!==undefined?bonusItem('Hoa hồng khách chụp',`${num(p.booking_customers??0)} khách${p.booking_units!==p.booking_customers?` · ${num(p.booking_units??0)} suất`:''} × ${money(p.booking_rate??0)}${staffTag(p,'booking')}`,money(p.booking_commission),p.booking_commission?'':'muted'):'')
+  +(p.booking_absent?bonusItem('',`<span class="out">${p.booking_absent} khách ngoài giờ chấm công · không tính</span>`,''):'')
+  +(p.commission?bonusItem('Hoa hồng nhập tay','',money(p.commission)):'')
+  +(p.ot_booking_rate!==undefined?(p.ot_booking_customers||p.ot_booking_rate?otLines(bonusItem,p):''):!noKind(p,'ot')&&(p.otSessions||p.ot_rate)?bonusItem('Thưởng OT',`${p.otSessions} lượt × ${money(p.ot_rate??0)}`,money(p.ot_bonus??0),p.ot_bonus?'':'muted'):'');
  const noCustomer=emptyShiftInfo(p,null,month>='2026-11');
- const manual=manualKinds(p).map(([k,label])=>bonusLine(line,k,label,p,{noCustomer})).join('')+customLines(line,p,false);
- return `<section class="card bonus-card">${head}<p class="hint">Thưởng được cộng dồn theo ngày, cập nhật ngay khi Quản lý / người phụ trách nhập. Giữ KPI để nhận đủ thưởng nhé!</p><div class="slip bonus-slip"><div class="slip-col"><section><h4>Thưởng theo công việc</h4>${work||'<p class="hint">Chưa có.</p>'}</section></div><div class="slip-col"><section><h4>Thưởng ghi theo ngày</h4>${manual}</section></div>
-<div class="slip-sum">${line('Tổng thưởng','',money(p.bonus_total),'subtotal')}${line('KPI bị trừ',`${num(p.kpi_deducted??0)} điểm${kpi&&kpi<(p.kpi_money??0)?' · tối đa bằng tổng thưởng':''}`,'−'+money(kpi),kpi?'deduct':'muted')}${line('KPI còn lại','',`${num(p.kpi_left??2000)} / ${num(p.kpi_quota??2000)} điểm`)}${line('Thưởng thực nhận','Tổng thưởng − KPI bị trừ',money(p.bonus_total-kpi),'final')}</div></div>
-<details class="bonus-history"${entries.length?' open':''}><summary>Thưởng được ghi trong tháng (${entries.length})</summary>${entryList(entries,false)}</details></section>`;}
+ const other=manualKinds(p).map(([k,label])=>bonusLine(bonusItem,k,label,p,{noCustomer})).join('')+customLines(bonusItem,p,false);
+ return {work,other};}
+function countUp(el){const to=Number(el.dataset.count)||0;if(!to||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=money(to);return;}
+ const t0=performance.now(),dur=1100;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=money(k<1?Math.round(to*e/1000)*1000:to);if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+function cheer(p,kpi){const quota=p.kpi_quota??2000,left=p.kpi_left??quota;
+ if(left>=quota&&p.bonus_total>0)return 'KPI còn nguyên điểm, không bị trừ đồng nào. Xuất sắc! ⭐';
+ if(p.bonus_total>0)return 'Mỗi khách bạn chụp, mỗi ngày bạn đi làm đều được cộng vào đây. Cố lên nhé! 💪';
+ return 'Tháng mới, khởi đầu mới. Đi làm đều và chụp thật nhiều khách để thưởng tăng lên nhé! 🌱';}
+function attendanceBar(p){if(!p.attendance_target)return '';const pct=Math.min(100,Math.round(p.days/p.attendance_target*100)),done=p.days>=p.attendance_target;
+ return `<div class="bd-goal${done?' done':''}"><div class="bd-goal-top"><span>📅 Chuyên cần</span><b>${p.days}/${p.attendance_target} ngày</b></div><div class="bd-bar"><i style="width:${pct}%"></i></div><small>${done?`Đã đạt! Nhận ${money(p.attendance_bonus||RULES.attendance_bonus)} 🎉`:`Còn ${p.attendance_target-p.days} ngày nữa là nhận ${money(RULES.attendance_bonus)}`}</small></div>`;}
+function staffSlip(p,entries,month){
+ const title=`Thưởng tháng ${Number(month.slice(5))}/${month.slice(0,4)}`;
+ if(!p||p.bonus_total===undefined)return `<section class="card bonus-summary"><div class="bs-top"><div><span class="bs-eyebrow">🎁 ${title}</span><p class="hint">Tháng này chưa có phiếu thưởng.</p></div></div></section>`;
+ const kpi=p.kpi_applied??0;
+ return `<section class="card bonus-summary"><div class="bs-main"><span class="bs-eyebrow">🎁 ${title}</span><strong class="bs-total">${money(p.bonus_total)}</strong><small>Tổng thưởng${kpi?` · thực nhận <b>${money(p.bonus_total-kpi)}</b> sau KPI`:' · KPI chưa bị trừ ⭐'}</small></div>${attendanceBar(p)}<button type="button" class="bs-open" data-bonus-open>Xem chi tiết <span aria-hidden="true">→</span></button></section>`;}
+function openBonusDialog(p,entries,month,api){
+ const kpi=p.kpi_applied??0,net=p.bonus_total-kpi,{work,other}=bonusParts(p,month);
+ const dlg=document.createElement('dialog');dlg.className='bonus-dlg';
+ dlg.innerHTML=`<div class="bd-hero"><button type="button" class="bd-close" aria-label="Đóng">×</button><div class="bd-confetti" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%5)*0.12}s;--c:${['#f5d27a','#fff3c4','#a7e3c4','#ffffff','#e9b949'][i%5]}"></i>`).join('')}</div>
+<span class="bd-eyebrow">🎁 Phiếu thưởng · Tháng ${Number(month.slice(5))}/${month.slice(0,4)}</span><span class="bd-label">Thưởng thực nhận</span><strong class="bd-total" data-count="${Math.max(0,net)}">${money(0)}</strong>
+<div class="bd-chips"><span>Tổng thưởng <b>${money(p.bonus_total)}</b></span><span class="${kpi?'minus':''}">KPI trừ <b>${kpi?'−'+money(kpi):'0đ'}</b></span><span>KPI còn <b>${num(p.kpi_left??2000)}/${num(p.kpi_quota??2000)}</b></span></div><p class="bd-cheer">${cheer(p,kpi)}</p></div>
+<div class="bd-content">
+<h3>💼 Thưởng theo công việc</h3><div class="bd-list">${work||'<p class="hint">Chưa có.</p>'}</div>
+<h3>✨ Thưởng khác</h3><div class="bd-list">${other||'<p class="hint">Chưa có.</p>'}</div>
+<div class="bd-sum"><div><span>Tổng thưởng</span><b>${money(p.bonus_total)}</b></div><div class="${kpi?'minus':''}"><span>KPI bị trừ <small>${num(p.kpi_deducted??0)} điểm${kpi&&kpi<(p.kpi_money??0)?' · tối đa bằng tổng thưởng':''}</small></span><b>${kpi?'−'+money(kpi):'0đ'}</b></div><div class="bd-net"><span>Thưởng thực nhận</span><b>${money(net)}</b></div></div>
+<details class="bd-history"><summary>📝 Thưởng được ghi trong tháng (${entries.length})</summary>${entryList(entries,false)}</details>
+<p class="hint bd-foot">Thưởng cập nhật ngay khi Quản lý / người phụ trách ghi. Thấy sai thì gửi Hỗ trợ loại Lương / thưởng.</p></div>`;
+ document.body.append(dlg);
+ dlg.querySelector('.bd-close').onclick=()=>dlg.close();
+ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();if(e.target.closest('[data-tips]'))openTipLog(api,month);});
+ dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+ // Khoản chưa có gom xuống cuối mỗi nhóm, gập lại.
+ for(const list of dlg.querySelectorAll('.bd-list')){const zero=[...list.querySelectorAll(':scope>.bd-item.zero')].filter(x=>!x.querySelector('.bd-goal'));if(zero.length<2)continue;
+  const d=document.createElement('details');d.className='bd-zero';d.innerHTML=`<summary>${zero.length} khoản chưa có · cố lên để mở khóa nhé 🔓</summary>`;d.append(...zero);list.append(d);}
+ dlg.showModal();countUp(dlg.querySelector('.bd-total'));}
 function entryCard(r,staff){const monthEnd=new Date(Date.UTC(+r.month.slice(0,4),+r.month.slice(5,7),0)).toISOString().slice(0,10),today=localToday(),max=monthEnd<today?monthEnd:today,future=r.month+'-01'>today;
  const kinds=Object.entries(r.kinds||{}),locked=r.closed||future||!r.people.length;
  const people=r.people.map(p=>`<div class="bonus-person"><strong>${esc(p.name)}</strong><span>${money(p.total)}</span><small>${Object.entries(p.items).filter(([,v])=>v).map(([k,v])=>`${esc(KIND_LABEL[k]||k)} ${money(v)}`).join(' · ')||'Chưa có thưởng nhập'}</small></div>`).join('');
@@ -238,7 +273,7 @@ export async function renderBonusPanel(el,{api,toast,month,row,staff,reload}){if
  try{const r=await api('payroll/bonus-entries?month='+month);if(!el.isConnected)return;
   const mine=staff?r.entries.filter(e=>e.user_id===r.me):[];
   el.innerHTML=(staff?staffSlip(row,mine,r.month):'')+(r.can_enter?entryCard(r,staff):'');
-  el.onclick=e=>{if(e.target.closest('[data-tips]'))openTipLog(api,month);};
+  el.onclick=e=>{if(e.target.closest('[data-tips]'))openTipLog(api,month);if(e.target.closest('[data-bonus-open]')&&row)openBonusDialog(row,mine,r.month,api);};
   const form=el.querySelector('.bonus-entry-form');if(!form)return;
   // Mỗi người chỉ hiện khoản nhập được theo nhóm thưởng (Trực Fanpage chỉ nhập được Ăn uống).
   const allKinds=Object.entries(r.kinds||{});form.user_id.onchange=()=>{const person=r.people.find(p=>p.id===Number(form.user_id.value)),list=person?.kinds?allKinds.filter(([k])=>person.kinds.includes(k)):allKinds,keep=form.kind.value;

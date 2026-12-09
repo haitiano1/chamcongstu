@@ -1,0 +1,1237 @@
+/* TỰ TẠO bởi php-hostinger/tools/build-noel-theme.py: đừng sửa tay. Đổi màu chủ đạo xanh dương theo giao diện newyear khi <html class="t-newyear">. */
+/* style.css */
+:root:where(.t-newyear){color:#263e35;background:#f5f6f2;--green:#356453;--line:#e7ebe5}
+:where(html.t-newyear) button:focus-visible,:where(html.t-newyear) a:focus-visible{outline:3px solid #c4a256}
+:where(html.t-newyear) header{border-bottom:1px solid var(--line);background:#fff}
+:where(html.t-newyear) .brandmark{background:var(--green);color:#fff}
+:where(html.t-newyear) .brand small{color:var(--muted)}
+:where(html.t-newyear) .avatar{background:#eee9dc}
+:where(html.t-newyear) .quiet{border:0;background:transparent;color:var(--muted)}
+:where(html.t-newyear) .eyebrow{color:var(--muted)}
+:where(html.t-newyear) p{color:var(--muted)}
+:where(html.t-newyear) .date{border:1px solid var(--line);background:#fff}
+:where(html.t-newyear) .card{background:#fff;border:1px solid var(--line)}
+:where(html.t-newyear) .pill{background:#eef3ed;color:var(--green)}
+:where(html.t-newyear) .location-icon{background:#f0f4ee;color:var(--green)}
+:where(html.t-newyear) .primary{border:0;background:var(--green);color:#fff}
+:where(html.t-newyear) .primary:hover{background:#274e40}
+:where(html.t-newyear) .secondary{background:#f0f4ee;color:var(--green);border:1px solid #e0e8dd}
+:where(html.t-newyear) .summary-row{border-bottom:1px solid var(--line)}
+:where(html.t-newyear) .summary-row:last-child{border:0}
+:where(html.t-newyear) .summary-row span{color:var(--muted)}
+:where(html.t-newyear) .note{background:#eaf0e7;border-color:#e0e7dc}
+:where(html.t-newyear) .note p{color:#637662}
+:where(html.t-newyear) .section-head span{color:var(--muted)}
+:where(html.t-newyear) th{color:var(--muted);border-bottom:1px solid var(--line)}
+:where(html.t-newyear) td{border-bottom:1px solid var(--line)}
+:where(html.t-newyear) tr:last-child td{border-bottom:0}
+:where(html.t-newyear) .empty{color:var(--muted)}
+:where(html.t-newyear) .in{color:#356453}
+:where(html.t-newyear) .out{color:#9b7948}
+:where(html.t-newyear) footer{color:#9aa29b}
+:where(html.t-newyear) label{color:#5f7167}
+:where(html.t-newyear) input{border:1px solid #dce3da;background:#fff;color:#263e35}
+:where(html.t-newyear) input:focus{outline:2px solid #93af9d}
+:where(html.t-newyear) .error{color:#ae473c}
+:where(html.t-newyear) #toast{background:#263e35;color:#fff;box-shadow:0 6px 30px #0002}
+:where(html.t-newyear) .text-button{border:0;background:none;color:var(--green)}
+:where(html.t-newyear) .form-message{color:var(--green)}
+:where(html.t-newyear) select{color:#263e35;background:#fff;border:1px solid #dce3da}
+:root:where(.t-newyear){--green:#452e6c;--line:#edebf1;color:#354157;background:#f8f7fa}
+:where(html.t-newyear) body{background:#f8f7fa}
+:where(html.t-newyear) .topbar{background:#293246;border:0;color:#fff}
+:where(html.t-newyear) .brand{color:white}
+:where(html.t-newyear) .brand-logo>span{color:#e3dbf1}
+:where(html.t-newyear) .brand small{color:#abb8cf}
+:where(html.t-newyear) .menu-toggle{background:none;border:0;color:#bfc9d9}
+:where(html.t-newyear) .account .quiet{color:#c3ccda}
+:where(html.t-newyear) .avatar{background:#fff1db;color:#8a6240}
+:where(html.t-newyear) .role-badge{background:#ffffff0e;border:1px solid #ffffff17;color:#d4cae5}
+:where(html.t-newyear) .top-caption{color:#becce0}
+:where(html.t-newyear) .sidebar{background:#fff;border-right:1px solid #eceaf1}
+:where(html.t-newyear) .sidebar-label{color:#a0aabc}
+:where(html.t-newyear) .nav-item{background:none;border:0;color:#7b879b}
+:where(html.t-newyear) .nav-item.active{background:#f2eef8;color:#452f6d}
+:where(html.t-newyear) .nav-item:hover{background:#f6f3fa}
+:where(html.t-newyear) .nav-arrow{color:#a3b0c4}
+:where(html.t-newyear) .nav-item.active .nav-arrow{color:#452f6d}
+:where(html.t-newyear) .sidebar-studio{border-top:1px solid var(--line)}
+:where(html.t-newyear) .studio-symbol{background:#f2eef8;color:#4e347a}
+:where(html.t-newyear) .sidebar-studio small{color:#9aa7b8}
+:where(html.t-newyear) .sidebar-version{color:#b1bac7}
+:where(html.t-newyear) .overview-heading .eyebrow{color:#92a1b5}
+:where(html.t-newyear) .live-tag{color:#718879}
+:where(html.t-newyear) .live-tag i{background:#51b891;box-shadow:0 0 0 4px #51b89112}
+:where(html.t-newyear) .branch{background:#fff;border:1px solid #e7e4ed}
+:where(html.t-newyear) .branch svg{color:#8ba0bb}
+:where(html.t-newyear) .refresh-button{border:0;background:#edeaf2;color:#677992}
+:where(html.t-newyear) .shift-banner{background:linear-gradient(118deg,#e1d8f0,#cfc4e1);color:#345f86}
+:where(html.t-newyear) .banner-label{color:#5f8eaf}
+:where(html.t-newyear) .banner-number small{color:#688aa7}
+:where(html.t-newyear) .banner-bottom{border-top:1px solid #ffffff60}
+:where(html.t-newyear) .metric-card{background:#fff;border:1px solid var(--line);box-shadow:0 3px 8px #22314e03}
+:where(html.t-newyear) .metric-card>span:not(.metric-icon){color:#66778f}
+:where(html.t-newyear) .metric-card small{color:#a0acbb}
+:where(html.t-newyear) .blue{color:#593c8b;background:#f1edf8}
+:where(html.t-newyear) .purple{color:#8b7cc4;background:#f0edfb}
+:where(html.t-newyear) .orange{color:#cf9c56;background:#fff4e4}
+:where(html.t-newyear) .rose{color:#c8828d;background:#fbecf0}
+:where(html.t-newyear) .rules-banner{border:1px solid #ede8f6;background:linear-gradient(105deg,#f1edf8,#f7f5fb)}
+:where(html.t-newyear) .rules-symbol{color:#8da4d0}
+:where(html.t-newyear) .rules-banner p{color:#8a97ad}
+:where(html.t-newyear) .rules-watermark{color:#e6dff2}
+:where(html.t-newyear) .salary-banner{background:linear-gradient(115deg,#442d6a,#563a86);color:white}
+:where(html.t-newyear) .salary-banner:after{border:25px solid #ffffff05}
+:where(html.t-newyear) .salary-banner small{color:#d8cfe7}
+:where(html.t-newyear) .salary-banner span{color:#dbd2e9}
+:where(html.t-newyear) .salary-divider{background:#ffffff24}
+:where(html.t-newyear) .card{border-color:#edeaf2;box-shadow:0 3px 10px #243b5a03}
+:where(html.t-newyear) .pill{background:#f3f0f9;color:#4f8cb9}
+:where(html.t-newyear) .schedule-row{border-bottom:1px solid var(--line)}
+:where(html.t-newyear) .schedule-row div>span{color:#8a99ac}
+:where(html.t-newyear) .schedule-row i{color:#bac3d0}
+:where(html.t-newyear) .schedule-count{background:#f7f5fa;color:#8494a9}
+:where(html.t-newyear) .ot-note{background:#faf8f3;border:1px solid #f2ece0}
+:where(html.t-newyear) .ot-note>span{background:#f0e4cc;color:#b38b4b}
+:where(html.t-newyear) .ot-note p{color:#9b8969}
+:where(html.t-newyear) .ot-note small{color:#b2a48d}
+:where(html.t-newyear) footer{color:#aab4c2}
+:where(html.t-newyear) .attendance .clock{color:#35465e}
+:where(html.t-newyear) .attendance .location-icon{background:#f4f1f9;color:#533882}
+:where(html.t-newyear) .location-title{color:#405574}
+:where(html.t-newyear) .note{background:#f3eff9;border-color:#e9e3f4}
+:where(html.t-newyear) .note p{color:#8094b0}
+:where(html.t-newyear) .primary{background:#462f6e}
+:where(html.t-newyear) .primary:hover{background:#402b64}
+:where(html.t-newyear) .secondary{background:#f4f1f9;border-color:#e8e1f3;color:#4f357c}
+:where(html.t-newyear) .auth .eyebrow{color:#7195b8}
+:where(html.t-newyear) th{color:#8796ab;background:#f9f8fc}
+:where(html.t-newyear) input,:where(html.t-newyear) select{border-color:#e6e3ec}
+:where(html.t-newyear) label{color:#7c8ca2}
+:where(html.t-newyear) details>summary{color:#516780}
+:where(html.t-newyear) .topbar .menu-toggle:hover{color:white}
+:where(html.t-newyear) .in{color:#32846f}
+:where(html.t-newyear) .out{color:#b58246}
+:where(html.t-newyear) #toast{background:#293b53}
+:where(html.t-newyear) .workspace .admin summary{color:#5f7390}
+@media(max-width:800px){:where(html.t-newyear) .menu-open .sidebar-backdrop{border:0;background:#1d2c4455}
+}:where(html.t-newyear) .studio-map{border:1px solid #e4e0ec;background:#f0eff3}
+:where(html.t-newyear) .address-result{background:#f7f5fb;color:#385b80;border:1px solid #e5def0}
+:where(html.t-newyear) .address-result:hover{background:#efebf7}
+:where(html.t-newyear) .coordinate-details{background:#faf9fb}
+:where(html.t-newyear) .leaflet-control-zoom a:focus-visible{outline:3px solid #462f6e}
+:where(html.t-newyear) .map-feedback>p{color:#ac5e37}
+:where(html.t-newyear) .studio-brand-image{color:#dfbd76}
+:where(html.t-newyear) .brand .studio-brand-name small{color:#c5ad79}
+:where(html.t-newyear) .employee-stat{background:#fff;border:1px solid #ebe8f0;color:#8190a5}
+:where(html.t-newyear) .employee-stat strong{color:#35445c}
+:where(html.t-newyear) .stat-dot.blue{background:#6745a1}
+:where(html.t-newyear) .stat-dot.green{background:#66ad8e}
+:where(html.t-newyear) .stat-dot.orange{background:#d2ae70}
+:where(html.t-newyear) .stat-dot.gray{background:#a4aebd}
+:where(html.t-newyear) .archive-toggle input{accent-color:#462f6e}
+:where(html.t-newyear) .employee-name small,:where(html.t-newyear) .table-sub{color:#91a0b2}
+:where(html.t-newyear) .employee-avatar{background:#f1eee5;color:#ad905b}
+:where(html.t-newyear) .employee-role{color:#6f839f}
+:where(html.t-newyear) .employee-money{color:#3f6687}
+:where(html.t-newyear) .row-action{border:0;background:#f3f0f9;color:#417caa}
+:where(html.t-newyear) .row-action:hover{background:#eae4f5}
+:where(html.t-newyear) .row-action.delete{color:#bd7870;background:#fcf2f0}
+:where(html.t-newyear) .employee-list-footnote{color:#9ca8b8}
+:where(html.t-newyear) .employee-empty>span{color:#9db3cb}
+:where(html.t-newyear) .employee-empty h3{color:#6c809a}
+:where(html.t-newyear) .employee-dialog,:where(html.t-newyear) .employee-delete-dialog{color:#3a4c65;border:1px solid #e8e5ed;box-shadow:0 20px 80px #162a4a26}
+:where(html.t-newyear) .employee-dialog::backdrop,:where(html.t-newyear) .employee-delete-dialog::backdrop{background:#16233d6b}
+:where(html.t-newyear) .dialog-heading{border-bottom:1px solid #eeebf3;background:#fafbfd}
+:where(html.t-newyear) .dialog-heading #employee-dialog-code{color:#91a0b3}
+:where(html.t-newyear) .dialog-close{border:0;background:transparent;color:#8b9ab0}
+:where(html.t-newyear) .employee-form-fields{border:0}
+:where(html.t-newyear) .employee-form-fields h3{color:#647c9c}
+:where(html.t-newyear) .employee-form-grid textarea{color:#3c536e;border:1px solid #e6e3ec}
+:where(html.t-newyear) .field-help{color:#a2adbb}
+:where(html.t-newyear) .dialog-actions{border-top:1px solid #eeebf2}
+:where(html.t-newyear) .employee-form-message{color:#b66f58}
+:where(html.t-newyear) .danger-button{border:0;background:#b96a5c;color:white}
+:where(html.t-newyear) .employee-form-fields:disabled input,:where(html.t-newyear) .employee-form-fields:disabled select,:where(html.t-newyear) .employee-form-fields:disabled textarea{background:#f9f8fa;color:#687b93}
+@media(max-width:620px){:where(html.t-newyear) .dialog-actions{background:white}
+}:where(html.t-newyear) .management-submenu{border-left:1px solid #edeaf2}
+:where(html.t-newyear) .management-toggle.active{background:#f6f3fa}
+:where(html.t-newyear) .employee-page{--directory-blue:#543884;color:#172941}
+:where(html.t-newyear) .employee-heading .eyebrow{color:#7d8ba6}
+:where(html.t-newyear) .employee-heading p{color:#71809b}
+:where(html.t-newyear) .employee-heading-actions .primary{background:linear-gradient(110deg,#614198,#4b3275);box-shadow:0 5px 13px #54388423}
+:where(html.t-newyear) .employee-heading-actions .secondary{background:white;border:1px solid #e9e2f4;color:#657692;box-shadow:0 2px 3px #263c5d03}
+:where(html.t-newyear) .employee-stat{border:1px solid #e5def2;box-shadow:0 3px 8px #402b6406}
+:where(html.t-newyear) .employee-stat-copy>span{color:#697894}
+:where(html.t-newyear) .employee-stat-copy strong{color:#1d2d47}
+:where(html.t-newyear) .employee-stat-copy small{color:#7888a3}
+:where(html.t-newyear) .employee-stat-icon.blue{color:#533882;background:#f2eef8}
+:where(html.t-newyear) .employee-stat-icon.green{color:#198a56;background:#e6f9df}
+:where(html.t-newyear) .employee-stat-icon.orange{color:#b66b18;background:#fff2e6}
+:where(html.t-newyear) .employee-stat-icon.purple{color:#5f4096;background:#f4f1fa}
+:where(html.t-newyear) .employee-list.card{border:1px solid #e5def2;box-shadow:0 4px 12px #402b6405}
+:where(html.t-newyear) .employee-list-head h2{color:#21344f}
+:where(html.t-newyear) .employee-list-head p{color:#74849f}
+:where(html.t-newyear) .employee-toolbar select{border:1px solid #e5def2;background:white;color:#3e5578}
+:where(html.t-newyear) .employee-search-box{border:1px solid #e8e4ef;box-shadow:0 2px 5px #402b6404;background:white}
+:where(html.t-newyear) .employee-search-box svg{color:#7185a3}
+:where(html.t-newyear) .employee-search-box input{border:0;background:none}
+:where(html.t-newyear) .employee-search-box:focus-within{outline:2px solid #d1c7e3}
+:where(html.t-newyear) .employee-search-box input:focus{outline:0}
+:where(html.t-newyear) .employee-table th{background:#f9f8fa;border-bottom:0;color:#71829f}
+:where(html.t-newyear) .employee-table td{color:#263955;border-bottom:1px solid #eceaf0}
+:where(html.t-newyear) .employee-table tr:last-child td{border-bottom:0}
+:where(html.t-newyear) .employee-checkbox-col input{accent-color:#593c8b}
+:where(html.t-newyear) .employee-avatar{background:#e6f5f7;color:#1594a0}
+:where(html.t-newyear) .employee-avatar.color-1{background:#eeedfc;color:#7264c6}
+:where(html.t-newyear) .employee-avatar.color-2{background:#f2eafb;color:#a25cce}
+:where(html.t-newyear) .employee-avatar.color-3{background:#f2eef9;color:#64439d}
+:where(html.t-newyear) .employee-name strong{color:#20344e}
+:where(html.t-newyear) .employee-name small{color:#7889a5}
+:where(html.t-newyear) .employee-actions .row-action{background:#fff;border:1px solid #e9e3f3;color:#60779b}
+:where(html.t-newyear) .employee-actions .row-action.delete{border-color:#f1e7e5;color:#c68a82}
+:where(html.t-newyear) .employee-actions .row-action:hover{background:#f7f5fb}
+:where(html.t-newyear) .employee-table-footer{border-top:1px solid #f1eff4}
+:where(html.t-newyear) .employee-table-footer .archive-toggle{color:#8a98af}
+:where(html.t-newyear) .employee-table-footer .text-button{color:#7189aa}
+:where(html.t-newyear) .employee-table-footer>span{color:#5b3d8f}
+:where(html.t-newyear) .employee-dialog .primary{background:#553985}
+:where(html.t-newyear) body.login-screen{background:#f2eef8}
+:where(html.t-newyear) .login-shell{background:linear-gradient(145deg,#5e3f93 4%,#493173 63%,#402b64 100%);box-shadow:0 25px 65px #263d631c,0 3px 6px #402b6406}
+:where(html.t-newyear) .login-brand{color:#47306f}
+:where(html.t-newyear) .login-brand .studio-brand-name{color:#473070}
+:where(html.t-newyear) .login-brand .studio-brand-name small{color:#a58b4c}
+:where(html.t-newyear) .login-eyebrow{color:#7585a2}
+:where(html.t-newyear) .login-content h1{color:#13253e}
+:where(html.t-newyear) .login-content h1>span{color:#543884}
+:where(html.t-newyear) .login-description{color:#71819c}
+:where(html.t-newyear) .login-field{background:#f5f2f9;border:1px solid transparent}
+:where(html.t-newyear) .login-field:focus-within{border-color:#d6cce6;background:#f8f6fc}
+:where(html.t-newyear) .login-field label{color:#778aa8}
+:where(html.t-newyear) .login-field input{border:0;background:transparent;box-shadow:none;outline:none!important;color:#1d304c}
+:where(html.t-newyear) .login-field input::placeholder{color:#a3b0c6}
+:where(html.t-newyear) .login-field input:-webkit-autofill{box-shadow:0 0 0 50px #f5f2f9 inset!important}
+:where(html.t-newyear) .login-field-icon,:where(html.t-newyear) .password-toggle{color:#8da1bb}
+:where(html.t-newyear) .password-toggle{background:none;border:0;color:#6b809f}
+:where(html.t-newyear) .login-submit.primary{background:linear-gradient(105deg,#5e3f93,#4a3274);box-shadow:0 10px 24px #50367e26;color:#fff}
+:where(html.t-newyear) .login-help{color:#7788a5}
+:where(html.t-newyear) .login-security{border-top:1px solid #ebe6f3;color:#6d809d}
+:where(html.t-newyear) .login-footer{color:#798aa6}
+:where(html.t-newyear) .login-right{color:white}
+:where(html.t-newyear) .login-today{color:#dcd4ea}
+:where(html.t-newyear) .login-time strong{color:#fff}
+:where(html.t-newyear) .login-time>span{color:#dbd2e9}
+:where(html.t-newyear) .login-clock-block>p{color:#ddd3ee}
+:where(html.t-newyear) .login-clock-line{background:#ffffff27}
+:where(html.t-newyear) .login-clock-block .login-tagline{color:#dfd6ef}
+:where(html.t-newyear) .login-watermark{color:#ffffff21}
+@media(max-width:760px){:where(html.t-newyear) .login-shell{background:#fff}
+:where(html.t-newyear) .login-right{background:linear-gradient(120deg,#563a87,#402b64)}
+}@media(max-width:800px){:where(html.t-newyear) .mobile-quick-nav{background:#fff;border:1px solid #ebe7f1;box-shadow:0 3px 12px #243b5a05}
+:where(html.t-newyear) .mobile-quick-nav button{border:0;background:transparent;color:#8190a8}
+:where(html.t-newyear) .mobile-quick-nav button.active{color:#4d3378;background:#f5f2fa}
+}:where(html.t-newyear) .overtime-history .ot-explanation{color:#8393a8}
+:where(html.t-newyear) .ot-confirm-dialog{border:1px solid #e9e7ee;background:white;color:#334b69;box-shadow:0 20px 70px #14284330}
+:where(html.t-newyear) .ot-confirm-dialog::backdrop{background:#15284180}
+:where(html.t-newyear) .ot-warning-symbol{background:#fff1d7;color:#b98935}
+:where(html.t-newyear) .ot-confirm-dialog .ot-penalty-warning{background:#fff7ed;border:1px solid #f3e6d2;color:#98723a}
+:where(html.t-newyear) .ot-confirm-ack{color:#405a7a}
+:where(html.t-newyear) .ot-confirm-ack input{accent-color:#462f6e}
+:where(html.t-newyear) .ot-confirm-dialog .ot-confirm-note{color:#8a9ab0}
+:where(html.t-newyear) .camera-dialog{border:1px solid #e7e3ed;background:#fff;color:#38516e;box-shadow:0 20px 80px #142b4633}
+:where(html.t-newyear) .camera-dialog::backdrop,:where(html.t-newyear) .photo-viewer::backdrop{background:#11243e9c}
+:where(html.t-newyear) .camera-close,:where(html.t-newyear) .photo-viewer-heading button{border:0;background:none;color:#7d92ae}
+:where(html.t-newyear) .camera-preview{background:#1a2738}
+:where(html.t-newyear) .camera-face-guide{border:2px dashed #ffffffab}
+:where(html.t-newyear) .camera-dialog .camera-note{color:#8a99ad}
+:where(html.t-newyear) .photo-button{border:1px solid #e6dff1;background:#f6f3fb;color:#537ca7}
+:where(html.t-newyear) .photo-viewer{border:1px solid #e8e4ee;background:white}
+:where(html.t-newyear) .photo-viewer-heading h2{color:#34516f}
+:where(html.t-newyear) .photo-viewer img{background:#f3f1f6}
+:where(html.t-newyear) .photo-viewer>p{color:#7b8da5}
+:where(html.t-newyear) .photo-gallery-card{border:1px solid #e8e4ef;background:#fff}
+:where(html.t-newyear) .photo-gallery-card img{background:#f4f2f7}
+:where(html.t-newyear) .photo-gallery-card strong{color:#3b5676}
+:where(html.t-newyear) .photo-gallery-card small{color:#8a9bb0}
+:where(html.t-newyear) .photo-gallery-card:hover{border-color:#cbc0df}
+:where(html.t-newyear) .manual-explanation{color:#8a9bb0}
+:where(html.t-newyear) .manual-stamp{background:#fff2de;color:#a17a3d}
+:where(html.t-newyear) .manual-note{color:#8999ae}
+:where(html.t-newyear) .manual-attendance-dialog{border:1px solid #e7e3ee;background:white;color:#37516e}
+:where(html.t-newyear) .manual-attendance-dialog::backdrop{background:#172b4877}
+:where(html.t-newyear) .manual-attendance-dialog textarea{border:1px solid #e6e2ed}
+:where(html.t-newyear) .attendance-day-row td{background:#f4f1f9!important;border-top:10px solid #fff!important;border-bottom:1px solid #e6dff3!important}
+:where(html.t-newyear) .attendance-day-heading strong{color:#436a96}
+:where(html.t-newyear) .attendance-day-heading strong:before{background:#7551b4}
+:where(html.t-newyear) .attendance-day-heading>span{color:#8da3bd}
+:where(html.t-newyear) .ot-mode{color:#784713;background:#fffbf4}
+:where(html.t-newyear) .ot-mode.selected{border-color:#b87a25;background:#fff2db}
+:where(html.t-newyear) .selected-shift-label{color:#402b64}
+:where(html.t-newyear) #attendance-help{background:#fff4e8}
+:where(html.t-newyear) .event-label.in{background:#e9f8ed;color:#24643c}
+:where(html.t-newyear) .event-label.out{background:#f6f3fa;color:#3e52a1}
+:where(html.t-newyear) .event-label.event-ot{background:#fff1d9;color:#89521d}
+:where(html.t-newyear) .missing-checkout{color:#b2422d}
+:where(html.t-newyear) .request-item{border:1px solid #e8e4ee}
+:where(html.t-newyear) .request-delete{border:0;background:transparent}
+:where(html.t-newyear) .request-delete:hover,:where(html.t-newyear) .request-delete:focus-visible{background:#fff0f0}
+:where(html.t-newyear) .error-note{background:#fff4f2;border:1px solid #f3c7c2;color:#912018}
+:where(html.t-newyear) .request-item small{color:#6e7d92}
+:where(html.t-newyear) .review-note{background:#f7f5fa}
+:where(html.t-newyear) .workflow-dialog{border:0;color:#162b45;box-shadow:0 24px 80px #102a4e40}
+:where(html.t-newyear) .workflow-dialog::backdrop{background:#132b4c80}
+:where(html.t-newyear) .workflow-dialog textarea{border:1px solid #dfdae7}
+:where(html.t-newyear) .payroll-audit p{border-left:3px solid #c4b6db}
+:where(html.t-newyear) .attendance-success .success-mark{background:#e5f6e9;color:#228643}
+:where(html.t-newyear) .working-label{color:#27824b}
+:where(html.t-newyear) .late-label{border:1px solid #f1c3bb;background:#fff1ee;color:#b2422d}
+:where(html.t-newyear) .late-label small{color:#9a4a3c}
+:where(html.t-newyear) .late-label.excused{border-color:#e4e1e8;background:#f7f6f9;color:#6b7686}
+:where(html.t-newyear) .late-label.excused small{color:#6b7686}
+:where(html.t-newyear) .late-dialog .late-verdict{color:#b2422d}
+:where(html.t-newyear) .late-dialog .late-rule{background:#f8f7fa}
+:where(html.t-newyear) .camera-permission-help{background:#fff5e9}
+:where(html.t-newyear) .workflow-dialog fieldset{border:1px solid #dfdae7}
+:where(html.t-newyear) .roster-heading p{color:#6d7b91}
+:where(html.t-newyear) .roster-mini>span{color:#728077}
+:where(html.t-newyear) .roster-mini>button{border:0;background:transparent;color:#52695e}
+:where(html.t-newyear) .roster-mini>button.selected{background:#583b8a;color:white}
+:where(html.t-newyear) .roster-pool-heading{border-top:1px solid #eae7ef}
+:where(html.t-newyear) .roster-pool-heading span{color:#4f357c;background:#f4f1fa}
+:where(html.t-newyear) .roster-person{border:1px solid #eae7ef;background:white;color:#183049}
+:where(html.t-newyear) .roster-person.picked{border-color:#5c3e91;background:#f5f2fa}
+:where(html.t-newyear) .roster-person small{color:#72839a}
+:where(html.t-newyear) .roster-avatar{background:#ede7f6;color:#4165a5}
+:where(html.t-newyear) .roster-grip{color:#91a2b9}
+:where(html.t-newyear) .roster-modes{background:#f6f4f8;border:1px solid #eae7ef}
+:where(html.t-newyear) .roster-modes button{border:0;background:transparent;color:#5c6f8d}
+:where(html.t-newyear) .roster-modes button.active{color:#563a87;background:white;box-shadow:0 1px 5px #193a6620}
+:where(html.t-newyear) .roster-legend{color:#65768e;border-top:1px solid #edeaf2}
+:where(html.t-newyear) .roster-dot.first{background:#3c9c85}
+:where(html.t-newyear) .roster-dot.second{background:#6d49ab}
+:where(html.t-newyear) .roster-calendar{border:1px solid #e4e0eb;background:white;box-shadow:0 3px 15px #263e5910}
+:where(html.t-newyear) .roster-weekday{background:#f8f7f9;color:#5c6f8b;border-right:1px solid #e9e6ee;border-bottom:1px solid #e9e6ee}
+:where(html.t-newyear) .roster-day{border-right:1px solid #e9e6ee;border-bottom:1px solid #e9e6ee}
+:where(html.t-newyear) .roster-day.outside{background:#fafbfd}
+:where(html.t-newyear) .roster-day.today{background:#f8f6fc}
+:where(html.t-newyear) .roster-day-number{color:#273e56}
+:where(html.t-newyear) .roster-day-number small{color:#5a3c8d}
+:where(html.t-newyear) .roster-slot{border:1px dashed #dce6e3}
+:where(html.t-newyear) .roster-slot.drop-target{outline:2px solid #5d3f92;background:#f3f0f9}
+:where(html.t-newyear) .roster-slot.second{border-color:#e6e2ed}
+:where(html.t-newyear) .roster-slot-heading{color:#608478}
+:where(html.t-newyear) .roster-slot.second .roster-slot-heading{color:#667caa}
+:where(html.t-newyear) .roster-slot-add{border:0;background:#edf4f1;color:#378b71}
+:where(html.t-newyear) .roster-assignment{border:0;border-left:3px solid #31917b;background:#eaf5f1;color:#183446}
+:where(html.t-newyear) .roster-slot.second .roster-assignment{border-color:#6d49ab;background:#f4f1fa}
+:where(html.t-newyear) .roster-assignment small{color:#72869c}
+:where(html.t-newyear) .roster-assignment .roster-avatar{background:#fff9}
+:where(html.t-newyear) .roster-slot-empty{color:#a5b2bd}
+:where(html.t-newyear) .roster-modal-people{border:1px solid #e9e5ef}
+:where(html.t-newyear) .roster-modal-people label{border-bottom:1px solid #f3f1f5}
+:where(html.t-newyear) .roster-modal-people small{color:#7c8aa0}
+:where(html.t-newyear) .roster-delete{color:#af3939!important}
+:where(html.t-newyear) .roster-person,:where(html.t-newyear) .roster-assignment,:where(html.t-newyear) .roster-slot.second .roster-assignment{background:var(--person-bg,#eff5f2);color:var(--person-ink,#183446);border-left:3px solid var(--person-accent,#31917b)}
+:where(html.t-newyear) .roster-person .roster-avatar,:where(html.t-newyear) .roster-assignment .roster-avatar{background:var(--person-avatar,#ede7f6);color:var(--person-ink,#4165a5)}
+:where(html.t-newyear) .roster-person small,:where(html.t-newyear) .roster-assignment small{color:var(--person-muted,#72869c)}
+:where(html.t-newyear) .roster-person.picked{outline:2px solid #5c3e91;background:var(--person-bg,#f5f2fa)}
+:where(html.t-newyear) .team-history-filters label{color:#61748e}
+:where(html.t-newyear) .avatar-button{border:0;color:#7a5232}
+:where(html.t-newyear) .avatar-button:focus-visible{outline:2px solid #452e6c}
+:where(html.t-newyear) .account-summary{border:1px solid #e9e6ef}
+:where(html.t-newyear) .account-summary small{color:#6d7b91}
+:where(html.t-newyear) .account-dialog .form-message.error{color:#b42318}
+:where(html.t-newyear) .account-dialog .hint{color:#6d7b91}
+:where(html.t-newyear) .kpi-used{color:#b42318}
+:where(html.t-newyear) .kpi-zero{color:#8290a3}
+:where(html.t-newyear) .kpi-meter span{color:#6d7b91}
+:where(html.t-newyear) .kpi-meter b{color:#14233a}
+:where(html.t-newyear) .kpi-meter i{background:linear-gradient(90deg,var(--kpi-color) var(--kpi),#eeebf3 var(--kpi))}
+:where(html.t-newyear) .kpi-meter.good{--kpi-color:#16a34a}
+:where(html.t-newyear) .kpi-meter.warn{--kpi-color:#d97706}
+:where(html.t-newyear) .kpi-meter.bad{--kpi-color:#dc2626}
+:where(html.t-newyear) .kpi-meter.bad b{color:#b42318}
+:where(html.t-newyear) .kpi-meter.progress{--kpi-color:#5b3d8e}
+:where(html.t-newyear) .kpi-meter small{color:#6d7b91}
+:where(html.t-newyear) .kpi-meter small.ok{color:#15803d}
+:where(html.t-newyear) .employee-grant{border:1px solid #eae6f1;background:#fff}
+:where(html.t-newyear) .employee-grant input{accent-color:#593c8b}
+:where(html.t-newyear) .employee-grant strong{color:#162b45}
+:where(html.t-newyear) .employee-grant small{color:#7c8ca2}
+:where(html.t-newyear) .employee-grant:has(input:checked){border-color:#c1b3d9;background:#f7f5fb}
+:where(html.t-newyear) .pay-totals>div{border:1px solid #e9e6ef;background:#fbfcfe}
+:where(html.t-newyear) .pay-totals span{color:#6d7b91}
+:where(html.t-newyear) .pay-totals strong{color:#14233a}
+:where(html.t-newyear) .payroll-admin .pay-row:hover td{background:#f8fbff}
+:where(html.t-newyear) .payroll-admin .pay-row.open td{background:#f7f5fb;border-bottom-color:transparent}
+:where(html.t-newyear) .pay-name{border:0;background:none;color:#14233a}
+:where(html.t-newyear) .pay-name i{color:#5b3d8e}
+:where(html.t-newyear) .pay-name:focus-visible{outline:2px solid #5b3d8e}
+:where(html.t-newyear) .payroll-admin .pay-open-hint{color:#5b3d8e}
+:where(html.t-newyear) .pay-slip>td{background:#f7f5fb}
+:where(html.t-newyear) .slip section,:where(html.t-newyear) .slip-sum{background:#fff;border:1px solid #eae6f1}
+:where(html.t-newyear) .slip h4{color:#6d7b91}
+:where(html.t-newyear) .slip-line{border-bottom:1px dashed #ece9f1;color:#263955}
+:where(html.t-newyear) .slip-line:last-child{border-bottom:0}
+:where(html.t-newyear) .slip-line small{color:#7c8ca2}
+:where(html.t-newyear) .slip-line b{color:#14233a}
+:where(html.t-newyear) .slip-line.muted>span,:where(html.t-newyear) .slip-line.muted b{color:#9aa7b8}
+:where(html.t-newyear) .slip-line.deduct b{color:#b42318}
+:where(html.t-newyear) .slip-line.final{border-top:2px solid #14233a}
+:where(html.t-newyear) .slip-line.final b{color:#0f6b3d}
+:where(html.t-newyear) .pay-input{border:1px solid #cfdbea;color:#14233a;background:#fff}
+:where(html.t-newyear) .pay-input::placeholder{color:#b4c0cf}
+:where(html.t-newyear) .pay-input:focus{outline:2px solid #5b3d8e;border-color:#5b3d8e}
+:where(html.t-newyear) .pay-input:disabled{background:#f6f5f8;color:#8290a3}
+:where(html.t-newyear) .slip-actions{border-top:1px solid #ece9f1}
+:where(html.t-newyear) .slip-actions small{color:#7c8ca2}
+:where(html.t-newyear) .pay-totals strong.out{color:#b42318}
+:where(html.t-newyear) .resume-button{border-color:#9fc3a8;background:#f2fbf4;color:#1f6b3a}
+:where(html.t-newyear) .resume-hint{color:#5b6b7f}
+:where(html.t-newyear) .time24 b{color:#33445c}
+:where(html.t-newyear) .shift-pick-title{color:#33445c}
+:where(html.t-newyear) .shift-option{border:2px solid #dfdae7;background:#fff;color:#14233a;box-shadow:none}
+:where(html.t-newyear) .shift-option:hover{border-color:#b7a6d3;background:#fbf9fd}
+:where(html.t-newyear) .shift-option small{color:#6d7b91}
+:where(html.t-newyear) .shift-option em{color:#17663a;background:#e8f6ee}
+:where(html.t-newyear) .shift-option.selected{border-color:#553986;background:#f3f0f9;box-shadow:0 0 0 3px rgba(85,57,134,.18)}
+:where(html.t-newyear) .shift-option.selected b{color:#402b65}
+:where(html.t-newyear) .shift-option.selected small{color:#3b5b8f}
+:where(html.t-newyear) .shift-option.full.selected{border-color:#c2410c;background:#fff4ec;box-shadow:0 0 0 3px rgba(194,65,12,.16)}
+:where(html.t-newyear) .shift-option.full.selected b{color:#9a3412}
+:where(html.t-newyear) .selected-shift-label.none{color:#b42318}
+:where(html.t-newyear) .bonus-entries li{border-bottom:1px dashed #ece9f1}
+:where(html.t-newyear) .bonus-entries li:last-child{border-bottom:0}
+:where(html.t-newyear) .bonus-entry-day{color:#5b3d8e}
+:where(html.t-newyear) .bonus-entries strong{color:#14233a}
+:where(html.t-newyear) .bonus-entries small{color:#7c8ca2}
+:where(html.t-newyear) .bonus-entries b.plus{color:#0f6b3d}
+:where(html.t-newyear) .bonus-entries b.minus{color:#b42318}
+:where(html.t-newyear) .bonus-sign span{border:1px solid #cfdbea;color:#516780;background:#fff}
+:where(html.t-newyear) .bonus-sign input:checked+span{border-color:#5b3d8e;background:#f2eef8;color:#452f6d}
+:where(html.t-newyear) .bonus-sign label:last-child input:checked+span{border-color:#b42318;background:#fff0f0;color:#b42318}
+:where(html.t-newyear) .bonus-sign input:focus-visible+span{outline:2px solid #5b3d8e}
+:where(html.t-newyear) .bonus-entry-card h3{color:#33435a}
+:where(html.t-newyear) .bonus-person{border:1px solid #eae6f1}
+:where(html.t-newyear) .bonus-person strong{color:#14233a}
+:where(html.t-newyear) .bonus-person span{color:#0f6b3d}
+:where(html.t-newyear) .bonus-person small{color:#7c8ca2}
+:where(html.t-newyear) .slip-note{color:#5d6f88}
+:where(html.t-newyear) .slip-note details summary{color:#47306f}
+:where(html.t-newyear) .slip-note details span{color:#7c8ca2}
+:where(html.t-newyear) .slip-icon{border:1px solid #e0d9ed;background:#f9f8fc;color:#47306f}
+:where(html.t-newyear) .slip-icon:hover{background:#efebf7}
+:where(html.t-newyear) .slip-icon.danger{color:#b42318;background:#fff5f4;border-color:#f3d4d0}
+:where(html.t-newyear) .slip-icon.danger:hover{background:#fde8e6}
+:where(html.t-newyear) .slip-override{color:#9a5b00;background:#fff6e5}
+:where(html.t-newyear) .slip-sub{color:#5d6f88}
+:where(html.t-newyear) .ot-list li{border:1px solid #eae6f1;background:#f8fbff}
+:where(html.t-newyear) .ot-day{color:#47306f}
+:where(html.t-newyear) .ot-time{color:#14233a}
+:where(html.t-newyear) .ot-time small{color:#7c8ca2}
+:where(html.t-newyear) .ot-dur{color:#5d6f88;background:#f2eef8}
+:where(html.t-newyear) .ot-guests li{background:#f8f7fa;color:#263955}
+:where(html.t-newyear) .ot-guests li b{color:#47306f}
+:where(html.t-newyear) .slip-link{border:0;background:none;color:#4d3479}
+:where(html.t-newyear) .tip-summary>div{border:1px solid #e9e6ef;background:#fafbfd}
+:where(html.t-newyear) .tip-summary span,:where(html.t-newyear) .tip-summary small{color:#64748b}
+:where(html.t-newyear) .tip-summary strong{color:#0f6b3d}
+:where(html.t-newyear) .tip-list li{border-bottom:1px dashed #ece9f1}
+:where(html.t-newyear) .tip-list li:last-child{border-bottom:0}
+:where(html.t-newyear) .tip-when b,:where(html.t-newyear) .tip-who strong{color:#14233a}
+:where(html.t-newyear) .tip-when small,:where(html.t-newyear) .tip-who small{color:#7c8ca2}
+:where(html.t-newyear) .tip-amount{color:#0f6b3d}
+:where(html.t-newyear) .ts-filters>label{color:#61748e}
+:where(html.t-newyear) .ts-month-label{border:1px solid #e0dbe8;color:#14213d}
+:where(html.t-newyear) .ts-grid{border:1px solid #e9e6ef}
+:where(html.t-newyear) .ts-head span{color:#61748e;background:#f8f6fb}
+:where(html.t-newyear) .ts-day{border-top:1px solid #e9e6ef;border-left:1px solid #e9e6ef}
+:where(html.t-newyear) .ts-day:nth-child(7n+1){border-left:0}
+:where(html.t-newyear) .ts-day.empty{background:#fafbfd}
+:where(html.t-newyear) .ts-day.weekend{background:#fffaf2}
+:where(html.t-newyear) .ts-day.today{box-shadow:inset 0 0 0 2px #5f4095}
+:where(html.t-newyear) .ts-date b{color:#14213d}
+:where(html.t-newyear) .ts-date small{color:#61748e}
+:where(html.t-newyear) .ts-tag{border:0;border-left:4px solid var(--ts-c);background:color-mix(in srgb,var(--ts-c) 9%,#fff);box-shadow:none;color:#14213d}
+:where(html.t-newyear) .ts-tag b{color:var(--ts-c)}
+:where(html.t-newyear) .ts-dot{background:var(--ts-c)}
+:where(html.t-newyear) .ts-sum h3{color:#14213d}
+:where(html.t-newyear) .ts-sum-row{border-top:1px solid #e9e6ef}
+:where(html.t-newyear) .ts-sum-name{color:#14213d}
+:where(html.t-newyear) .ts-sum-nums{color:#61748e}
+:where(html.t-newyear) .ts-sum-nums b{color:#14213d}
+:where(html.t-newyear) .ts-sum-nums .out b{color:inherit}
+:where(html.t-newyear) .ts-detail-row{border-top:1px solid #e9e6ef}
+:where(html.t-newyear) .ts-detail textarea{border:1px solid #cfd8e6}
+:where(html.t-newyear) .ts-detail .error{color:#c92a2a}
+:where(html.t-newyear) .ts-detail .ts-del{color:#c92a2a}
+@media(max-width:800px){:where(html.t-newyear) .ts-day{border-left:0}
+}:where(html.t-newyear) .empty-shift-dialog textarea{border:1px solid #cfd8e6}
+:where(html.t-newyear) .empty-shift-dialog .form-message{color:#b42318}
+:where(html.t-newyear) .outdoor-card{border:1px solid #b7e4c7;background:#f3fbf6}
+:where(html.t-newyear) .outdoor-row{border-top:1px solid #e3eee7}
+:where(html.t-newyear) .outdoor-row small{color:#6d7b91}
+:where(html.t-newyear) .outdoor-note{color:#b45309}
+:where(html.t-newyear) .outdoor-links a{color:#553986}
+:where(html.t-newyear) .outdoor-list .outdoor-row:first-child{border-top:0}
+:where(html.t-newyear) .outdoor-btn{border:0;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 6px 16px rgba(21,128,61,.25)}
+:where(html.t-newyear) .outdoor-btn.out{background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 6px 16px rgba(234,88,12,.28)}
+:where(html.t-newyear) .outdoor-row.open{background:#fff7ed;border-top:0}
+:where(html.t-newyear) .ot-refresh{border:1px solid #e8e5ed;background:#fff;color:#4a5568}
+:where(html.t-newyear) .overtime-history .ot-explanation{color:#7b8794}
+:where(html.t-newyear) .ot-who{color:color-mix(in srgb,var(--ot-c) 75%,black)}
+:where(html.t-newyear) .ot-who i{background:var(--ot-c)}
+:where(html.t-newyear) .ot-sum-card{background:color-mix(in srgb,var(--ot-c) 7%,white);border:1px solid color-mix(in srgb,var(--ot-c) 22%,white)}
+:where(html.t-newyear) .ot-sum-card b{color:#1f2937}
+:where(html.t-newyear) .ot-sum-card small{color:#6b7280}
+:where(html.t-newyear) .ot-sum-card em{color:#15803d}
+:where(html.t-newyear) .ot-day-head{color:#374151}
+:where(html.t-newyear) .ot-day-head small{color:#9ca3af}
+:where(html.t-newyear) .ot-item{background:#fff;border:1px solid #f1eff3;box-shadow:inset 4px 0 0 var(--ot-c)}
+:where(html.t-newyear) .ot-item.open{background:#f3fbf6;border-color:#c9ecd6}
+:where(html.t-newyear) .ot-time{color:#1f2937}
+:where(html.t-newyear) .ot-time small{color:#9ca3af}
+:where(html.t-newyear) .ot-live{color:#15803d}
+:where(html.t-newyear) .ot-live::before{background:#16a34a}
+:where(html.t-newyear) .ot-hrs{color:#374151}
+:where(html.t-newyear) .ot-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-newyear) .ot-close-btn{border:0;background:#ea580c;color:#fff}
+:where(html.t-newyear) .ot-close-btn:hover{background:#c2410c}
+:where(html.t-newyear) .deadline-remind{background:#fff8eb;border:1px solid #f5d9a6}
+:where(html.t-newyear) .deadline-remind h4{color:#92400e}
+:where(html.t-newyear) .deadline-remind li{background:#fff}
+:where(html.t-newyear) .deadline-remind li span{color:#2d3748}
+:where(html.t-newyear) .deadline-remind small{color:#6b7280}
+:where(html.t-newyear) .deadline-remind small b{color:#b45309}
+:where(html.t-newyear) .deadline-remind .dl-over,:where(html.t-newyear) .deadline-remind .dl-today{color:#b42318}
+:where(html.t-newyear) .hist-day{border:1px solid #ebe8f0;background:#fff}
+:where(html.t-newyear) .hist-day>summary::before{color:#94a3b8}
+:where(html.t-newyear) .hist-day>summary strong{color:#1f2937}
+:where(html.t-newyear) .hist-day .hist-meta{color:#7b8794}
+:where(html.t-newyear) .hist-miss{background:#fdecec;color:#b42318}
+:where(html.t-newyear) .hist-work{background:#e8f7ee;color:#15803d}
+:where(html.t-newyear) .hist-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-newyear) .hist-day[open]>summary{border-bottom:1px solid #f1eff4;background:#fbfafc}
+/* people-finance.css */
+:where(html.t-newyear) .finance-heading p{color:#64748b}
+:where(html.t-newyear) .finance-metrics span{color:#64748b}
+:where(html.t-newyear) .advance-rules{border:2px solid #f0a33a;background:#fff8ec;color:#5c3b0b}
+:where(html.t-newyear) .advance-rules>strong{color:#9a5a00}
+:where(html.t-newyear) .advance-rules b{color:#7a3e00}
+:where(html.t-newyear) .advance-rule-line{background:#fff8ec;border:1px solid #f0c27a;color:#7a4a06}
+:where(html.t-newyear) .finance-entry{border-bottom:1px solid #eae8ef}
+:where(html.t-newyear) .finance-entry:last-child{border-bottom:0}
+:where(html.t-newyear) .finance-entry small{color:#64748b}
+:where(html.t-newyear) .finance-note{background:#f6f4fa;color:#52627a}
+:where(html.t-newyear) .finance-note.paid{background:#effaf3;color:#166534}
+:where(html.t-newyear) .finance-badge{background:#f4f3f7;color:#475569}
+:where(html.t-newyear) .finance-badge.pending{background:#fff3dc;color:#925807}
+:where(html.t-newyear) .finance-badge.approved,:where(html.t-newyear) .finance-badge.confirmed{background:#f3f0f9;color:#483070}
+:where(html.t-newyear) .finance-badge.paid,:where(html.t-newyear) .finance-badge.resolved{background:#eaf8ed;color:#166534}
+:where(html.t-newyear) .finance-badge.rejected,:where(html.t-newyear) .finance-badge.void{background:#fff0f0;color:#b42318}
+:where(html.t-newyear) .finance-pagination span{color:#64748b}
+:where(html.t-newyear) .finance-audit article{border-bottom:1px solid #eae8ef}
+:where(html.t-newyear) .advance-month-pick{background:#f9f8fc;border:1px solid #e6e2ed;color:#1d2d47}
+:where(html.t-newyear) .advance-month-pick span{color:#7c8ca2}
+:where(html.t-newyear) .advance-month-pick input{border:0}
+:where(html.t-newyear) .advance-month-pick:focus-within{outline:2px solid #b3a2d1}
+:where(html.t-newyear) .advance-month-step{border:1px solid #e8e1f3;background:#f4f1f9;color:#462f6e}
+:where(html.t-newyear) .advance-month-step:hover{background:#ece7f5}
+:where(html.t-newyear) .advance-basis>span{color:#7c8ca2}
+:where(html.t-newyear) .advance-seg{background:#f4f3f7}
+:where(html.t-newyear) .advance-seg button{border:0;background:none;color:#52627a}
+:where(html.t-newyear) .advance-seg button[aria-pressed=true]{background:#fff;color:#4d3378;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-newyear) .finance-page .advance-more>summary{color:#516780}
+:where(html.t-newyear) .advance-filter-foot{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .advance-filter-foot p{color:#52627a}
+:where(html.t-newyear) .advance-filter-foot b{color:#1d2d47}
+:where(html.t-newyear) .log-day-heading{border-left:3px solid #6d49aa;background:#f5f2fa;color:#422c68}
+:where(html.t-newyear) .log-source{color:#64748b}
+:where(html.t-newyear) .log-content[open] summary{color:#5f4095}
+:where(html.t-newyear) .log-content>.finance-text{background:#faf9fb}
+:where(html.t-newyear) .rule-settings .rs-head p{color:#6d7b91}
+:where(html.t-newyear) .rs-group{border:1px solid #e9e6ef;background:#fff}
+:where(html.t-newyear) .rs-ico{background:#f6f4fa}
+:where(html.t-newyear) .rs-title{color:#14233a}
+:where(html.t-newyear) .rs-meta{color:#8592a8}
+:where(html.t-newyear) .rs-meta b{color:#b45309}
+:where(html.t-newyear) .rs-chev{color:#9aa6b8}
+:where(html.t-newyear) .rs-tile{background:#f9f8fc;border:1px solid transparent}
+:where(html.t-newyear) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
+:where(html.t-newyear) .rs-name{color:#6d7b91}
+:where(html.t-newyear) .rs-num{color:#14233a}
+:where(html.t-newyear) .rs-num small{color:#6d7b91}
+:where(html.t-newyear) .rs-note{color:#a16207}
+:where(html.t-newyear) .rs-next{background:#f3f0f9;color:#483070}
+:where(html.t-newyear) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-newyear) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#483070}
+:where(html.t-newyear) .rs-log{border:1px solid #e9e6ef}
+:where(html.t-newyear) .rs-log summary{color:#475569}
+:where(html.t-newyear) .rs-log small{color:#8592a8}
+:where(html.t-newyear) .rule-settings-dialog .rs-month{background:#f9f8fc}
+:where(html.t-newyear) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
+:where(html.t-newyear) .rs-field small{color:#8592a8}
+:where(html.t-newyear) .rs-input em{color:#8592a8}
+:where(html.t-newyear) .admin-fold-ico{background:#f6f4fa}
+:where(html.t-newyear) .admin-fold>summary b{color:#14233a}
+:where(html.t-newyear) .admin-fold>summary small{color:#8592a8}
+:where(html.t-newyear) .admin-fold-chev{color:#9aa6b8}
+:where(html.t-newyear) .rs-list{border:1px solid #e5e7eb;background:#fff}
+:where(html.t-newyear) .rs-list-edit{border:0;background:#f6f3fa;color:#553986}
+:where(html.t-newyear) .rs-chip{background:#f3f4f6}
+:where(html.t-newyear) .rs-row-del{border:0;background:none;color:#b91c1c}
+:where(html.t-newyear) .rs-pkg-row{border-bottom:1px solid #f2f0f5}
+:where(html.t-newyear) .rs-pkg-price{color:#14233a}
+:where(html.t-newyear) .rs-pkg-team{color:#6d7b91}
+:where(html.t-newyear) .rs-group-edit{border:1px solid #e9e6ef}
+:where(html.t-newyear) .rs-kind{border:1px solid #e9e6ef}
+:where(html.t-newyear) .rs-kind:has(input:checked){border-color:#553986;background:#f6f3fa}
+:where(html.t-newyear) .bonus-summary{background:linear-gradient(120deg,#f2faf5 0%,#fbfaf2 100%);border:1px solid #d6ebdf}
+:where(html.t-newyear) .bs-eyebrow{color:#8a6d1f}
+:where(html.t-newyear) .bs-total{color:#0f5f43}
+:where(html.t-newyear) .bonus-summary small{color:#5f7568}
+:where(html.t-newyear) .bonus-summary small b{color:#0f5f43}
+:where(html.t-newyear) .bs-open{border:1px solid #0f5f43;background:#0f5f43;color:#fff;box-shadow:0 4px 12px rgba(15,95,67,.18)}
+:where(html.t-newyear) .bs-open:hover{background:#0c4e37}
+:where(html.t-newyear) .bd-goal{background:rgba(255,255,255,.85);border:1px solid #e3eee7}
+:where(html.t-newyear) .bd-goal-top{color:#5f7568}
+:where(html.t-newyear) .bd-goal-top b{color:#24352b}
+:where(html.t-newyear) .bd-bar{background:#e6efe9}
+:where(html.t-newyear) .bd-bar i{background:linear-gradient(90deg,#34c27a,#16a34a)}
+:where(html.t-newyear) .bd-goal small{color:#6b7f72}
+:where(html.t-newyear) .bd-goal.done small{color:#15803d}
+:where(html.t-newyear) .bonus-dlg{border:0;background:#f6faf7;box-shadow:0 30px 80px rgba(10,40,28,.32)}
+:where(html.t-newyear) .bonus-dlg::backdrop{background:rgba(12,28,20,.5)}
+:where(html.t-newyear) .bd-hero{color:#fff;background:radial-gradient(120% 90% at 85% -10%,rgba(245,210,122,.35),transparent 55%),linear-gradient(155deg,#0f5f43 0%,#137052 55%,#1b7d61 100%)}
+:where(html.t-newyear) .bd-close{border:0;background:rgba(255,255,255,.14);color:#fff}
+:where(html.t-newyear) .bd-close:hover{background:rgba(255,255,255,.24)}
+:where(html.t-newyear) .bd-eyebrow{color:#f5d27a}
+:where(html.t-newyear) .bd-label{color:#cfe9dc}
+:where(html.t-newyear) .bd-total{color:#fff6d6}
+:where(html.t-newyear) .bd-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);color:#e6f4ec}
+:where(html.t-newyear) .bd-chips b{color:#fff}
+:where(html.t-newyear) .bd-chips .minus b{color:#ffd0c4}
+:where(html.t-newyear) .bonus-dlg .bd-cheer{color:#e6f4ec}
+:where(html.t-newyear) .bd-confetti i{background:var(--c)}
+:where(html.t-newyear) .bd-content h3{color:#24352b}
+:where(html.t-newyear) .bd-item{background:#fff;border:1px solid #e3eee7}
+:where(html.t-newyear) .bd-ic{background:#eef7f1}
+:where(html.t-newyear) .bd-body strong{color:#1f2d25}
+:where(html.t-newyear) .bd-body small{color:#6b7f72}
+:where(html.t-newyear) .bd-body .slip-link{border:0;background:none;color:#0f5f43}
+:where(html.t-newyear) .bd-amt{color:#0f6b45}
+:where(html.t-newyear) .bd-item.zero{background:#fafcfb}
+:where(html.t-newyear) .bd-item.zero .bd-amt{color:#9aa9a0}
+:where(html.t-newyear) .bd-item.zero strong{color:#6b7f72}
+:where(html.t-newyear) .bd-extra{color:#5f7568}
+:where(html.t-newyear) .bd-list .slip-sub{color:#5f7568}
+:where(html.t-newyear) .bd-item .bd-goal{border:0;background:none}
+:where(html.t-newyear) .bd-zero{border:1px dashed #cfe0d6}
+:where(html.t-newyear) .bd-zero summary{color:#6b7f72}
+:where(html.t-newyear) .bd-sum{background:#fff;border:1px solid #e3eee7}
+:where(html.t-newyear) .bd-sum>div{color:#33453a}
+:where(html.t-newyear) .bd-sum small{color:#6b7f72}
+:where(html.t-newyear) .bd-sum .minus b{color:#b42318}
+:where(html.t-newyear) .bd-net{border-top:1px dashed #cfe0d6}
+:where(html.t-newyear) .bd-net b{color:#0f6b45}
+:where(html.t-newyear) .bd-history summary{color:#33453a}
+/* studio-journal.css */
+:where(html.t-newyear) .booking-page,:where(html.t-newyear) .event-log-page{--ui-border:#e7e1f1;--ui-blue:#583b8b;color:var(--ui-ink)}
+:where(html.t-newyear) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
+:where(html.t-newyear) .booking-sidebar.card{border:1px solid var(--ui-border)}
+:where(html.t-newyear) .booking-mini>span{color:var(--ui-muted)}
+:where(html.t-newyear) .booking-mini>button{border:0;background:transparent;color:#5a6d88}
+:where(html.t-newyear) .booking-mini>button.in-range{background:#f7f4fb}
+:where(html.t-newyear) .booking-mini>button.selected{background:var(--ui-blue);color:white}
+:where(html.t-newyear) .booking-mini>button.has-booking:after{background:currentColor}
+:where(html.t-newyear) .booking-side-summary{border-top:1px solid #edebf2;border-bottom:1px solid #edebf2}
+:where(html.t-newyear) .booking-side-summary strong{color:var(--ui-blue)}
+:where(html.t-newyear) .booking-side-summary span{color:#6b7f99}
+:where(html.t-newyear) .booking-colour-key>span{color:#5f718a}
+:where(html.t-newyear) .booking-colour-key i{background:var(--booking-accent)}
+:where(html.t-newyear) .booking-settings-link{color:var(--ui-blue)}
+:where(html.t-newyear) .booking-toolbar.card{border:1px solid var(--ui-border);box-shadow:0 3px 12px #203c5f05}
+:where(html.t-newyear) .booking-filters>label{color:#6b7f99}
+:where(html.t-newyear) .booking-filters input,:where(html.t-newyear) .booking-filters select{background:#fff}
+:where(html.t-newyear) .booking-calendar{border:1px solid var(--ui-border);background:white;box-shadow:0 4px 15px #203c5f05}
+:where(html.t-newyear) .booking-weekday{color:#6a7b94;background:#f9f8fc;border-bottom:1px solid #eae6f1;border-right:1px solid #edebf2}
+:where(html.t-newyear) .booking-day{border-right:1px solid #edebf2;border-bottom:1px solid #edebf2;background:#fff}
+:where(html.t-newyear) .booking-day.today{background:#f9f7fc}
+:where(html.t-newyear) .booking-day.outside{background:#fafbfd}
+:where(html.t-newyear) .booking-day-heading>button{border:0;background:none;color:#4e6480}
+:where(html.t-newyear) .booking-day.today .booking-day-heading>button{background:var(--ui-blue);color:#fff}
+:where(html.t-newyear) .booking-day-heading>small{color:#8798b0}
+:where(html.t-newyear) .booking-day.today .booking-day-heading>small{color:#5e3f94}
+:where(html.t-newyear) .booking-card{border:1px solid transparent;border-left:3px solid var(--booking-accent);background:var(--booking-bg);color:var(--booking-ink)}
+:where(html.t-newyear) .booking-card:hover{box-shadow:0 3px 10px #20344f1a;border-top-color:var(--booking-accent)}
+:where(html.t-newyear) .booking-card-top>span{background:#ffffff90}
+:where(html.t-newyear) .booking-card-staff{border-top:1px solid #ffffff90}
+:where(html.t-newyear) .booking-card.cancelled{background:#f6f5f7;color:#8190a5;border-left-color:#b6c0cf}
+:where(html.t-newyear) .booking-day-empty{color:#a1aec1}
+:where(html.t-newyear) .booking-calendar-hint{color:#8393aa}
+:where(html.t-newyear) .booking-empty{color:#72829b}
+:where(html.t-newyear) .booking-empty strong{color:#4e6480}
+:where(html.t-newyear) .booking-settings>.card{border:1px solid var(--ui-border)}
+:where(html.t-newyear) .booking-detail-fields dt{color:#8694a9}
+:where(html.t-newyear) .booking-detail-note{background:#f8f6fc}
+:where(html.t-newyear) .log-overview-card{border:1px solid var(--ui-border);background:white;box-shadow:0 3px 12px #203c5f04}
+:where(html.t-newyear) .log-overview-icon{background:#f4f1fa;color:#5e3f93}
+:where(html.t-newyear) .log-overview-card.pending .log-overview-icon{color:#bd8436;background:#fff5e6}
+:where(html.t-newyear) .log-overview-card.points .log-overview-icon{color:#8c6ac7;background:#f2edfb}
+:where(html.t-newyear) .log-overview-card>div>span{color:#7b8ba3}
+:where(html.t-newyear) .log-overview-card strong{color:#253b59}
+:where(html.t-newyear) .log-journal.card{border:1px solid var(--ui-border)}
+:where(html.t-newyear) .log-journal-heading p{color:#8797ac}
+:where(html.t-newyear) .log-filters{border-bottom:1px solid #f1eff5}
+:where(html.t-newyear) .log-filters input,:where(html.t-newyear) .log-filters select{border:1px solid #e7e3ee;background:#fff}
+:where(html.t-newyear) .log-date-filters label{color:#7788a1}
+:where(html.t-newyear) .log-timeline-date{color:#73849d}
+:where(html.t-newyear) .log-timeline-date>span{background:#f4f1fa;border:1px solid #ede8f6;color:#506f9d}
+:where(html.t-newyear) .log-timeline-date>small{color:#98a5b9}
+:where(html.t-newyear) .log-timeline-entry{border-left:1px solid #e9e5ef}
+:where(html.t-newyear) .log-timeline-entry:after{background:#f1eff5}
+:where(html.t-newyear) .log-timeline-dot{background:#a9bbd2;border:2px solid white;outline:3px solid #f4f1f9}
+:where(html.t-newyear) .log-timeline-entry.pending .log-timeline-dot{background:#d79a40;outline-color:#fff5e6}
+:where(html.t-newyear) .log-timeline-entry.confirmed .log-timeline-dot{background:#6e4aac;outline-color:#f5f2fa}
+:where(html.t-newyear) .log-timeline-entry.resolved .log-timeline-dot{background:#4e9c7b;outline-color:#eaf6f0}
+:where(html.t-newyear) .log-timeline-entry.void .log-timeline-dot{background:#bc9191;outline-color:#fff0f0}
+:where(html.t-newyear) .log-category{color:#8a97ac}
+:where(html.t-newyear) .finance-badge.historical{background:#f2f1f4;color:#7a8497}
+:where(html.t-newyear) .log-entry-points{color:#97a4b7}
+:where(html.t-newyear) .log-entry-points.has-points{color:#ac7459;background:#fcf4ee}
+:where(html.t-newyear) .log-timeline-entry.void .log-entry-points.has-points{color:#8a95a7;background:#f5f4f7}
+:where(html.t-newyear) .log-timeline-entry h4>button{border:0;background:none;color:#2e425e}
+:where(html.t-newyear) .log-timeline-entry h4>button:hover{color:#593c8c}
+:where(html.t-newyear) .log-entry-preview{color:#7a889e}
+:where(html.t-newyear) .log-entry-context{color:#8d9bb0}
+:where(html.t-newyear) .log-person-chip{color:#627a9a;background:#f6f4fa}
+:where(html.t-newyear) .log-source-chip{color:#98a3b4}
+:where(html.t-newyear) .log-resolution-preview{color:#639079;background:#f4f9f6}
+:where(html.t-newyear) .log-read-button{border:0;background:none;color:#6387ba}
+:where(html.t-newyear) .log-aside>.card{border:1px solid var(--ui-border)}
+:where(html.t-newyear) .log-aside-icon{background:#f2edfb;color:#9b79cf}
+:where(html.t-newyear) .log-person-score{border-bottom:1px solid #f1eff5}
+:where(html.t-newyear) .log-person-initial{background:#f3eff9;color:#7892b6}
+:where(html.t-newyear) .log-person-score small{color:#97a6bb}
+:where(html.t-newyear) .log-person-points{color:#8a6dba}
+:where(html.t-newyear) .log-rules summary{color:#8090a6}
+:where(html.t-newyear) .log-rules p{color:#8090a6}
+:where(html.t-newyear) .log-source-panel .eyebrow{color:#98a7bb}
+:where(html.t-newyear) .log-recorder-panel form>label{color:#8090a6}
+:where(html.t-newyear) .log-empty{color:#8594a9}
+:where(html.t-newyear) .log-empty>span{color:#73a890;background:#eff8f2}
+:where(html.t-newyear) .log-empty h3{color:#617794}
+:where(html.t-newyear) .log-detail-dialog .dialog-heading{border-bottom:1px solid #ede9f4}
+:where(html.t-newyear) .log-detail-meta{color:#8391a6}
+:where(html.t-newyear) .log-detail-person>span{color:#a7805b}
+:where(html.t-newyear) .log-detail-content{background:#f8f7fb;border:1px solid #eeecf3}
+:where(html.t-newyear) .log-detail-resolution{background:#f0f7f3;color:#507d65}
+:where(html.t-newyear) .log-detail-actions{border-top:1px solid #ede9f4}
+:where(html.t-newyear) .booking-page button:focus-visible,:where(html.t-newyear) .event-log-page button:focus-visible,:where(html.t-newyear) .booking-detail button:focus-visible,:where(html.t-newyear) .log-detail-dialog button:focus-visible{outline:2px solid #604197}
+:where(html.t-newyear) .booking-more{border:0;background:none;color:#5d3e91}
+:where(html.t-newyear) .booking-summary-caption{color:#8494aa}
+:where(html.t-newyear) .booking-side-summary .booking-stat.secondary strong{color:#8b9bb1}
+:where(html.t-newyear) .booking-side-summary .booking-stat.today strong{color:#268c73}
+:where(html.t-newyear) .booking-side-summary .booking-stat.upcoming strong{color:#8666bf}
+:where(html.t-newyear) .booking-filter-panel{border-top:1px solid #f1eff5}
+:where(html.t-newyear) .booking-filter-panel>summary{color:#7187a6}
+:where(html.t-newyear) .booking-page .booking-card-staff,:where(html.t-newyear) .booking-page .booking-calendar[data-mode=month] .booking-card-staff{border:0;color:inherit}
+:where(html.t-newyear) .booking-cancel-mark{color:#9b7581}
+@media(max-width:1000px){:where(html.t-newyear) .booking-sidebar.card{border:0;background:transparent;box-shadow:none}
+:where(html.t-newyear) .booking-sidebar>.booking-side-summary{border:0}
+:where(html.t-newyear) .booking-side-summary>.booking-stat{background:white;border:1px solid #e7e1f1}
+:where(html.t-newyear) .booking-page .booking-day,:where(html.t-newyear) .booking-page .booking-grid.one-day .booking-day{border-right:0}
+:where(html.t-newyear) .booking-page .booking-day.outside{background:#fff}
+:where(html.t-newyear) .booking-page .booking-day.today{background:#f9f7fc}
+:where(html.t-newyear) .booking-page .booking-calendar[data-mode=month] .booking-day{border-right:1px solid #edebf2}
+:where(html.t-newyear) .booking-page .booking-calendar[data-mode=month] .booking-day.outside{background:#fafbfd}
+}@media(max-width:620px){:where(html.t-newyear) .booking-page .booking-title-row+.booking-filter-panel{border-top:0}
+}@media(max-width:1000px){:where(html.t-newyear) .booking-mini-panel{background:white;border:1px solid #e7e1f1}
+:where(html.t-newyear) .booking-mini-panel>summary{color:#57789f}
+}:where(html.t-newyear) .booking-mini>button.has-booking:after{background:#5b3d8e}
+:where(html.t-newyear) .booking-mini>button.selected.has-booking:after{background:white}
+:where(html.t-newyear) .booking-mini-legend{color:#8597af}
+:where(html.t-newyear) .booking-mini-legend>i{background:#5b3d8e}
+:where(html.t-newyear) .booking-scope-tabs>button{border:1px solid #e9e3f3;background:white;color:#7c8da6}
+:where(html.t-newyear) .booking-scope-tabs>button.active{border-color:#d6cce6;background:#f6f3fa;color:#523780}
+:where(html.t-newyear) .booking-scope-tabs>button:focus-visible{outline:2px solid #604096}
+:where(html.t-newyear) .log-entry-more{color:#9aa8bc}
+:where(html.t-newyear) .log-has-resolution{color:#2f7a57}
+:where(html.t-newyear) .log-journal .finance-pagination{border-top:1px solid #f1eff5}
+:where(html.t-newyear) .log-page-number{border:1px solid #e7e3ed;background:#fff;color:#40536f}
+:where(html.t-newyear) .log-page-number.active{background:#593c8c;border-color:#593c8c;color:#fff}
+:where(html.t-newyear) .log-page-gap{color:#9aa8bc}
+:where(html.t-newyear) .log-page-info{color:#64748b}
+:where(html.t-newyear) .booking-detail-note .booking-detail-money{border-bottom:1px solid #eae6f1}
+:where(html.t-newyear) .booking-detail-money b{color:#162b45}
+:where(html.t-newyear) .booking-delete-open{border:1px solid #f0d4cf;background:#fdf3f1;color:#b4483a}
+:where(html.t-newyear) .booking-delete-form{background:#fdf3f1;border:1px solid #f0d4cf}
+:where(html.t-newyear) .booking-delete-form h3{color:#9c3a2e}
+:where(html.t-newyear) .booking-delete-form p{color:#7d5a54}
+:where(html.t-newyear) .booking-delete-form textarea{border:1px solid #e6cfc9}
+:where(html.t-newyear) .log-requests{border:1px solid #f3d38b;background:#fffaf0}
+:where(html.t-newyear) .log-requests-count{background:#d97706;color:#fff}
+:where(html.t-newyear) .log-change-request{background:#fff;border:1px solid #efe2c4}
+:where(html.t-newyear) .log-change-diff dt{color:#6d7b91}
+:where(html.t-newyear) .log-change-diff s{color:#b42318}
+:where(html.t-newyear) .log-change-diff b{color:#15803d}
+:where(html.t-newyear) .log-self-note{background:#fff7e6;border:1px solid #f3d38b;color:#8a5a00}
+:where(html.t-newyear) .booking-title-row>.booking-add{background:#462f6e;color:#fff;border:0}
+:where(html.t-newyear) .booking-title-row>.booking-add:hover{background:#402b64}
+:where(html.t-newyear) .booking-create-step{border:0;border-top:1px solid #f1eff4}
+:where(html.t-newyear) .booking-create-step legend{color:#162b45}
+:where(html.t-newyear) .booking-create-step legend b{background:#f2eef8;color:#462f6e}
+:where(html.t-newyear) .booking-package span{border:1.5px solid #e7e3ed;background:#fff}
+:where(html.t-newyear) .booking-package strong{color:#162b45}
+:where(html.t-newyear) .booking-package small{color:#7c8ca2}
+:where(html.t-newyear) .booking-package input:checked+span{border-color:#462f6e;background:#f2eef8;box-shadow:0 0 0 3px #462f6e1f}
+:where(html.t-newyear) .booking-package input:checked+span strong{color:#462f6e}
+:where(html.t-newyear) .booking-package input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-newyear) .booking-slot{border:1.5px solid #cfe3d8;background:#f3faf6;color:#1f6b4a}
+:where(html.t-newyear) .booking-slot.selected{border-color:#462f6e;background:#462f6e;color:#fff}
+:where(html.t-newyear) .booking-slot.past{border-color:#e8e5ed;background:#f9f8fc;color:#8a99ac}
+:where(html.t-newyear) .booking-slot.past.selected{background:#462f6e;color:#fff}
+:where(html.t-newyear) .booking-slot.busy{border-color:#ecdcdc;background:repeating-linear-gradient(135deg,#fbf3f3 0 6px,#f6eaea 6px 12px);color:#a26a6a}
+:where(html.t-newyear) .booking-slot.busy.selected{border-color:#b4483a;background:#b4483a;color:#fff}
+:where(html.t-newyear) .booking-slot-other summary{color:#4f357c}
+:where(html.t-newyear) .booking-create .booking-detail-actions{background:#fff;border-top:1px solid #f1eff4}
+:where(html.t-newyear) .booking-create-submit{border:0;background:#462f6e;color:#fff}
+:where(html.t-newyear) .booking-sheet-mark.failed{color:#b4483a}
+:where(html.t-newyear) .booking-cancel-open{border:1px solid #f3e3b5;background:#fff8e6;color:#8a6a1f}
+:where(html.t-newyear) .booking-edit-open{border:1px solid #dfd5ef;background:#f4f1fa;color:#422c67}
+:where(html.t-newyear) .booking-shot-package{border:1px solid #f3dbe6;background:#fffafc}
+:where(html.t-newyear) .booking-shot-package .booking-choice>span{color:#40536f}
+:where(html.t-newyear) .booking-detail .booking-shot-save{border:0;background:#462f6e;color:#fff}
+:where(html.t-newyear) .booking-cancel-form{background:#fff8e6;border:1px solid #f3e3b5}
+:where(html.t-newyear) .booking-cancel-form h3{color:#7a5a12}
+:where(html.t-newyear) .booking-cancel-form p{color:#7d6a43}
+:where(html.t-newyear) .booking-cancel-form textarea{border:1px solid #eadcb4}
+:where(html.t-newyear) .booking-creator{border:1px solid #eae6f1;background:#fff}
+:where(html.t-newyear) .booking-creator strong{color:#162b45}
+:where(html.t-newyear) .booking-creator small{color:#7c8ca2}
+:where(html.t-newyear) .booking-creator:has(input:checked){border-color:#462f6e;background:#f7f5fb}
+:where(html.t-newyear) .booking-choice>span{color:#7c8ca2}
+:where(html.t-newyear) .booking-chip span{border:1.5px solid #e7e3ed;background:#fff;color:#40536f}
+:where(html.t-newyear) .booking-chip span::before{border:1.5px solid #b9c6d6}
+:where(html.t-newyear) .booking-chip input:checked+span{border-color:#c2417a;background:#fdf0f6;color:#a3335f}
+:where(html.t-newyear) .booking-chip input:checked+span::before{border-color:#c2417a;background:#c2417a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+:where(html.t-newyear) .booking-chip input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-newyear) .booking-hold>span{color:#7c8ca2}
+:where(html.t-newyear) .booking-hold .booking-chip input:checked+span{border-color:#462f6e;background:#f2eef8;color:#462f6e}
+:where(html.t-newyear) .booking-reg>small{color:#6b7f99}
+:where(html.t-newyear) .booking-reg>span{background:#e3f4e9;color:#1d7444}
+:where(html.t-newyear) .booking-reg>span.cx{background:#fdecec;color:#b42318}
+:where(html.t-newyear) .booking-slot-other summary{border:1px dashed #ad9bcd;background:#f9f8fc;color:#402b65}
+:where(html.t-newyear) .booking-card.dup{outline:2px solid #d92d20}
+:where(html.t-newyear) .booking-card-dup{color:#b42318}
+:where(html.t-newyear) .booking-slot-other label{color:#33445c}
+:where(html.t-newyear) .booking-team-form,:where(html.t-newyear) .booking-team-view{border:1px solid #e0d7ef;background:#faf9fc}
+:where(html.t-newyear) .booking-team-head>span,:where(html.t-newyear) .booking-team-view>span{color:#402b64}
+:where(html.t-newyear) .booking-team-head small,:where(html.t-newyear) .booking-team-view small{color:#5b6b82}
+:where(html.t-newyear) .booking-team-view b{color:#14233a}
+:where(html.t-newyear) .booking-team-row{background:#fff;border:1px solid #e8e4ef;color:#14233a}
+:where(html.t-newyear) .booking-team-row small{color:#6d7b91}
+:where(html.t-newyear) .booking-team-step button{border:1px solid #d6dee9;background:#faf9fb;color:#4d3479}
+:where(html.t-newyear) .booking-team-step input{border:0!important;background:transparent;box-shadow:none}
+:where(html.t-newyear) .booking-team-total{color:#334155}
+:where(html.t-newyear) .booking-team-total b{color:#14233a}
+:where(html.t-newyear) .booking-card-pay{color:#b54708}
+:where(html.t-newyear) .booking-pay-due{border:1px solid #fedf89;background:#fffaeb}
+:where(html.t-newyear) .booking-pay-due p{color:#93370d}
+:where(html.t-newyear) .booking-payment .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
+:where(html.t-newyear) .booking-payment.attention{outline:2px solid #f79009;background:#fffaeb}
+:where(html.t-newyear) .booking-side-summary .booking-stat.unpaid strong{color:#b54708}
+:where(html.t-newyear) .booking-cash-view img{border:1px solid #eaecf0}
+/* tasks.css */
+:where(html.t-newyear) .task-count{background:#d92d20;color:#fff}
+:where(html.t-newyear) .task-tabs{background:#f4f3f7}
+:where(html.t-newyear) .task-tabs button{border:0;background:none;color:#52627a}
+:where(html.t-newyear) .task-tabs button.active{background:#fff;color:#4d3378;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-newyear) .task-card{border:1px solid #e9e6ef;border-left:4px solid #9fb3cf;background:#fff}
+:where(html.t-newyear) .task-card.task{border-left-color:#593c8b}
+:where(html.t-newyear) .task-card.notice{border-left-color:#d08a12}
+:where(html.t-newyear) .task-card.unread{background:#fbf9fd;box-shadow:0 2px 10px #4d337812}
+:where(html.t-newyear) .task-card h3 button{color:#162b45}
+:where(html.t-newyear) .task-card h3 button:focus-visible{outline:2px solid #4d3378}
+:where(html.t-newyear) .task-body{color:#52627a}
+:where(html.t-newyear) .task-kind.task{background:#f3f0f9;color:#483070}
+:where(html.t-newyear) .task-kind.notice{background:#fff3dc;color:#925807}
+:where(html.t-newyear) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-newyear) .task-progress{color:#64748b}
+:where(html.t-newyear) .task-bar{background:#edeaf2}
+:where(html.t-newyear) .task-bar i{background:#2f9e5b}
+:where(html.t-newyear) .task-foot small{color:#64748b}
+:where(html.t-newyear) .task-empty{color:#64748b}
+:where(html.t-newyear) .task-empty span{background:#eaf8ed;color:#166534}
+:where(html.t-newyear) .task-dialog fieldset{border:1px solid #e9e6ef}
+:where(html.t-newyear) .task-dialog legend{color:#64748b}
+:where(html.t-newyear) .task-kind-pick label{border:1px solid #e9e6ef}
+:where(html.t-newyear) .task-kind-pick label:has(input:checked){border-color:#593c8b;background:#f8f6fc}
+:where(html.t-newyear) .task-kind-pick small{color:#64748b}
+:where(html.t-newyear) .task-people{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .task-detail-body{background:#faf9fb}
+:where(html.t-newyear) .task-cancel-note{background:#fff0f0;color:#b42318}
+:where(html.t-newyear) .task-recipients li{border-bottom:1px solid #f2f0f5}
+:where(html.t-newyear) .task-recipients p{color:#52627a}
+:where(html.t-newyear) .task-audit pre{background:#faf9fb}
+:where(html.t-newyear) .primary.danger{background:#b42318}
+:where(html.t-newyear) .primary.danger:hover{background:#912018}
+:where(html.t-newyear) .task-chip.daily{background:#f6f3fa;color:#4d3479}
+:where(html.t-newyear) .daily-today li{border-top:1px solid #f1f0f4}
+:where(html.t-newyear) .daily-today li:first-child{border-top:0}
+:where(html.t-newyear) .daily-today li b{background:#fff4e5;color:#b45309}
+:where(html.t-newyear) .daily-today li.done b{background:#e7f6ec;color:#15803d}
+:where(html.t-newyear) .daily-today li.done span{color:#64748b}
+:where(html.t-newyear) .daily-due{color:#b42318}
+:where(html.t-newyear) .task-due-hint{color:#6d7b91}
+:where(html.t-newyear) .task-proof-grid figcaption{color:#6d7b91}
+:where(html.t-newyear) .daily-summary span{color:#475569;background:#f4f3f7}
+:where(html.t-newyear) .daily-summary b{color:#14233a}
+:where(html.t-newyear) .daily-summary .ok{background:#e7f6ec;color:#15803d}
+:where(html.t-newyear) .daily-summary .ok b{color:#15803d}
+:where(html.t-newyear) .daily-card{border:1px solid #ebe8f0;background:#fff}
+:where(html.t-newyear) .daily-card-head{background:hsl(var(--daily-hue) 60% 97%);border-bottom:1px solid #f1f0f4}
+:where(html.t-newyear) .daily-avatar{background:hsl(var(--daily-hue) 55% 88%);color:hsl(var(--daily-hue) 45% 28%)}
+:where(html.t-newyear) .daily-card-name small{color:#6d7b91}
+:where(html.t-newyear) .daily-add-person{border:1px solid #d6dee9;background:#fff;color:#4d3479}
+:where(html.t-newyear) .daily-add-person:hover{background:#f6f3fa}
+:where(html.t-newyear) .daily-item{border-top:1px solid #f4f2f7}
+:where(html.t-newyear) .daily-item:first-child{border-top:0}
+:where(html.t-newyear) .daily-mark{border:2px solid #cbd5e1;color:#fff}
+:where(html.t-newyear) .daily-item.done .daily-mark{background:#16a34a;border-color:#16a34a}
+:where(html.t-newyear) .daily-item.todo .daily-mark{border-color:#f59e0b}
+:where(html.t-newyear) .daily-title{color:#14233a}
+:where(html.t-newyear) .daily-item.paused .daily-title{color:#94a3b8}
+:where(html.t-newyear) .daily-photo-chip{background:#f4f3f7;color:#475569}
+:where(html.t-newyear) .daily-photo-chip.on{background:#f6f3fa;color:#4d3479}
+:where(html.t-newyear) .daily-photo-chip select{border:0;background:transparent;color:inherit}
+:where(html.t-newyear) .daily-photo-chip select:focus-visible{outline:2px solid #452e6c}
+:where(html.t-newyear) .daily-btn{border:1px solid #e7e4ec;background:#fff;color:#334155}
+:where(html.t-newyear) .daily-btn:hover{background:#faf9fb}
+:where(html.t-newyear) .daily-btn.resume{color:#4d3479;border-color:#dcd4ea}
+:where(html.t-newyear) .daily-empty{border:1px dashed #d6dee9}
+:where(html.t-newyear) .task-decline-button{color:#92400e}
+:where(html.t-newyear) .task-decline-note{background:#fff0f0;color:#b42318}
+:where(html.t-newyear) .task-declines{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-newyear) .task-declines h3{color:#92400e}
+:where(html.t-newyear) .task-declines.mine{border-color:#e9e6ef;background:#faf9fb}
+:where(html.t-newyear) .task-declines.mine summary{color:#334155}
+:where(html.t-newyear) .task-decline-item{background:#fff;border:1px solid #f1eff4}
+:where(html.t-newyear) .task-decline-head small{color:#64748b}
+:where(html.t-newyear) .task-decline-reason{background:#faf9fb}
+:where(html.t-newyear) .task-declines.followup{border-color:#dcd4ea;background:#f8f6fc}
+:where(html.t-newyear) .task-declines.followup h3{color:#402b64}
+:where(html.t-newyear) .task-due-form label{color:#334155}
+:where(html.t-newyear) .daily-btn.delete{color:#b42318;border-color:#f3c7c3}
+:where(html.t-newyear) .daily-btn.delete:hover{background:#fff0f0}
+:where(html.t-newyear) .task-followup-empty{background:#fff6e5;color:#92400e}
+:where(html.t-newyear) .text-button.danger{color:#b42318}
+:where(html.t-newyear) .task-delete-button{color:#b42318!important}
+:where(html.t-newyear) .task-tab-count{background:#d92d20;color:#fff}
+:where(html.t-newyear) .task-day-head{border-bottom:1px solid #eeebf3}
+:where(html.t-newyear) .task-day-head h3{color:#14233a}
+:where(html.t-newyear) .task-day-head h3 em{color:#fff;background:#4d3378}
+:where(html.t-newyear) .task-day-head h3 em.past{background:#64748b}
+:where(html.t-newyear) .task-day-head span{color:#6d7b91}
+:where(html.t-newyear) .task-day-head b{color:#b45309}
+:where(html.t-newyear) .task-card{box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-newyear) .task-card.late{border-left-color:#d92d20}
+:where(html.t-newyear) .task-chip.who{background:#f5f3ff;color:#5b21b6}
+:where(html.t-newyear) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-newyear) .task-delete-icon{border:0;background:transparent}
+:where(html.t-newyear) .task-delete-icon:hover,:where(html.t-newyear) .task-delete-icon:focus-visible{background:#fff0f0}
+:where(html.t-newyear) .task-bundle details{border:1px solid #e6dff3;background:#faf9fc}
+:where(html.t-newyear) .task-bundle summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-newyear) .task-bundle-icon{background:#efebf7}
+:where(html.t-newyear) .task-bundle-name{color:#402b64}
+:where(html.t-newyear) .task-bundle-name small{color:#6d7b91}
+:where(html.t-newyear) .task-bundle-done{color:#b45309;background:#fff4e5}
+:where(html.t-newyear) .task-bundle-done.ok{color:#15803d;background:#e7f6ec}
+:where(html.t-newyear) .task-pager span{color:#334155}
+:where(html.t-newyear) .task-pager small{color:#6d7b91}
+:where(html.t-newyear) .task-card.compact{box-shadow:none}
+:where(html.t-newyear) .task-switch{background:#eeecf3}
+:where(html.t-newyear) .task-switch button{border:0;background:none;color:#52627a}
+:where(html.t-newyear) .task-switch button.active{background:#fff;color:#4d3378;box-shadow:0 1px 3px #0f172a1a}
+:where(html.t-newyear) .support-card{background:#fff;border:1px solid #e9e6ef;border-left:3px solid #d08a12;box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-newyear) .support-card:focus-visible{outline:2px solid #4d3378}
+:where(html.t-newyear) .support-card.approved{border-left-color:#593c8b}
+:where(html.t-newyear) .support-card.done{border-left-color:#2f9e5b}
+:where(html.t-newyear) .support-card.rejected,:where(html.t-newyear) .support-card.withdrawn{border-left-color:#9aa8bb}
+:where(html.t-newyear) .support-card.hold{border-left-color:#8b6fc0}
+:where(html.t-newyear) .support-card.unread{background:#fbf9fd;box-shadow:0 2px 10px #4d337812}
+:where(html.t-newyear) .support-title{color:#162b45}
+:where(html.t-newyear) .support-card .task-body{color:#52627a}
+:where(html.t-newyear) .support-foot{color:#64748b}
+:where(html.t-newyear) .support-photo-pick{border:1px solid #dcd4ea;background:#f8f6fc;color:#4d3479}
+:where(html.t-newyear) .support-msg{background:#f4f3f7}
+:where(html.t-newyear) .support-msg.manager{background:#f3f0f9}
+:where(html.t-newyear) .support-msg small{color:#64748b}
+:where(html.t-newyear) .support-event{color:#475569}
+:where(html.t-newyear) .support-event p{background:#faf9fb}
+:where(html.t-newyear) .support-event.rejected b{color:#b42318}
+:where(html.t-newyear) .support-event.done b{color:#15803d}
+:where(html.t-newyear) .support-event.approved b{color:#483070}
+:where(html.t-newyear) .support-event.hold b{color:#6b4fa0}
+:where(html.t-newyear) .support-empty{color:#64748b}
+:where(html.t-newyear) .support-cta{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-newyear) .support-cta p{color:#52627a}
+:where(html.t-newyear) .task-review-pick{border:1px solid #e4dcf1;background:#f9f8fc}
+:where(html.t-newyear) .task-review-pick strong{color:#14233a}
+:where(html.t-newyear) .task-review-pick small{color:#5b6b82}
+:where(html.t-newyear) .task-chip.review{background:#f6f3fa;color:#4d3479}
+:where(html.t-newyear) .task-reviewing{color:#b45309}
+:where(html.t-newyear) .task-review-box{border-color:#dcd4ea;background:#f8f6fc}
+:where(html.t-newyear) .task-review-box h3{color:#402b64}
+:where(html.t-newyear) .task-review-photos button{background:#eeebf3}
+:where(html.t-newyear) .task-review-photos button:focus-visible{outline:2px solid #4d3378}
+:where(html.t-newyear) .task-review-line.approved{color:#15803d!important}
+:where(html.t-newyear) .task-review-line.rejected{color:#b42318!important}
+:where(html.t-newyear) .group-pick{border-color:#dfd5ef!important;background:#f7f4fb!important}
+:where(html.t-newyear) .support-quick-label{color:#64748b}
+:where(html.t-newyear) .support-quick-chip{border:1px solid #e1d9ef;background:#fbf9fd;color:#1e3a5f}
+:where(html.t-newyear) .support-quick-chip:hover{background:#f3f0f9}
+:where(html.t-newyear) .support-quick-chip.add{color:#483070}
+:where(html.t-newyear) .support-quick-list li{border:1px solid #e9e6ef}
+/* availability.css */
+:where(html.t-newyear) .avail-week-bar small{color:#64748b}
+:where(html.t-newyear) .avail-count{color:#52627a}
+:where(html.t-newyear) .avail-count strong{color:#14233a}
+:where(html.t-newyear) .avail-progress{background:#edeaf2}
+:where(html.t-newyear) .avail-progress i{background:#d08a12}
+:where(html.t-newyear) .avail-progress i.ok{background:#2f9e5b}
+:where(html.t-newyear) .avail-badge.done{background:#eaf8ed;color:#166534}
+:where(html.t-newyear) .avail-badge.draft{background:#fff3dc;color:#925807}
+:where(html.t-newyear) .avail-badge.warn{background:#fff0f0;color:#b42318}
+:where(html.t-newyear) .avail-day{border-bottom:1px solid #f2f0f5}
+:where(html.t-newyear) .avail-day:last-child{border-bottom:0}
+:where(html.t-newyear) .avail-day.today .avail-day-label strong{color:#553986}
+:where(html.t-newyear) .avail-day-label span{color:#64748b}
+:where(html.t-newyear) .avail-shift{border:1.5px solid #d6deea;background:#fff;color:#33445c}
+:where(html.t-newyear) .avail-shift small{color:#7a879b}
+:where(html.t-newyear) .avail-check{border:1.5px solid #c3cddb;color:#fff}
+:where(html.t-newyear) .avail-shift.on{border-color:#2f9e5b;background:#effaf3}
+:where(html.t-newyear) .avail-shift.on .avail-check{background:#2f9e5b;border-color:#2f9e5b}
+:where(html.t-newyear) .avail-shift.on small{color:#2f7a57}
+:where(html.t-newyear) .avail-shift.cancelled{border-color:#e9a5a0;background:#fff5f4}
+:where(html.t-newyear) .avail-shift.cancelled .avail-check{background:#d92d20;border-color:#d92d20}
+:where(html.t-newyear) .avail-shift.cancelled small{color:#b42318}
+:where(html.t-newyear) #avail-commit:disabled{background:#c3cddb}
+:where(html.t-newyear) .avail-urgent-dialog .dialog-heading h2{color:#b42318}
+:where(html.t-newyear) .avail-warning{background:#d92d20;color:#fff;box-shadow:0 6px 20px #d92d2040}
+:where(html.t-newyear) .danger-button{border:1.5px solid #d92d20;background:#fff;color:#b42318}
+:where(html.t-newyear) .avail-skip{color:#52627a}
+:where(html.t-newyear) .avail-reminder{background:#fff7e6;border:1px solid #f5d699}
+:where(html.t-newyear) .avail-reminder strong{color:#7a4b00}
+:where(html.t-newyear) .avail-reminder small{color:#925807}
+:where(html.t-newyear) .avail-person{border-bottom:1px solid #f2f0f5}
+:where(html.t-newyear) .avail-person:last-child{border-bottom:0}
+:where(html.t-newyear) .avail-person-count{color:#64748b}
+:where(html.t-newyear) .avail-red{color:#b42318}
+:where(html.t-newyear) .avail-mini small{color:#7a879b}
+:where(html.t-newyear) .avail-mini i,:where(html.t-newyear) .avail-mini button{background:#f4f2f7;color:#fff}
+:where(html.t-newyear) .avail-mini i.on,:where(html.t-newyear) .avail-mini button.on{background:#2f9e5b}
+:where(html.t-newyear) .avail-mini i.cx,:where(html.t-newyear) .avail-mini button.cx{background:#d92d20}
+:where(html.t-newyear) .avail-mini button{border:0;box-shadow:none}
+:where(html.t-newyear) .avail-mini button:not(.on):not(.cx){border:1px dashed #cbd5e1}
+:where(html.t-newyear) .avail-cancel-box{background:#fff5f4;border:1px solid #f3c9c5}
+:where(html.t-newyear) .avail-cancel-box h3{color:#b42318}
+:where(html.t-newyear) .avail-cancel{border-top:1px solid #f3d6d3}
+:where(html.t-newyear) .avail-cancel:first-of-type{border-top:0}
+:where(html.t-newyear) .avail-cancel small{color:#7a5450}
+:where(html.t-newyear) .avail-popup p{color:#33445c}
+:where(html.t-newyear) .avail-popup p strong{color:#14233a}
+:where(html.t-newyear) .avail-lock{color:#b42318}
+:where(html.t-newyear) .avail-shift.must{background:#f4f8f5}
+/* studio-rules.css */
+:where(html.t-newyear) .rules-cats button{border:1px solid #e7e3ed;background:#fff;color:#52627a}
+:where(html.t-newyear) .rules-cats button span{color:#7a879b;background:#f4f3f7}
+:where(html.t-newyear) .rules-cats button.active{background:#553986;border-color:#553986;color:#fff}
+:where(html.t-newyear) .rules-cats button.active span{background:#ffffff2e;color:#fff}
+:where(html.t-newyear) .rule-group h2{color:#5b6b82}
+:where(html.t-newyear) .rule-group h2 span{color:#7a879b;background:#f4f3f7}
+:where(html.t-newyear) .rule-rows{border:1px solid #e9e6ef;background:#fff}
+:where(html.t-newyear) .rule-row{border:0;border-top:1px solid #f2f0f5;background:none;color:inherit}
+:where(html.t-newyear) .rule-row:first-child{border-top:0}
+:where(html.t-newyear) .rule-row:hover{background:#fbf9fd}
+:where(html.t-newyear) .rule-row:focus-visible{outline:2px solid #553986}
+:where(html.t-newyear) .rule-code{background:#14233a;color:#fff}
+:where(html.t-newyear) .rule-name{color:#14233a}
+:where(html.t-newyear) .rule-snippet{color:#6d7b91}
+:where(html.t-newyear) .rule-points.sev-0{color:#52627a;background:#f4f3f7}
+:where(html.t-newyear) .rule-points.sev-1{color:#9a5b00;background:#fff6e0}
+:where(html.t-newyear) .rule-points.sev-2{color:#c2410c;background:#fff0e6}
+:where(html.t-newyear) .rule-points.sev-3{color:#b42318;background:#ffebe9}
+:where(html.t-newyear) .rule-cat{background:#f6f3fa;color:#3b5b8f}
+:where(html.t-newyear) .rule-detail h3{color:#14233a}
+:where(html.t-newyear) .rule-content{color:#33445c}
+:where(html.t-newyear) .rule-meta{color:#7a879b}
+:where(html.t-newyear) .danger-text{color:#b42318!important;border-color:#f3c7c2!important}
+:where(html.t-newyear) .rule-audit ul{color:#52627a}
+:where(html.t-newyear) .rule-audit s{color:#b42318}
+:where(html.t-newyear) .log-rule-code{background:#14233a;color:#fff}
+:where(html.t-newyear) .log-rule-line{color:#52627a}
+:where(html.t-newyear) .rule-pick-hint{color:#b42318}
+:where(html.t-newyear) .rule-tiers{border:2px solid #e8590c;background:#fff8f1;box-shadow:0 3px 0 #fde2cf}
+:where(html.t-newyear) .rule-tiers h2{color:#9a3412}
+:where(html.t-newyear) .rule-tier-list li{background:#fff;border:1px solid #f3d3bd;border-top:5px solid}
+:where(html.t-newyear) .rule-tier-list span{color:#52627a}
+:where(html.t-newyear) .rule-tier-list b{color:#14233a}
+:where(html.t-newyear) .rule-tier-list .tier-0{border-top-color:#553986}
+:where(html.t-newyear) .rule-tier-list .tier-0 strong{color:#402b65}
+:where(html.t-newyear) .rule-tier-list .tier-1{border-top-color:#f59f00}
+:where(html.t-newyear) .rule-tier-list .tier-1 strong{color:#9a5b00}
+:where(html.t-newyear) .rule-tier-list .tier-2{border-top-color:#e8590c}
+:where(html.t-newyear) .rule-tier-list .tier-2 strong{color:#c2410c}
+:where(html.t-newyear) .rule-tier-list .tier-3{border-top-color:#c92a2a}
+:where(html.t-newyear) .rule-tier-list .tier-3 strong{color:#b42318}
+:where(html.t-newyear) .rule-tier-notes{color:#52627a}
+:where(html.t-newyear) .rule-points.sev-ladder{color:#52627a;background:#f4f3f7}
+:where(html.t-newyear) .rule-detail-points{color:#9a3412}
+:where(html.t-newyear) .log-tier{border:1px solid #e9e6ef}
+:where(html.t-newyear) .log-tier legend{color:#14233a}
+:where(html.t-newyear) .log-tier .log-tier-option{border:1px solid #e7e3ed;background:#fff}
+:where(html.t-newyear) .log-tier-option b{color:#14233a}
+:where(html.t-newyear) .log-tier-option small{color:#6d7b91}
+:where(html.t-newyear) .log-tier .log-tier-option:has(input:checked){border-color:#553986;background:#f6f3fa}
+:where(html.t-newyear) .log-tier .log-tier-option.tier-rule:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-newyear) .log-tier .log-tier-option.tier-0:has(input:checked){border-color:#593c8b;background:#f6f3fa}
+:where(html.t-newyear) .log-tier .log-tier-option.tier-1:has(input:checked){border-color:#f59f00;background:#fff6e0}
+:where(html.t-newyear) .log-tier .log-tier-option.tier-2:has(input:checked){border-color:#e8590c;background:#fff0e6}
+:where(html.t-newyear) .log-tier .log-tier-option.tier-3:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-newyear) .log-tier .log-tier-option.tier-custom:has(input[type=radio]:checked){border-color:#7048e8;background:#f3f0ff}
+:where(html.t-newyear) .log-tier .log-tier-option .tier-custom-box input{border:1px solid #cfd8e6;background:#fff}
+:where(html.t-newyear) .log-tier-fixed{background:#ffebe9;color:#b42318}
+:where(html.t-newyear) .log-tier-hint{color:#402b65}
+:where(html.t-newyear) .rule-pick-hint.ladder{color:#52627a}
+:where(html.t-newyear) .guide-progress{color:#334155}
+:where(html.t-newyear) .guide-progress b{color:#14233a}
+:where(html.t-newyear) .guide-bar{background:#edeaf2}
+:where(html.t-newyear) .guide-bar i{background:linear-gradient(90deg,#2f9e5b,#4cc07a)}
+:where(html.t-newyear) .guide-item{border:1px solid #e9e6ef;background:#fff}
+:where(html.t-newyear) .guide-item.done{border-color:#cbe9d5;background:#fbfefc}
+:where(html.t-newyear) .guide-item summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-newyear) .guide-num{background:#f6f3fa;color:#4d3479}
+:where(html.t-newyear) .guide-item.done .guide-num{background:#16a34a;color:#fff}
+:where(html.t-newyear) .guide-title{color:#14233a}
+:where(html.t-newyear) .guide-title small{color:#6d7b91}
+:where(html.t-newyear) .guide-item.done .guide-title small{color:#15803d}
+:where(html.t-newyear) .guide-player{background:#f6f4fa}
+:where(html.t-newyear) .guide-screen{box-shadow:0 4px 18px #0f172a26;border:3px solid #1e293b;background:#fff}
+:where(html.t-newyear) .guide-ring{border:3px solid #ef4444;box-shadow:0 0 0 4px #ef444433}
+:where(html.t-newyear) .guide-tap{background:#ef4444aa}
+:where(html.t-newyear) .guide-caption{color:#14233a}
+:where(html.t-newyear) .guide-caption b{color:#4d3479}
+:where(html.t-newyear) .guide-controls button{border:1px solid #d6dee9;background:#fff;color:#4d3479}
+:where(html.t-newyear) .guide-dots i{background:#cbd5e1}
+:where(html.t-newyear) .guide-dots i.on{background:#4d3479}
+:where(html.t-newyear) .guide-steps{color:#334155}
+:where(html.t-newyear) .guide-steps li.now{background:#fff7e6;color:#14233a}
+:where(html.t-newyear) .guide-confirm{border:2px dashed #f3d9a4;background:#fffaf0;color:#14233a}
+:where(html.t-newyear) .guide-confirm small{color:#92400e}
+:where(html.t-newyear) .guide-confirm:has(input:not(:disabled)){border-color:#f59e0b}
+:where(html.t-newyear) .guide-confirmed{background:#e7f6ec;color:#15803d}
+:where(html.t-newyear) .guide-person{border:1px solid #e9e6ef}
+:where(html.t-newyear) .guide-person li{color:#64748b}
+:where(html.t-newyear) .guide-person li.ok{color:#14233a}
+:where(html.t-newyear) .guide-person li small{color:#6d7b91}
+:where(html.t-newyear) .guide-cta{border:1px solid #dcd4ea;background:#f8f6fc}
+:where(html.t-newyear) .guide-cta p{color:#52627a}
+:where(html.t-newyear) .update-label{color:#40536f}
+:where(html.t-newyear) .update-list{color:#26394f}
+:where(html.t-newyear) .update-manual{border:1px solid #f3dfae;background:#fff9ea}
+:where(html.t-newyear) .update-error{color:#b3372c}
+:where(html.t-newyear) .update-history summary{color:#5b6d84}
+:where(html.t-newyear) .log-entry-points.log-notice{background:#f6f3fa;color:#422c67}
+/* meetings.css */
+:where(html.t-newyear) .meeting-row{border:1px solid #e9e6ef;background:#fff;color:inherit}
+:where(html.t-newyear) .meeting-row:hover{background:#fbf9fd}
+:where(html.t-newyear) .meeting-row:focus-visible{outline:2px solid #553986}
+:where(html.t-newyear) .meeting-row.mine{border-color:#f5b8b0;background:#fff8f7}
+:where(html.t-newyear) .meeting-date{background:#14233a;color:#fff}
+:where(html.t-newyear) .meeting-title{color:#14233a}
+:where(html.t-newyear) .meeting-sub{color:#6d7b91}
+:where(html.t-newyear) .meeting-chip{background:#f4f3f7;color:#52627a}
+:where(html.t-newyear) .meeting-chip.wait{background:#fff6e0;color:#9a5b00}
+:where(html.t-newyear) .meeting-chip.locked{background:#e8f6ee;color:#17663a}
+:where(html.t-newyear) .meeting-chip.draft{background:#f4f3f7;color:#52627a}
+:where(html.t-newyear) .meeting-chip.mine{background:#ffebe9;color:#b42318}
+:where(html.t-newyear) .meeting-mine{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-newyear) .meeting-mine h2{color:#b42318}
+:where(html.t-newyear) .meeting-mine h2 span{background:#b42318;color:#fff}
+:where(html.t-newyear) .meeting-mine-item{border:1px solid #f1cbc6;background:#fff;color:inherit}
+:where(html.t-newyear) .meeting-mine-item small{color:#6d7b91}
+:where(html.t-newyear) .meeting-mine-item b{color:#b42318}
+:where(html.t-newyear) .meeting-detail h3{color:#14233a}
+:where(html.t-newyear) .meeting-when{color:#52627a}
+:where(html.t-newyear) .meeting-detail section{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .meeting-detail h4{color:#5b6b82}
+:where(html.t-newyear) .meeting-text{color:#33445c}
+:where(html.t-newyear) .meeting-people-head{color:#33445c}
+:where(html.t-newyear) .meeting-people{border:1px solid #f2f0f5}
+:where(html.t-newyear) .meeting-people li{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .meeting-people li:first-child{border-top:0}
+:where(html.t-newyear) .meeting-people small.ok{color:#17663a}
+:where(html.t-newyear) .meeting-people small.wait{color:#b42318}
+:where(html.t-newyear) .meeting-absent{color:#6d7b91}
+:where(html.t-newyear) .meeting-actions p{color:#33445c}
+:where(html.t-newyear) .meeting-actions small{color:#3b5b8f}
+:where(html.t-newyear) .meeting-confirm{border:2px solid #553986;background:#f8f6fc}
+:where(html.t-newyear) .meeting-confirm p{color:#1b2f4d}
+:where(html.t-newyear) .meeting-acked{background:#e8f6ee;color:#17663a}
+:where(html.t-newyear) .meeting-note{background:#fff6e0;color:#7a4a00}
+:where(html.t-newyear) .meeting-form fieldset{border:1px solid #e9e6ef}
+:where(html.t-newyear) .meeting-form legend{color:#14233a}
+:where(html.t-newyear) .meeting-form legend b{background:#553986;color:#fff}
+:where(html.t-newyear) .meeting-form label{color:#33445c}
+:where(html.t-newyear) .meeting-pick-tools{color:#52627a}
+:where(html.t-newyear) .meeting-form .meeting-pick-item{border:1px solid #e7e3ed;background:#fff}
+:where(html.t-newyear) .meeting-pick-item small{color:#b42318}
+:where(html.t-newyear) .meeting-pick-item:has(input:checked){border-color:#553986;background:#f6f3fa}
+:where(html.t-newyear) .meeting-pick-item:has(input:checked) small{color:#17663a}
+:where(html.t-newyear) .meeting-label{color:#33445c}
+:where(html.t-newyear) .meeting-action-row{border:1px solid #f2f0f5;background:#fafcff}
+:where(html.t-newyear) .meeting-action-remove{color:#b42318}
+:where(html.t-newyear) .meeting-today{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-newyear) .meeting-today h2{color:#b42318}
+/* mobile.css */
+:where(html.t-newyear) .page-tabs{background:#fff;border:1px solid #ebe7f1}
+:where(html.t-newyear) .page-tabs button{border:0;background:none;color:#6b7a90}
+:where(html.t-newyear) .page-tabs button:hover{background:#f6f3fa}
+:where(html.t-newyear) .page-tabs button.active{background:#f3eff9;color:#553986}
+@media(max-width:800px){:root:where(.t-newyear){--m-bg:#f5f3f7;--m-line:#ebe8f0;--m-primary:#553986;--m-primary-soft:#f3eff9}
+:where(html.t-newyear) body{background:var(--m-bg);color:var(--m-text)}
+:where(html.t-newyear) .topbar .page-title{color:#fff}
+:where(html.t-newyear) .bottom-nav{background:#fffffff2;border-top:1px solid var(--m-line);box-shadow:0 -4px 16px #10182810}
+:where(html.t-newyear) .bottom-nav button{border:0;background:none;color:#7a879b}
+:where(html.t-newyear) .bottom-nav button.active{color:var(--m-primary)}
+:where(html.t-newyear) .bottom-nav button.active svg{background:var(--m-primary-soft)}
+:where(html.t-newyear) .bottom-nav button:active svg{background:#f2f0f5}
+:where(html.t-newyear) .menu-open .bottom-nav #bottom-more{color:var(--m-primary)}
+:where(html.t-newyear) .sidebar{box-shadow:none!important}
+:where(html.t-newyear) .menu-open .sidebar{box-shadow:8px 0 30px #10182822!important}
+:where(html.t-newyear) .sidebar-user{border-bottom:1px solid var(--m-line)}
+:where(html.t-newyear) .sidebar-user small{color:var(--m-muted)}
+:where(html.t-newyear) .sidebar .nav-item{color:#33445c}
+:where(html.t-newyear) .sidebar .nav-item.active{background:var(--m-primary-soft);color:var(--m-primary)}
+:where(html.t-newyear) .sidebar-logout{border:1px solid #f1d4d4;background:#fff6f6;color:#b42318}
+:where(html.t-newyear) .card,:where(html.t-newyear) .finance-page>.card{border:0!important;box-shadow:var(--m-shadow)!important}
+:where(html.t-newyear) dialog.workflow-dialog::before,:where(html.t-newyear) dialog.finance-dialog::before{background:#d5dce6}
+:where(html.t-newyear) dialog .dialog-heading{background:#fff}
+:where(html.t-newyear) .table-wrap table.stackable tr{background:#fff;border:1px solid var(--m-line)}
+:where(html.t-newyear) .table-wrap table.stackable td{border:0!important;border-bottom:1px solid #f3f1f6!important}
+:where(html.t-newyear) .table-wrap table.stackable td:last-child{border-bottom:0!important}
+:where(html.t-newyear) .table-wrap table.stackable td[data-label]::before{color:var(--m-muted)}
+:where(html.t-newyear) .roster-calendar{border:0!important;background:none!important;box-shadow:none!important}
+:where(html.t-newyear) .roster-grid{background:none}
+:where(html.t-newyear) .roster-day{border:0!important;background:#fff;box-shadow:var(--m-shadow)}
+:where(html.t-newyear) .roster-day.today{outline:2px solid var(--m-primary)}
+:where(html.t-newyear) .roster-day-number::before{color:var(--m-muted)}
+:where(html.t-newyear) .page-tabs{box-shadow:0 3px 12px #243b5a0a}
+:where(html.t-newyear) .topbar .app-refresh{border:1px solid #ffffff33;background:#ffffff14;color:#fff}
+:where(html.t-newyear) .topbar .app-refresh:active{background:#ffffff2e}
+:where(html.t-newyear) .table-wrap table.payroll-admin tr.pay-row.open{border-bottom-color:#e5def1}
+:where(html.t-newyear) .table-wrap table.payroll-admin tr.pay-row.open td{background:none}
+:where(html.t-newyear) .table-wrap table.payroll-admin tr.pay-slip{background:#f7f5fb}
+:where(html.t-newyear) .table-wrap table.payroll-admin tr.pay-slip>td{border:0!important;background:none}
+}

@@ -1,0 +1,1237 @@
+/* TỰ TẠO bởi php-hostinger/tools/build-noel-theme.py: đừng sửa tay. Đổi màu chủ đạo xanh dương theo giao diện halloween khi <html class="t-halloween">. */
+/* style.css */
+:root:where(.t-halloween){color:#263e35;background:#f5f6f2;--green:#356453;--line:#e7ebe5}
+:where(html.t-halloween) button:focus-visible,:where(html.t-halloween) a:focus-visible{outline:3px solid #c4a256}
+:where(html.t-halloween) header{border-bottom:1px solid var(--line);background:#fff}
+:where(html.t-halloween) .brandmark{background:var(--green);color:#fff}
+:where(html.t-halloween) .brand small{color:var(--muted)}
+:where(html.t-halloween) .avatar{background:#eee9dc}
+:where(html.t-halloween) .quiet{border:0;background:transparent;color:var(--muted)}
+:where(html.t-halloween) .eyebrow{color:var(--muted)}
+:where(html.t-halloween) p{color:var(--muted)}
+:where(html.t-halloween) .date{border:1px solid var(--line);background:#fff}
+:where(html.t-halloween) .card{background:#fff;border:1px solid var(--line)}
+:where(html.t-halloween) .pill{background:#eef3ed;color:var(--green)}
+:where(html.t-halloween) .location-icon{background:#f0f4ee;color:var(--green)}
+:where(html.t-halloween) .primary{border:0;background:var(--green);color:#fff}
+:where(html.t-halloween) .primary:hover{background:#274e40}
+:where(html.t-halloween) .secondary{background:#f0f4ee;color:var(--green);border:1px solid #e0e8dd}
+:where(html.t-halloween) .summary-row{border-bottom:1px solid var(--line)}
+:where(html.t-halloween) .summary-row:last-child{border:0}
+:where(html.t-halloween) .summary-row span{color:var(--muted)}
+:where(html.t-halloween) .note{background:#eaf0e7;border-color:#e0e7dc}
+:where(html.t-halloween) .note p{color:#637662}
+:where(html.t-halloween) .section-head span{color:var(--muted)}
+:where(html.t-halloween) th{color:var(--muted);border-bottom:1px solid var(--line)}
+:where(html.t-halloween) td{border-bottom:1px solid var(--line)}
+:where(html.t-halloween) tr:last-child td{border-bottom:0}
+:where(html.t-halloween) .empty{color:var(--muted)}
+:where(html.t-halloween) .in{color:#356453}
+:where(html.t-halloween) .out{color:#9b7948}
+:where(html.t-halloween) footer{color:#9aa29b}
+:where(html.t-halloween) label{color:#5f7167}
+:where(html.t-halloween) input{border:1px solid #dce3da;background:#fff;color:#263e35}
+:where(html.t-halloween) input:focus{outline:2px solid #93af9d}
+:where(html.t-halloween) .error{color:#ae473c}
+:where(html.t-halloween) #toast{background:#263e35;color:#fff;box-shadow:0 6px 30px #0002}
+:where(html.t-halloween) .text-button{border:0;background:none;color:var(--green)}
+:where(html.t-halloween) .form-message{color:var(--green)}
+:where(html.t-halloween) select{color:#263e35;background:#fff;border:1px solid #dce3da}
+:root:where(.t-halloween){--green:#7c431d;--line:#f1eeeb;color:#354157;background:#faf8f7}
+:where(html.t-halloween) body{background:#faf8f7}
+:where(html.t-halloween) .topbar{background:#293246;border:0;color:#fff}
+:where(html.t-halloween) .brand{color:white}
+:where(html.t-halloween) .brand-logo>span{color:#f1e6db}
+:where(html.t-halloween) .brand small{color:#abb8cf}
+:where(html.t-halloween) .menu-toggle{background:none;border:0;color:#bfc9d9}
+:where(html.t-halloween) .account .quiet{color:#c3ccda}
+:where(html.t-halloween) .avatar{background:#fff1db;color:#8a6240}
+:where(html.t-halloween) .role-badge{background:#ffffff0e;border:1px solid #ffffff17;color:#ecd3c3}
+:where(html.t-halloween) .top-caption{color:#becce0}
+:where(html.t-halloween) .sidebar{background:#fff;border-right:1px solid #f1eeea}
+:where(html.t-halloween) .sidebar-label{color:#a0aabc}
+:where(html.t-halloween) .nav-item{background:none;border:0;color:#7b879b}
+:where(html.t-halloween) .nav-item.active{background:#f8f3ee;color:#7e441d}
+:where(html.t-halloween) .nav-item:hover{background:#faf6f3}
+:where(html.t-halloween) .nav-arrow{color:#a3b0c4}
+:where(html.t-halloween) .nav-item.active .nav-arrow{color:#7e441d}
+:where(html.t-halloween) .sidebar-studio{border-top:1px solid var(--line)}
+:where(html.t-halloween) .studio-symbol{background:#f8f3ee;color:#8d4c21}
+:where(html.t-halloween) .sidebar-studio small{color:#9aa7b8}
+:where(html.t-halloween) .sidebar-version{color:#b1bac7}
+:where(html.t-halloween) .overview-heading .eyebrow{color:#92a1b5}
+:where(html.t-halloween) .live-tag{color:#718879}
+:where(html.t-halloween) .live-tag i{background:#51b891;box-shadow:0 0 0 4px #51b89112}
+:where(html.t-halloween) .branch{background:#fff;border:1px solid #ede8e4}
+:where(html.t-halloween) .branch svg{color:#8ba0bb}
+:where(html.t-halloween) .refresh-button{border:0;background:#f2eeea;color:#677992}
+:where(html.t-halloween) .shift-banner{background:linear-gradient(118deg,#f0e4d8,#e9cebc);color:#345f86}
+:where(html.t-halloween) .banner-label{color:#5f8eaf}
+:where(html.t-halloween) .banner-number small{color:#688aa7}
+:where(html.t-halloween) .banner-bottom{border-top:1px solid #ffffff60}
+:where(html.t-halloween) .metric-card{background:#fff;border:1px solid var(--line);box-shadow:0 3px 8px #22314e03}
+:where(html.t-halloween) .metric-card>span:not(.metric-icon){color:#66778f}
+:where(html.t-halloween) .metric-card small{color:#a0acbb}
+:where(html.t-halloween) .blue{color:#a15726;background:#f8f2ed}
+:where(html.t-halloween) .purple{color:#8b7cc4;background:#f0edfb}
+:where(html.t-halloween) .orange{color:#cf9c56;background:#fff4e4}
+:where(html.t-halloween) .rose{color:#c8828d;background:#fbecf0}
+:where(html.t-halloween) .rules-banner{border:1px solid #f6efe8;background:linear-gradient(105deg,#f8f2ed,#fbf8f5)}
+:where(html.t-halloween) .rules-symbol{color:#8da4d0}
+:where(html.t-halloween) .rules-banner p{color:#8a97ad}
+:where(html.t-halloween) .rules-watermark{color:#f2e9df}
+:where(html.t-halloween) .salary-banner{background:linear-gradient(115deg,#7b421d,#9b5424);color:white}
+:where(html.t-halloween) .salary-banner:after{border:25px solid #ffffff05}
+:where(html.t-halloween) .salary-banner small{color:#eed7c8}
+:where(html.t-halloween) .salary-banner span{color:#efdacc}
+:where(html.t-halloween) .salary-divider{background:#ffffff24}
+:where(html.t-halloween) .card{border-color:#f2eeea;box-shadow:0 3px 10px #243b5a03}
+:where(html.t-halloween) .pill{background:#f9f4f0;color:#4f8cb9}
+:where(html.t-halloween) .schedule-row{border-bottom:1px solid var(--line)}
+:where(html.t-halloween) .schedule-row div>span{color:#8a99ac}
+:where(html.t-halloween) .schedule-row i{color:#bac3d0}
+:where(html.t-halloween) .schedule-count{background:#faf8f5;color:#8494a9}
+:where(html.t-halloween) .ot-note{background:#faf8f3;border:1px solid #f2ece0}
+:where(html.t-halloween) .ot-note>span{background:#f0e4cc;color:#b38b4b}
+:where(html.t-halloween) .ot-note p{color:#9b8969}
+:where(html.t-halloween) .ot-note small{color:#b2a48d}
+:where(html.t-halloween) footer{color:#aab4c2}
+:where(html.t-halloween) .attendance .clock{color:#35465e}
+:where(html.t-halloween) .attendance .location-icon{background:#f9f5f1;color:#975223}
+:where(html.t-halloween) .location-title{color:#405574}
+:where(html.t-halloween) .note{background:#f9f4ef;border-color:#f4ece3}
+:where(html.t-halloween) .note p{color:#8094b0}
+:where(html.t-halloween) .primary{background:#80451e}
+:where(html.t-halloween) .primary:hover{background:#743f1b}
+:where(html.t-halloween) .secondary{background:#f9f5f1;border-color:#f3eae1;color:#8f4e22}
+:where(html.t-halloween) .auth .eyebrow{color:#7195b8}
+:where(html.t-halloween) th{color:#8796ab;background:#fcfaf8}
+:where(html.t-halloween) input,:where(html.t-halloween) select{border-color:#ece8e3}
+:where(html.t-halloween) label{color:#7c8ca2}
+:where(html.t-halloween) details>summary{color:#516780}
+:where(html.t-halloween) .topbar .menu-toggle:hover{color:white}
+:where(html.t-halloween) .in{color:#32846f}
+:where(html.t-halloween) .out{color:#b58246}
+:where(html.t-halloween) #toast{background:#293b53}
+:where(html.t-halloween) .workspace .admin summary{color:#5f7390}
+@media(max-width:800px){:where(html.t-halloween) .menu-open .sidebar-backdrop{border:0;background:#1d2c4455}
+}:where(html.t-halloween) .studio-map{border:1px solid #ece6e0;background:#f3f1ef}
+:where(html.t-halloween) .address-result{background:#fbf8f5;color:#385b80;border:1px solid #f0e7de}
+:where(html.t-halloween) .address-result:hover{background:#f7f1eb}
+:where(html.t-halloween) .coordinate-details{background:#fbfaf9}
+:where(html.t-halloween) .leaflet-control-zoom a:focus-visible{outline:3px solid #80451e}
+:where(html.t-halloween) .map-feedback>p{color:#ac5e37}
+:where(html.t-halloween) .studio-brand-image{color:#dfbd76}
+:where(html.t-halloween) .brand .studio-brand-name small{color:#c5ad79}
+:where(html.t-halloween) .employee-stat{background:#fff;border:1px solid #f0ece8;color:#8190a5}
+:where(html.t-halloween) .employee-stat strong{color:#35445c}
+:where(html.t-halloween) .stat-dot.blue{background:#ba652c}
+:where(html.t-halloween) .stat-dot.green{background:#66ad8e}
+:where(html.t-halloween) .stat-dot.orange{background:#d2ae70}
+:where(html.t-halloween) .stat-dot.gray{background:#a4aebd}
+:where(html.t-halloween) .archive-toggle input{accent-color:#80451e}
+:where(html.t-halloween) .employee-name small,:where(html.t-halloween) .table-sub{color:#91a0b2}
+:where(html.t-halloween) .employee-avatar{background:#f1eee5;color:#ad905b}
+:where(html.t-halloween) .employee-role{color:#6f839f}
+:where(html.t-halloween) .employee-money{color:#3f6687}
+:where(html.t-halloween) .row-action{border:0;background:#f9f4f0;color:#417caa}
+:where(html.t-halloween) .row-action:hover{background:#f5ece4}
+:where(html.t-halloween) .row-action.delete{color:#bd7870;background:#fcf2f0}
+:where(html.t-halloween) .employee-list-footnote{color:#9ca8b8}
+:where(html.t-halloween) .employee-empty>span{color:#9db3cb}
+:where(html.t-halloween) .employee-empty h3{color:#6c809a}
+:where(html.t-halloween) .employee-dialog,:where(html.t-halloween) .employee-delete-dialog{color:#3a4c65;border:1px solid #ede9e5;box-shadow:0 20px 80px #162a4a26}
+:where(html.t-halloween) .employee-dialog::backdrop,:where(html.t-halloween) .employee-delete-dialog::backdrop{background:#16233d6b}
+:where(html.t-halloween) .dialog-heading{border-bottom:1px solid #f3efeb;background:#fafbfd}
+:where(html.t-halloween) .dialog-heading #employee-dialog-code{color:#91a0b3}
+:where(html.t-halloween) .dialog-close{border:0;background:transparent;color:#8b9ab0}
+:where(html.t-halloween) .employee-form-fields{border:0}
+:where(html.t-halloween) .employee-form-fields h3{color:#647c9c}
+:where(html.t-halloween) .employee-form-grid textarea{color:#3c536e;border:1px solid #ece8e3}
+:where(html.t-halloween) .field-help{color:#a2adbb}
+:where(html.t-halloween) .dialog-actions{border-top:1px solid #f2eeeb}
+:where(html.t-halloween) .employee-form-message{color:#b66f58}
+:where(html.t-halloween) .danger-button{border:0;background:#b96a5c;color:white}
+:where(html.t-halloween) .employee-form-fields:disabled input,:where(html.t-halloween) .employee-form-fields:disabled select,:where(html.t-halloween) .employee-form-fields:disabled textarea{background:#faf9f8;color:#687b93}
+@media(max-width:620px){:where(html.t-halloween) .dialog-actions{background:white}
+}:where(html.t-halloween) .management-submenu{border-left:1px solid #f2eeea}
+:where(html.t-halloween) .management-toggle.active{background:#faf6f3}
+:where(html.t-halloween) .employee-page{--directory-blue:#985224;color:#172941}
+:where(html.t-halloween) .employee-heading .eyebrow{color:#7d8ba6}
+:where(html.t-halloween) .employee-heading p{color:#71809b}
+:where(html.t-halloween) .employee-heading-actions .primary{background:linear-gradient(110deg,#b05f29,#874920);box-shadow:0 5px 13px #98522423}
+:where(html.t-halloween) .employee-heading-actions .secondary{background:white;border:1px solid #f4ebe2;color:#657692;box-shadow:0 2px 3px #263c5d03}
+:where(html.t-halloween) .employee-stat{border:1px solid #f2e8de;box-shadow:0 3px 8px #743f1b06}
+:where(html.t-halloween) .employee-stat-copy>span{color:#697894}
+:where(html.t-halloween) .employee-stat-copy strong{color:#1d2d47}
+:where(html.t-halloween) .employee-stat-copy small{color:#7888a3}
+:where(html.t-halloween) .employee-stat-icon.blue{color:#975223;background:#f8f3ee}
+:where(html.t-halloween) .employee-stat-icon.green{color:#198a56;background:#e6f9df}
+:where(html.t-halloween) .employee-stat-icon.orange{color:#b66b18;background:#fff2e6}
+:where(html.t-halloween) .employee-stat-icon.purple{color:#ad5e29;background:#faf6f1}
+:where(html.t-halloween) .employee-list.card{border:1px solid #f2e8de;box-shadow:0 4px 12px #743f1b05}
+:where(html.t-halloween) .employee-list-head h2{color:#21344f}
+:where(html.t-halloween) .employee-list-head p{color:#74849f}
+:where(html.t-halloween) .employee-toolbar select{border:1px solid #f2e8de;background:white;color:#3e5578}
+:where(html.t-halloween) .employee-search-box{border:1px solid #efeae4;box-shadow:0 2px 5px #743f1b04;background:white}
+:where(html.t-halloween) .employee-search-box svg{color:#7185a3}
+:where(html.t-halloween) .employee-search-box input{border:0;background:none}
+:where(html.t-halloween) .employee-search-box:focus-within{outline:2px solid #ebd1bf}
+:where(html.t-halloween) .employee-search-box input:focus{outline:0}
+:where(html.t-halloween) .employee-table th{background:#faf9f8;border-bottom:0;color:#71829f}
+:where(html.t-halloween) .employee-table td{color:#263955;border-bottom:1px solid #f0edea}
+:where(html.t-halloween) .employee-table tr:last-child td{border-bottom:0}
+:where(html.t-halloween) .employee-checkbox-col input{accent-color:#a15726}
+:where(html.t-halloween) .employee-avatar{background:#e6f5f7;color:#1594a0}
+:where(html.t-halloween) .employee-avatar.color-1{background:#eeedfc;color:#7264c6}
+:where(html.t-halloween) .employee-avatar.color-2{background:#f2eafb;color:#a25cce}
+:where(html.t-halloween) .employee-avatar.color-3{background:#f9f3ee;color:#b6622b}
+:where(html.t-halloween) .employee-name strong{color:#20344e}
+:where(html.t-halloween) .employee-name small{color:#7889a5}
+:where(html.t-halloween) .employee-actions .row-action{background:#fff;border:1px solid #f3ebe3;color:#60779b}
+:where(html.t-halloween) .employee-actions .row-action.delete{border-color:#f1e7e5;color:#c68a82}
+:where(html.t-halloween) .employee-actions .row-action:hover{background:#fbf8f5}
+:where(html.t-halloween) .employee-table-footer{border-top:1px solid #f4f2ef}
+:where(html.t-halloween) .employee-table-footer .archive-toggle{color:#8a98af}
+:where(html.t-halloween) .employee-table-footer .text-button{color:#7189aa}
+:where(html.t-halloween) .employee-table-footer>span{color:#a65a27}
+:where(html.t-halloween) .employee-dialog .primary{background:#9a5324}
+:where(html.t-halloween) body.login-screen{background:#f8f3ee}
+:where(html.t-halloween) .login-shell{background:linear-gradient(145deg,#ab5c28 4%,#85481f 63%,#743f1b 100%);box-shadow:0 25px 65px #263d631c,0 3px 6px #743f1b06}
+:where(html.t-halloween) .login-brand{color:#80451e}
+:where(html.t-halloween) .login-brand .studio-brand-name{color:#82461e}
+:where(html.t-halloween) .login-brand .studio-brand-name small{color:#a58b4c}
+:where(html.t-halloween) .login-eyebrow{color:#7585a2}
+:where(html.t-halloween) .login-content h1{color:#13253e}
+:where(html.t-halloween) .login-content h1>span{color:#985224}
+:where(html.t-halloween) .login-description{color:#71819c}
+:where(html.t-halloween) .login-field{background:#f9f5f2;border:1px solid transparent}
+:where(html.t-halloween) .login-field:focus-within{border-color:#edd5c5;background:#fcf9f6}
+:where(html.t-halloween) .login-field label{color:#778aa8}
+:where(html.t-halloween) .login-field input{border:0;background:transparent;box-shadow:none;outline:none!important;color:#1d304c}
+:where(html.t-halloween) .login-field input::placeholder{color:#a3b0c6}
+:where(html.t-halloween) .login-field input:-webkit-autofill{box-shadow:0 0 0 50px #f9f5f2 inset!important}
+:where(html.t-halloween) .login-field-icon,:where(html.t-halloween) .password-toggle{color:#8da1bb}
+:where(html.t-halloween) .password-toggle{background:none;border:0;color:#6b809f}
+:where(html.t-halloween) .login-submit.primary{background:linear-gradient(105deg,#aa5c28,#86481f);box-shadow:0 10px 24px #924f2226;color:#fff}
+:where(html.t-halloween) .login-help{color:#7788a5}
+:where(html.t-halloween) .login-security{border-top:1px solid #f3ece6;color:#6d809d}
+:where(html.t-halloween) .login-footer{color:#798aa6}
+:where(html.t-halloween) .login-right{color:white}
+:where(html.t-halloween) .login-today{color:#f0dcce}
+:where(html.t-halloween) .login-time strong{color:#fff}
+:where(html.t-halloween) .login-time>span{color:#efdacc}
+:where(html.t-halloween) .login-clock-block>p{color:#eee0d3}
+:where(html.t-halloween) .login-clock-line{background:#ffffff27}
+:where(html.t-halloween) .login-clock-block .login-tagline{color:#efe2d6}
+:where(html.t-halloween) .login-watermark{color:#ffffff21}
+@media(max-width:760px){:where(html.t-halloween) .login-shell{background:#fff}
+:where(html.t-halloween) .login-right{background:linear-gradient(120deg,#9d5525,#743f1b)}
+}@media(max-width:800px){:where(html.t-halloween) .mobile-quick-nav{background:#fff;border:1px solid #f1ece7;box-shadow:0 3px 12px #243b5a05}
+:where(html.t-halloween) .mobile-quick-nav button{border:0;background:transparent;color:#8190a8}
+:where(html.t-halloween) .mobile-quick-nav button.active{color:#8b4b21;background:#faf6f2}
+}:where(html.t-halloween) .overtime-history .ot-explanation{color:#8393a8}
+:where(html.t-halloween) .ot-confirm-dialog{border:1px solid #eeebe7;background:white;color:#334b69;box-shadow:0 20px 70px #14284330}
+:where(html.t-halloween) .ot-confirm-dialog::backdrop{background:#15284180}
+:where(html.t-halloween) .ot-warning-symbol{background:#fff1d7;color:#b98935}
+:where(html.t-halloween) .ot-confirm-dialog .ot-penalty-warning{background:#fff7ed;border:1px solid #f3e6d2;color:#98723a}
+:where(html.t-halloween) .ot-confirm-ack{color:#405a7a}
+:where(html.t-halloween) .ot-confirm-ack input{accent-color:#80451e}
+:where(html.t-halloween) .ot-confirm-dialog .ot-confirm-note{color:#8a9ab0}
+:where(html.t-halloween) .camera-dialog{border:1px solid #ede8e3;background:#fff;color:#38516e;box-shadow:0 20px 80px #142b4633}
+:where(html.t-halloween) .camera-dialog::backdrop,:where(html.t-halloween) .photo-viewer::backdrop{background:#11243e9c}
+:where(html.t-halloween) .camera-close,:where(html.t-halloween) .photo-viewer-heading button{border:0;background:none;color:#7d92ae}
+:where(html.t-halloween) .camera-preview{background:#1a2738}
+:where(html.t-halloween) .camera-face-guide{border:2px dashed #ffffffab}
+:where(html.t-halloween) .camera-dialog .camera-note{color:#8a99ad}
+:where(html.t-halloween) .photo-button{border:1px solid #f1e8df;background:#fbf7f3;color:#537ca7}
+:where(html.t-halloween) .photo-viewer{border:1px solid #eee9e4;background:white}
+:where(html.t-halloween) .photo-viewer-heading h2{color:#34516f}
+:where(html.t-halloween) .photo-viewer img{background:#f6f3f1}
+:where(html.t-halloween) .photo-viewer>p{color:#7b8da5}
+:where(html.t-halloween) .photo-gallery-card{border:1px solid #efeae4;background:#fff}
+:where(html.t-halloween) .photo-gallery-card img{background:#f7f4f2}
+:where(html.t-halloween) .photo-gallery-card strong{color:#3b5676}
+:where(html.t-halloween) .photo-gallery-card small{color:#8a9bb0}
+:where(html.t-halloween) .photo-gallery-card:hover{border-color:#e8cbb7}
+:where(html.t-halloween) .manual-explanation{color:#8a9bb0}
+:where(html.t-halloween) .manual-stamp{background:#fff2de;color:#a17a3d}
+:where(html.t-halloween) .manual-note{color:#8999ae}
+:where(html.t-halloween) .manual-attendance-dialog{border:1px solid #eee8e3;background:white;color:#37516e}
+:where(html.t-halloween) .manual-attendance-dialog::backdrop{background:#172b4877}
+:where(html.t-halloween) .manual-attendance-dialog textarea{border:1px solid #ede8e2}
+:where(html.t-halloween) .attendance-day-row td{background:#f9f5f1!important;border-top:10px solid #fff!important;border-bottom:1px solid #f3e9df!important}
+:where(html.t-halloween) .attendance-day-heading strong{color:#436a96}
+:where(html.t-halloween) .attendance-day-heading strong:before{background:#d07336}
+:where(html.t-halloween) .attendance-day-heading>span{color:#8da3bd}
+:where(html.t-halloween) .ot-mode{color:#784713;background:#fffbf4}
+:where(html.t-halloween) .ot-mode.selected{border-color:#b87a25;background:#fff2db}
+:where(html.t-halloween) .selected-shift-label{color:#743f1b}
+:where(html.t-halloween) #attendance-help{background:#fff4e8}
+:where(html.t-halloween) .event-label.in{background:#e9f8ed;color:#24643c}
+:where(html.t-halloween) .event-label.out{background:#faf6f3;color:#3e52a1}
+:where(html.t-halloween) .event-label.event-ot{background:#fff1d9;color:#89521d}
+:where(html.t-halloween) .missing-checkout{color:#b2422d}
+:where(html.t-halloween) .request-item{border:1px solid #eee9e4}
+:where(html.t-halloween) .request-delete{border:0;background:transparent}
+:where(html.t-halloween) .request-delete:hover,:where(html.t-halloween) .request-delete:focus-visible{background:#fff0f0}
+:where(html.t-halloween) .error-note{background:#fff4f2;border:1px solid #f3c7c2;color:#912018}
+:where(html.t-halloween) .request-item small{color:#6e7d92}
+:where(html.t-halloween) .review-note{background:#faf8f5}
+:where(html.t-halloween) .workflow-dialog{border:0;color:#162b45;box-shadow:0 24px 80px #102a4e40}
+:where(html.t-halloween) .workflow-dialog::backdrop{background:#132b4c80}
+:where(html.t-halloween) .workflow-dialog textarea{border:1px solid #e7e0da}
+:where(html.t-halloween) .payroll-audit p{border-left:3px solid #e5c3ac}
+:where(html.t-halloween) .attendance-success .success-mark{background:#e5f6e9;color:#228643}
+:where(html.t-halloween) .working-label{color:#27824b}
+:where(html.t-halloween) .late-label{border:1px solid #f1c3bb;background:#fff1ee;color:#b2422d}
+:where(html.t-halloween) .late-label small{color:#9a4a3c}
+:where(html.t-halloween) .late-label.excused{border-color:#e8e4e1;background:#f9f8f6;color:#6b7686}
+:where(html.t-halloween) .late-label.excused small{color:#6b7686}
+:where(html.t-halloween) .late-dialog .late-verdict{color:#b2422d}
+:where(html.t-halloween) .late-dialog .late-rule{background:#faf8f7}
+:where(html.t-halloween) .camera-permission-help{background:#fff5e9}
+:where(html.t-halloween) .workflow-dialog fieldset{border:1px solid #e7e0da}
+:where(html.t-halloween) .roster-heading p{color:#6d7b91}
+:where(html.t-halloween) .roster-mini>span{color:#728077}
+:where(html.t-halloween) .roster-mini>button{border:0;background:transparent;color:#52695e}
+:where(html.t-halloween) .roster-mini>button.selected{background:#a05625;color:white}
+:where(html.t-halloween) .roster-pool-heading{border-top:1px solid #efebe7}
+:where(html.t-halloween) .roster-pool-heading span{color:#904e22;background:#faf6f1}
+:where(html.t-halloween) .roster-person{border:1px solid #efebe7;background:white;color:#183049}
+:where(html.t-halloween) .roster-person.picked{border-color:#a75b27;background:#faf6f2}
+:where(html.t-halloween) .roster-person small{color:#72839a}
+:where(html.t-halloween) .roster-avatar{background:#f6eee7;color:#4165a5}
+:where(html.t-halloween) .roster-grip{color:#91a2b9}
+:where(html.t-halloween) .roster-modes{background:#f8f6f4;border:1px solid #efebe7}
+:where(html.t-halloween) .roster-modes button{border:0;background:transparent;color:#5c6f8d}
+:where(html.t-halloween) .roster-modes button.active{color:#9d5525;background:white;box-shadow:0 1px 5px #193a6620}
+:where(html.t-halloween) .roster-legend{color:#65768e;border-top:1px solid #f2eeea}
+:where(html.t-halloween) .roster-dot.first{background:#3c9c85}
+:where(html.t-halloween) .roster-dot.second{background:#c66b2e}
+:where(html.t-halloween) .roster-calendar{border:1px solid #ebe6e0;background:white;box-shadow:0 3px 15px #263e5910}
+:where(html.t-halloween) .roster-weekday{background:#f9f8f7;color:#5c6f8b;border-right:1px solid #eeeae6;border-bottom:1px solid #eeeae6}
+:where(html.t-halloween) .roster-day{border-right:1px solid #eeeae6;border-bottom:1px solid #eeeae6}
+:where(html.t-halloween) .roster-day.outside{background:#fafbfd}
+:where(html.t-halloween) .roster-day.today{background:#fcf9f6}
+:where(html.t-halloween) .roster-day-number{color:#273e56}
+:where(html.t-halloween) .roster-day-number small{color:#a35826}
+:where(html.t-halloween) .roster-slot{border:1px dashed #dce6e3}
+:where(html.t-halloween) .roster-slot.drop-target{outline:2px solid #a95c28;background:#f9f4f0}
+:where(html.t-halloween) .roster-slot.second{border-color:#ede8e2}
+:where(html.t-halloween) .roster-slot-heading{color:#608478}
+:where(html.t-halloween) .roster-slot.second .roster-slot-heading{color:#667caa}
+:where(html.t-halloween) .roster-slot-add{border:0;background:#edf4f1;color:#378b71}
+:where(html.t-halloween) .roster-assignment{border:0;border-left:3px solid #31917b;background:#eaf5f1;color:#183446}
+:where(html.t-halloween) .roster-slot.second .roster-assignment{border-color:#c66b2e;background:#faf6f1}
+:where(html.t-halloween) .roster-assignment small{color:#72869c}
+:where(html.t-halloween) .roster-assignment .roster-avatar{background:#fff9}
+:where(html.t-halloween) .roster-slot-empty{color:#a5b2bd}
+:where(html.t-halloween) .roster-modal-people{border:1px solid #efeae5}
+:where(html.t-halloween) .roster-modal-people label{border-bottom:1px solid #f5f3f1}
+:where(html.t-halloween) .roster-modal-people small{color:#7c8aa0}
+:where(html.t-halloween) .roster-delete{color:#af3939!important}
+:where(html.t-halloween) .roster-person,:where(html.t-halloween) .roster-assignment,:where(html.t-halloween) .roster-slot.second .roster-assignment{background:var(--person-bg,#eff5f2);color:var(--person-ink,#183446);border-left:3px solid var(--person-accent,#31917b)}
+:where(html.t-halloween) .roster-person .roster-avatar,:where(html.t-halloween) .roster-assignment .roster-avatar{background:var(--person-avatar,#f6eee7);color:var(--person-ink,#4165a5)}
+:where(html.t-halloween) .roster-person small,:where(html.t-halloween) .roster-assignment small{color:var(--person-muted,#72869c)}
+:where(html.t-halloween) .roster-person.picked{outline:2px solid #a75b27;background:var(--person-bg,#faf6f2)}
+:where(html.t-halloween) .team-history-filters label{color:#61748e}
+:where(html.t-halloween) .avatar-button{border:0;color:#7a5232}
+:where(html.t-halloween) .avatar-button:focus-visible{outline:2px solid #7c431d}
+:where(html.t-halloween) .account-summary{border:1px solid #efeae6}
+:where(html.t-halloween) .account-summary small{color:#6d7b91}
+:where(html.t-halloween) .account-dialog .form-message.error{color:#b42318}
+:where(html.t-halloween) .account-dialog .hint{color:#6d7b91}
+:where(html.t-halloween) .kpi-used{color:#b42318}
+:where(html.t-halloween) .kpi-zero{color:#8290a3}
+:where(html.t-halloween) .kpi-meter span{color:#6d7b91}
+:where(html.t-halloween) .kpi-meter b{color:#14233a}
+:where(html.t-halloween) .kpi-meter i{background:linear-gradient(90deg,var(--kpi-color) var(--kpi),#f3efeb var(--kpi))}
+:where(html.t-halloween) .kpi-meter.good{--kpi-color:#16a34a}
+:where(html.t-halloween) .kpi-meter.warn{--kpi-color:#d97706}
+:where(html.t-halloween) .kpi-meter.bad{--kpi-color:#dc2626}
+:where(html.t-halloween) .kpi-meter.bad b{color:#b42318}
+:where(html.t-halloween) .kpi-meter.progress{--kpi-color:#a45927}
+:where(html.t-halloween) .kpi-meter small{color:#6d7b91}
+:where(html.t-halloween) .kpi-meter small.ok{color:#15803d}
+:where(html.t-halloween) .employee-grant{border:1px solid #f1ece6;background:#fff}
+:where(html.t-halloween) .employee-grant input{accent-color:#a15726}
+:where(html.t-halloween) .employee-grant strong{color:#162b45}
+:where(html.t-halloween) .employee-grant small{color:#7c8ca2}
+:where(html.t-halloween) .employee-grant:has(input:checked){border-color:#e3c0a9;background:#fbf8f5}
+:where(html.t-halloween) .pay-totals>div{border:1px solid #efeae6;background:#fbfcfe}
+:where(html.t-halloween) .pay-totals span{color:#6d7b91}
+:where(html.t-halloween) .pay-totals strong{color:#14233a}
+:where(html.t-halloween) .payroll-admin .pay-row:hover td{background:#f8fbff}
+:where(html.t-halloween) .payroll-admin .pay-row.open td{background:#fbf8f5;border-bottom-color:transparent}
+:where(html.t-halloween) .pay-name{border:0;background:none;color:#14233a}
+:where(html.t-halloween) .pay-name i{color:#a45927}
+:where(html.t-halloween) .pay-name:focus-visible{outline:2px solid #a45927}
+:where(html.t-halloween) .payroll-admin .pay-open-hint{color:#a45927}
+:where(html.t-halloween) .pay-slip>td{background:#fbf8f5}
+:where(html.t-halloween) .slip section,:where(html.t-halloween) .slip-sum{background:#fff;border:1px solid #f1ece6}
+:where(html.t-halloween) .slip h4{color:#6d7b91}
+:where(html.t-halloween) .slip-line{border-bottom:1px dashed #f1ede9;color:#263955}
+:where(html.t-halloween) .slip-line:last-child{border-bottom:0}
+:where(html.t-halloween) .slip-line small{color:#7c8ca2}
+:where(html.t-halloween) .slip-line b{color:#14233a}
+:where(html.t-halloween) .slip-line.muted>span,:where(html.t-halloween) .slip-line.muted b{color:#9aa7b8}
+:where(html.t-halloween) .slip-line.deduct b{color:#b42318}
+:where(html.t-halloween) .slip-line.final{border-top:2px solid #14233a}
+:where(html.t-halloween) .slip-line.final b{color:#0f6b3d}
+:where(html.t-halloween) .pay-input{border:1px solid #cfdbea;color:#14233a;background:#fff}
+:where(html.t-halloween) .pay-input::placeholder{color:#b4c0cf}
+:where(html.t-halloween) .pay-input:focus{outline:2px solid #a45927;border-color:#a45927}
+:where(html.t-halloween) .pay-input:disabled{background:#f8f6f5;color:#8290a3}
+:where(html.t-halloween) .slip-actions{border-top:1px solid #f1ede9}
+:where(html.t-halloween) .slip-actions small{color:#7c8ca2}
+:where(html.t-halloween) .pay-totals strong.out{color:#b42318}
+:where(html.t-halloween) .resume-button{border-color:#9fc3a8;background:#f2fbf4;color:#1f6b3a}
+:where(html.t-halloween) .resume-hint{color:#5b6b7f}
+:where(html.t-halloween) .time24 b{color:#33445c}
+:where(html.t-halloween) .shift-pick-title{color:#33445c}
+:where(html.t-halloween) .shift-option{border:2px solid #e7e0da;background:#fff;color:#14233a;box-shadow:none}
+:where(html.t-halloween) .shift-option:hover{border-color:#dfb69a;background:#fdfbf9}
+:where(html.t-halloween) .shift-option small{color:#6d7b91}
+:where(html.t-halloween) .shift-option em{color:#17663a;background:#e8f6ee}
+:where(html.t-halloween) .shift-option.selected{border-color:#9b5424;background:#f9f4f0;box-shadow:0 0 0 3px rgba(155,84,36,.18)}
+:where(html.t-halloween) .shift-option.selected b{color:#753f1b}
+:where(html.t-halloween) .shift-option.selected small{color:#3b5b8f}
+:where(html.t-halloween) .shift-option.full.selected{border-color:#c2410c;background:#fff4ec;box-shadow:0 0 0 3px rgba(194,65,12,.16)}
+:where(html.t-halloween) .shift-option.full.selected b{color:#9a3412}
+:where(html.t-halloween) .selected-shift-label.none{color:#b42318}
+:where(html.t-halloween) .bonus-entries li{border-bottom:1px dashed #f1ede9}
+:where(html.t-halloween) .bonus-entries li:last-child{border-bottom:0}
+:where(html.t-halloween) .bonus-entry-day{color:#a45927}
+:where(html.t-halloween) .bonus-entries strong{color:#14233a}
+:where(html.t-halloween) .bonus-entries small{color:#7c8ca2}
+:where(html.t-halloween) .bonus-entries b.plus{color:#0f6b3d}
+:where(html.t-halloween) .bonus-entries b.minus{color:#b42318}
+:where(html.t-halloween) .bonus-sign span{border:1px solid #cfdbea;color:#516780;background:#fff}
+:where(html.t-halloween) .bonus-sign input:checked+span{border-color:#a45927;background:#f8f3ee;color:#7e441d}
+:where(html.t-halloween) .bonus-sign label:last-child input:checked+span{border-color:#b42318;background:#fff0f0;color:#b42318}
+:where(html.t-halloween) .bonus-sign input:focus-visible+span{outline:2px solid #a45927}
+:where(html.t-halloween) .bonus-entry-card h3{color:#33435a}
+:where(html.t-halloween) .bonus-person{border:1px solid #f1ece6}
+:where(html.t-halloween) .bonus-person strong{color:#14233a}
+:where(html.t-halloween) .bonus-person span{color:#0f6b3d}
+:where(html.t-halloween) .bonus-person small{color:#7c8ca2}
+:where(html.t-halloween) .slip-note{color:#5d6f88}
+:where(html.t-halloween) .slip-note details summary{color:#81461e}
+:where(html.t-halloween) .slip-note details span{color:#7c8ca2}
+:where(html.t-halloween) .slip-icon{border:1px solid #ede3d9;background:#fcfaf8;color:#81461e}
+:where(html.t-halloween) .slip-icon:hover{background:#f7f1eb}
+:where(html.t-halloween) .slip-icon.danger{color:#b42318;background:#fff5f4;border-color:#f3d4d0}
+:where(html.t-halloween) .slip-icon.danger:hover{background:#fde8e6}
+:where(html.t-halloween) .slip-override{color:#9a5b00;background:#fff6e5}
+:where(html.t-halloween) .slip-sub{color:#5d6f88}
+:where(html.t-halloween) .ot-list li{border:1px solid #f1ece6;background:#f8fbff}
+:where(html.t-halloween) .ot-day{color:#81461e}
+:where(html.t-halloween) .ot-time{color:#14233a}
+:where(html.t-halloween) .ot-time small{color:#7c8ca2}
+:where(html.t-halloween) .ot-dur{color:#5d6f88;background:#f8f3ee}
+:where(html.t-halloween) .ot-guests li{background:#faf8f7;color:#263955}
+:where(html.t-halloween) .ot-guests li b{color:#81461e}
+:where(html.t-halloween) .slip-link{border:0;background:none;color:#8c4c21}
+:where(html.t-halloween) .tip-summary>div{border:1px solid #efeae6;background:#fafbfd}
+:where(html.t-halloween) .tip-summary span,:where(html.t-halloween) .tip-summary small{color:#64748b}
+:where(html.t-halloween) .tip-summary strong{color:#0f6b3d}
+:where(html.t-halloween) .tip-list li{border-bottom:1px dashed #f1ede9}
+:where(html.t-halloween) .tip-list li:last-child{border-bottom:0}
+:where(html.t-halloween) .tip-when b,:where(html.t-halloween) .tip-who strong{color:#14233a}
+:where(html.t-halloween) .tip-when small,:where(html.t-halloween) .tip-who small{color:#7c8ca2}
+:where(html.t-halloween) .tip-amount{color:#0f6b3d}
+:where(html.t-halloween) .ts-filters>label{color:#61748e}
+:where(html.t-halloween) .ts-month-label{border:1px solid #e8e2db;color:#14213d}
+:where(html.t-halloween) .ts-grid{border:1px solid #efeae6}
+:where(html.t-halloween) .ts-head span{color:#61748e;background:#fbf9f6}
+:where(html.t-halloween) .ts-day{border-top:1px solid #efeae6;border-left:1px solid #efeae6}
+:where(html.t-halloween) .ts-day:nth-child(7n+1){border-left:0}
+:where(html.t-halloween) .ts-day.empty{background:#fafbfd}
+:where(html.t-halloween) .ts-day.weekend{background:#fffaf2}
+:where(html.t-halloween) .ts-day.today{box-shadow:inset 0 0 0 2px #ac5d28}
+:where(html.t-halloween) .ts-date b{color:#14213d}
+:where(html.t-halloween) .ts-date small{color:#61748e}
+:where(html.t-halloween) .ts-tag{border:0;border-left:4px solid var(--ts-c);background:color-mix(in srgb,var(--ts-c) 9%,#fff);box-shadow:none;color:#14213d}
+:where(html.t-halloween) .ts-tag b{color:var(--ts-c)}
+:where(html.t-halloween) .ts-dot{background:var(--ts-c)}
+:where(html.t-halloween) .ts-sum h3{color:#14213d}
+:where(html.t-halloween) .ts-sum-row{border-top:1px solid #efeae6}
+:where(html.t-halloween) .ts-sum-name{color:#14213d}
+:where(html.t-halloween) .ts-sum-nums{color:#61748e}
+:where(html.t-halloween) .ts-sum-nums b{color:#14213d}
+:where(html.t-halloween) .ts-sum-nums .out b{color:inherit}
+:where(html.t-halloween) .ts-detail-row{border-top:1px solid #efeae6}
+:where(html.t-halloween) .ts-detail textarea{border:1px solid #cfd8e6}
+:where(html.t-halloween) .ts-detail .error{color:#c92a2a}
+:where(html.t-halloween) .ts-detail .ts-del{color:#c92a2a}
+@media(max-width:800px){:where(html.t-halloween) .ts-day{border-left:0}
+}:where(html.t-halloween) .empty-shift-dialog textarea{border:1px solid #cfd8e6}
+:where(html.t-halloween) .empty-shift-dialog .form-message{color:#b42318}
+:where(html.t-halloween) .outdoor-card{border:1px solid #b7e4c7;background:#f3fbf6}
+:where(html.t-halloween) .outdoor-row{border-top:1px solid #e3eee7}
+:where(html.t-halloween) .outdoor-row small{color:#6d7b91}
+:where(html.t-halloween) .outdoor-note{color:#b45309}
+:where(html.t-halloween) .outdoor-links a{color:#9b5424}
+:where(html.t-halloween) .outdoor-list .outdoor-row:first-child{border-top:0}
+:where(html.t-halloween) .outdoor-btn{border:0;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 6px 16px rgba(21,128,61,.25)}
+:where(html.t-halloween) .outdoor-btn.out{background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 6px 16px rgba(234,88,12,.28)}
+:where(html.t-halloween) .outdoor-row.open{background:#fff7ed;border-top:0}
+:where(html.t-halloween) .ot-refresh{border:1px solid #ede9e5;background:#fff;color:#4a5568}
+:where(html.t-halloween) .overtime-history .ot-explanation{color:#7b8794}
+:where(html.t-halloween) .ot-who{color:color-mix(in srgb,var(--ot-c) 75%,black)}
+:where(html.t-halloween) .ot-who i{background:var(--ot-c)}
+:where(html.t-halloween) .ot-sum-card{background:color-mix(in srgb,var(--ot-c) 7%,white);border:1px solid color-mix(in srgb,var(--ot-c) 22%,white)}
+:where(html.t-halloween) .ot-sum-card b{color:#1f2937}
+:where(html.t-halloween) .ot-sum-card small{color:#6b7280}
+:where(html.t-halloween) .ot-sum-card em{color:#15803d}
+:where(html.t-halloween) .ot-day-head{color:#374151}
+:where(html.t-halloween) .ot-day-head small{color:#9ca3af}
+:where(html.t-halloween) .ot-item{background:#fff;border:1px solid #f3f1ef;box-shadow:inset 4px 0 0 var(--ot-c)}
+:where(html.t-halloween) .ot-item.open{background:#f3fbf6;border-color:#c9ecd6}
+:where(html.t-halloween) .ot-time{color:#1f2937}
+:where(html.t-halloween) .ot-time small{color:#9ca3af}
+:where(html.t-halloween) .ot-live{color:#15803d}
+:where(html.t-halloween) .ot-live::before{background:#16a34a}
+:where(html.t-halloween) .ot-hrs{color:#374151}
+:where(html.t-halloween) .ot-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-halloween) .ot-close-btn{border:0;background:#ea580c;color:#fff}
+:where(html.t-halloween) .ot-close-btn:hover{background:#c2410c}
+:where(html.t-halloween) .deadline-remind{background:#fff8eb;border:1px solid #f5d9a6}
+:where(html.t-halloween) .deadline-remind h4{color:#92400e}
+:where(html.t-halloween) .deadline-remind li{background:#fff}
+:where(html.t-halloween) .deadline-remind li span{color:#2d3748}
+:where(html.t-halloween) .deadline-remind small{color:#6b7280}
+:where(html.t-halloween) .deadline-remind small b{color:#b45309}
+:where(html.t-halloween) .deadline-remind .dl-over,:where(html.t-halloween) .deadline-remind .dl-today{color:#b42318}
+:where(html.t-halloween) .hist-day{border:1px solid #f0ece8;background:#fff}
+:where(html.t-halloween) .hist-day>summary::before{color:#94a3b8}
+:where(html.t-halloween) .hist-day>summary strong{color:#1f2937}
+:where(html.t-halloween) .hist-day .hist-meta{color:#7b8794}
+:where(html.t-halloween) .hist-miss{background:#fdecec;color:#b42318}
+:where(html.t-halloween) .hist-work{background:#e8f7ee;color:#15803d}
+:where(html.t-halloween) .hist-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-halloween) .hist-day[open]>summary{border-bottom:1px solid #f4f2ef;background:#fcfbfa}
+/* people-finance.css */
+:where(html.t-halloween) .finance-heading p{color:#64748b}
+:where(html.t-halloween) .finance-metrics span{color:#64748b}
+:where(html.t-halloween) .advance-rules{border:2px solid #f0a33a;background:#fff8ec;color:#5c3b0b}
+:where(html.t-halloween) .advance-rules>strong{color:#9a5a00}
+:where(html.t-halloween) .advance-rules b{color:#7a3e00}
+:where(html.t-halloween) .advance-rule-line{background:#fff8ec;border:1px solid #f0c27a;color:#7a4a06}
+:where(html.t-halloween) .finance-entry{border-bottom:1px solid #efece8}
+:where(html.t-halloween) .finance-entry:last-child{border-bottom:0}
+:where(html.t-halloween) .finance-entry small{color:#64748b}
+:where(html.t-halloween) .finance-note{background:#faf7f4;color:#52627a}
+:where(html.t-halloween) .finance-note.paid{background:#effaf3;color:#166534}
+:where(html.t-halloween) .finance-badge{background:#f7f5f3;color:#475569}
+:where(html.t-halloween) .finance-badge.pending{background:#fff3dc;color:#925807}
+:where(html.t-halloween) .finance-badge.approved,:where(html.t-halloween) .finance-badge.confirmed{background:#f9f4f0;color:#82461f}
+:where(html.t-halloween) .finance-badge.paid,:where(html.t-halloween) .finance-badge.resolved{background:#eaf8ed;color:#166534}
+:where(html.t-halloween) .finance-badge.rejected,:where(html.t-halloween) .finance-badge.void{background:#fff0f0;color:#b42318}
+:where(html.t-halloween) .finance-pagination span{color:#64748b}
+:where(html.t-halloween) .finance-audit article{border-bottom:1px solid #efece8}
+:where(html.t-halloween) .advance-month-pick{background:#fcfaf8;border:1px solid #ede8e2;color:#1d2d47}
+:where(html.t-halloween) .advance-month-pick span{color:#7c8ca2}
+:where(html.t-halloween) .advance-month-pick input{border:0}
+:where(html.t-halloween) .advance-month-pick:focus-within{outline:2px solid #ddb296}
+:where(html.t-halloween) .advance-month-step{border:1px solid #f3eae1;background:#f9f5f1;color:#80451e}
+:where(html.t-halloween) .advance-month-step:hover{background:#f5eee7}
+:where(html.t-halloween) .advance-basis>span{color:#7c8ca2}
+:where(html.t-halloween) .advance-seg{background:#f7f5f3}
+:where(html.t-halloween) .advance-seg button{border:0;background:none;color:#52627a}
+:where(html.t-halloween) .advance-seg button[aria-pressed=true]{background:#fff;color:#8b4b21;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-halloween) .finance-page .advance-more>summary{color:#516780}
+:where(html.t-halloween) .advance-filter-foot{border-top:1px solid #f5f2f0}
+:where(html.t-halloween) .advance-filter-foot p{color:#52627a}
+:where(html.t-halloween) .advance-filter-foot b{color:#1d2d47}
+:where(html.t-halloween) .log-day-heading{border-left:3px solid #c56b2e;background:#faf6f2;color:#78411c}
+:where(html.t-halloween) .log-source{color:#64748b}
+:where(html.t-halloween) .log-content[open] summary{color:#ac5d28}
+:where(html.t-halloween) .log-content>.finance-text{background:#fbfaf9}
+:where(html.t-halloween) .rule-settings .rs-head p{color:#6d7b91}
+:where(html.t-halloween) .rs-group{border:1px solid #efeae6;background:#fff}
+:where(html.t-halloween) .rs-ico{background:#faf7f4}
+:where(html.t-halloween) .rs-title{color:#14233a}
+:where(html.t-halloween) .rs-meta{color:#8592a8}
+:where(html.t-halloween) .rs-meta b{color:#b45309}
+:where(html.t-halloween) .rs-chev{color:#9aa6b8}
+:where(html.t-halloween) .rs-tile{background:#fcfaf8;border:1px solid transparent}
+:where(html.t-halloween) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
+:where(html.t-halloween) .rs-name{color:#6d7b91}
+:where(html.t-halloween) .rs-num{color:#14233a}
+:where(html.t-halloween) .rs-num small{color:#6d7b91}
+:where(html.t-halloween) .rs-note{color:#a16207}
+:where(html.t-halloween) .rs-next{background:#f9f4f0;color:#82461f}
+:where(html.t-halloween) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-halloween) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#82461f}
+:where(html.t-halloween) .rs-log{border:1px solid #efeae6}
+:where(html.t-halloween) .rs-log summary{color:#475569}
+:where(html.t-halloween) .rs-log small{color:#8592a8}
+:where(html.t-halloween) .rule-settings-dialog .rs-month{background:#fcfaf8}
+:where(html.t-halloween) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
+:where(html.t-halloween) .rs-field small{color:#8592a8}
+:where(html.t-halloween) .rs-input em{color:#8592a8}
+:where(html.t-halloween) .admin-fold-ico{background:#faf7f4}
+:where(html.t-halloween) .admin-fold>summary b{color:#14233a}
+:where(html.t-halloween) .admin-fold>summary small{color:#8592a8}
+:where(html.t-halloween) .admin-fold-chev{color:#9aa6b8}
+:where(html.t-halloween) .rs-list{border:1px solid #e5e7eb;background:#fff}
+:where(html.t-halloween) .rs-list-edit{border:0;background:#faf6f3;color:#9b5424}
+:where(html.t-halloween) .rs-chip{background:#f3f4f6}
+:where(html.t-halloween) .rs-row-del{border:0;background:none;color:#b91c1c}
+:where(html.t-halloween) .rs-pkg-row{border-bottom:1px solid #f5f2f0}
+:where(html.t-halloween) .rs-pkg-price{color:#14233a}
+:where(html.t-halloween) .rs-pkg-team{color:#6d7b91}
+:where(html.t-halloween) .rs-group-edit{border:1px solid #efeae6}
+:where(html.t-halloween) .rs-kind{border:1px solid #efeae6}
+:where(html.t-halloween) .rs-kind:has(input:checked){border-color:#9b5424;background:#faf6f3}
+:where(html.t-halloween) .bonus-summary{background:linear-gradient(120deg,#f2faf5 0%,#fbfaf2 100%);border:1px solid #d6ebdf}
+:where(html.t-halloween) .bs-eyebrow{color:#8a6d1f}
+:where(html.t-halloween) .bs-total{color:#0f5f43}
+:where(html.t-halloween) .bonus-summary small{color:#5f7568}
+:where(html.t-halloween) .bonus-summary small b{color:#0f5f43}
+:where(html.t-halloween) .bs-open{border:1px solid #0f5f43;background:#0f5f43;color:#fff;box-shadow:0 4px 12px rgba(15,95,67,.18)}
+:where(html.t-halloween) .bs-open:hover{background:#0c4e37}
+:where(html.t-halloween) .bd-goal{background:rgba(255,255,255,.85);border:1px solid #e3eee7}
+:where(html.t-halloween) .bd-goal-top{color:#5f7568}
+:where(html.t-halloween) .bd-goal-top b{color:#24352b}
+:where(html.t-halloween) .bd-bar{background:#e6efe9}
+:where(html.t-halloween) .bd-bar i{background:linear-gradient(90deg,#34c27a,#16a34a)}
+:where(html.t-halloween) .bd-goal small{color:#6b7f72}
+:where(html.t-halloween) .bd-goal.done small{color:#15803d}
+:where(html.t-halloween) .bonus-dlg{border:0;background:#f6faf7;box-shadow:0 30px 80px rgba(10,40,28,.32)}
+:where(html.t-halloween) .bonus-dlg::backdrop{background:rgba(12,28,20,.5)}
+:where(html.t-halloween) .bd-hero{color:#fff;background:radial-gradient(120% 90% at 85% -10%,rgba(245,210,122,.35),transparent 55%),linear-gradient(155deg,#0f5f43 0%,#137052 55%,#1b7d61 100%)}
+:where(html.t-halloween) .bd-close{border:0;background:rgba(255,255,255,.14);color:#fff}
+:where(html.t-halloween) .bd-close:hover{background:rgba(255,255,255,.24)}
+:where(html.t-halloween) .bd-eyebrow{color:#f5d27a}
+:where(html.t-halloween) .bd-label{color:#cfe9dc}
+:where(html.t-halloween) .bd-total{color:#fff6d6}
+:where(html.t-halloween) .bd-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);color:#e6f4ec}
+:where(html.t-halloween) .bd-chips b{color:#fff}
+:where(html.t-halloween) .bd-chips .minus b{color:#ffd0c4}
+:where(html.t-halloween) .bonus-dlg .bd-cheer{color:#e6f4ec}
+:where(html.t-halloween) .bd-confetti i{background:var(--c)}
+:where(html.t-halloween) .bd-content h3{color:#24352b}
+:where(html.t-halloween) .bd-item{background:#fff;border:1px solid #e3eee7}
+:where(html.t-halloween) .bd-ic{background:#eef7f1}
+:where(html.t-halloween) .bd-body strong{color:#1f2d25}
+:where(html.t-halloween) .bd-body small{color:#6b7f72}
+:where(html.t-halloween) .bd-body .slip-link{border:0;background:none;color:#0f5f43}
+:where(html.t-halloween) .bd-amt{color:#0f6b45}
+:where(html.t-halloween) .bd-item.zero{background:#fafcfb}
+:where(html.t-halloween) .bd-item.zero .bd-amt{color:#9aa9a0}
+:where(html.t-halloween) .bd-item.zero strong{color:#6b7f72}
+:where(html.t-halloween) .bd-extra{color:#5f7568}
+:where(html.t-halloween) .bd-list .slip-sub{color:#5f7568}
+:where(html.t-halloween) .bd-item .bd-goal{border:0;background:none}
+:where(html.t-halloween) .bd-zero{border:1px dashed #cfe0d6}
+:where(html.t-halloween) .bd-zero summary{color:#6b7f72}
+:where(html.t-halloween) .bd-sum{background:#fff;border:1px solid #e3eee7}
+:where(html.t-halloween) .bd-sum>div{color:#33453a}
+:where(html.t-halloween) .bd-sum small{color:#6b7f72}
+:where(html.t-halloween) .bd-sum .minus b{color:#b42318}
+:where(html.t-halloween) .bd-net{border-top:1px dashed #cfe0d6}
+:where(html.t-halloween) .bd-net b{color:#0f6b45}
+:where(html.t-halloween) .bd-history summary{color:#33453a}
+/* studio-journal.css */
+:where(html.t-halloween) .booking-page,:where(html.t-halloween) .event-log-page{--ui-border:#f1e9e1;--ui-blue:#a05726;color:var(--ui-ink)}
+:where(html.t-halloween) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
+:where(html.t-halloween) .booking-sidebar.card{border:1px solid var(--ui-border)}
+:where(html.t-halloween) .booking-mini>span{color:var(--ui-muted)}
+:where(html.t-halloween) .booking-mini>button{border:0;background:transparent;color:#5a6d88}
+:where(html.t-halloween) .booking-mini>button.in-range{background:#fbf8f4}
+:where(html.t-halloween) .booking-mini>button.selected{background:var(--ui-blue);color:white}
+:where(html.t-halloween) .booking-mini>button.has-booking:after{background:currentColor}
+:where(html.t-halloween) .booking-side-summary{border-top:1px solid #f2eeeb;border-bottom:1px solid #f2eeeb}
+:where(html.t-halloween) .booking-side-summary strong{color:var(--ui-blue)}
+:where(html.t-halloween) .booking-side-summary span{color:#6b7f99}
+:where(html.t-halloween) .booking-colour-key>span{color:#5f718a}
+:where(html.t-halloween) .booking-colour-key i{background:var(--booking-accent)}
+:where(html.t-halloween) .booking-settings-link{color:var(--ui-blue)}
+:where(html.t-halloween) .booking-toolbar.card{border:1px solid var(--ui-border);box-shadow:0 3px 12px #203c5f05}
+:where(html.t-halloween) .booking-filters>label{color:#6b7f99}
+:where(html.t-halloween) .booking-filters input,:where(html.t-halloween) .booking-filters select{background:#fff}
+:where(html.t-halloween) .booking-calendar{border:1px solid var(--ui-border);background:white;box-shadow:0 4px 15px #203c5f05}
+:where(html.t-halloween) .booking-weekday{color:#6a7b94;background:#fcfaf8;border-bottom:1px solid #f1ece6;border-right:1px solid #f2eeeb}
+:where(html.t-halloween) .booking-day{border-right:1px solid #f2eeeb;border-bottom:1px solid #f2eeeb;background:#fff}
+:where(html.t-halloween) .booking-day.today{background:#fcfaf7}
+:where(html.t-halloween) .booking-day.outside{background:#fafbfd}
+:where(html.t-halloween) .booking-day-heading>button{border:0;background:none;color:#4e6480}
+:where(html.t-halloween) .booking-day.today .booking-day-heading>button{background:var(--ui-blue);color:#fff}
+:where(html.t-halloween) .booking-day-heading>small{color:#8798b0}
+:where(html.t-halloween) .booking-day.today .booking-day-heading>small{color:#ab5d28}
+:where(html.t-halloween) .booking-card{border:1px solid transparent;border-left:3px solid var(--booking-accent);background:var(--booking-bg);color:var(--booking-ink)}
+:where(html.t-halloween) .booking-card:hover{box-shadow:0 3px 10px #20344f1a;border-top-color:var(--booking-accent)}
+:where(html.t-halloween) .booking-card-top>span{background:#ffffff90}
+:where(html.t-halloween) .booking-card-staff{border-top:1px solid #ffffff90}
+:where(html.t-halloween) .booking-card.cancelled{background:#f7f6f5;color:#8190a5;border-left-color:#b6c0cf}
+:where(html.t-halloween) .booking-day-empty{color:#a1aec1}
+:where(html.t-halloween) .booking-calendar-hint{color:#8393aa}
+:where(html.t-halloween) .booking-empty{color:#72829b}
+:where(html.t-halloween) .booking-empty strong{color:#4e6480}
+:where(html.t-halloween) .booking-settings>.card{border:1px solid var(--ui-border)}
+:where(html.t-halloween) .booking-detail-fields dt{color:#8694a9}
+:where(html.t-halloween) .booking-detail-note{background:#fcf9f6}
+:where(html.t-halloween) .log-overview-card{border:1px solid var(--ui-border);background:white;box-shadow:0 3px 12px #203c5f04}
+:where(html.t-halloween) .log-overview-icon{background:#faf6f1;color:#aa5c28}
+:where(html.t-halloween) .log-overview-card.pending .log-overview-icon{color:#bd8436;background:#fff5e6}
+:where(html.t-halloween) .log-overview-card.points .log-overview-icon{color:#8c6ac7;background:#f2edfb}
+:where(html.t-halloween) .log-overview-card>div>span{color:#7b8ba3}
+:where(html.t-halloween) .log-overview-card strong{color:#253b59}
+:where(html.t-halloween) .log-journal.card{border:1px solid var(--ui-border)}
+:where(html.t-halloween) .log-journal-heading p{color:#8797ac}
+:where(html.t-halloween) .log-filters{border-bottom:1px solid #f5f2ef}
+:where(html.t-halloween) .log-filters input,:where(html.t-halloween) .log-filters select{border:1px solid #eee8e3;background:#fff}
+:where(html.t-halloween) .log-date-filters label{color:#7788a1}
+:where(html.t-halloween) .log-timeline-date{color:#73849d}
+:where(html.t-halloween) .log-timeline-date>span{background:#faf6f1;border:1px solid #f6efe8;color:#506f9d}
+:where(html.t-halloween) .log-timeline-date>small{color:#98a5b9}
+:where(html.t-halloween) .log-timeline-entry{border-left:1px solid #efeae5}
+:where(html.t-halloween) .log-timeline-entry:after{background:#f5f2ef}
+:where(html.t-halloween) .log-timeline-dot{background:#a9bbd2;border:2px solid white;outline:3px solid #f9f5f1}
+:where(html.t-halloween) .log-timeline-entry.pending .log-timeline-dot{background:#d79a40;outline-color:#fff5e6}
+:where(html.t-halloween) .log-timeline-entry.confirmed .log-timeline-dot{background:#c76c2f;outline-color:#faf6f2}
+:where(html.t-halloween) .log-timeline-entry.resolved .log-timeline-dot{background:#4e9c7b;outline-color:#eaf6f0}
+:where(html.t-halloween) .log-timeline-entry.void .log-timeline-dot{background:#bc9191;outline-color:#fff0f0}
+:where(html.t-halloween) .log-category{color:#8a97ac}
+:where(html.t-halloween) .finance-badge.historical{background:#f4f2f1;color:#7a8497}
+:where(html.t-halloween) .log-entry-points{color:#97a4b7}
+:where(html.t-halloween) .log-entry-points.has-points{color:#ac7459;background:#fcf4ee}
+:where(html.t-halloween) .log-timeline-entry.void .log-entry-points.has-points{color:#8a95a7;background:#f7f5f4}
+:where(html.t-halloween) .log-timeline-entry h4>button{border:0;background:none;color:#2e425e}
+:where(html.t-halloween) .log-timeline-entry h4>button:hover{color:#a25726}
+:where(html.t-halloween) .log-entry-preview{color:#7a889e}
+:where(html.t-halloween) .log-entry-context{color:#8d9bb0}
+:where(html.t-halloween) .log-person-chip{color:#627a9a;background:#faf7f4}
+:where(html.t-halloween) .log-source-chip{color:#98a3b4}
+:where(html.t-halloween) .log-resolution-preview{color:#639079;background:#f4f9f6}
+:where(html.t-halloween) .log-read-button{border:0;background:none;color:#6387ba}
+:where(html.t-halloween) .log-aside>.card{border:1px solid var(--ui-border)}
+:where(html.t-halloween) .log-aside-icon{background:#f2edfb;color:#9b79cf}
+:where(html.t-halloween) .log-person-score{border-bottom:1px solid #f5f2ef}
+:where(html.t-halloween) .log-person-initial{background:#f9f4ef;color:#7892b6}
+:where(html.t-halloween) .log-person-score small{color:#97a6bb}
+:where(html.t-halloween) .log-person-points{color:#8a6dba}
+:where(html.t-halloween) .log-rules summary{color:#8090a6}
+:where(html.t-halloween) .log-rules p{color:#8090a6}
+:where(html.t-halloween) .log-source-panel .eyebrow{color:#98a7bb}
+:where(html.t-halloween) .log-recorder-panel form>label{color:#8090a6}
+:where(html.t-halloween) .log-empty{color:#8594a9}
+:where(html.t-halloween) .log-empty>span{color:#73a890;background:#eff8f2}
+:where(html.t-halloween) .log-empty h3{color:#617794}
+:where(html.t-halloween) .log-detail-dialog .dialog-heading{border-bottom:1px solid #f4eee9}
+:where(html.t-halloween) .log-detail-meta{color:#8391a6}
+:where(html.t-halloween) .log-detail-person>span{color:#a7805b}
+:where(html.t-halloween) .log-detail-content{background:#fbf9f7;border:1px solid #f3f0ec}
+:where(html.t-halloween) .log-detail-resolution{background:#f0f7f3;color:#507d65}
+:where(html.t-halloween) .log-detail-actions{border-top:1px solid #f4eee9}
+:where(html.t-halloween) .booking-page button:focus-visible,:where(html.t-halloween) .event-log-page button:focus-visible,:where(html.t-halloween) .booking-detail button:focus-visible,:where(html.t-halloween) .log-detail-dialog button:focus-visible{outline:2px solid #ae5e29}
+:where(html.t-halloween) .booking-more{border:0;background:none;color:#a85b27}
+:where(html.t-halloween) .booking-summary-caption{color:#8494aa}
+:where(html.t-halloween) .booking-side-summary .booking-stat.secondary strong{color:#8b9bb1}
+:where(html.t-halloween) .booking-side-summary .booking-stat.today strong{color:#268c73}
+:where(html.t-halloween) .booking-side-summary .booking-stat.upcoming strong{color:#8666bf}
+:where(html.t-halloween) .booking-filter-panel{border-top:1px solid #f5f2ef}
+:where(html.t-halloween) .booking-filter-panel>summary{color:#7187a6}
+:where(html.t-halloween) .booking-page .booking-card-staff,:where(html.t-halloween) .booking-page .booking-calendar[data-mode=month] .booking-card-staff{border:0;color:inherit}
+:where(html.t-halloween) .booking-cancel-mark{color:#9b7581}
+@media(max-width:1000px){:where(html.t-halloween) .booking-sidebar.card{border:0;background:transparent;box-shadow:none}
+:where(html.t-halloween) .booking-sidebar>.booking-side-summary{border:0}
+:where(html.t-halloween) .booking-side-summary>.booking-stat{background:white;border:1px solid #f1e9e1}
+:where(html.t-halloween) .booking-page .booking-day,:where(html.t-halloween) .booking-page .booking-grid.one-day .booking-day{border-right:0}
+:where(html.t-halloween) .booking-page .booking-day.outside{background:#fff}
+:where(html.t-halloween) .booking-page .booking-day.today{background:#fcfaf7}
+:where(html.t-halloween) .booking-page .booking-calendar[data-mode=month] .booking-day{border-right:1px solid #f2eeeb}
+:where(html.t-halloween) .booking-page .booking-calendar[data-mode=month] .booking-day.outside{background:#fafbfd}
+}@media(max-width:620px){:where(html.t-halloween) .booking-page .booking-title-row+.booking-filter-panel{border-top:0}
+}@media(max-width:1000px){:where(html.t-halloween) .booking-mini-panel{background:white;border:1px solid #f1e9e1}
+:where(html.t-halloween) .booking-mini-panel>summary{color:#57789f}
+}:where(html.t-halloween) .booking-mini>button.has-booking:after{background:#a45927}
+:where(html.t-halloween) .booking-mini>button.selected.has-booking:after{background:white}
+:where(html.t-halloween) .booking-mini-legend{color:#8597af}
+:where(html.t-halloween) .booking-mini-legend>i{background:#a45927}
+:where(html.t-halloween) .booking-scope-tabs>button{border:1px solid #f3ebe3;background:white;color:#7c8da6}
+:where(html.t-halloween) .booking-scope-tabs>button.active{border-color:#edd5c5;background:#faf6f3;color:#945023}
+:where(html.t-halloween) .booking-scope-tabs>button:focus-visible{outline:2px solid #ae5e29}
+:where(html.t-halloween) .log-entry-more{color:#9aa8bc}
+:where(html.t-halloween) .log-has-resolution{color:#2f7a57}
+:where(html.t-halloween) .log-journal .finance-pagination{border-top:1px solid #f5f2ef}
+:where(html.t-halloween) .log-page-number{border:1px solid #ede8e3;background:#fff;color:#40536f}
+:where(html.t-halloween) .log-page-number.active{background:#a25726;border-color:#a25726;color:#fff}
+:where(html.t-halloween) .log-page-gap{color:#9aa8bc}
+:where(html.t-halloween) .log-page-info{color:#64748b}
+:where(html.t-halloween) .booking-detail-note .booking-detail-money{border-bottom:1px solid #f1ece6}
+:where(html.t-halloween) .booking-detail-money b{color:#162b45}
+:where(html.t-halloween) .booking-delete-open{border:1px solid #f0d4cf;background:#fdf3f1;color:#b4483a}
+:where(html.t-halloween) .booking-delete-form{background:#fdf3f1;border:1px solid #f0d4cf}
+:where(html.t-halloween) .booking-delete-form h3{color:#9c3a2e}
+:where(html.t-halloween) .booking-delete-form p{color:#7d5a54}
+:where(html.t-halloween) .booking-delete-form textarea{border:1px solid #e6cfc9}
+:where(html.t-halloween) .log-requests{border:1px solid #f3d38b;background:#fffaf0}
+:where(html.t-halloween) .log-requests-count{background:#d97706;color:#fff}
+:where(html.t-halloween) .log-change-request{background:#fff;border:1px solid #efe2c4}
+:where(html.t-halloween) .log-change-diff dt{color:#6d7b91}
+:where(html.t-halloween) .log-change-diff s{color:#b42318}
+:where(html.t-halloween) .log-change-diff b{color:#15803d}
+:where(html.t-halloween) .log-self-note{background:#fff7e6;border:1px solid #f3d38b;color:#8a5a00}
+:where(html.t-halloween) .booking-title-row>.booking-add{background:#80451e;color:#fff;border:0}
+:where(html.t-halloween) .booking-title-row>.booking-add:hover{background:#743f1b}
+:where(html.t-halloween) .booking-create-step{border:0;border-top:1px solid #f4f2ef}
+:where(html.t-halloween) .booking-create-step legend{color:#162b45}
+:where(html.t-halloween) .booking-create-step legend b{background:#f8f3ee;color:#80451e}
+:where(html.t-halloween) .booking-package span{border:1.5px solid #ede8e3;background:#fff}
+:where(html.t-halloween) .booking-package strong{color:#162b45}
+:where(html.t-halloween) .booking-package small{color:#7c8ca2}
+:where(html.t-halloween) .booking-package input:checked+span{border-color:#80451e;background:#f8f3ee;box-shadow:0 0 0 3px #80451e1f}
+:where(html.t-halloween) .booking-package input:checked+span strong{color:#80451e}
+:where(html.t-halloween) .booking-package input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-halloween) .booking-slot{border:1.5px solid #cfe3d8;background:#f3faf6;color:#1f6b4a}
+:where(html.t-halloween) .booking-slot.selected{border-color:#80451e;background:#80451e;color:#fff}
+:where(html.t-halloween) .booking-slot.past{border-color:#ede9e5;background:#fcfaf8;color:#8a99ac}
+:where(html.t-halloween) .booking-slot.past.selected{background:#80451e;color:#fff}
+:where(html.t-halloween) .booking-slot.busy{border-color:#ecdcdc;background:repeating-linear-gradient(135deg,#fbf3f3 0 6px,#f6eaea 6px 12px);color:#a26a6a}
+:where(html.t-halloween) .booking-slot.busy.selected{border-color:#b4483a;background:#b4483a;color:#fff}
+:where(html.t-halloween) .booking-slot-other summary{color:#8f4e22}
+:where(html.t-halloween) .booking-create .booking-detail-actions{background:#fff;border-top:1px solid #f4f2ef}
+:where(html.t-halloween) .booking-create-submit{border:0;background:#80451e;color:#fff}
+:where(html.t-halloween) .booking-sheet-mark.failed{color:#b4483a}
+:where(html.t-halloween) .booking-cancel-open{border:1px solid #f3e3b5;background:#fff8e6;color:#8a6a1f}
+:where(html.t-halloween) .booking-edit-open{border:1px solid #efe2d5;background:#faf6f1;color:#77411c}
+:where(html.t-halloween) .booking-shot-package{border:1px solid #f3dbe6;background:#fffafc}
+:where(html.t-halloween) .booking-shot-package .booking-choice>span{color:#40536f}
+:where(html.t-halloween) .booking-detail .booking-shot-save{border:0;background:#80451e;color:#fff}
+:where(html.t-halloween) .booking-cancel-form{background:#fff8e6;border:1px solid #f3e3b5}
+:where(html.t-halloween) .booking-cancel-form h3{color:#7a5a12}
+:where(html.t-halloween) .booking-cancel-form p{color:#7d6a43}
+:where(html.t-halloween) .booking-cancel-form textarea{border:1px solid #eadcb4}
+:where(html.t-halloween) .booking-creator{border:1px solid #f1ece6;background:#fff}
+:where(html.t-halloween) .booking-creator strong{color:#162b45}
+:where(html.t-halloween) .booking-creator small{color:#7c8ca2}
+:where(html.t-halloween) .booking-creator:has(input:checked){border-color:#80451e;background:#fbf8f5}
+:where(html.t-halloween) .booking-choice>span{color:#7c8ca2}
+:where(html.t-halloween) .booking-chip span{border:1.5px solid #ede8e3;background:#fff;color:#40536f}
+:where(html.t-halloween) .booking-chip span::before{border:1.5px solid #b9c6d6}
+:where(html.t-halloween) .booking-chip input:checked+span{border-color:#c2417a;background:#fdf0f6;color:#a3335f}
+:where(html.t-halloween) .booking-chip input:checked+span::before{border-color:#c2417a;background:#c2417a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+:where(html.t-halloween) .booking-chip input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-halloween) .booking-hold>span{color:#7c8ca2}
+:where(html.t-halloween) .booking-hold .booking-chip input:checked+span{border-color:#80451e;background:#f8f3ee;color:#80451e}
+:where(html.t-halloween) .booking-reg>small{color:#6b7f99}
+:where(html.t-halloween) .booking-reg>span{background:#e3f4e9;color:#1d7444}
+:where(html.t-halloween) .booking-reg>span.cx{background:#fdecec;color:#b42318}
+:where(html.t-halloween) .booking-slot-other summary{border:1px dashed #dbac8d;background:#fcfaf8;color:#753f1b}
+:where(html.t-halloween) .booking-card.dup{outline:2px solid #d92d20}
+:where(html.t-halloween) .booking-card-dup{color:#b42318}
+:where(html.t-halloween) .booking-slot-other label{color:#33445c}
+:where(html.t-halloween) .booking-team-form,:where(html.t-halloween) .booking-team-view{border:1px solid #efe3d7;background:#fcfbf9}
+:where(html.t-halloween) .booking-team-head>span,:where(html.t-halloween) .booking-team-view>span{color:#743f1b}
+:where(html.t-halloween) .booking-team-head small,:where(html.t-halloween) .booking-team-view small{color:#5b6b82}
+:where(html.t-halloween) .booking-team-view b{color:#14233a}
+:where(html.t-halloween) .booking-team-row{background:#fff;border:1px solid #efeae4;color:#14233a}
+:where(html.t-halloween) .booking-team-row small{color:#6d7b91}
+:where(html.t-halloween) .booking-team-step button{border:1px solid #d6dee9;background:#fbfaf9;color:#8c4c21}
+:where(html.t-halloween) .booking-team-step input{border:0!important;background:transparent;box-shadow:none}
+:where(html.t-halloween) .booking-team-total{color:#334155}
+:where(html.t-halloween) .booking-team-total b{color:#14233a}
+:where(html.t-halloween) .booking-card-pay{color:#b54708}
+:where(html.t-halloween) .booking-pay-due{border:1px solid #fedf89;background:#fffaeb}
+:where(html.t-halloween) .booking-pay-due p{color:#93370d}
+:where(html.t-halloween) .booking-payment .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
+:where(html.t-halloween) .booking-payment.attention{outline:2px solid #f79009;background:#fffaeb}
+:where(html.t-halloween) .booking-side-summary .booking-stat.unpaid strong{color:#b54708}
+:where(html.t-halloween) .booking-cash-view img{border:1px solid #eaecf0}
+/* tasks.css */
+:where(html.t-halloween) .task-count{background:#d92d20;color:#fff}
+:where(html.t-halloween) .task-tabs{background:#f7f5f3}
+:where(html.t-halloween) .task-tabs button{border:0;background:none;color:#52627a}
+:where(html.t-halloween) .task-tabs button.active{background:#fff;color:#8b4b21;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-halloween) .task-card{border:1px solid #efeae6;border-left:4px solid #9fb3cf;background:#fff}
+:where(html.t-halloween) .task-card.task{border-left-color:#a15726}
+:where(html.t-halloween) .task-card.notice{border-left-color:#d08a12}
+:where(html.t-halloween) .task-card.unread{background:#fdfbf9;box-shadow:0 2px 10px #8b4b2112}
+:where(html.t-halloween) .task-card h3 button{color:#162b45}
+:where(html.t-halloween) .task-card h3 button:focus-visible{outline:2px solid #8b4b21}
+:where(html.t-halloween) .task-body{color:#52627a}
+:where(html.t-halloween) .task-kind.task{background:#f9f4f0;color:#82461f}
+:where(html.t-halloween) .task-kind.notice{background:#fff3dc;color:#925807}
+:where(html.t-halloween) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-halloween) .task-progress{color:#64748b}
+:where(html.t-halloween) .task-bar{background:#f2eeea}
+:where(html.t-halloween) .task-bar i{background:#2f9e5b}
+:where(html.t-halloween) .task-foot small{color:#64748b}
+:where(html.t-halloween) .task-empty{color:#64748b}
+:where(html.t-halloween) .task-empty span{background:#eaf8ed;color:#166534}
+:where(html.t-halloween) .task-dialog fieldset{border:1px solid #efeae6}
+:where(html.t-halloween) .task-dialog legend{color:#64748b}
+:where(html.t-halloween) .task-kind-pick label{border:1px solid #efeae6}
+:where(html.t-halloween) .task-kind-pick label:has(input:checked){border-color:#a15726;background:#fcf9f6}
+:where(html.t-halloween) .task-kind-pick small{color:#64748b}
+:where(html.t-halloween) .task-people{border-top:1px solid #f5f2f0}
+:where(html.t-halloween) .task-detail-body{background:#fbfaf9}
+:where(html.t-halloween) .task-cancel-note{background:#fff0f0;color:#b42318}
+:where(html.t-halloween) .task-recipients li{border-bottom:1px solid #f5f2f0}
+:where(html.t-halloween) .task-recipients p{color:#52627a}
+:where(html.t-halloween) .task-audit pre{background:#fbfaf9}
+:where(html.t-halloween) .primary.danger{background:#b42318}
+:where(html.t-halloween) .primary.danger:hover{background:#912018}
+:where(html.t-halloween) .task-chip.daily{background:#faf6f3;color:#8c4c21}
+:where(html.t-halloween) .daily-today li{border-top:1px solid #f4f2f0}
+:where(html.t-halloween) .daily-today li:first-child{border-top:0}
+:where(html.t-halloween) .daily-today li b{background:#fff4e5;color:#b45309}
+:where(html.t-halloween) .daily-today li.done b{background:#e7f6ec;color:#15803d}
+:where(html.t-halloween) .daily-today li.done span{color:#64748b}
+:where(html.t-halloween) .daily-due{color:#b42318}
+:where(html.t-halloween) .task-due-hint{color:#6d7b91}
+:where(html.t-halloween) .task-proof-grid figcaption{color:#6d7b91}
+:where(html.t-halloween) .daily-summary span{color:#475569;background:#f7f5f3}
+:where(html.t-halloween) .daily-summary b{color:#14233a}
+:where(html.t-halloween) .daily-summary .ok{background:#e7f6ec;color:#15803d}
+:where(html.t-halloween) .daily-summary .ok b{color:#15803d}
+:where(html.t-halloween) .daily-card{border:1px solid #f0ece8;background:#fff}
+:where(html.t-halloween) .daily-card-head{background:hsl(var(--daily-hue) 60% 97%);border-bottom:1px solid #f4f2f0}
+:where(html.t-halloween) .daily-avatar{background:hsl(var(--daily-hue) 55% 88%);color:hsl(var(--daily-hue) 45% 28%)}
+:where(html.t-halloween) .daily-card-name small{color:#6d7b91}
+:where(html.t-halloween) .daily-add-person{border:1px solid #d6dee9;background:#fff;color:#8c4c21}
+:where(html.t-halloween) .daily-add-person:hover{background:#faf6f3}
+:where(html.t-halloween) .daily-item{border-top:1px solid #f7f4f2}
+:where(html.t-halloween) .daily-item:first-child{border-top:0}
+:where(html.t-halloween) .daily-mark{border:2px solid #cbd5e1;color:#fff}
+:where(html.t-halloween) .daily-item.done .daily-mark{background:#16a34a;border-color:#16a34a}
+:where(html.t-halloween) .daily-item.todo .daily-mark{border-color:#f59e0b}
+:where(html.t-halloween) .daily-title{color:#14233a}
+:where(html.t-halloween) .daily-item.paused .daily-title{color:#94a3b8}
+:where(html.t-halloween) .daily-photo-chip{background:#f7f5f3;color:#475569}
+:where(html.t-halloween) .daily-photo-chip.on{background:#faf6f3;color:#8c4c21}
+:where(html.t-halloween) .daily-photo-chip select{border:0;background:transparent;color:inherit}
+:where(html.t-halloween) .daily-photo-chip select:focus-visible{outline:2px solid #7c431d}
+:where(html.t-halloween) .daily-btn{border:1px solid #ece8e4;background:#fff;color:#334155}
+:where(html.t-halloween) .daily-btn:hover{background:#fbfaf9}
+:where(html.t-halloween) .daily-btn.resume{color:#8c4c21;border-color:#f0dcce}
+:where(html.t-halloween) .daily-empty{border:1px dashed #d6dee9}
+:where(html.t-halloween) .task-decline-button{color:#92400e}
+:where(html.t-halloween) .task-decline-note{background:#fff0f0;color:#b42318}
+:where(html.t-halloween) .task-declines{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-halloween) .task-declines h3{color:#92400e}
+:where(html.t-halloween) .task-declines.mine{border-color:#efeae6;background:#fbfaf9}
+:where(html.t-halloween) .task-declines.mine summary{color:#334155}
+:where(html.t-halloween) .task-decline-item{background:#fff;border:1px solid #f4f2ef}
+:where(html.t-halloween) .task-decline-head small{color:#64748b}
+:where(html.t-halloween) .task-decline-reason{background:#fbfaf9}
+:where(html.t-halloween) .task-declines.followup{border-color:#f0dcce;background:#fcf9f6}
+:where(html.t-halloween) .task-declines.followup h3{color:#743f1b}
+:where(html.t-halloween) .task-due-form label{color:#334155}
+:where(html.t-halloween) .daily-btn.delete{color:#b42318;border-color:#f3c7c3}
+:where(html.t-halloween) .daily-btn.delete:hover{background:#fff0f0}
+:where(html.t-halloween) .task-followup-empty{background:#fff6e5;color:#92400e}
+:where(html.t-halloween) .text-button.danger{color:#b42318}
+:where(html.t-halloween) .task-delete-button{color:#b42318!important}
+:where(html.t-halloween) .task-tab-count{background:#d92d20;color:#fff}
+:where(html.t-halloween) .task-day-head{border-bottom:1px solid #f3efeb}
+:where(html.t-halloween) .task-day-head h3{color:#14233a}
+:where(html.t-halloween) .task-day-head h3 em{color:#fff;background:#8b4b21}
+:where(html.t-halloween) .task-day-head h3 em.past{background:#64748b}
+:where(html.t-halloween) .task-day-head span{color:#6d7b91}
+:where(html.t-halloween) .task-day-head b{color:#b45309}
+:where(html.t-halloween) .task-card{box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-halloween) .task-card.late{border-left-color:#d92d20}
+:where(html.t-halloween) .task-chip.who{background:#f5f3ff;color:#5b21b6}
+:where(html.t-halloween) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-halloween) .task-delete-icon{border:0;background:transparent}
+:where(html.t-halloween) .task-delete-icon:hover,:where(html.t-halloween) .task-delete-icon:focus-visible{background:#fff0f0}
+:where(html.t-halloween) .task-bundle details{border:1px solid #f3e9df;background:#fcfbf9}
+:where(html.t-halloween) .task-bundle summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-halloween) .task-bundle-icon{background:#f7f1eb}
+:where(html.t-halloween) .task-bundle-name{color:#743f1b}
+:where(html.t-halloween) .task-bundle-name small{color:#6d7b91}
+:where(html.t-halloween) .task-bundle-done{color:#b45309;background:#fff4e5}
+:where(html.t-halloween) .task-bundle-done.ok{color:#15803d;background:#e7f6ec}
+:where(html.t-halloween) .task-pager span{color:#334155}
+:where(html.t-halloween) .task-pager small{color:#6d7b91}
+:where(html.t-halloween) .task-card.compact{box-shadow:none}
+:where(html.t-halloween) .task-switch{background:#f3f0ec}
+:where(html.t-halloween) .task-switch button{border:0;background:none;color:#52627a}
+:where(html.t-halloween) .task-switch button.active{background:#fff;color:#8b4b21;box-shadow:0 1px 3px #0f172a1a}
+:where(html.t-halloween) .support-card{background:#fff;border:1px solid #efeae6;border-left:3px solid #d08a12;box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-halloween) .support-card:focus-visible{outline:2px solid #8b4b21}
+:where(html.t-halloween) .support-card.approved{border-left-color:#a15726}
+:where(html.t-halloween) .support-card.done{border-left-color:#2f9e5b}
+:where(html.t-halloween) .support-card.rejected,:where(html.t-halloween) .support-card.withdrawn{border-left-color:#9aa8bb}
+:where(html.t-halloween) .support-card.hold{border-left-color:#8b6fc0}
+:where(html.t-halloween) .support-card.unread{background:#fdfbf9;box-shadow:0 2px 10px #8b4b2112}
+:where(html.t-halloween) .support-title{color:#162b45}
+:where(html.t-halloween) .support-card .task-body{color:#52627a}
+:where(html.t-halloween) .support-foot{color:#64748b}
+:where(html.t-halloween) .support-photo-pick{border:1px solid #f0dcce;background:#fcf9f6;color:#8c4c21}
+:where(html.t-halloween) .support-msg{background:#f7f5f3}
+:where(html.t-halloween) .support-msg.manager{background:#f9f4f0}
+:where(html.t-halloween) .support-msg small{color:#64748b}
+:where(html.t-halloween) .support-event{color:#475569}
+:where(html.t-halloween) .support-event p{background:#fbfaf9}
+:where(html.t-halloween) .support-event.rejected b{color:#b42318}
+:where(html.t-halloween) .support-event.done b{color:#15803d}
+:where(html.t-halloween) .support-event.approved b{color:#82461f}
+:where(html.t-halloween) .support-event.hold b{color:#6b4fa0}
+:where(html.t-halloween) .support-empty{color:#64748b}
+:where(html.t-halloween) .support-cta{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-halloween) .support-cta p{color:#52627a}
+:where(html.t-halloween) .task-review-pick{border:1px solid #f1e6dc;background:#fcfaf8}
+:where(html.t-halloween) .task-review-pick strong{color:#14233a}
+:where(html.t-halloween) .task-review-pick small{color:#5b6b82}
+:where(html.t-halloween) .task-chip.review{background:#faf6f3;color:#8c4c21}
+:where(html.t-halloween) .task-reviewing{color:#b45309}
+:where(html.t-halloween) .task-review-box{border-color:#f0dcce;background:#fcf9f6}
+:where(html.t-halloween) .task-review-box h3{color:#743f1b}
+:where(html.t-halloween) .task-review-photos button{background:#f3efeb}
+:where(html.t-halloween) .task-review-photos button:focus-visible{outline:2px solid #8b4b21}
+:where(html.t-halloween) .task-review-line.approved{color:#15803d!important}
+:where(html.t-halloween) .task-review-line.rejected{color:#b42318!important}
+:where(html.t-halloween) .group-pick{border-color:#efe2d5!important;background:#fbf8f4!important}
+:where(html.t-halloween) .support-quick-label{color:#64748b}
+:where(html.t-halloween) .support-quick-chip{border:1px solid #efe4d9;background:#fdfbf9;color:#1e3a5f}
+:where(html.t-halloween) .support-quick-chip:hover{background:#f9f4f0}
+:where(html.t-halloween) .support-quick-chip.add{color:#82461f}
+:where(html.t-halloween) .support-quick-list li{border:1px solid #efeae6}
+/* availability.css */
+:where(html.t-halloween) .avail-week-bar small{color:#64748b}
+:where(html.t-halloween) .avail-count{color:#52627a}
+:where(html.t-halloween) .avail-count strong{color:#14233a}
+:where(html.t-halloween) .avail-progress{background:#f2eeea}
+:where(html.t-halloween) .avail-progress i{background:#d08a12}
+:where(html.t-halloween) .avail-progress i.ok{background:#2f9e5b}
+:where(html.t-halloween) .avail-badge.done{background:#eaf8ed;color:#166534}
+:where(html.t-halloween) .avail-badge.draft{background:#fff3dc;color:#925807}
+:where(html.t-halloween) .avail-badge.warn{background:#fff0f0;color:#b42318}
+:where(html.t-halloween) .avail-day{border-bottom:1px solid #f5f2f0}
+:where(html.t-halloween) .avail-day:last-child{border-bottom:0}
+:where(html.t-halloween) .avail-day.today .avail-day-label strong{color:#9b5424}
+:where(html.t-halloween) .avail-day-label span{color:#64748b}
+:where(html.t-halloween) .avail-shift{border:1.5px solid #d6deea;background:#fff;color:#33445c}
+:where(html.t-halloween) .avail-shift small{color:#7a879b}
+:where(html.t-halloween) .avail-check{border:1.5px solid #c3cddb;color:#fff}
+:where(html.t-halloween) .avail-shift.on{border-color:#2f9e5b;background:#effaf3}
+:where(html.t-halloween) .avail-shift.on .avail-check{background:#2f9e5b;border-color:#2f9e5b}
+:where(html.t-halloween) .avail-shift.on small{color:#2f7a57}
+:where(html.t-halloween) .avail-shift.cancelled{border-color:#e9a5a0;background:#fff5f4}
+:where(html.t-halloween) .avail-shift.cancelled .avail-check{background:#d92d20;border-color:#d92d20}
+:where(html.t-halloween) .avail-shift.cancelled small{color:#b42318}
+:where(html.t-halloween) #avail-commit:disabled{background:#c3cddb}
+:where(html.t-halloween) .avail-urgent-dialog .dialog-heading h2{color:#b42318}
+:where(html.t-halloween) .avail-warning{background:#d92d20;color:#fff;box-shadow:0 6px 20px #d92d2040}
+:where(html.t-halloween) .danger-button{border:1.5px solid #d92d20;background:#fff;color:#b42318}
+:where(html.t-halloween) .avail-skip{color:#52627a}
+:where(html.t-halloween) .avail-reminder{background:#fff7e6;border:1px solid #f5d699}
+:where(html.t-halloween) .avail-reminder strong{color:#7a4b00}
+:where(html.t-halloween) .avail-reminder small{color:#925807}
+:where(html.t-halloween) .avail-person{border-bottom:1px solid #f5f2f0}
+:where(html.t-halloween) .avail-person:last-child{border-bottom:0}
+:where(html.t-halloween) .avail-person-count{color:#64748b}
+:where(html.t-halloween) .avail-red{color:#b42318}
+:where(html.t-halloween) .avail-mini small{color:#7a879b}
+:where(html.t-halloween) .avail-mini i,:where(html.t-halloween) .avail-mini button{background:#f7f4f2;color:#fff}
+:where(html.t-halloween) .avail-mini i.on,:where(html.t-halloween) .avail-mini button.on{background:#2f9e5b}
+:where(html.t-halloween) .avail-mini i.cx,:where(html.t-halloween) .avail-mini button.cx{background:#d92d20}
+:where(html.t-halloween) .avail-mini button{border:0;box-shadow:none}
+:where(html.t-halloween) .avail-mini button:not(.on):not(.cx){border:1px dashed #cbd5e1}
+:where(html.t-halloween) .avail-cancel-box{background:#fff5f4;border:1px solid #f3c9c5}
+:where(html.t-halloween) .avail-cancel-box h3{color:#b42318}
+:where(html.t-halloween) .avail-cancel{border-top:1px solid #f3d6d3}
+:where(html.t-halloween) .avail-cancel:first-of-type{border-top:0}
+:where(html.t-halloween) .avail-cancel small{color:#7a5450}
+:where(html.t-halloween) .avail-popup p{color:#33445c}
+:where(html.t-halloween) .avail-popup p strong{color:#14233a}
+:where(html.t-halloween) .avail-lock{color:#b42318}
+:where(html.t-halloween) .avail-shift.must{background:#f4f8f5}
+/* studio-rules.css */
+:where(html.t-halloween) .rules-cats button{border:1px solid #ede8e3;background:#fff;color:#52627a}
+:where(html.t-halloween) .rules-cats button span{color:#7a879b;background:#f7f5f3}
+:where(html.t-halloween) .rules-cats button.active{background:#9b5424;border-color:#9b5424;color:#fff}
+:where(html.t-halloween) .rules-cats button.active span{background:#ffffff2e;color:#fff}
+:where(html.t-halloween) .rule-group h2{color:#5b6b82}
+:where(html.t-halloween) .rule-group h2 span{color:#7a879b;background:#f7f5f3}
+:where(html.t-halloween) .rule-rows{border:1px solid #efeae6;background:#fff}
+:where(html.t-halloween) .rule-row{border:0;border-top:1px solid #f5f2f0;background:none;color:inherit}
+:where(html.t-halloween) .rule-row:first-child{border-top:0}
+:where(html.t-halloween) .rule-row:hover{background:#fdfbf9}
+:where(html.t-halloween) .rule-row:focus-visible{outline:2px solid #9b5424}
+:where(html.t-halloween) .rule-code{background:#14233a;color:#fff}
+:where(html.t-halloween) .rule-name{color:#14233a}
+:where(html.t-halloween) .rule-snippet{color:#6d7b91}
+:where(html.t-halloween) .rule-points.sev-0{color:#52627a;background:#f7f5f3}
+:where(html.t-halloween) .rule-points.sev-1{color:#9a5b00;background:#fff6e0}
+:where(html.t-halloween) .rule-points.sev-2{color:#c2410c;background:#fff0e6}
+:where(html.t-halloween) .rule-points.sev-3{color:#b42318;background:#ffebe9}
+:where(html.t-halloween) .rule-cat{background:#faf6f3;color:#3b5b8f}
+:where(html.t-halloween) .rule-detail h3{color:#14233a}
+:where(html.t-halloween) .rule-content{color:#33445c}
+:where(html.t-halloween) .rule-meta{color:#7a879b}
+:where(html.t-halloween) .danger-text{color:#b42318!important;border-color:#f3c7c2!important}
+:where(html.t-halloween) .rule-audit ul{color:#52627a}
+:where(html.t-halloween) .rule-audit s{color:#b42318}
+:where(html.t-halloween) .log-rule-code{background:#14233a;color:#fff}
+:where(html.t-halloween) .log-rule-line{color:#52627a}
+:where(html.t-halloween) .rule-pick-hint{color:#b42318}
+:where(html.t-halloween) .rule-tiers{border:2px solid #e8590c;background:#fff8f1;box-shadow:0 3px 0 #fde2cf}
+:where(html.t-halloween) .rule-tiers h2{color:#9a3412}
+:where(html.t-halloween) .rule-tier-list li{background:#fff;border:1px solid #f3d3bd;border-top:5px solid}
+:where(html.t-halloween) .rule-tier-list span{color:#52627a}
+:where(html.t-halloween) .rule-tier-list b{color:#14233a}
+:where(html.t-halloween) .rule-tier-list .tier-0{border-top-color:#9b5424}
+:where(html.t-halloween) .rule-tier-list .tier-0 strong{color:#753f1b}
+:where(html.t-halloween) .rule-tier-list .tier-1{border-top-color:#f59f00}
+:where(html.t-halloween) .rule-tier-list .tier-1 strong{color:#9a5b00}
+:where(html.t-halloween) .rule-tier-list .tier-2{border-top-color:#e8590c}
+:where(html.t-halloween) .rule-tier-list .tier-2 strong{color:#c2410c}
+:where(html.t-halloween) .rule-tier-list .tier-3{border-top-color:#c92a2a}
+:where(html.t-halloween) .rule-tier-list .tier-3 strong{color:#b42318}
+:where(html.t-halloween) .rule-tier-notes{color:#52627a}
+:where(html.t-halloween) .rule-points.sev-ladder{color:#52627a;background:#f7f5f3}
+:where(html.t-halloween) .rule-detail-points{color:#9a3412}
+:where(html.t-halloween) .log-tier{border:1px solid #efeae6}
+:where(html.t-halloween) .log-tier legend{color:#14233a}
+:where(html.t-halloween) .log-tier .log-tier-option{border:1px solid #ede8e3;background:#fff}
+:where(html.t-halloween) .log-tier-option b{color:#14233a}
+:where(html.t-halloween) .log-tier-option small{color:#6d7b91}
+:where(html.t-halloween) .log-tier .log-tier-option:has(input:checked){border-color:#9b5424;background:#faf6f3}
+:where(html.t-halloween) .log-tier .log-tier-option.tier-rule:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-halloween) .log-tier .log-tier-option.tier-0:has(input:checked){border-color:#a15726;background:#faf6f3}
+:where(html.t-halloween) .log-tier .log-tier-option.tier-1:has(input:checked){border-color:#f59f00;background:#fff6e0}
+:where(html.t-halloween) .log-tier .log-tier-option.tier-2:has(input:checked){border-color:#e8590c;background:#fff0e6}
+:where(html.t-halloween) .log-tier .log-tier-option.tier-3:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-halloween) .log-tier .log-tier-option.tier-custom:has(input[type=radio]:checked){border-color:#7048e8;background:#f3f0ff}
+:where(html.t-halloween) .log-tier .log-tier-option .tier-custom-box input{border:1px solid #cfd8e6;background:#fff}
+:where(html.t-halloween) .log-tier-fixed{background:#ffebe9;color:#b42318}
+:where(html.t-halloween) .log-tier-hint{color:#753f1b}
+:where(html.t-halloween) .rule-pick-hint.ladder{color:#52627a}
+:where(html.t-halloween) .guide-progress{color:#334155}
+:where(html.t-halloween) .guide-progress b{color:#14233a}
+:where(html.t-halloween) .guide-bar{background:#f2eeea}
+:where(html.t-halloween) .guide-bar i{background:linear-gradient(90deg,#2f9e5b,#4cc07a)}
+:where(html.t-halloween) .guide-item{border:1px solid #efeae6;background:#fff}
+:where(html.t-halloween) .guide-item.done{border-color:#cbe9d5;background:#fbfefc}
+:where(html.t-halloween) .guide-item summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-halloween) .guide-num{background:#faf6f3;color:#8c4c21}
+:where(html.t-halloween) .guide-item.done .guide-num{background:#16a34a;color:#fff}
+:where(html.t-halloween) .guide-title{color:#14233a}
+:where(html.t-halloween) .guide-title small{color:#6d7b91}
+:where(html.t-halloween) .guide-item.done .guide-title small{color:#15803d}
+:where(html.t-halloween) .guide-player{background:#faf7f4}
+:where(html.t-halloween) .guide-screen{box-shadow:0 4px 18px #0f172a26;border:3px solid #1e293b;background:#fff}
+:where(html.t-halloween) .guide-ring{border:3px solid #ef4444;box-shadow:0 0 0 4px #ef444433}
+:where(html.t-halloween) .guide-tap{background:#ef4444aa}
+:where(html.t-halloween) .guide-caption{color:#14233a}
+:where(html.t-halloween) .guide-caption b{color:#8c4c21}
+:where(html.t-halloween) .guide-controls button{border:1px solid #d6dee9;background:#fff;color:#8c4c21}
+:where(html.t-halloween) .guide-dots i{background:#cbd5e1}
+:where(html.t-halloween) .guide-dots i.on{background:#8c4c21}
+:where(html.t-halloween) .guide-steps{color:#334155}
+:where(html.t-halloween) .guide-steps li.now{background:#fff7e6;color:#14233a}
+:where(html.t-halloween) .guide-confirm{border:2px dashed #f3d9a4;background:#fffaf0;color:#14233a}
+:where(html.t-halloween) .guide-confirm small{color:#92400e}
+:where(html.t-halloween) .guide-confirm:has(input:not(:disabled)){border-color:#f59e0b}
+:where(html.t-halloween) .guide-confirmed{background:#e7f6ec;color:#15803d}
+:where(html.t-halloween) .guide-person{border:1px solid #efeae6}
+:where(html.t-halloween) .guide-person li{color:#64748b}
+:where(html.t-halloween) .guide-person li.ok{color:#14233a}
+:where(html.t-halloween) .guide-person li small{color:#6d7b91}
+:where(html.t-halloween) .guide-cta{border:1px solid #f0dcce;background:#fcf9f6}
+:where(html.t-halloween) .guide-cta p{color:#52627a}
+:where(html.t-halloween) .update-label{color:#40536f}
+:where(html.t-halloween) .update-list{color:#26394f}
+:where(html.t-halloween) .update-manual{border:1px solid #f3dfae;background:#fff9ea}
+:where(html.t-halloween) .update-error{color:#b3372c}
+:where(html.t-halloween) .update-history summary{color:#5b6d84}
+:where(html.t-halloween) .log-entry-points.log-notice{background:#faf6f3;color:#77411c}
+/* meetings.css */
+:where(html.t-halloween) .meeting-row{border:1px solid #efeae6;background:#fff;color:inherit}
+:where(html.t-halloween) .meeting-row:hover{background:#fdfbf9}
+:where(html.t-halloween) .meeting-row:focus-visible{outline:2px solid #9b5424}
+:where(html.t-halloween) .meeting-row.mine{border-color:#f5b8b0;background:#fff8f7}
+:where(html.t-halloween) .meeting-date{background:#14233a;color:#fff}
+:where(html.t-halloween) .meeting-title{color:#14233a}
+:where(html.t-halloween) .meeting-sub{color:#6d7b91}
+:where(html.t-halloween) .meeting-chip{background:#f7f5f3;color:#52627a}
+:where(html.t-halloween) .meeting-chip.wait{background:#fff6e0;color:#9a5b00}
+:where(html.t-halloween) .meeting-chip.locked{background:#e8f6ee;color:#17663a}
+:where(html.t-halloween) .meeting-chip.draft{background:#f7f5f3;color:#52627a}
+:where(html.t-halloween) .meeting-chip.mine{background:#ffebe9;color:#b42318}
+:where(html.t-halloween) .meeting-mine{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-halloween) .meeting-mine h2{color:#b42318}
+:where(html.t-halloween) .meeting-mine h2 span{background:#b42318;color:#fff}
+:where(html.t-halloween) .meeting-mine-item{border:1px solid #f1cbc6;background:#fff;color:inherit}
+:where(html.t-halloween) .meeting-mine-item small{color:#6d7b91}
+:where(html.t-halloween) .meeting-mine-item b{color:#b42318}
+:where(html.t-halloween) .meeting-detail h3{color:#14233a}
+:where(html.t-halloween) .meeting-when{color:#52627a}
+:where(html.t-halloween) .meeting-detail section{border-top:1px solid #f5f2f0}
+:where(html.t-halloween) .meeting-detail h4{color:#5b6b82}
+:where(html.t-halloween) .meeting-text{color:#33445c}
+:where(html.t-halloween) .meeting-people-head{color:#33445c}
+:where(html.t-halloween) .meeting-people{border:1px solid #f5f2f0}
+:where(html.t-halloween) .meeting-people li{border-top:1px solid #f5f2f0}
+:where(html.t-halloween) .meeting-people li:first-child{border-top:0}
+:where(html.t-halloween) .meeting-people small.ok{color:#17663a}
+:where(html.t-halloween) .meeting-people small.wait{color:#b42318}
+:where(html.t-halloween) .meeting-absent{color:#6d7b91}
+:where(html.t-halloween) .meeting-actions p{color:#33445c}
+:where(html.t-halloween) .meeting-actions small{color:#3b5b8f}
+:where(html.t-halloween) .meeting-confirm{border:2px solid #9b5424;background:#fcf9f6}
+:where(html.t-halloween) .meeting-confirm p{color:#1b2f4d}
+:where(html.t-halloween) .meeting-acked{background:#e8f6ee;color:#17663a}
+:where(html.t-halloween) .meeting-note{background:#fff6e0;color:#7a4a00}
+:where(html.t-halloween) .meeting-form fieldset{border:1px solid #efeae6}
+:where(html.t-halloween) .meeting-form legend{color:#14233a}
+:where(html.t-halloween) .meeting-form legend b{background:#9b5424;color:#fff}
+:where(html.t-halloween) .meeting-form label{color:#33445c}
+:where(html.t-halloween) .meeting-pick-tools{color:#52627a}
+:where(html.t-halloween) .meeting-form .meeting-pick-item{border:1px solid #ede8e3;background:#fff}
+:where(html.t-halloween) .meeting-pick-item small{color:#b42318}
+:where(html.t-halloween) .meeting-pick-item:has(input:checked){border-color:#9b5424;background:#faf6f3}
+:where(html.t-halloween) .meeting-pick-item:has(input:checked) small{color:#17663a}
+:where(html.t-halloween) .meeting-label{color:#33445c}
+:where(html.t-halloween) .meeting-action-row{border:1px solid #f5f2f0;background:#fafcff}
+:where(html.t-halloween) .meeting-action-remove{color:#b42318}
+:where(html.t-halloween) .meeting-today{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-halloween) .meeting-today h2{color:#b42318}
+/* mobile.css */
+:where(html.t-halloween) .page-tabs{background:#fff;border:1px solid #f1ece7}
+:where(html.t-halloween) .page-tabs button{border:0;background:none;color:#6b7a90}
+:where(html.t-halloween) .page-tabs button:hover{background:#faf6f3}
+:where(html.t-halloween) .page-tabs button.active{background:#f9f4ef;color:#9b5424}
+@media(max-width:800px){:root:where(.t-halloween){--m-bg:#f7f5f3;--m-line:#f0ece8;--m-primary:#9b5424;--m-primary-soft:#f9f4ef}
+:where(html.t-halloween) body{background:var(--m-bg);color:var(--m-text)}
+:where(html.t-halloween) .topbar .page-title{color:#fff}
+:where(html.t-halloween) .bottom-nav{background:#fffffff2;border-top:1px solid var(--m-line);box-shadow:0 -4px 16px #10182810}
+:where(html.t-halloween) .bottom-nav button{border:0;background:none;color:#7a879b}
+:where(html.t-halloween) .bottom-nav button.active{color:var(--m-primary)}
+:where(html.t-halloween) .bottom-nav button.active svg{background:var(--m-primary-soft)}
+:where(html.t-halloween) .bottom-nav button:active svg{background:#f5f2f0}
+:where(html.t-halloween) .menu-open .bottom-nav #bottom-more{color:var(--m-primary)}
+:where(html.t-halloween) .sidebar{box-shadow:none!important}
+:where(html.t-halloween) .menu-open .sidebar{box-shadow:8px 0 30px #10182822!important}
+:where(html.t-halloween) .sidebar-user{border-bottom:1px solid var(--m-line)}
+:where(html.t-halloween) .sidebar-user small{color:var(--m-muted)}
+:where(html.t-halloween) .sidebar .nav-item{color:#33445c}
+:where(html.t-halloween) .sidebar .nav-item.active{background:var(--m-primary-soft);color:var(--m-primary)}
+:where(html.t-halloween) .sidebar-logout{border:1px solid #f1d4d4;background:#fff6f6;color:#b42318}
+:where(html.t-halloween) .card,:where(html.t-halloween) .finance-page>.card{border:0!important;box-shadow:var(--m-shadow)!important}
+:where(html.t-halloween) dialog.workflow-dialog::before,:where(html.t-halloween) dialog.finance-dialog::before{background:#d5dce6}
+:where(html.t-halloween) dialog .dialog-heading{background:#fff}
+:where(html.t-halloween) .table-wrap table.stackable tr{background:#fff;border:1px solid var(--m-line)}
+:where(html.t-halloween) .table-wrap table.stackable td{border:0!important;border-bottom:1px solid #f6f3f1!important}
+:where(html.t-halloween) .table-wrap table.stackable td:last-child{border-bottom:0!important}
+:where(html.t-halloween) .table-wrap table.stackable td[data-label]::before{color:var(--m-muted)}
+:where(html.t-halloween) .roster-calendar{border:0!important;background:none!important;box-shadow:none!important}
+:where(html.t-halloween) .roster-grid{background:none}
+:where(html.t-halloween) .roster-day{border:0!important;background:#fff;box-shadow:var(--m-shadow)}
+:where(html.t-halloween) .roster-day.today{outline:2px solid var(--m-primary)}
+:where(html.t-halloween) .roster-day-number::before{color:var(--m-muted)}
+:where(html.t-halloween) .page-tabs{box-shadow:0 3px 12px #243b5a0a}
+:where(html.t-halloween) .topbar .app-refresh{border:1px solid #ffffff33;background:#ffffff14;color:#fff}
+:where(html.t-halloween) .topbar .app-refresh:active{background:#ffffff2e}
+:where(html.t-halloween) .table-wrap table.payroll-admin tr.pay-row.open{border-bottom-color:#f1e8de}
+:where(html.t-halloween) .table-wrap table.payroll-admin tr.pay-row.open td{background:none}
+:where(html.t-halloween) .table-wrap table.payroll-admin tr.pay-slip{background:#fbf8f5}
+:where(html.t-halloween) .table-wrap table.payroll-admin tr.pay-slip>td{border:0!important;background:none}
+}

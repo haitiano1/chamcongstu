@@ -1,0 +1,1237 @@
+/* TỰ TẠO bởi php-hostinger/tools/build-noel-theme.py: đừng sửa tay. Đổi màu chủ đạo xanh dương theo giao diện children khi <html class="t-children">. */
+/* style.css */
+:root:where(.t-children){color:#263e35;background:#f5f6f2;--green:#356453;--line:#e7ebe5}
+:where(html.t-children) button:focus-visible,:where(html.t-children) a:focus-visible{outline:3px solid #c4a256}
+:where(html.t-children) header{border-bottom:1px solid var(--line);background:#fff}
+:where(html.t-children) .brandmark{background:var(--green);color:#fff}
+:where(html.t-children) .brand small{color:var(--muted)}
+:where(html.t-children) .avatar{background:#eee9dc}
+:where(html.t-children) .quiet{border:0;background:transparent;color:var(--muted)}
+:where(html.t-children) .eyebrow{color:var(--muted)}
+:where(html.t-children) p{color:var(--muted)}
+:where(html.t-children) .date{border:1px solid var(--line);background:#fff}
+:where(html.t-children) .card{background:#fff;border:1px solid var(--line)}
+:where(html.t-children) .pill{background:#eef3ed;color:var(--green)}
+:where(html.t-children) .location-icon{background:#f0f4ee;color:var(--green)}
+:where(html.t-children) .primary{border:0;background:var(--green);color:#fff}
+:where(html.t-children) .primary:hover{background:#274e40}
+:where(html.t-children) .secondary{background:#f0f4ee;color:var(--green);border:1px solid #e0e8dd}
+:where(html.t-children) .summary-row{border-bottom:1px solid var(--line)}
+:where(html.t-children) .summary-row:last-child{border:0}
+:where(html.t-children) .summary-row span{color:var(--muted)}
+:where(html.t-children) .note{background:#eaf0e7;border-color:#e0e7dc}
+:where(html.t-children) .note p{color:#637662}
+:where(html.t-children) .section-head span{color:var(--muted)}
+:where(html.t-children) th{color:var(--muted);border-bottom:1px solid var(--line)}
+:where(html.t-children) td{border-bottom:1px solid var(--line)}
+:where(html.t-children) tr:last-child td{border-bottom:0}
+:where(html.t-children) .empty{color:var(--muted)}
+:where(html.t-children) .in{color:#356453}
+:where(html.t-children) .out{color:#9b7948}
+:where(html.t-children) footer{color:#9aa29b}
+:where(html.t-children) label{color:#5f7167}
+:where(html.t-children) input{border:1px solid #dce3da;background:#fff;color:#263e35}
+:where(html.t-children) input:focus{outline:2px solid #93af9d}
+:where(html.t-children) .error{color:#ae473c}
+:where(html.t-children) #toast{background:#263e35;color:#fff;box-shadow:0 6px 30px #0002}
+:where(html.t-children) .text-button{border:0;background:none;color:var(--green)}
+:where(html.t-children) .form-message{color:var(--green)}
+:where(html.t-children) select{color:#263e35;background:#fff;border:1px solid #dce3da}
+:root:where(.t-children){--green:#237477;--line:#ebf1f1;color:#354157;background:#f7fafa}
+:where(html.t-children) body{background:#f7fafa}
+:where(html.t-children) .topbar{background:#293246;border:0;color:#fff}
+:where(html.t-children) .brand{color:white}
+:where(html.t-children) .brand-logo>span{color:#dbf0f1}
+:where(html.t-children) .brand small{color:#abb8cf}
+:where(html.t-children) .menu-toggle{background:none;border:0;color:#bfc9d9}
+:where(html.t-children) .account .quiet{color:#c3ccda}
+:where(html.t-children) .avatar{background:#fff1db;color:#8a6240}
+:where(html.t-children) .role-badge{background:#ffffff0e;border:1px solid #ffffff17;color:#c5e8ea}
+:where(html.t-children) .top-caption{color:#becce0}
+:where(html.t-children) .sidebar{background:#fff;border-right:1px solid #eaf1f1}
+:where(html.t-children) .sidebar-label{color:#a0aabc}
+:where(html.t-children) .nav-item{background:none;border:0;color:#7b879b}
+:where(html.t-children) .nav-item.active{background:#eef8f8;color:#237578}
+:where(html.t-children) .nav-item:hover{background:#f3fafa}
+:where(html.t-children) .nav-arrow{color:#a3b0c4}
+:where(html.t-children) .nav-item.active .nav-arrow{color:#237578}
+:where(html.t-children) .sidebar-studio{border-top:1px solid var(--line)}
+:where(html.t-children) .studio-symbol{background:#eef8f8;color:#278487}
+:where(html.t-children) .sidebar-studio small{color:#9aa7b8}
+:where(html.t-children) .sidebar-version{color:#b1bac7}
+:where(html.t-children) .overview-heading .eyebrow{color:#92a1b5}
+:where(html.t-children) .live-tag{color:#718879}
+:where(html.t-children) .live-tag i{background:#51b891;box-shadow:0 0 0 4px #51b89112}
+:where(html.t-children) .branch{background:#fff;border:1px solid #e4eded}
+:where(html.t-children) .branch svg{color:#8ba0bb}
+:where(html.t-children) .refresh-button{border:0;background:#eaf1f2;color:#677992}
+:where(html.t-children) .shift-banner{background:linear-gradient(118deg,#d8eff0,#bee6e7);color:#345f86}
+:where(html.t-children) .banner-label{color:#5f8eaf}
+:where(html.t-children) .banner-number small{color:#688aa7}
+:where(html.t-children) .banner-bottom{border-top:1px solid #ffffff60}
+:where(html.t-children) .metric-card{background:#fff;border:1px solid var(--line);box-shadow:0 3px 8px #22314e03}
+:where(html.t-children) .metric-card>span:not(.metric-icon){color:#66778f}
+:where(html.t-children) .metric-card small{color:#a0acbb}
+:where(html.t-children) .blue{color:#2d979a;background:#edf8f8}
+:where(html.t-children) .purple{color:#8b7cc4;background:#f0edfb}
+:where(html.t-children) .orange{color:#cf9c56;background:#fff4e4}
+:where(html.t-children) .rose{color:#c8828d;background:#fbecf0}
+:where(html.t-children) .rules-banner{border:1px solid #e8f6f6;background:linear-gradient(105deg,#edf8f8,#f5fbfb)}
+:where(html.t-children) .rules-symbol{color:#8da4d0}
+:where(html.t-children) .rules-banner p{color:#8a97ad}
+:where(html.t-children) .rules-watermark{color:#dff2f2}
+:where(html.t-children) .salary-banner{background:linear-gradient(115deg,#227275,#2b9195);color:white}
+:where(html.t-children) .salary-banner:after{border:25px solid #ffffff05}
+:where(html.t-children) .salary-banner small{color:#cbeaec}
+:where(html.t-children) .salary-banner span{color:#ceeced}
+:where(html.t-children) .salary-divider{background:#ffffff24}
+:where(html.t-children) .card{border-color:#eaf1f2;box-shadow:0 3px 10px #243b5a03}
+:where(html.t-children) .pill{background:#f0f9f9;color:#4f8cb9}
+:where(html.t-children) .schedule-row{border-bottom:1px solid var(--line)}
+:where(html.t-children) .schedule-row div>span{color:#8a99ac}
+:where(html.t-children) .schedule-row i{color:#bac3d0}
+:where(html.t-children) .schedule-count{background:#f5fafa;color:#8494a9}
+:where(html.t-children) .ot-note{background:#faf8f3;border:1px solid #f2ece0}
+:where(html.t-children) .ot-note>span{background:#f0e4cc;color:#b38b4b}
+:where(html.t-children) .ot-note p{color:#9b8969}
+:where(html.t-children) .ot-note small{color:#b2a48d}
+:where(html.t-children) footer{color:#aab4c2}
+:where(html.t-children) .attendance .clock{color:#35465e}
+:where(html.t-children) .attendance .location-icon{background:#f1f9f9;color:#2a8d90}
+:where(html.t-children) .location-title{color:#405574}
+:where(html.t-children) .note{background:#eff9f9;border-color:#e3f3f4}
+:where(html.t-children) .note p{color:#8094b0}
+:where(html.t-children) .primary{background:#23777a}
+:where(html.t-children) .primary:hover{background:#206c6f}
+:where(html.t-children) .secondary{background:#f1f9f9;border-color:#e1f2f3;color:#288689}
+:where(html.t-children) .auth .eyebrow{color:#7195b8}
+:where(html.t-children) th{color:#8796ab;background:#f8fbfc}
+:where(html.t-children) input,:where(html.t-children) select{border-color:#e3ecec}
+:where(html.t-children) label{color:#7c8ca2}
+:where(html.t-children) details>summary{color:#516780}
+:where(html.t-children) .topbar .menu-toggle:hover{color:white}
+:where(html.t-children) .in{color:#32846f}
+:where(html.t-children) .out{color:#b58246}
+:where(html.t-children) #toast{background:#293b53}
+:where(html.t-children) .workspace .admin summary{color:#5f7390}
+@media(max-width:800px){:where(html.t-children) .menu-open .sidebar-backdrop{border:0;background:#1d2c4455}
+}:where(html.t-children) .studio-map{border:1px solid #e0ecec;background:#eff3f3}
+:where(html.t-children) .address-result{background:#f5fbfb;color:#385b80;border:1px solid #deeff0}
+:where(html.t-children) .address-result:hover{background:#ebf7f7}
+:where(html.t-children) .coordinate-details{background:#f9fbfb}
+:where(html.t-children) .leaflet-control-zoom a:focus-visible{outline:3px solid #23777a}
+:where(html.t-children) .map-feedback>p{color:#ac5e37}
+:where(html.t-children) .studio-brand-image{color:#dfbd76}
+:where(html.t-children) .brand .studio-brand-name small{color:#c5ad79}
+:where(html.t-children) .employee-stat{background:#fff;border:1px solid #e8f0f0;color:#8190a5}
+:where(html.t-children) .employee-stat strong{color:#35445c}
+:where(html.t-children) .stat-dot.blue{background:#34aeb2}
+:where(html.t-children) .stat-dot.green{background:#66ad8e}
+:where(html.t-children) .stat-dot.orange{background:#d2ae70}
+:where(html.t-children) .stat-dot.gray{background:#a4aebd}
+:where(html.t-children) .archive-toggle input{accent-color:#23777a}
+:where(html.t-children) .employee-name small,:where(html.t-children) .table-sub{color:#91a0b2}
+:where(html.t-children) .employee-avatar{background:#f1eee5;color:#ad905b}
+:where(html.t-children) .employee-role{color:#6f839f}
+:where(html.t-children) .employee-money{color:#3f6687}
+:where(html.t-children) .row-action{border:0;background:#f0f9f9;color:#417caa}
+:where(html.t-children) .row-action:hover{background:#e4f4f5}
+:where(html.t-children) .row-action.delete{color:#bd7870;background:#fcf2f0}
+:where(html.t-children) .employee-list-footnote{color:#9ca8b8}
+:where(html.t-children) .employee-empty>span{color:#9db3cb}
+:where(html.t-children) .employee-empty h3{color:#6c809a}
+:where(html.t-children) .employee-dialog,:where(html.t-children) .employee-delete-dialog{color:#3a4c65;border:1px solid #e5eded;box-shadow:0 20px 80px #162a4a26}
+:where(html.t-children) .employee-dialog::backdrop,:where(html.t-children) .employee-delete-dialog::backdrop{background:#16233d6b}
+:where(html.t-children) .dialog-heading{border-bottom:1px solid #ebf2f3;background:#fafbfd}
+:where(html.t-children) .dialog-heading #employee-dialog-code{color:#91a0b3}
+:where(html.t-children) .dialog-close{border:0;background:transparent;color:#8b9ab0}
+:where(html.t-children) .employee-form-fields{border:0}
+:where(html.t-children) .employee-form-fields h3{color:#647c9c}
+:where(html.t-children) .employee-form-grid textarea{color:#3c536e;border:1px solid #e3ecec}
+:where(html.t-children) .field-help{color:#a2adbb}
+:where(html.t-children) .dialog-actions{border-top:1px solid #ebf2f2}
+:where(html.t-children) .employee-form-message{color:#b66f58}
+:where(html.t-children) .danger-button{border:0;background:#b96a5c;color:white}
+:where(html.t-children) .employee-form-fields:disabled input,:where(html.t-children) .employee-form-fields:disabled select,:where(html.t-children) .employee-form-fields:disabled textarea{background:#f8fafa;color:#687b93}
+@media(max-width:620px){:where(html.t-children) .dialog-actions{background:white}
+}:where(html.t-children) .management-submenu{border-left:1px solid #eaf1f2}
+:where(html.t-children) .management-toggle.active{background:#f3fafa}
+:where(html.t-children) .employee-page{--directory-blue:#2a8e92;color:#172941}
+:where(html.t-children) .employee-heading .eyebrow{color:#7d8ba6}
+:where(html.t-children) .employee-heading p{color:#71809b}
+:where(html.t-children) .employee-heading-actions .primary{background:linear-gradient(110deg,#31a5a9,#267e81);box-shadow:0 5px 13px #2a8e9223}
+:where(html.t-children) .employee-heading-actions .secondary{background:white;border:1px solid #e2f3f4;color:#657692;box-shadow:0 2px 3px #263c5d03}
+:where(html.t-children) .employee-stat{border:1px solid #def1f2;box-shadow:0 3px 8px #206c6f06}
+:where(html.t-children) .employee-stat-copy>span{color:#697894}
+:where(html.t-children) .employee-stat-copy strong{color:#1d2d47}
+:where(html.t-children) .employee-stat-copy small{color:#7888a3}
+:where(html.t-children) .employee-stat-icon.blue{color:#2a8d90;background:#eef8f8}
+:where(html.t-children) .employee-stat-icon.green{color:#198a56;background:#e6f9df}
+:where(html.t-children) .employee-stat-icon.orange{color:#b66b18;background:#fff2e6}
+:where(html.t-children) .employee-stat-icon.purple{color:#30a2a6;background:#f1f9fa}
+:where(html.t-children) .employee-list.card{border:1px solid #def1f2;box-shadow:0 4px 12px #206c6f05}
+:where(html.t-children) .employee-list-head h2{color:#21344f}
+:where(html.t-children) .employee-list-head p{color:#74849f}
+:where(html.t-children) .employee-toolbar select{border:1px solid #def1f2;background:white;color:#3e5578}
+:where(html.t-children) .employee-search-box{border:1px solid #e4efef;box-shadow:0 2px 5px #206c6f04;background:white}
+:where(html.t-children) .employee-search-box svg{color:#7185a3}
+:where(html.t-children) .employee-search-box input{border:0;background:none}
+:where(html.t-children) .employee-search-box:focus-within{outline:2px solid #c2e7e8}
+:where(html.t-children) .employee-search-box input:focus{outline:0}
+:where(html.t-children) .employee-table th{background:#f8fafa;border-bottom:0;color:#71829f}
+:where(html.t-children) .employee-table td{color:#263955;border-bottom:1px solid #eaf0f0}
+:where(html.t-children) .employee-table tr:last-child td{border-bottom:0}
+:where(html.t-children) .employee-checkbox-col input{accent-color:#2d979a}
+:where(html.t-children) .employee-avatar{background:#e6f5f7;color:#1594a0}
+:where(html.t-children) .employee-avatar.color-1{background:#eeedfc;color:#7264c6}
+:where(html.t-children) .employee-avatar.color-2{background:#f2eafb;color:#a25cce}
+:where(html.t-children) .employee-avatar.color-3{background:#eef8f9;color:#33aaae}
+:where(html.t-children) .employee-name strong{color:#20344e}
+:where(html.t-children) .employee-name small{color:#7889a5}
+:where(html.t-children) .employee-actions .row-action{background:#fff;border:1px solid #e3f2f3;color:#60779b}
+:where(html.t-children) .employee-actions .row-action.delete{border-color:#f1e7e5;color:#c68a82}
+:where(html.t-children) .employee-actions .row-action:hover{background:#f5fbfb}
+:where(html.t-children) .employee-table-footer{border-top:1px solid #eff4f4}
+:where(html.t-children) .employee-table-footer .archive-toggle{color:#8a98af}
+:where(html.t-children) .employee-table-footer .text-button{color:#7189aa}
+:where(html.t-children) .employee-table-footer>span{color:#2e9b9e}
+:where(html.t-children) .employee-dialog .primary{background:#2b8f93}
+:where(html.t-children) body.login-screen{background:#eef7f8}
+:where(html.t-children) .login-shell{background:linear-gradient(145deg,#2f9fa3 4%,#257c7f 63%,#206c6f 100%);box-shadow:0 25px 65px #263d631c,0 3px 6px #206c6f06}
+:where(html.t-children) .login-brand{color:#24787b}
+:where(html.t-children) .login-brand .studio-brand-name{color:#24797c}
+:where(html.t-children) .login-brand .studio-brand-name small{color:#a58b4c}
+:where(html.t-children) .login-eyebrow{color:#7585a2}
+:where(html.t-children) .login-content h1{color:#13253e}
+:where(html.t-children) .login-content h1>span{color:#2a8e92}
+:where(html.t-children) .login-description{color:#71819c}
+:where(html.t-children) .login-field{background:#f2f9f9;border:1px solid transparent}
+:where(html.t-children) .login-field:focus-within{border-color:#c8e9ea;background:#f6fbfc}
+:where(html.t-children) .login-field label{color:#778aa8}
+:where(html.t-children) .login-field input{border:0;background:transparent;box-shadow:none;outline:none!important;color:#1d304c}
+:where(html.t-children) .login-field input::placeholder{color:#a3b0c6}
+:where(html.t-children) .login-field input:-webkit-autofill{box-shadow:0 0 0 50px #f2f9f9 inset!important}
+:where(html.t-children) .login-field-icon,:where(html.t-children) .password-toggle{color:#8da1bb}
+:where(html.t-children) .password-toggle{background:none;border:0;color:#6b809f}
+:where(html.t-children) .login-submit.primary{background:linear-gradient(105deg,#2f9fa3,#257d80);box-shadow:0 10px 24px #29888c26;color:#fff}
+:where(html.t-children) .login-help{color:#7788a5}
+:where(html.t-children) .login-security{border-top:1px solid #e6f3f3;color:#6d809d}
+:where(html.t-children) .login-footer{color:#798aa6}
+:where(html.t-children) .login-right{color:white}
+:where(html.t-children) .login-today{color:#d0edee}
+:where(html.t-children) .login-time strong{color:#fff}
+:where(html.t-children) .login-time>span{color:#ceeced}
+:where(html.t-children) .login-clock-block>p{color:#d3edee}
+:where(html.t-children) .login-clock-line{background:#ffffff27}
+:where(html.t-children) .login-clock-block .login-tagline{color:#d6eeef}
+:where(html.t-children) .login-watermark{color:#ffffff21}
+@media(max-width:760px){:where(html.t-children) .login-shell{background:#fff}
+:where(html.t-children) .login-right{background:linear-gradient(120deg,#2c9296,#206c6f)}
+}@media(max-width:800px){:where(html.t-children) .mobile-quick-nav{background:#fff;border:1px solid #e7f0f1;box-shadow:0 3px 12px #243b5a05}
+:where(html.t-children) .mobile-quick-nav button{border:0;background:transparent;color:#8190a8}
+:where(html.t-children) .mobile-quick-nav button.active{color:#278285;background:#f2fafa}
+}:where(html.t-children) .overtime-history .ot-explanation{color:#8393a8}
+:where(html.t-children) .ot-confirm-dialog{border:1px solid #e7eeee;background:white;color:#334b69;box-shadow:0 20px 70px #14284330}
+:where(html.t-children) .ot-confirm-dialog::backdrop{background:#15284180}
+:where(html.t-children) .ot-warning-symbol{background:#fff1d7;color:#b98935}
+:where(html.t-children) .ot-confirm-dialog .ot-penalty-warning{background:#fff7ed;border:1px solid #f3e6d2;color:#98723a}
+:where(html.t-children) .ot-confirm-ack{color:#405a7a}
+:where(html.t-children) .ot-confirm-ack input{accent-color:#23777a}
+:where(html.t-children) .ot-confirm-dialog .ot-confirm-note{color:#8a9ab0}
+:where(html.t-children) .camera-dialog{border:1px solid #e3eced;background:#fff;color:#38516e;box-shadow:0 20px 80px #142b4633}
+:where(html.t-children) .camera-dialog::backdrop,:where(html.t-children) .photo-viewer::backdrop{background:#11243e9c}
+:where(html.t-children) .camera-close,:where(html.t-children) .photo-viewer-heading button{border:0;background:none;color:#7d92ae}
+:where(html.t-children) .camera-preview{background:#1a2738}
+:where(html.t-children) .camera-face-guide{border:2px dashed #ffffffab}
+:where(html.t-children) .camera-dialog .camera-note{color:#8a99ad}
+:where(html.t-children) .photo-button{border:1px solid #dff0f1;background:#f3fafb;color:#537ca7}
+:where(html.t-children) .photo-viewer{border:1px solid #e4edee;background:white}
+:where(html.t-children) .photo-viewer-heading h2{color:#34516f}
+:where(html.t-children) .photo-viewer img{background:#f1f5f6}
+:where(html.t-children) .photo-viewer>p{color:#7b8da5}
+:where(html.t-children) .photo-gallery-card{border:1px solid #e4eeef;background:#fff}
+:where(html.t-children) .photo-gallery-card img{background:#f2f6f7}
+:where(html.t-children) .photo-gallery-card strong{color:#3b5676}
+:where(html.t-children) .photo-gallery-card small{color:#8a9bb0}
+:where(html.t-children) .photo-gallery-card:hover{border-color:#bae4e5}
+:where(html.t-children) .manual-explanation{color:#8a9bb0}
+:where(html.t-children) .manual-stamp{background:#fff2de;color:#a17a3d}
+:where(html.t-children) .manual-note{color:#8999ae}
+:where(html.t-children) .manual-attendance-dialog{border:1px solid #e3eeee;background:white;color:#37516e}
+:where(html.t-children) .manual-attendance-dialog::backdrop{background:#172b4877}
+:where(html.t-children) .manual-attendance-dialog textarea{border:1px solid #e2eced}
+:where(html.t-children) .attendance-day-row td{background:#f1f9f9!important;border-top:10px solid #fff!important;border-bottom:1px solid #dff2f3!important}
+:where(html.t-children) .attendance-day-heading strong{color:#436a96}
+:where(html.t-children) .attendance-day-heading strong:before{background:#3ec2c7}
+:where(html.t-children) .attendance-day-heading>span{color:#8da3bd}
+:where(html.t-children) .ot-mode{color:#784713;background:#fffbf4}
+:where(html.t-children) .ot-mode.selected{border-color:#b87a25;background:#fff2db}
+:where(html.t-children) .selected-shift-label{color:#206c6f}
+:where(html.t-children) #attendance-help{background:#fff4e8}
+:where(html.t-children) .event-label.in{background:#e9f8ed;color:#24643c}
+:where(html.t-children) .event-label.out{background:#f3fafa;color:#3e52a1}
+:where(html.t-children) .event-label.event-ot{background:#fff1d9;color:#89521d}
+:where(html.t-children) .missing-checkout{color:#b2422d}
+:where(html.t-children) .request-item{border:1px solid #e4edee}
+:where(html.t-children) .request-delete{border:0;background:transparent}
+:where(html.t-children) .request-delete:hover,:where(html.t-children) .request-delete:focus-visible{background:#fff0f0}
+:where(html.t-children) .error-note{background:#fff4f2;border:1px solid #f3c7c2;color:#912018}
+:where(html.t-children) .request-item small{color:#6e7d92}
+:where(html.t-children) .review-note{background:#f5fafa}
+:where(html.t-children) .workflow-dialog{border:0;color:#162b45;box-shadow:0 24px 80px #102a4e40}
+:where(html.t-children) .workflow-dialog::backdrop{background:#132b4c80}
+:where(html.t-children) .workflow-dialog textarea{border:1px solid #dae7e7}
+:where(html.t-children) .payroll-audit p{border-left:3px solid #b0e0e1}
+:where(html.t-children) .attendance-success .success-mark{background:#e5f6e9;color:#228643}
+:where(html.t-children) .working-label{color:#27824b}
+:where(html.t-children) .late-label{border:1px solid #f1c3bb;background:#fff1ee;color:#b2422d}
+:where(html.t-children) .late-label small{color:#9a4a3c}
+:where(html.t-children) .late-label.excused{border-color:#e1e8e8;background:#f6f9f9;color:#6b7686}
+:where(html.t-children) .late-label.excused small{color:#6b7686}
+:where(html.t-children) .late-dialog .late-verdict{color:#b2422d}
+:where(html.t-children) .late-dialog .late-rule{background:#f7fafa}
+:where(html.t-children) .camera-permission-help{background:#fff5e9}
+:where(html.t-children) .workflow-dialog fieldset{border:1px solid #dae7e7}
+:where(html.t-children) .roster-heading p{color:#6d7b91}
+:where(html.t-children) .roster-mini>span{color:#728077}
+:where(html.t-children) .roster-mini>button{border:0;background:transparent;color:#52695e}
+:where(html.t-children) .roster-mini>button.selected{background:#2c9599;color:white}
+:where(html.t-children) .roster-pool-heading{border-top:1px solid #e7efef}
+:where(html.t-children) .roster-pool-heading span{color:#28878a;background:#f1f9fa}
+:where(html.t-children) .roster-person{border:1px solid #e7efef;background:white;color:#183049}
+:where(html.t-children) .roster-person.picked{border-color:#2f9ca0;background:#f2fafa}
+:where(html.t-children) .roster-person small{color:#72839a}
+:where(html.t-children) .roster-avatar{background:#e7f5f6;color:#4165a5}
+:where(html.t-children) .roster-grip{color:#91a2b9}
+:where(html.t-children) .roster-modes{background:#f4f8f8;border:1px solid #e7efef}
+:where(html.t-children) .roster-modes button{border:0;background:transparent;color:#5c6f8d}
+:where(html.t-children) .roster-modes button.active{color:#2c9296;background:white;box-shadow:0 1px 5px #193a6620}
+:where(html.t-children) .roster-legend{color:#65768e;border-top:1px solid #eaf1f2}
+:where(html.t-children) .roster-dot.first{background:#3c9c85}
+:where(html.t-children) .roster-dot.second{background:#37b9bd}
+:where(html.t-children) .roster-calendar{border:1px solid #e0ebeb;background:white;box-shadow:0 3px 15px #263e5910}
+:where(html.t-children) .roster-weekday{background:#f7f9f9;color:#5c6f8b;border-right:1px solid #e6edee;border-bottom:1px solid #e6edee}
+:where(html.t-children) .roster-day{border-right:1px solid #e6edee;border-bottom:1px solid #e6edee}
+:where(html.t-children) .roster-day.outside{background:#fafbfd}
+:where(html.t-children) .roster-day.today{background:#f6fbfc}
+:where(html.t-children) .roster-day-number{color:#273e56}
+:where(html.t-children) .roster-day-number small{color:#2d989c}
+:where(html.t-children) .roster-slot{border:1px dashed #dce6e3}
+:where(html.t-children) .roster-slot.drop-target{outline:2px solid #2f9ea2;background:#f0f9f9}
+:where(html.t-children) .roster-slot.second{border-color:#e2eded}
+:where(html.t-children) .roster-slot-heading{color:#608478}
+:where(html.t-children) .roster-slot.second .roster-slot-heading{color:#667caa}
+:where(html.t-children) .roster-slot-add{border:0;background:#edf4f1;color:#378b71}
+:where(html.t-children) .roster-assignment{border:0;border-left:3px solid #31917b;background:#eaf5f1;color:#183446}
+:where(html.t-children) .roster-slot.second .roster-assignment{border-color:#37b9bd;background:#f1f9fa}
+:where(html.t-children) .roster-assignment small{color:#72869c}
+:where(html.t-children) .roster-assignment .roster-avatar{background:#fff9}
+:where(html.t-children) .roster-slot-empty{color:#a5b2bd}
+:where(html.t-children) .roster-modal-people{border:1px solid #e5eeef}
+:where(html.t-children) .roster-modal-people label{border-bottom:1px solid #f1f5f5}
+:where(html.t-children) .roster-modal-people small{color:#7c8aa0}
+:where(html.t-children) .roster-delete{color:#af3939!important}
+:where(html.t-children) .roster-person,:where(html.t-children) .roster-assignment,:where(html.t-children) .roster-slot.second .roster-assignment{background:var(--person-bg,#eff5f2);color:var(--person-ink,#183446);border-left:3px solid var(--person-accent,#31917b)}
+:where(html.t-children) .roster-person .roster-avatar,:where(html.t-children) .roster-assignment .roster-avatar{background:var(--person-avatar,#e7f5f6);color:var(--person-ink,#4165a5)}
+:where(html.t-children) .roster-person small,:where(html.t-children) .roster-assignment small{color:var(--person-muted,#72869c)}
+:where(html.t-children) .roster-person.picked{outline:2px solid #2f9ca0;background:var(--person-bg,#f2fafa)}
+:where(html.t-children) .team-history-filters label{color:#61748e}
+:where(html.t-children) .avatar-button{border:0;color:#7a5232}
+:where(html.t-children) .avatar-button:focus-visible{outline:2px solid #237477}
+:where(html.t-children) .account-summary{border:1px solid #e6efef}
+:where(html.t-children) .account-summary small{color:#6d7b91}
+:where(html.t-children) .account-dialog .form-message.error{color:#b42318}
+:where(html.t-children) .account-dialog .hint{color:#6d7b91}
+:where(html.t-children) .kpi-used{color:#b42318}
+:where(html.t-children) .kpi-zero{color:#8290a3}
+:where(html.t-children) .kpi-meter span{color:#6d7b91}
+:where(html.t-children) .kpi-meter b{color:#14233a}
+:where(html.t-children) .kpi-meter i{background:linear-gradient(90deg,var(--kpi-color) var(--kpi),#ebf2f3 var(--kpi))}
+:where(html.t-children) .kpi-meter.good{--kpi-color:#16a34a}
+:where(html.t-children) .kpi-meter.warn{--kpi-color:#d97706}
+:where(html.t-children) .kpi-meter.bad{--kpi-color:#dc2626}
+:where(html.t-children) .kpi-meter.bad b{color:#b42318}
+:where(html.t-children) .kpi-meter.progress{--kpi-color:#2e999d}
+:where(html.t-children) .kpi-meter small{color:#6d7b91}
+:where(html.t-children) .kpi-meter small.ok{color:#15803d}
+:where(html.t-children) .employee-grant{border:1px solid #e6f0f1;background:#fff}
+:where(html.t-children) .employee-grant input{accent-color:#2d979a}
+:where(html.t-children) .employee-grant strong{color:#162b45}
+:where(html.t-children) .employee-grant small{color:#7c8ca2}
+:where(html.t-children) .employee-grant:has(input:checked){border-color:#acdee0;background:#f5fbfb}
+:where(html.t-children) .pay-totals>div{border:1px solid #e6efef;background:#fbfcfe}
+:where(html.t-children) .pay-totals span{color:#6d7b91}
+:where(html.t-children) .pay-totals strong{color:#14233a}
+:where(html.t-children) .payroll-admin .pay-row:hover td{background:#f8fbff}
+:where(html.t-children) .payroll-admin .pay-row.open td{background:#f5fbfb;border-bottom-color:transparent}
+:where(html.t-children) .pay-name{border:0;background:none;color:#14233a}
+:where(html.t-children) .pay-name i{color:#2e999d}
+:where(html.t-children) .pay-name:focus-visible{outline:2px solid #2e999d}
+:where(html.t-children) .payroll-admin .pay-open-hint{color:#2e999d}
+:where(html.t-children) .pay-slip>td{background:#f5fbfb}
+:where(html.t-children) .slip section,:where(html.t-children) .slip-sum{background:#fff;border:1px solid #e6f0f1}
+:where(html.t-children) .slip h4{color:#6d7b91}
+:where(html.t-children) .slip-line{border-bottom:1px dashed #e9f1f1;color:#263955}
+:where(html.t-children) .slip-line:last-child{border-bottom:0}
+:where(html.t-children) .slip-line small{color:#7c8ca2}
+:where(html.t-children) .slip-line b{color:#14233a}
+:where(html.t-children) .slip-line.muted>span,:where(html.t-children) .slip-line.muted b{color:#9aa7b8}
+:where(html.t-children) .slip-line.deduct b{color:#b42318}
+:where(html.t-children) .slip-line.final{border-top:2px solid #14233a}
+:where(html.t-children) .slip-line.final b{color:#0f6b3d}
+:where(html.t-children) .pay-input{border:1px solid #cfdbea;color:#14233a;background:#fff}
+:where(html.t-children) .pay-input::placeholder{color:#b4c0cf}
+:where(html.t-children) .pay-input:focus{outline:2px solid #2e999d;border-color:#2e999d}
+:where(html.t-children) .pay-input:disabled{background:#f5f8f8;color:#8290a3}
+:where(html.t-children) .slip-actions{border-top:1px solid #e9f1f1}
+:where(html.t-children) .slip-actions small{color:#7c8ca2}
+:where(html.t-children) .pay-totals strong.out{color:#b42318}
+:where(html.t-children) .resume-button{border-color:#9fc3a8;background:#f2fbf4;color:#1f6b3a}
+:where(html.t-children) .resume-hint{color:#5b6b7f}
+:where(html.t-children) .time24 b{color:#33445c}
+:where(html.t-children) .shift-pick-title{color:#33445c}
+:where(html.t-children) .shift-option{border:2px solid #dae7e7;background:#fff;color:#14233a;box-shadow:none}
+:where(html.t-children) .shift-option:hover{border-color:#9ed9db;background:#f9fdfd}
+:where(html.t-children) .shift-option small{color:#6d7b91}
+:where(html.t-children) .shift-option em{color:#17663a;background:#e8f6ee}
+:where(html.t-children) .shift-option.selected{border-color:#2b9194;background:#f0f9f9;box-shadow:0 0 0 3px rgba(43,145,148,.18)}
+:where(html.t-children) .shift-option.selected b{color:#206d70}
+:where(html.t-children) .shift-option.selected small{color:#3b5b8f}
+:where(html.t-children) .shift-option.full.selected{border-color:#c2410c;background:#fff4ec;box-shadow:0 0 0 3px rgba(194,65,12,.16)}
+:where(html.t-children) .shift-option.full.selected b{color:#9a3412}
+:where(html.t-children) .selected-shift-label.none{color:#b42318}
+:where(html.t-children) .bonus-entries li{border-bottom:1px dashed #e9f1f1}
+:where(html.t-children) .bonus-entries li:last-child{border-bottom:0}
+:where(html.t-children) .bonus-entry-day{color:#2e999d}
+:where(html.t-children) .bonus-entries strong{color:#14233a}
+:where(html.t-children) .bonus-entries small{color:#7c8ca2}
+:where(html.t-children) .bonus-entries b.plus{color:#0f6b3d}
+:where(html.t-children) .bonus-entries b.minus{color:#b42318}
+:where(html.t-children) .bonus-sign span{border:1px solid #cfdbea;color:#516780;background:#fff}
+:where(html.t-children) .bonus-sign input:checked+span{border-color:#2e999d;background:#eef8f8;color:#237578}
+:where(html.t-children) .bonus-sign label:last-child input:checked+span{border-color:#b42318;background:#fff0f0;color:#b42318}
+:where(html.t-children) .bonus-sign input:focus-visible+span{outline:2px solid #2e999d}
+:where(html.t-children) .bonus-entry-card h3{color:#33435a}
+:where(html.t-children) .bonus-person{border:1px solid #e6f0f1}
+:where(html.t-children) .bonus-person strong{color:#14233a}
+:where(html.t-children) .bonus-person span{color:#0f6b3d}
+:where(html.t-children) .bonus-person small{color:#7c8ca2}
+:where(html.t-children) .slip-note{color:#5d6f88}
+:where(html.t-children) .slip-note details summary{color:#24787b}
+:where(html.t-children) .slip-note details span{color:#7c8ca2}
+:where(html.t-children) .slip-icon{border:1px solid #d9eded;background:#f8fcfc;color:#24787b}
+:where(html.t-children) .slip-icon:hover{background:#ebf7f7}
+:where(html.t-children) .slip-icon.danger{color:#b42318;background:#fff5f4;border-color:#f3d4d0}
+:where(html.t-children) .slip-icon.danger:hover{background:#fde8e6}
+:where(html.t-children) .slip-override{color:#9a5b00;background:#fff6e5}
+:where(html.t-children) .slip-sub{color:#5d6f88}
+:where(html.t-children) .ot-list li{border:1px solid #e6f0f1;background:#f8fbff}
+:where(html.t-children) .ot-day{color:#24787b}
+:where(html.t-children) .ot-time{color:#14233a}
+:where(html.t-children) .ot-time small{color:#7c8ca2}
+:where(html.t-children) .ot-dur{color:#5d6f88;background:#eef8f8}
+:where(html.t-children) .ot-guests li{background:#f7fafa;color:#263955}
+:where(html.t-children) .ot-guests li b{color:#24787b}
+:where(html.t-children) .slip-link{border:0;background:none;color:#278386}
+:where(html.t-children) .tip-summary>div{border:1px solid #e6efef;background:#fafbfd}
+:where(html.t-children) .tip-summary span,:where(html.t-children) .tip-summary small{color:#64748b}
+:where(html.t-children) .tip-summary strong{color:#0f6b3d}
+:where(html.t-children) .tip-list li{border-bottom:1px dashed #e9f1f1}
+:where(html.t-children) .tip-list li:last-child{border-bottom:0}
+:where(html.t-children) .tip-when b,:where(html.t-children) .tip-who strong{color:#14233a}
+:where(html.t-children) .tip-when small,:where(html.t-children) .tip-who small{color:#7c8ca2}
+:where(html.t-children) .tip-amount{color:#0f6b3d}
+:where(html.t-children) .ts-filters>label{color:#61748e}
+:where(html.t-children) .ts-month-label{border:1px solid #dbe7e8;color:#14213d}
+:where(html.t-children) .ts-grid{border:1px solid #e6efef}
+:where(html.t-children) .ts-head span{color:#61748e;background:#f6fbfb}
+:where(html.t-children) .ts-day{border-top:1px solid #e6efef;border-left:1px solid #e6efef}
+:where(html.t-children) .ts-day:nth-child(7n+1){border-left:0}
+:where(html.t-children) .ts-day.empty{background:#fafbfd}
+:where(html.t-children) .ts-day.weekend{background:#fffaf2}
+:where(html.t-children) .ts-day.today{box-shadow:inset 0 0 0 2px #30a1a4}
+:where(html.t-children) .ts-date b{color:#14213d}
+:where(html.t-children) .ts-date small{color:#61748e}
+:where(html.t-children) .ts-tag{border:0;border-left:4px solid var(--ts-c);background:color-mix(in srgb,var(--ts-c) 9%,#fff);box-shadow:none;color:#14213d}
+:where(html.t-children) .ts-tag b{color:var(--ts-c)}
+:where(html.t-children) .ts-dot{background:var(--ts-c)}
+:where(html.t-children) .ts-sum h3{color:#14213d}
+:where(html.t-children) .ts-sum-row{border-top:1px solid #e6efef}
+:where(html.t-children) .ts-sum-name{color:#14213d}
+:where(html.t-children) .ts-sum-nums{color:#61748e}
+:where(html.t-children) .ts-sum-nums b{color:#14213d}
+:where(html.t-children) .ts-sum-nums .out b{color:inherit}
+:where(html.t-children) .ts-detail-row{border-top:1px solid #e6efef}
+:where(html.t-children) .ts-detail textarea{border:1px solid #cfd8e6}
+:where(html.t-children) .ts-detail .error{color:#c92a2a}
+:where(html.t-children) .ts-detail .ts-del{color:#c92a2a}
+@media(max-width:800px){:where(html.t-children) .ts-day{border-left:0}
+}:where(html.t-children) .empty-shift-dialog textarea{border:1px solid #cfd8e6}
+:where(html.t-children) .empty-shift-dialog .form-message{color:#b42318}
+:where(html.t-children) .outdoor-card{border:1px solid #b7e4c7;background:#f3fbf6}
+:where(html.t-children) .outdoor-row{border-top:1px solid #e3eee7}
+:where(html.t-children) .outdoor-row small{color:#6d7b91}
+:where(html.t-children) .outdoor-note{color:#b45309}
+:where(html.t-children) .outdoor-links a{color:#2b9194}
+:where(html.t-children) .outdoor-list .outdoor-row:first-child{border-top:0}
+:where(html.t-children) .outdoor-btn{border:0;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 6px 16px rgba(21,128,61,.25)}
+:where(html.t-children) .outdoor-btn.out{background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 6px 16px rgba(234,88,12,.28)}
+:where(html.t-children) .outdoor-row.open{background:#fff7ed;border-top:0}
+:where(html.t-children) .ot-refresh{border:1px solid #e5eded;background:#fff;color:#4a5568}
+:where(html.t-children) .overtime-history .ot-explanation{color:#7b8794}
+:where(html.t-children) .ot-who{color:color-mix(in srgb,var(--ot-c) 75%,black)}
+:where(html.t-children) .ot-who i{background:var(--ot-c)}
+:where(html.t-children) .ot-sum-card{background:color-mix(in srgb,var(--ot-c) 7%,white);border:1px solid color-mix(in srgb,var(--ot-c) 22%,white)}
+:where(html.t-children) .ot-sum-card b{color:#1f2937}
+:where(html.t-children) .ot-sum-card small{color:#6b7280}
+:where(html.t-children) .ot-sum-card em{color:#15803d}
+:where(html.t-children) .ot-day-head{color:#374151}
+:where(html.t-children) .ot-day-head small{color:#9ca3af}
+:where(html.t-children) .ot-item{background:#fff;border:1px solid #eff3f3;box-shadow:inset 4px 0 0 var(--ot-c)}
+:where(html.t-children) .ot-item.open{background:#f3fbf6;border-color:#c9ecd6}
+:where(html.t-children) .ot-time{color:#1f2937}
+:where(html.t-children) .ot-time small{color:#9ca3af}
+:where(html.t-children) .ot-live{color:#15803d}
+:where(html.t-children) .ot-live::before{background:#16a34a}
+:where(html.t-children) .ot-hrs{color:#374151}
+:where(html.t-children) .ot-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-children) .ot-close-btn{border:0;background:#ea580c;color:#fff}
+:where(html.t-children) .ot-close-btn:hover{background:#c2410c}
+:where(html.t-children) .deadline-remind{background:#fff8eb;border:1px solid #f5d9a6}
+:where(html.t-children) .deadline-remind h4{color:#92400e}
+:where(html.t-children) .deadline-remind li{background:#fff}
+:where(html.t-children) .deadline-remind li span{color:#2d3748}
+:where(html.t-children) .deadline-remind small{color:#6b7280}
+:where(html.t-children) .deadline-remind small b{color:#b45309}
+:where(html.t-children) .deadline-remind .dl-over,:where(html.t-children) .deadline-remind .dl-today{color:#b42318}
+:where(html.t-children) .hist-day{border:1px solid #e8eff0;background:#fff}
+:where(html.t-children) .hist-day>summary::before{color:#94a3b8}
+:where(html.t-children) .hist-day>summary strong{color:#1f2937}
+:where(html.t-children) .hist-day .hist-meta{color:#7b8794}
+:where(html.t-children) .hist-miss{background:#fdecec;color:#b42318}
+:where(html.t-children) .hist-work{background:#e8f7ee;color:#15803d}
+:where(html.t-children) .hist-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-children) .hist-day[open]>summary{border-bottom:1px solid #eff3f4;background:#fafcfc}
+/* people-finance.css */
+:where(html.t-children) .finance-heading p{color:#64748b}
+:where(html.t-children) .finance-metrics span{color:#64748b}
+:where(html.t-children) .advance-rules{border:2px solid #f0a33a;background:#fff8ec;color:#5c3b0b}
+:where(html.t-children) .advance-rules>strong{color:#9a5a00}
+:where(html.t-children) .advance-rules b{color:#7a3e00}
+:where(html.t-children) .advance-rule-line{background:#fff8ec;border:1px solid #f0c27a;color:#7a4a06}
+:where(html.t-children) .finance-entry{border-bottom:1px solid #e8efef}
+:where(html.t-children) .finance-entry:last-child{border-bottom:0}
+:where(html.t-children) .finance-entry small{color:#64748b}
+:where(html.t-children) .finance-note{background:#f4fafa;color:#52627a}
+:where(html.t-children) .finance-note.paid{background:#effaf3;color:#166534}
+:where(html.t-children) .finance-badge{background:#f3f7f7;color:#475569}
+:where(html.t-children) .finance-badge.pending{background:#fff3dc;color:#925807}
+:where(html.t-children) .finance-badge.approved,:where(html.t-children) .finance-badge.confirmed{background:#f0f9f9;color:#247a7d}
+:where(html.t-children) .finance-badge.paid,:where(html.t-children) .finance-badge.resolved{background:#eaf8ed;color:#166534}
+:where(html.t-children) .finance-badge.rejected,:where(html.t-children) .finance-badge.void{background:#fff0f0;color:#b42318}
+:where(html.t-children) .finance-pagination span{color:#64748b}
+:where(html.t-children) .finance-audit article{border-bottom:1px solid #e8efef}
+:where(html.t-children) .advance-month-pick{background:#f8fbfc;border:1px solid #e2eced;color:#1d2d47}
+:where(html.t-children) .advance-month-pick span{color:#7c8ca2}
+:where(html.t-children) .advance-month-pick input{border:0}
+:where(html.t-children) .advance-month-pick:focus-within{outline:2px solid #9ad7d9}
+:where(html.t-children) .advance-month-step{border:1px solid #e1f2f3;background:#f1f9f9;color:#23777a}
+:where(html.t-children) .advance-month-step:hover{background:#e7f5f5}
+:where(html.t-children) .advance-basis>span{color:#7c8ca2}
+:where(html.t-children) .advance-seg{background:#f3f7f7}
+:where(html.t-children) .advance-seg button{border:0;background:none;color:#52627a}
+:where(html.t-children) .advance-seg button[aria-pressed=true]{background:#fff;color:#278285;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-children) .finance-page .advance-more>summary{color:#516780}
+:where(html.t-children) .advance-filter-foot{border-top:1px solid #f0f5f5}
+:where(html.t-children) .advance-filter-foot p{color:#52627a}
+:where(html.t-children) .advance-filter-foot b{color:#1d2d47}
+:where(html.t-children) .log-day-heading{border-left:3px solid #37b8bd;background:#f2fafa;color:#217073}
+:where(html.t-children) .log-source{color:#64748b}
+:where(html.t-children) .log-content[open] summary{color:#30a1a4}
+:where(html.t-children) .log-content>.finance-text{background:#f9fbfb}
+:where(html.t-children) .rule-settings .rs-head p{color:#6d7b91}
+:where(html.t-children) .rs-group{border:1px solid #e6efef;background:#fff}
+:where(html.t-children) .rs-ico{background:#f4fafa}
+:where(html.t-children) .rs-title{color:#14233a}
+:where(html.t-children) .rs-meta{color:#8592a8}
+:where(html.t-children) .rs-meta b{color:#b45309}
+:where(html.t-children) .rs-chev{color:#9aa6b8}
+:where(html.t-children) .rs-tile{background:#f8fbfc;border:1px solid transparent}
+:where(html.t-children) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
+:where(html.t-children) .rs-name{color:#6d7b91}
+:where(html.t-children) .rs-num{color:#14233a}
+:where(html.t-children) .rs-num small{color:#6d7b91}
+:where(html.t-children) .rs-note{color:#a16207}
+:where(html.t-children) .rs-next{background:#f0f9f9;color:#247a7d}
+:where(html.t-children) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-children) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#247a7d}
+:where(html.t-children) .rs-log{border:1px solid #e6efef}
+:where(html.t-children) .rs-log summary{color:#475569}
+:where(html.t-children) .rs-log small{color:#8592a8}
+:where(html.t-children) .rule-settings-dialog .rs-month{background:#f8fbfc}
+:where(html.t-children) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
+:where(html.t-children) .rs-field small{color:#8592a8}
+:where(html.t-children) .rs-input em{color:#8592a8}
+:where(html.t-children) .admin-fold-ico{background:#f4fafa}
+:where(html.t-children) .admin-fold>summary b{color:#14233a}
+:where(html.t-children) .admin-fold>summary small{color:#8592a8}
+:where(html.t-children) .admin-fold-chev{color:#9aa6b8}
+:where(html.t-children) .rs-list{border:1px solid #e5e7eb;background:#fff}
+:where(html.t-children) .rs-list-edit{border:0;background:#f3fafa;color:#2b9194}
+:where(html.t-children) .rs-chip{background:#f3f4f6}
+:where(html.t-children) .rs-row-del{border:0;background:none;color:#b91c1c}
+:where(html.t-children) .rs-pkg-row{border-bottom:1px solid #f0f5f5}
+:where(html.t-children) .rs-pkg-price{color:#14233a}
+:where(html.t-children) .rs-pkg-team{color:#6d7b91}
+:where(html.t-children) .rs-group-edit{border:1px solid #e6efef}
+:where(html.t-children) .rs-kind{border:1px solid #e6efef}
+:where(html.t-children) .rs-kind:has(input:checked){border-color:#2b9194;background:#f3fafa}
+:where(html.t-children) .bonus-summary{background:linear-gradient(120deg,#f2faf5 0%,#fbfaf2 100%);border:1px solid #d6ebdf}
+:where(html.t-children) .bs-eyebrow{color:#8a6d1f}
+:where(html.t-children) .bs-total{color:#0f5f43}
+:where(html.t-children) .bonus-summary small{color:#5f7568}
+:where(html.t-children) .bonus-summary small b{color:#0f5f43}
+:where(html.t-children) .bs-open{border:1px solid #0f5f43;background:#0f5f43;color:#fff;box-shadow:0 4px 12px rgba(15,95,67,.18)}
+:where(html.t-children) .bs-open:hover{background:#0c4e37}
+:where(html.t-children) .bd-goal{background:rgba(255,255,255,.85);border:1px solid #e3eee7}
+:where(html.t-children) .bd-goal-top{color:#5f7568}
+:where(html.t-children) .bd-goal-top b{color:#24352b}
+:where(html.t-children) .bd-bar{background:#e6efe9}
+:where(html.t-children) .bd-bar i{background:linear-gradient(90deg,#34c27a,#16a34a)}
+:where(html.t-children) .bd-goal small{color:#6b7f72}
+:where(html.t-children) .bd-goal.done small{color:#15803d}
+:where(html.t-children) .bonus-dlg{border:0;background:#f6faf7;box-shadow:0 30px 80px rgba(10,40,28,.32)}
+:where(html.t-children) .bonus-dlg::backdrop{background:rgba(12,28,20,.5)}
+:where(html.t-children) .bd-hero{color:#fff;background:radial-gradient(120% 90% at 85% -10%,rgba(245,210,122,.35),transparent 55%),linear-gradient(155deg,#0f5f43 0%,#137052 55%,#1b7d61 100%)}
+:where(html.t-children) .bd-close{border:0;background:rgba(255,255,255,.14);color:#fff}
+:where(html.t-children) .bd-close:hover{background:rgba(255,255,255,.24)}
+:where(html.t-children) .bd-eyebrow{color:#f5d27a}
+:where(html.t-children) .bd-label{color:#cfe9dc}
+:where(html.t-children) .bd-total{color:#fff6d6}
+:where(html.t-children) .bd-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);color:#e6f4ec}
+:where(html.t-children) .bd-chips b{color:#fff}
+:where(html.t-children) .bd-chips .minus b{color:#ffd0c4}
+:where(html.t-children) .bonus-dlg .bd-cheer{color:#e6f4ec}
+:where(html.t-children) .bd-confetti i{background:var(--c)}
+:where(html.t-children) .bd-content h3{color:#24352b}
+:where(html.t-children) .bd-item{background:#fff;border:1px solid #e3eee7}
+:where(html.t-children) .bd-ic{background:#eef7f1}
+:where(html.t-children) .bd-body strong{color:#1f2d25}
+:where(html.t-children) .bd-body small{color:#6b7f72}
+:where(html.t-children) .bd-body .slip-link{border:0;background:none;color:#0f5f43}
+:where(html.t-children) .bd-amt{color:#0f6b45}
+:where(html.t-children) .bd-item.zero{background:#fafcfb}
+:where(html.t-children) .bd-item.zero .bd-amt{color:#9aa9a0}
+:where(html.t-children) .bd-item.zero strong{color:#6b7f72}
+:where(html.t-children) .bd-extra{color:#5f7568}
+:where(html.t-children) .bd-list .slip-sub{color:#5f7568}
+:where(html.t-children) .bd-item .bd-goal{border:0;background:none}
+:where(html.t-children) .bd-zero{border:1px dashed #cfe0d6}
+:where(html.t-children) .bd-zero summary{color:#6b7f72}
+:where(html.t-children) .bd-sum{background:#fff;border:1px solid #e3eee7}
+:where(html.t-children) .bd-sum>div{color:#33453a}
+:where(html.t-children) .bd-sum small{color:#6b7f72}
+:where(html.t-children) .bd-sum .minus b{color:#b42318}
+:where(html.t-children) .bd-net{border-top:1px dashed #cfe0d6}
+:where(html.t-children) .bd-net b{color:#0f6b45}
+:where(html.t-children) .bd-history summary{color:#33453a}
+/* studio-journal.css */
+:where(html.t-children) .booking-page,:where(html.t-children) .event-log-page{--ui-border:#e1f0f1;--ui-blue:#2d969a;color:var(--ui-ink)}
+:where(html.t-children) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
+:where(html.t-children) .booking-sidebar.card{border:1px solid var(--ui-border)}
+:where(html.t-children) .booking-mini>span{color:var(--ui-muted)}
+:where(html.t-children) .booking-mini>button{border:0;background:transparent;color:#5a6d88}
+:where(html.t-children) .booking-mini>button.in-range{background:#f4fbfb}
+:where(html.t-children) .booking-mini>button.selected{background:var(--ui-blue);color:white}
+:where(html.t-children) .booking-mini>button.has-booking:after{background:currentColor}
+:where(html.t-children) .booking-side-summary{border-top:1px solid #ebf2f2;border-bottom:1px solid #ebf2f2}
+:where(html.t-children) .booking-side-summary strong{color:var(--ui-blue)}
+:where(html.t-children) .booking-side-summary span{color:#6b7f99}
+:where(html.t-children) .booking-colour-key>span{color:#5f718a}
+:where(html.t-children) .booking-colour-key i{background:var(--booking-accent)}
+:where(html.t-children) .booking-settings-link{color:var(--ui-blue)}
+:where(html.t-children) .booking-toolbar.card{border:1px solid var(--ui-border);box-shadow:0 3px 12px #203c5f05}
+:where(html.t-children) .booking-filters>label{color:#6b7f99}
+:where(html.t-children) .booking-filters input,:where(html.t-children) .booking-filters select{background:#fff}
+:where(html.t-children) .booking-calendar{border:1px solid var(--ui-border);background:white;box-shadow:0 4px 15px #203c5f05}
+:where(html.t-children) .booking-weekday{color:#6a7b94;background:#f8fbfc;border-bottom:1px solid #e6f0f1;border-right:1px solid #ebf2f2}
+:where(html.t-children) .booking-day{border-right:1px solid #ebf2f2;border-bottom:1px solid #ebf2f2;background:#fff}
+:where(html.t-children) .booking-day.today{background:#f7fcfc}
+:where(html.t-children) .booking-day.outside{background:#fafbfd}
+:where(html.t-children) .booking-day-heading>button{border:0;background:none;color:#4e6480}
+:where(html.t-children) .booking-day.today .booking-day-heading>button{background:var(--ui-blue);color:#fff}
+:where(html.t-children) .booking-day-heading>small{color:#8798b0}
+:where(html.t-children) .booking-day.today .booking-day-heading>small{color:#30a0a4}
+:where(html.t-children) .booking-card{border:1px solid transparent;border-left:3px solid var(--booking-accent);background:var(--booking-bg);color:var(--booking-ink)}
+:where(html.t-children) .booking-card:hover{box-shadow:0 3px 10px #20344f1a;border-top-color:var(--booking-accent)}
+:where(html.t-children) .booking-card-top>span{background:#ffffff90}
+:where(html.t-children) .booking-card-staff{border-top:1px solid #ffffff90}
+:where(html.t-children) .booking-card.cancelled{background:#f5f7f7;color:#8190a5;border-left-color:#b6c0cf}
+:where(html.t-children) .booking-day-empty{color:#a1aec1}
+:where(html.t-children) .booking-calendar-hint{color:#8393aa}
+:where(html.t-children) .booking-empty{color:#72829b}
+:where(html.t-children) .booking-empty strong{color:#4e6480}
+:where(html.t-children) .booking-settings>.card{border:1px solid var(--ui-border)}
+:where(html.t-children) .booking-detail-fields dt{color:#8694a9}
+:where(html.t-children) .booking-detail-note{background:#f6fbfc}
+:where(html.t-children) .log-overview-card{border:1px solid var(--ui-border);background:white;box-shadow:0 3px 12px #203c5f04}
+:where(html.t-children) .log-overview-icon{background:#f1f9fa;color:#2f9fa3}
+:where(html.t-children) .log-overview-card.pending .log-overview-icon{color:#bd8436;background:#fff5e6}
+:where(html.t-children) .log-overview-card.points .log-overview-icon{color:#8c6ac7;background:#f2edfb}
+:where(html.t-children) .log-overview-card>div>span{color:#7b8ba3}
+:where(html.t-children) .log-overview-card strong{color:#253b59}
+:where(html.t-children) .log-journal.card{border:1px solid var(--ui-border)}
+:where(html.t-children) .log-journal-heading p{color:#8797ac}
+:where(html.t-children) .log-filters{border-bottom:1px solid #eff5f5}
+:where(html.t-children) .log-filters input,:where(html.t-children) .log-filters select{border:1px solid #e3eeee;background:#fff}
+:where(html.t-children) .log-date-filters label{color:#7788a1}
+:where(html.t-children) .log-timeline-date{color:#73849d}
+:where(html.t-children) .log-timeline-date>span{background:#f1f9fa;border:1px solid #e8f6f6;color:#506f9d}
+:where(html.t-children) .log-timeline-date>small{color:#98a5b9}
+:where(html.t-children) .log-timeline-entry{border-left:1px solid #e5efef}
+:where(html.t-children) .log-timeline-entry:after{background:#eff5f5}
+:where(html.t-children) .log-timeline-dot{background:#a9bbd2;border:2px solid white;outline:3px solid #f1f9f9}
+:where(html.t-children) .log-timeline-entry.pending .log-timeline-dot{background:#d79a40;outline-color:#fff5e6}
+:where(html.t-children) .log-timeline-entry.confirmed .log-timeline-dot{background:#37babe;outline-color:#f2fafa}
+:where(html.t-children) .log-timeline-entry.resolved .log-timeline-dot{background:#4e9c7b;outline-color:#eaf6f0}
+:where(html.t-children) .log-timeline-entry.void .log-timeline-dot{background:#bc9191;outline-color:#fff0f0}
+:where(html.t-children) .log-category{color:#8a97ac}
+:where(html.t-children) .finance-badge.historical{background:#f1f4f4;color:#7a8497}
+:where(html.t-children) .log-entry-points{color:#97a4b7}
+:where(html.t-children) .log-entry-points.has-points{color:#ac7459;background:#fcf4ee}
+:where(html.t-children) .log-timeline-entry.void .log-entry-points.has-points{color:#8a95a7;background:#f4f7f7}
+:where(html.t-children) .log-timeline-entry h4>button{border:0;background:none;color:#2e425e}
+:where(html.t-children) .log-timeline-entry h4>button:hover{color:#2d979b}
+:where(html.t-children) .log-entry-preview{color:#7a889e}
+:where(html.t-children) .log-entry-context{color:#8d9bb0}
+:where(html.t-children) .log-person-chip{color:#627a9a;background:#f4fafa}
+:where(html.t-children) .log-source-chip{color:#98a3b4}
+:where(html.t-children) .log-resolution-preview{color:#639079;background:#f4f9f6}
+:where(html.t-children) .log-read-button{border:0;background:none;color:#6387ba}
+:where(html.t-children) .log-aside>.card{border:1px solid var(--ui-border)}
+:where(html.t-children) .log-aside-icon{background:#f2edfb;color:#9b79cf}
+:where(html.t-children) .log-person-score{border-bottom:1px solid #eff5f5}
+:where(html.t-children) .log-person-initial{background:#eff9f9;color:#7892b6}
+:where(html.t-children) .log-person-score small{color:#97a6bb}
+:where(html.t-children) .log-person-points{color:#8a6dba}
+:where(html.t-children) .log-rules summary{color:#8090a6}
+:where(html.t-children) .log-rules p{color:#8090a6}
+:where(html.t-children) .log-source-panel .eyebrow{color:#98a7bb}
+:where(html.t-children) .log-recorder-panel form>label{color:#8090a6}
+:where(html.t-children) .log-empty{color:#8594a9}
+:where(html.t-children) .log-empty>span{color:#73a890;background:#eff8f2}
+:where(html.t-children) .log-empty h3{color:#617794}
+:where(html.t-children) .log-detail-dialog .dialog-heading{border-bottom:1px solid #e9f4f4}
+:where(html.t-children) .log-detail-meta{color:#8391a6}
+:where(html.t-children) .log-detail-person>span{color:#a7805b}
+:where(html.t-children) .log-detail-content{background:#f7fbfb;border:1px solid #ecf3f3}
+:where(html.t-children) .log-detail-resolution{background:#f0f7f3;color:#507d65}
+:where(html.t-children) .log-detail-actions{border-top:1px solid #e9f4f4}
+:where(html.t-children) .booking-page button:focus-visible,:where(html.t-children) .event-log-page button:focus-visible,:where(html.t-children) .booking-detail button:focus-visible,:where(html.t-children) .log-detail-dialog button:focus-visible{outline:2px solid #30a3a7}
+:where(html.t-children) .booking-more{border:0;background:none;color:#2f9da1}
+:where(html.t-children) .booking-summary-caption{color:#8494aa}
+:where(html.t-children) .booking-side-summary .booking-stat.secondary strong{color:#8b9bb1}
+:where(html.t-children) .booking-side-summary .booking-stat.today strong{color:#268c73}
+:where(html.t-children) .booking-side-summary .booking-stat.upcoming strong{color:#8666bf}
+:where(html.t-children) .booking-filter-panel{border-top:1px solid #eff5f5}
+:where(html.t-children) .booking-filter-panel>summary{color:#7187a6}
+:where(html.t-children) .booking-page .booking-card-staff,:where(html.t-children) .booking-page .booking-calendar[data-mode=month] .booking-card-staff{border:0;color:inherit}
+:where(html.t-children) .booking-cancel-mark{color:#9b7581}
+@media(max-width:1000px){:where(html.t-children) .booking-sidebar.card{border:0;background:transparent;box-shadow:none}
+:where(html.t-children) .booking-sidebar>.booking-side-summary{border:0}
+:where(html.t-children) .booking-side-summary>.booking-stat{background:white;border:1px solid #e1f0f1}
+:where(html.t-children) .booking-page .booking-day,:where(html.t-children) .booking-page .booking-grid.one-day .booking-day{border-right:0}
+:where(html.t-children) .booking-page .booking-day.outside{background:#fff}
+:where(html.t-children) .booking-page .booking-day.today{background:#f7fcfc}
+:where(html.t-children) .booking-page .booking-calendar[data-mode=month] .booking-day{border-right:1px solid #ebf2f2}
+:where(html.t-children) .booking-page .booking-calendar[data-mode=month] .booking-day.outside{background:#fafbfd}
+}@media(max-width:620px){:where(html.t-children) .booking-page .booking-title-row+.booking-filter-panel{border-top:0}
+}@media(max-width:1000px){:where(html.t-children) .booking-mini-panel{background:white;border:1px solid #e1f0f1}
+:where(html.t-children) .booking-mini-panel>summary{color:#57789f}
+}:where(html.t-children) .booking-mini>button.has-booking:after{background:#2e999d}
+:where(html.t-children) .booking-mini>button.selected.has-booking:after{background:white}
+:where(html.t-children) .booking-mini-legend{color:#8597af}
+:where(html.t-children) .booking-mini-legend>i{background:#2e999d}
+:where(html.t-children) .booking-scope-tabs>button{border:1px solid #e3f2f3;background:white;color:#7c8da6}
+:where(html.t-children) .booking-scope-tabs>button.active{border-color:#c8e9ea;background:#f3fafa;color:#298b8e}
+:where(html.t-children) .booking-scope-tabs>button:focus-visible{outline:2px solid #30a2a6}
+:where(html.t-children) .log-entry-more{color:#9aa8bc}
+:where(html.t-children) .log-has-resolution{color:#2f7a57}
+:where(html.t-children) .log-journal .finance-pagination{border-top:1px solid #eff5f5}
+:where(html.t-children) .log-page-number{border:1px solid #e3eded;background:#fff;color:#40536f}
+:where(html.t-children) .log-page-number.active{background:#2d979b;border-color:#2d979b;color:#fff}
+:where(html.t-children) .log-page-gap{color:#9aa8bc}
+:where(html.t-children) .log-page-info{color:#64748b}
+:where(html.t-children) .booking-detail-note .booking-detail-money{border-bottom:1px solid #e6f0f1}
+:where(html.t-children) .booking-detail-money b{color:#162b45}
+:where(html.t-children) .booking-delete-open{border:1px solid #f0d4cf;background:#fdf3f1;color:#b4483a}
+:where(html.t-children) .booking-delete-form{background:#fdf3f1;border:1px solid #f0d4cf}
+:where(html.t-children) .booking-delete-form h3{color:#9c3a2e}
+:where(html.t-children) .booking-delete-form p{color:#7d5a54}
+:where(html.t-children) .booking-delete-form textarea{border:1px solid #e6cfc9}
+:where(html.t-children) .log-requests{border:1px solid #f3d38b;background:#fffaf0}
+:where(html.t-children) .log-requests-count{background:#d97706;color:#fff}
+:where(html.t-children) .log-change-request{background:#fff;border:1px solid #efe2c4}
+:where(html.t-children) .log-change-diff dt{color:#6d7b91}
+:where(html.t-children) .log-change-diff s{color:#b42318}
+:where(html.t-children) .log-change-diff b{color:#15803d}
+:where(html.t-children) .log-self-note{background:#fff7e6;border:1px solid #f3d38b;color:#8a5a00}
+:where(html.t-children) .booking-title-row>.booking-add{background:#23777a;color:#fff;border:0}
+:where(html.t-children) .booking-title-row>.booking-add:hover{background:#206c6f}
+:where(html.t-children) .booking-create-step{border:0;border-top:1px solid #eff4f4}
+:where(html.t-children) .booking-create-step legend{color:#162b45}
+:where(html.t-children) .booking-create-step legend b{background:#eef8f8;color:#23777a}
+:where(html.t-children) .booking-package span{border:1.5px solid #e3eded;background:#fff}
+:where(html.t-children) .booking-package strong{color:#162b45}
+:where(html.t-children) .booking-package small{color:#7c8ca2}
+:where(html.t-children) .booking-package input:checked+span{border-color:#23777a;background:#eef8f8;box-shadow:0 0 0 3px #23777a1f}
+:where(html.t-children) .booking-package input:checked+span strong{color:#23777a}
+:where(html.t-children) .booking-package input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-children) .booking-slot{border:1.5px solid #cfe3d8;background:#f3faf6;color:#1f6b4a}
+:where(html.t-children) .booking-slot.selected{border-color:#23777a;background:#23777a;color:#fff}
+:where(html.t-children) .booking-slot.past{border-color:#e5eced;background:#f8fbfc;color:#8a99ac}
+:where(html.t-children) .booking-slot.past.selected{background:#23777a;color:#fff}
+:where(html.t-children) .booking-slot.busy{border-color:#ecdcdc;background:repeating-linear-gradient(135deg,#fbf3f3 0 6px,#f6eaea 6px 12px);color:#a26a6a}
+:where(html.t-children) .booking-slot.busy.selected{border-color:#b4483a;background:#b4483a;color:#fff}
+:where(html.t-children) .booking-slot-other summary{color:#288689}
+:where(html.t-children) .booking-create .booking-detail-actions{background:#fff;border-top:1px solid #eff4f4}
+:where(html.t-children) .booking-create-submit{border:0;background:#23777a;color:#fff}
+:where(html.t-children) .booking-sheet-mark.failed{color:#b4483a}
+:where(html.t-children) .booking-cancel-open{border:1px solid #f3e3b5;background:#fff8e6;color:#8a6a1f}
+:where(html.t-children) .booking-edit-open{border:1px solid #d5eeef;background:#f1f9fa;color:#217072}
+:where(html.t-children) .booking-shot-package{border:1px solid #f3dbe6;background:#fffafc}
+:where(html.t-children) .booking-shot-package .booking-choice>span{color:#40536f}
+:where(html.t-children) .booking-detail .booking-shot-save{border:0;background:#23777a;color:#fff}
+:where(html.t-children) .booking-cancel-form{background:#fff8e6;border:1px solid #f3e3b5}
+:where(html.t-children) .booking-cancel-form h3{color:#7a5a12}
+:where(html.t-children) .booking-cancel-form p{color:#7d6a43}
+:where(html.t-children) .booking-cancel-form textarea{border:1px solid #eadcb4}
+:where(html.t-children) .booking-creator{border:1px solid #e6f0f1;background:#fff}
+:where(html.t-children) .booking-creator strong{color:#162b45}
+:where(html.t-children) .booking-creator small{color:#7c8ca2}
+:where(html.t-children) .booking-creator:has(input:checked){border-color:#23777a;background:#f5fbfb}
+:where(html.t-children) .booking-choice>span{color:#7c8ca2}
+:where(html.t-children) .booking-chip span{border:1.5px solid #e3eded;background:#fff;color:#40536f}
+:where(html.t-children) .booking-chip span::before{border:1.5px solid #b9c6d6}
+:where(html.t-children) .booking-chip input:checked+span{border-color:#c2417a;background:#fdf0f6;color:#a3335f}
+:where(html.t-children) .booking-chip input:checked+span::before{border-color:#c2417a;background:#c2417a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+:where(html.t-children) .booking-chip input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-children) .booking-hold>span{color:#7c8ca2}
+:where(html.t-children) .booking-hold .booking-chip input:checked+span{border-color:#23777a;background:#eef8f8;color:#23777a}
+:where(html.t-children) .booking-reg>small{color:#6b7f99}
+:where(html.t-children) .booking-reg>span{background:#e3f4e9;color:#1d7444}
+:where(html.t-children) .booking-reg>span.cx{background:#fdecec;color:#b42318}
+:where(html.t-children) .booking-slot-other summary{border:1px dashed #92d4d6;background:#f8fcfc;color:#206d70}
+:where(html.t-children) .booking-card.dup{outline:2px solid #d92d20}
+:where(html.t-children) .booking-card-dup{color:#b42318}
+:where(html.t-children) .booking-slot-other label{color:#33445c}
+:where(html.t-children) .booking-team-form,:where(html.t-children) .booking-team-view{border:1px solid #d7eeef;background:#f9fcfc}
+:where(html.t-children) .booking-team-head>span,:where(html.t-children) .booking-team-view>span{color:#206c6f}
+:where(html.t-children) .booking-team-head small,:where(html.t-children) .booking-team-view small{color:#5b6b82}
+:where(html.t-children) .booking-team-view b{color:#14233a}
+:where(html.t-children) .booking-team-row{background:#fff;border:1px solid #e4eeef;color:#14233a}
+:where(html.t-children) .booking-team-row small{color:#6d7b91}
+:where(html.t-children) .booking-team-step button{border:1px solid #d6dee9;background:#f9fbfb;color:#278386}
+:where(html.t-children) .booking-team-step input{border:0!important;background:transparent;box-shadow:none}
+:where(html.t-children) .booking-team-total{color:#334155}
+:where(html.t-children) .booking-team-total b{color:#14233a}
+:where(html.t-children) .booking-card-pay{color:#b54708}
+:where(html.t-children) .booking-pay-due{border:1px solid #fedf89;background:#fffaeb}
+:where(html.t-children) .booking-pay-due p{color:#93370d}
+:where(html.t-children) .booking-payment .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
+:where(html.t-children) .booking-payment.attention{outline:2px solid #f79009;background:#fffaeb}
+:where(html.t-children) .booking-side-summary .booking-stat.unpaid strong{color:#b54708}
+:where(html.t-children) .booking-cash-view img{border:1px solid #eaecf0}
+/* tasks.css */
+:where(html.t-children) .task-count{background:#d92d20;color:#fff}
+:where(html.t-children) .task-tabs{background:#f3f7f7}
+:where(html.t-children) .task-tabs button{border:0;background:none;color:#52627a}
+:where(html.t-children) .task-tabs button.active{background:#fff;color:#278285;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-children) .task-card{border:1px solid #e6efef;border-left:4px solid #9fb3cf;background:#fff}
+:where(html.t-children) .task-card.task{border-left-color:#2d979a}
+:where(html.t-children) .task-card.notice{border-left-color:#d08a12}
+:where(html.t-children) .task-card.unread{background:#f9fdfd;box-shadow:0 2px 10px #27828512}
+:where(html.t-children) .task-card h3 button{color:#162b45}
+:where(html.t-children) .task-card h3 button:focus-visible{outline:2px solid #278285}
+:where(html.t-children) .task-body{color:#52627a}
+:where(html.t-children) .task-kind.task{background:#f0f9f9;color:#247a7d}
+:where(html.t-children) .task-kind.notice{background:#fff3dc;color:#925807}
+:where(html.t-children) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-children) .task-progress{color:#64748b}
+:where(html.t-children) .task-bar{background:#eaf1f2}
+:where(html.t-children) .task-bar i{background:#2f9e5b}
+:where(html.t-children) .task-foot small{color:#64748b}
+:where(html.t-children) .task-empty{color:#64748b}
+:where(html.t-children) .task-empty span{background:#eaf8ed;color:#166534}
+:where(html.t-children) .task-dialog fieldset{border:1px solid #e6efef}
+:where(html.t-children) .task-dialog legend{color:#64748b}
+:where(html.t-children) .task-kind-pick label{border:1px solid #e6efef}
+:where(html.t-children) .task-kind-pick label:has(input:checked){border-color:#2d979a;background:#f6fbfc}
+:where(html.t-children) .task-kind-pick small{color:#64748b}
+:where(html.t-children) .task-people{border-top:1px solid #f0f5f5}
+:where(html.t-children) .task-detail-body{background:#f9fbfb}
+:where(html.t-children) .task-cancel-note{background:#fff0f0;color:#b42318}
+:where(html.t-children) .task-recipients li{border-bottom:1px solid #f0f5f5}
+:where(html.t-children) .task-recipients p{color:#52627a}
+:where(html.t-children) .task-audit pre{background:#f9fbfb}
+:where(html.t-children) .primary.danger{background:#b42318}
+:where(html.t-children) .primary.danger:hover{background:#912018}
+:where(html.t-children) .task-chip.daily{background:#f3fafa;color:#278386}
+:where(html.t-children) .daily-today li{border-top:1px solid #f0f4f4}
+:where(html.t-children) .daily-today li:first-child{border-top:0}
+:where(html.t-children) .daily-today li b{background:#fff4e5;color:#b45309}
+:where(html.t-children) .daily-today li.done b{background:#e7f6ec;color:#15803d}
+:where(html.t-children) .daily-today li.done span{color:#64748b}
+:where(html.t-children) .daily-due{color:#b42318}
+:where(html.t-children) .task-due-hint{color:#6d7b91}
+:where(html.t-children) .task-proof-grid figcaption{color:#6d7b91}
+:where(html.t-children) .daily-summary span{color:#475569;background:#f3f7f7}
+:where(html.t-children) .daily-summary b{color:#14233a}
+:where(html.t-children) .daily-summary .ok{background:#e7f6ec;color:#15803d}
+:where(html.t-children) .daily-summary .ok b{color:#15803d}
+:where(html.t-children) .daily-card{border:1px solid #e8eff0;background:#fff}
+:where(html.t-children) .daily-card-head{background:hsl(var(--daily-hue) 60% 97%);border-bottom:1px solid #f0f4f4}
+:where(html.t-children) .daily-avatar{background:hsl(var(--daily-hue) 55% 88%);color:hsl(var(--daily-hue) 45% 28%)}
+:where(html.t-children) .daily-card-name small{color:#6d7b91}
+:where(html.t-children) .daily-add-person{border:1px solid #d6dee9;background:#fff;color:#278386}
+:where(html.t-children) .daily-add-person:hover{background:#f3fafa}
+:where(html.t-children) .daily-item{border-top:1px solid #f2f6f7}
+:where(html.t-children) .daily-item:first-child{border-top:0}
+:where(html.t-children) .daily-mark{border:2px solid #cbd5e1;color:#fff}
+:where(html.t-children) .daily-item.done .daily-mark{background:#16a34a;border-color:#16a34a}
+:where(html.t-children) .daily-item.todo .daily-mark{border-color:#f59e0b}
+:where(html.t-children) .daily-title{color:#14233a}
+:where(html.t-children) .daily-item.paused .daily-title{color:#94a3b8}
+:where(html.t-children) .daily-photo-chip{background:#f3f7f7;color:#475569}
+:where(html.t-children) .daily-photo-chip.on{background:#f3fafa;color:#278386}
+:where(html.t-children) .daily-photo-chip select{border:0;background:transparent;color:inherit}
+:where(html.t-children) .daily-photo-chip select:focus-visible{outline:2px solid #237477}
+:where(html.t-children) .daily-btn{border:1px solid #e4ecec;background:#fff;color:#334155}
+:where(html.t-children) .daily-btn:hover{background:#f9fbfb}
+:where(html.t-children) .daily-btn.resume{color:#278386;border-color:#d0edee}
+:where(html.t-children) .daily-empty{border:1px dashed #d6dee9}
+:where(html.t-children) .task-decline-button{color:#92400e}
+:where(html.t-children) .task-decline-note{background:#fff0f0;color:#b42318}
+:where(html.t-children) .task-declines{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-children) .task-declines h3{color:#92400e}
+:where(html.t-children) .task-declines.mine{border-color:#e6efef;background:#f9fbfb}
+:where(html.t-children) .task-declines.mine summary{color:#334155}
+:where(html.t-children) .task-decline-item{background:#fff;border:1px solid #eff3f4}
+:where(html.t-children) .task-decline-head small{color:#64748b}
+:where(html.t-children) .task-decline-reason{background:#f9fbfb}
+:where(html.t-children) .task-declines.followup{border-color:#d0edee;background:#f6fbfc}
+:where(html.t-children) .task-declines.followup h3{color:#206c6f}
+:where(html.t-children) .task-due-form label{color:#334155}
+:where(html.t-children) .daily-btn.delete{color:#b42318;border-color:#f3c7c3}
+:where(html.t-children) .daily-btn.delete:hover{background:#fff0f0}
+:where(html.t-children) .task-followup-empty{background:#fff6e5;color:#92400e}
+:where(html.t-children) .text-button.danger{color:#b42318}
+:where(html.t-children) .task-delete-button{color:#b42318!important}
+:where(html.t-children) .task-tab-count{background:#d92d20;color:#fff}
+:where(html.t-children) .task-day-head{border-bottom:1px solid #ebf2f3}
+:where(html.t-children) .task-day-head h3{color:#14233a}
+:where(html.t-children) .task-day-head h3 em{color:#fff;background:#278285}
+:where(html.t-children) .task-day-head h3 em.past{background:#64748b}
+:where(html.t-children) .task-day-head span{color:#6d7b91}
+:where(html.t-children) .task-day-head b{color:#b45309}
+:where(html.t-children) .task-card{box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-children) .task-card.late{border-left-color:#d92d20}
+:where(html.t-children) .task-chip.who{background:#f5f3ff;color:#5b21b6}
+:where(html.t-children) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-children) .task-delete-icon{border:0;background:transparent}
+:where(html.t-children) .task-delete-icon:hover,:where(html.t-children) .task-delete-icon:focus-visible{background:#fff0f0}
+:where(html.t-children) .task-bundle details{border:1px solid #dff2f3;background:#f9fcfc}
+:where(html.t-children) .task-bundle summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-children) .task-bundle-icon{background:#ebf7f7}
+:where(html.t-children) .task-bundle-name{color:#206c6f}
+:where(html.t-children) .task-bundle-name small{color:#6d7b91}
+:where(html.t-children) .task-bundle-done{color:#b45309;background:#fff4e5}
+:where(html.t-children) .task-bundle-done.ok{color:#15803d;background:#e7f6ec}
+:where(html.t-children) .task-pager span{color:#334155}
+:where(html.t-children) .task-pager small{color:#6d7b91}
+:where(html.t-children) .task-card.compact{box-shadow:none}
+:where(html.t-children) .task-switch{background:#ecf3f3}
+:where(html.t-children) .task-switch button{border:0;background:none;color:#52627a}
+:where(html.t-children) .task-switch button.active{background:#fff;color:#278285;box-shadow:0 1px 3px #0f172a1a}
+:where(html.t-children) .support-card{background:#fff;border:1px solid #e6efef;border-left:3px solid #d08a12;box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-children) .support-card:focus-visible{outline:2px solid #278285}
+:where(html.t-children) .support-card.approved{border-left-color:#2d979a}
+:where(html.t-children) .support-card.done{border-left-color:#2f9e5b}
+:where(html.t-children) .support-card.rejected,:where(html.t-children) .support-card.withdrawn{border-left-color:#9aa8bb}
+:where(html.t-children) .support-card.hold{border-left-color:#8b6fc0}
+:where(html.t-children) .support-card.unread{background:#f9fdfd;box-shadow:0 2px 10px #27828512}
+:where(html.t-children) .support-title{color:#162b45}
+:where(html.t-children) .support-card .task-body{color:#52627a}
+:where(html.t-children) .support-foot{color:#64748b}
+:where(html.t-children) .support-photo-pick{border:1px solid #d0edee;background:#f6fbfc;color:#278386}
+:where(html.t-children) .support-msg{background:#f3f7f7}
+:where(html.t-children) .support-msg.manager{background:#f0f9f9}
+:where(html.t-children) .support-msg small{color:#64748b}
+:where(html.t-children) .support-event{color:#475569}
+:where(html.t-children) .support-event p{background:#f9fbfb}
+:where(html.t-children) .support-event.rejected b{color:#b42318}
+:where(html.t-children) .support-event.done b{color:#15803d}
+:where(html.t-children) .support-event.approved b{color:#247a7d}
+:where(html.t-children) .support-event.hold b{color:#6b4fa0}
+:where(html.t-children) .support-empty{color:#64748b}
+:where(html.t-children) .support-cta{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-children) .support-cta p{color:#52627a}
+:where(html.t-children) .task-review-pick{border:1px solid #dcf1f1;background:#f8fcfc}
+:where(html.t-children) .task-review-pick strong{color:#14233a}
+:where(html.t-children) .task-review-pick small{color:#5b6b82}
+:where(html.t-children) .task-chip.review{background:#f3fafa;color:#278386}
+:where(html.t-children) .task-reviewing{color:#b45309}
+:where(html.t-children) .task-review-box{border-color:#d0edee;background:#f6fbfc}
+:where(html.t-children) .task-review-box h3{color:#206c6f}
+:where(html.t-children) .task-review-photos button{background:#ebf2f3}
+:where(html.t-children) .task-review-photos button:focus-visible{outline:2px solid #278285}
+:where(html.t-children) .task-review-line.approved{color:#15803d!important}
+:where(html.t-children) .task-review-line.rejected{color:#b42318!important}
+:where(html.t-children) .group-pick{border-color:#d5eeef!important;background:#f4fbfb!important}
+:where(html.t-children) .support-quick-label{color:#64748b}
+:where(html.t-children) .support-quick-chip{border:1px solid #d9eeef;background:#f9fdfd;color:#1e3a5f}
+:where(html.t-children) .support-quick-chip:hover{background:#f0f9f9}
+:where(html.t-children) .support-quick-chip.add{color:#247a7d}
+:where(html.t-children) .support-quick-list li{border:1px solid #e6efef}
+/* availability.css */
+:where(html.t-children) .avail-week-bar small{color:#64748b}
+:where(html.t-children) .avail-count{color:#52627a}
+:where(html.t-children) .avail-count strong{color:#14233a}
+:where(html.t-children) .avail-progress{background:#eaf1f2}
+:where(html.t-children) .avail-progress i{background:#d08a12}
+:where(html.t-children) .avail-progress i.ok{background:#2f9e5b}
+:where(html.t-children) .avail-badge.done{background:#eaf8ed;color:#166534}
+:where(html.t-children) .avail-badge.draft{background:#fff3dc;color:#925807}
+:where(html.t-children) .avail-badge.warn{background:#fff0f0;color:#b42318}
+:where(html.t-children) .avail-day{border-bottom:1px solid #f0f5f5}
+:where(html.t-children) .avail-day:last-child{border-bottom:0}
+:where(html.t-children) .avail-day.today .avail-day-label strong{color:#2b9194}
+:where(html.t-children) .avail-day-label span{color:#64748b}
+:where(html.t-children) .avail-shift{border:1.5px solid #d6deea;background:#fff;color:#33445c}
+:where(html.t-children) .avail-shift small{color:#7a879b}
+:where(html.t-children) .avail-check{border:1.5px solid #c3cddb;color:#fff}
+:where(html.t-children) .avail-shift.on{border-color:#2f9e5b;background:#effaf3}
+:where(html.t-children) .avail-shift.on .avail-check{background:#2f9e5b;border-color:#2f9e5b}
+:where(html.t-children) .avail-shift.on small{color:#2f7a57}
+:where(html.t-children) .avail-shift.cancelled{border-color:#e9a5a0;background:#fff5f4}
+:where(html.t-children) .avail-shift.cancelled .avail-check{background:#d92d20;border-color:#d92d20}
+:where(html.t-children) .avail-shift.cancelled small{color:#b42318}
+:where(html.t-children) #avail-commit:disabled{background:#c3cddb}
+:where(html.t-children) .avail-urgent-dialog .dialog-heading h2{color:#b42318}
+:where(html.t-children) .avail-warning{background:#d92d20;color:#fff;box-shadow:0 6px 20px #d92d2040}
+:where(html.t-children) .danger-button{border:1.5px solid #d92d20;background:#fff;color:#b42318}
+:where(html.t-children) .avail-skip{color:#52627a}
+:where(html.t-children) .avail-reminder{background:#fff7e6;border:1px solid #f5d699}
+:where(html.t-children) .avail-reminder strong{color:#7a4b00}
+:where(html.t-children) .avail-reminder small{color:#925807}
+:where(html.t-children) .avail-person{border-bottom:1px solid #f0f5f5}
+:where(html.t-children) .avail-person:last-child{border-bottom:0}
+:where(html.t-children) .avail-person-count{color:#64748b}
+:where(html.t-children) .avail-red{color:#b42318}
+:where(html.t-children) .avail-mini small{color:#7a879b}
+:where(html.t-children) .avail-mini i,:where(html.t-children) .avail-mini button{background:#f2f6f7;color:#fff}
+:where(html.t-children) .avail-mini i.on,:where(html.t-children) .avail-mini button.on{background:#2f9e5b}
+:where(html.t-children) .avail-mini i.cx,:where(html.t-children) .avail-mini button.cx{background:#d92d20}
+:where(html.t-children) .avail-mini button{border:0;box-shadow:none}
+:where(html.t-children) .avail-mini button:not(.on):not(.cx){border:1px dashed #cbd5e1}
+:where(html.t-children) .avail-cancel-box{background:#fff5f4;border:1px solid #f3c9c5}
+:where(html.t-children) .avail-cancel-box h3{color:#b42318}
+:where(html.t-children) .avail-cancel{border-top:1px solid #f3d6d3}
+:where(html.t-children) .avail-cancel:first-of-type{border-top:0}
+:where(html.t-children) .avail-cancel small{color:#7a5450}
+:where(html.t-children) .avail-popup p{color:#33445c}
+:where(html.t-children) .avail-popup p strong{color:#14233a}
+:where(html.t-children) .avail-lock{color:#b42318}
+:where(html.t-children) .avail-shift.must{background:#f4f8f5}
+/* studio-rules.css */
+:where(html.t-children) .rules-cats button{border:1px solid #e3eded;background:#fff;color:#52627a}
+:where(html.t-children) .rules-cats button span{color:#7a879b;background:#f3f7f7}
+:where(html.t-children) .rules-cats button.active{background:#2b9194;border-color:#2b9194;color:#fff}
+:where(html.t-children) .rules-cats button.active span{background:#ffffff2e;color:#fff}
+:where(html.t-children) .rule-group h2{color:#5b6b82}
+:where(html.t-children) .rule-group h2 span{color:#7a879b;background:#f3f7f7}
+:where(html.t-children) .rule-rows{border:1px solid #e6efef;background:#fff}
+:where(html.t-children) .rule-row{border:0;border-top:1px solid #f0f5f5;background:none;color:inherit}
+:where(html.t-children) .rule-row:first-child{border-top:0}
+:where(html.t-children) .rule-row:hover{background:#f9fdfd}
+:where(html.t-children) .rule-row:focus-visible{outline:2px solid #2b9194}
+:where(html.t-children) .rule-code{background:#14233a;color:#fff}
+:where(html.t-children) .rule-name{color:#14233a}
+:where(html.t-children) .rule-snippet{color:#6d7b91}
+:where(html.t-children) .rule-points.sev-0{color:#52627a;background:#f3f7f7}
+:where(html.t-children) .rule-points.sev-1{color:#9a5b00;background:#fff6e0}
+:where(html.t-children) .rule-points.sev-2{color:#c2410c;background:#fff0e6}
+:where(html.t-children) .rule-points.sev-3{color:#b42318;background:#ffebe9}
+:where(html.t-children) .rule-cat{background:#f3fafa;color:#3b5b8f}
+:where(html.t-children) .rule-detail h3{color:#14233a}
+:where(html.t-children) .rule-content{color:#33445c}
+:where(html.t-children) .rule-meta{color:#7a879b}
+:where(html.t-children) .danger-text{color:#b42318!important;border-color:#f3c7c2!important}
+:where(html.t-children) .rule-audit ul{color:#52627a}
+:where(html.t-children) .rule-audit s{color:#b42318}
+:where(html.t-children) .log-rule-code{background:#14233a;color:#fff}
+:where(html.t-children) .log-rule-line{color:#52627a}
+:where(html.t-children) .rule-pick-hint{color:#b42318}
+:where(html.t-children) .rule-tiers{border:2px solid #e8590c;background:#fff8f1;box-shadow:0 3px 0 #fde2cf}
+:where(html.t-children) .rule-tiers h2{color:#9a3412}
+:where(html.t-children) .rule-tier-list li{background:#fff;border:1px solid #f3d3bd;border-top:5px solid}
+:where(html.t-children) .rule-tier-list span{color:#52627a}
+:where(html.t-children) .rule-tier-list b{color:#14233a}
+:where(html.t-children) .rule-tier-list .tier-0{border-top-color:#2b9194}
+:where(html.t-children) .rule-tier-list .tier-0 strong{color:#206d70}
+:where(html.t-children) .rule-tier-list .tier-1{border-top-color:#f59f00}
+:where(html.t-children) .rule-tier-list .tier-1 strong{color:#9a5b00}
+:where(html.t-children) .rule-tier-list .tier-2{border-top-color:#e8590c}
+:where(html.t-children) .rule-tier-list .tier-2 strong{color:#c2410c}
+:where(html.t-children) .rule-tier-list .tier-3{border-top-color:#c92a2a}
+:where(html.t-children) .rule-tier-list .tier-3 strong{color:#b42318}
+:where(html.t-children) .rule-tier-notes{color:#52627a}
+:where(html.t-children) .rule-points.sev-ladder{color:#52627a;background:#f3f7f7}
+:where(html.t-children) .rule-detail-points{color:#9a3412}
+:where(html.t-children) .log-tier{border:1px solid #e6efef}
+:where(html.t-children) .log-tier legend{color:#14233a}
+:where(html.t-children) .log-tier .log-tier-option{border:1px solid #e3eded;background:#fff}
+:where(html.t-children) .log-tier-option b{color:#14233a}
+:where(html.t-children) .log-tier-option small{color:#6d7b91}
+:where(html.t-children) .log-tier .log-tier-option:has(input:checked){border-color:#2b9194;background:#f3fafa}
+:where(html.t-children) .log-tier .log-tier-option.tier-rule:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-children) .log-tier .log-tier-option.tier-0:has(input:checked){border-color:#2d979a;background:#f3fafa}
+:where(html.t-children) .log-tier .log-tier-option.tier-1:has(input:checked){border-color:#f59f00;background:#fff6e0}
+:where(html.t-children) .log-tier .log-tier-option.tier-2:has(input:checked){border-color:#e8590c;background:#fff0e6}
+:where(html.t-children) .log-tier .log-tier-option.tier-3:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-children) .log-tier .log-tier-option.tier-custom:has(input[type=radio]:checked){border-color:#7048e8;background:#f3f0ff}
+:where(html.t-children) .log-tier .log-tier-option .tier-custom-box input{border:1px solid #cfd8e6;background:#fff}
+:where(html.t-children) .log-tier-fixed{background:#ffebe9;color:#b42318}
+:where(html.t-children) .log-tier-hint{color:#206d70}
+:where(html.t-children) .rule-pick-hint.ladder{color:#52627a}
+:where(html.t-children) .guide-progress{color:#334155}
+:where(html.t-children) .guide-progress b{color:#14233a}
+:where(html.t-children) .guide-bar{background:#eaf1f2}
+:where(html.t-children) .guide-bar i{background:linear-gradient(90deg,#2f9e5b,#4cc07a)}
+:where(html.t-children) .guide-item{border:1px solid #e6efef;background:#fff}
+:where(html.t-children) .guide-item.done{border-color:#cbe9d5;background:#fbfefc}
+:where(html.t-children) .guide-item summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-children) .guide-num{background:#f3fafa;color:#278386}
+:where(html.t-children) .guide-item.done .guide-num{background:#16a34a;color:#fff}
+:where(html.t-children) .guide-title{color:#14233a}
+:where(html.t-children) .guide-title small{color:#6d7b91}
+:where(html.t-children) .guide-item.done .guide-title small{color:#15803d}
+:where(html.t-children) .guide-player{background:#f4fafa}
+:where(html.t-children) .guide-screen{box-shadow:0 4px 18px #0f172a26;border:3px solid #1e293b;background:#fff}
+:where(html.t-children) .guide-ring{border:3px solid #ef4444;box-shadow:0 0 0 4px #ef444433}
+:where(html.t-children) .guide-tap{background:#ef4444aa}
+:where(html.t-children) .guide-caption{color:#14233a}
+:where(html.t-children) .guide-caption b{color:#278386}
+:where(html.t-children) .guide-controls button{border:1px solid #d6dee9;background:#fff;color:#278386}
+:where(html.t-children) .guide-dots i{background:#cbd5e1}
+:where(html.t-children) .guide-dots i.on{background:#278386}
+:where(html.t-children) .guide-steps{color:#334155}
+:where(html.t-children) .guide-steps li.now{background:#fff7e6;color:#14233a}
+:where(html.t-children) .guide-confirm{border:2px dashed #f3d9a4;background:#fffaf0;color:#14233a}
+:where(html.t-children) .guide-confirm small{color:#92400e}
+:where(html.t-children) .guide-confirm:has(input:not(:disabled)){border-color:#f59e0b}
+:where(html.t-children) .guide-confirmed{background:#e7f6ec;color:#15803d}
+:where(html.t-children) .guide-person{border:1px solid #e6efef}
+:where(html.t-children) .guide-person li{color:#64748b}
+:where(html.t-children) .guide-person li.ok{color:#14233a}
+:where(html.t-children) .guide-person li small{color:#6d7b91}
+:where(html.t-children) .guide-cta{border:1px solid #d0edee;background:#f6fbfc}
+:where(html.t-children) .guide-cta p{color:#52627a}
+:where(html.t-children) .update-label{color:#40536f}
+:where(html.t-children) .update-list{color:#26394f}
+:where(html.t-children) .update-manual{border:1px solid #f3dfae;background:#fff9ea}
+:where(html.t-children) .update-error{color:#b3372c}
+:where(html.t-children) .update-history summary{color:#5b6d84}
+:where(html.t-children) .log-entry-points.log-notice{background:#f3fafa;color:#217072}
+/* meetings.css */
+:where(html.t-children) .meeting-row{border:1px solid #e6efef;background:#fff;color:inherit}
+:where(html.t-children) .meeting-row:hover{background:#f9fdfd}
+:where(html.t-children) .meeting-row:focus-visible{outline:2px solid #2b9194}
+:where(html.t-children) .meeting-row.mine{border-color:#f5b8b0;background:#fff8f7}
+:where(html.t-children) .meeting-date{background:#14233a;color:#fff}
+:where(html.t-children) .meeting-title{color:#14233a}
+:where(html.t-children) .meeting-sub{color:#6d7b91}
+:where(html.t-children) .meeting-chip{background:#f3f7f7;color:#52627a}
+:where(html.t-children) .meeting-chip.wait{background:#fff6e0;color:#9a5b00}
+:where(html.t-children) .meeting-chip.locked{background:#e8f6ee;color:#17663a}
+:where(html.t-children) .meeting-chip.draft{background:#f3f7f7;color:#52627a}
+:where(html.t-children) .meeting-chip.mine{background:#ffebe9;color:#b42318}
+:where(html.t-children) .meeting-mine{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-children) .meeting-mine h2{color:#b42318}
+:where(html.t-children) .meeting-mine h2 span{background:#b42318;color:#fff}
+:where(html.t-children) .meeting-mine-item{border:1px solid #f1cbc6;background:#fff;color:inherit}
+:where(html.t-children) .meeting-mine-item small{color:#6d7b91}
+:where(html.t-children) .meeting-mine-item b{color:#b42318}
+:where(html.t-children) .meeting-detail h3{color:#14233a}
+:where(html.t-children) .meeting-when{color:#52627a}
+:where(html.t-children) .meeting-detail section{border-top:1px solid #f0f5f5}
+:where(html.t-children) .meeting-detail h4{color:#5b6b82}
+:where(html.t-children) .meeting-text{color:#33445c}
+:where(html.t-children) .meeting-people-head{color:#33445c}
+:where(html.t-children) .meeting-people{border:1px solid #f0f5f5}
+:where(html.t-children) .meeting-people li{border-top:1px solid #f0f5f5}
+:where(html.t-children) .meeting-people li:first-child{border-top:0}
+:where(html.t-children) .meeting-people small.ok{color:#17663a}
+:where(html.t-children) .meeting-people small.wait{color:#b42318}
+:where(html.t-children) .meeting-absent{color:#6d7b91}
+:where(html.t-children) .meeting-actions p{color:#33445c}
+:where(html.t-children) .meeting-actions small{color:#3b5b8f}
+:where(html.t-children) .meeting-confirm{border:2px solid #2b9194;background:#f6fbfc}
+:where(html.t-children) .meeting-confirm p{color:#1b2f4d}
+:where(html.t-children) .meeting-acked{background:#e8f6ee;color:#17663a}
+:where(html.t-children) .meeting-note{background:#fff6e0;color:#7a4a00}
+:where(html.t-children) .meeting-form fieldset{border:1px solid #e6efef}
+:where(html.t-children) .meeting-form legend{color:#14233a}
+:where(html.t-children) .meeting-form legend b{background:#2b9194;color:#fff}
+:where(html.t-children) .meeting-form label{color:#33445c}
+:where(html.t-children) .meeting-pick-tools{color:#52627a}
+:where(html.t-children) .meeting-form .meeting-pick-item{border:1px solid #e3eded;background:#fff}
+:where(html.t-children) .meeting-pick-item small{color:#b42318}
+:where(html.t-children) .meeting-pick-item:has(input:checked){border-color:#2b9194;background:#f3fafa}
+:where(html.t-children) .meeting-pick-item:has(input:checked) small{color:#17663a}
+:where(html.t-children) .meeting-label{color:#33445c}
+:where(html.t-children) .meeting-action-row{border:1px solid #f0f5f5;background:#fafcff}
+:where(html.t-children) .meeting-action-remove{color:#b42318}
+:where(html.t-children) .meeting-today{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-children) .meeting-today h2{color:#b42318}
+/* mobile.css */
+:where(html.t-children) .page-tabs{background:#fff;border:1px solid #e7f0f1}
+:where(html.t-children) .page-tabs button{border:0;background:none;color:#6b7a90}
+:where(html.t-children) .page-tabs button:hover{background:#f3fafa}
+:where(html.t-children) .page-tabs button.active{background:#eff9f9;color:#2b9194}
+@media(max-width:800px){:root:where(.t-children){--m-bg:#f3f7f7;--m-line:#e8eff0;--m-primary:#2b9194;--m-primary-soft:#eff9f9}
+:where(html.t-children) body{background:var(--m-bg);color:var(--m-text)}
+:where(html.t-children) .topbar .page-title{color:#fff}
+:where(html.t-children) .bottom-nav{background:#fffffff2;border-top:1px solid var(--m-line);box-shadow:0 -4px 16px #10182810}
+:where(html.t-children) .bottom-nav button{border:0;background:none;color:#7a879b}
+:where(html.t-children) .bottom-nav button.active{color:var(--m-primary)}
+:where(html.t-children) .bottom-nav button.active svg{background:var(--m-primary-soft)}
+:where(html.t-children) .bottom-nav button:active svg{background:#f0f5f5}
+:where(html.t-children) .menu-open .bottom-nav #bottom-more{color:var(--m-primary)}
+:where(html.t-children) .sidebar{box-shadow:none!important}
+:where(html.t-children) .menu-open .sidebar{box-shadow:8px 0 30px #10182822!important}
+:where(html.t-children) .sidebar-user{border-bottom:1px solid var(--m-line)}
+:where(html.t-children) .sidebar-user small{color:var(--m-muted)}
+:where(html.t-children) .sidebar .nav-item{color:#33445c}
+:where(html.t-children) .sidebar .nav-item.active{background:var(--m-primary-soft);color:var(--m-primary)}
+:where(html.t-children) .sidebar-logout{border:1px solid #f1d4d4;background:#fff6f6;color:#b42318}
+:where(html.t-children) .card,:where(html.t-children) .finance-page>.card{border:0!important;box-shadow:var(--m-shadow)!important}
+:where(html.t-children) dialog.workflow-dialog::before,:where(html.t-children) dialog.finance-dialog::before{background:#d5dce6}
+:where(html.t-children) dialog .dialog-heading{background:#fff}
+:where(html.t-children) .table-wrap table.stackable tr{background:#fff;border:1px solid var(--m-line)}
+:where(html.t-children) .table-wrap table.stackable td{border:0!important;border-bottom:1px solid #f1f5f6!important}
+:where(html.t-children) .table-wrap table.stackable td:last-child{border-bottom:0!important}
+:where(html.t-children) .table-wrap table.stackable td[data-label]::before{color:var(--m-muted)}
+:where(html.t-children) .roster-calendar{border:0!important;background:none!important;box-shadow:none!important}
+:where(html.t-children) .roster-grid{background:none}
+:where(html.t-children) .roster-day{border:0!important;background:#fff;box-shadow:var(--m-shadow)}
+:where(html.t-children) .roster-day.today{outline:2px solid var(--m-primary)}
+:where(html.t-children) .roster-day-number::before{color:var(--m-muted)}
+:where(html.t-children) .page-tabs{box-shadow:0 3px 12px #243b5a0a}
+:where(html.t-children) .topbar .app-refresh{border:1px solid #ffffff33;background:#ffffff14;color:#fff}
+:where(html.t-children) .topbar .app-refresh:active{background:#ffffff2e}
+:where(html.t-children) .table-wrap table.payroll-admin tr.pay-row.open{border-bottom-color:#def0f1}
+:where(html.t-children) .table-wrap table.payroll-admin tr.pay-row.open td{background:none}
+:where(html.t-children) .table-wrap table.payroll-admin tr.pay-slip{background:#f5fbfb}
+:where(html.t-children) .table-wrap table.payroll-admin tr.pay-slip>td{border:0!important;background:none}
+}

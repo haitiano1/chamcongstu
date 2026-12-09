@@ -128,9 +128,9 @@ const GUIDE_ITEMS=[
   'Cần gì (thiết bị hỏng, đổi ca / nghỉ, lương thưởng…): Việc → Hỗ trợ → Gửi yêu cầu, hoặc khung "Cần hỗ trợ?" ở trang Chấm công.',
   'Chọn loại, ghi tiêu đề, nội dung, thêm ảnh nếu cần → Gửi yêu cầu. Quản lý / Admin nhận Telegram ngay.',
   'Quản lý trả lời trong yêu cầu, Telegram báo bạn. Mở yêu cầu để trả lời lại; không cần nhắn tin riêng.']],
- 'payroll'=>['v'=>1,'page'=>'payroll','title'=>'Bảng công và Phiếu thưởng','steps'=>[
+ 'payroll'=>['v'=>2,'page'=>'payroll','title'=>'Bảng công và Phiếu thưởng','steps'=>[
   'Bấm Bảng công. Phần trên: ngày đi làm, ca, OT, công, KPI còn lại, thanh chuyên cần (đủ 28 ngày / tháng được 500.000đ).',
-  'Phiếu thưởng: từng khoản thưởng (chuyên cần, hoa hồng khách, Tips chia đều, ngoại cảnh, ăn uống…), KPI bị trừ và Thưởng thực nhận.',
+  'Khung 🎁 Thưởng tháng hiện tổng thưởng; bấm Xem chi tiết thưởng để xem từng khoản (chuyên cần, hoa hồng khách, Tips chia đều, ngoại cảnh, ăn uống…), KPI bị trừ và Thưởng thực nhận.',
   'Thấy sai: gửi Hỗ trợ loại Lương / thưởng để Quản lý kiểm tra.']],
  'kpi'=>['v'=>3,'page'=>'rules','title'=>'KPI, Luật Studio và Event log','steps'=>[
   'Mỗi tháng có 2.000 điểm KPI. 1 điểm bị trừ = 1.000đ, trừ vào Tổng thưởng.',

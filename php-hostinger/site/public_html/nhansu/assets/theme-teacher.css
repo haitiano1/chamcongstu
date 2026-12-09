@@ -1,0 +1,1237 @@
+/* TỰ TẠO bởi php-hostinger/tools/build-noel-theme.py: đừng sửa tay. Đổi màu chủ đạo xanh dương theo giao diện teacher khi <html class="t-teacher">. */
+/* style.css */
+:root:where(.t-teacher){color:#263e35;background:#f5f6f2;--green:#356453;--line:#e7ebe5}
+:where(html.t-teacher) button:focus-visible,:where(html.t-teacher) a:focus-visible{outline:3px solid #c4a256}
+:where(html.t-teacher) header{border-bottom:1px solid var(--line);background:#fff}
+:where(html.t-teacher) .brandmark{background:var(--green);color:#fff}
+:where(html.t-teacher) .brand small{color:var(--muted)}
+:where(html.t-teacher) .avatar{background:#eee9dc}
+:where(html.t-teacher) .quiet{border:0;background:transparent;color:var(--muted)}
+:where(html.t-teacher) .eyebrow{color:var(--muted)}
+:where(html.t-teacher) p{color:var(--muted)}
+:where(html.t-teacher) .date{border:1px solid var(--line);background:#fff}
+:where(html.t-teacher) .card{background:#fff;border:1px solid var(--line)}
+:where(html.t-teacher) .pill{background:#eef3ed;color:var(--green)}
+:where(html.t-teacher) .location-icon{background:#f0f4ee;color:var(--green)}
+:where(html.t-teacher) .primary{border:0;background:var(--green);color:#fff}
+:where(html.t-teacher) .primary:hover{background:#274e40}
+:where(html.t-teacher) .secondary{background:#f0f4ee;color:var(--green);border:1px solid #e0e8dd}
+:where(html.t-teacher) .summary-row{border-bottom:1px solid var(--line)}
+:where(html.t-teacher) .summary-row:last-child{border:0}
+:where(html.t-teacher) .summary-row span{color:var(--muted)}
+:where(html.t-teacher) .note{background:#eaf0e7;border-color:#e0e7dc}
+:where(html.t-teacher) .note p{color:#637662}
+:where(html.t-teacher) .section-head span{color:var(--muted)}
+:where(html.t-teacher) th{color:var(--muted);border-bottom:1px solid var(--line)}
+:where(html.t-teacher) td{border-bottom:1px solid var(--line)}
+:where(html.t-teacher) tr:last-child td{border-bottom:0}
+:where(html.t-teacher) .empty{color:var(--muted)}
+:where(html.t-teacher) .in{color:#356453}
+:where(html.t-teacher) .out{color:#9b7948}
+:where(html.t-teacher) footer{color:#9aa29b}
+:where(html.t-teacher) label{color:#5f7167}
+:where(html.t-teacher) input{border:1px solid #dce3da;background:#fff;color:#263e35}
+:where(html.t-teacher) input:focus{outline:2px solid #93af9d}
+:where(html.t-teacher) .error{color:#ae473c}
+:where(html.t-teacher) #toast{background:#263e35;color:#fff;box-shadow:0 6px 30px #0002}
+:where(html.t-teacher) .text-button{border:0;background:none;color:var(--green)}
+:where(html.t-teacher) .form-message{color:var(--green)}
+:where(html.t-teacher) select{color:#263e35;background:#fff;border:1px solid #dce3da}
+:root:where(.t-teacher){--green:#2d6d5d;--line:#ebf1ef;color:#354157;background:#f7faf9}
+:where(html.t-teacher) body{background:#f7faf9}
+:where(html.t-teacher) .topbar{background:#293246;border:0;color:#fff}
+:where(html.t-teacher) .brand{color:white}
+:where(html.t-teacher) .brand-logo>span{color:#dbf1ea}
+:where(html.t-teacher) .brand small{color:#abb8cf}
+:where(html.t-teacher) .menu-toggle{background:none;border:0;color:#bfc9d9}
+:where(html.t-teacher) .account .quiet{color:#c3ccda}
+:where(html.t-teacher) .avatar{background:#fff1db;color:#8a6240}
+:where(html.t-teacher) .role-badge{background:#ffffff0e;border:1px solid #ffffff17;color:#cae5de}
+:where(html.t-teacher) .top-caption{color:#becce0}
+:where(html.t-teacher) .sidebar{background:#fff;border-right:1px solid #eaf1ef}
+:where(html.t-teacher) .sidebar-label{color:#a0aabc}
+:where(html.t-teacher) .nav-item{background:none;border:0;color:#7b879b}
+:where(html.t-teacher) .nav-item.active{background:#eef8f5;color:#2d6e5e}
+:where(html.t-teacher) .nav-item:hover{background:#f3faf8}
+:where(html.t-teacher) .nav-arrow{color:#a3b0c4}
+:where(html.t-teacher) .nav-item.active .nav-arrow{color:#2d6e5e}
+:where(html.t-teacher) .sidebar-studio{border-top:1px solid var(--line)}
+:where(html.t-teacher) .studio-symbol{background:#eef8f5;color:#327b69}
+:where(html.t-teacher) .sidebar-studio small{color:#9aa7b8}
+:where(html.t-teacher) .sidebar-version{color:#b1bac7}
+:where(html.t-teacher) .overview-heading .eyebrow{color:#92a1b5}
+:where(html.t-teacher) .live-tag{color:#718879}
+:where(html.t-teacher) .live-tag i{background:#51b891;box-shadow:0 0 0 4px #51b89112}
+:where(html.t-teacher) .branch{background:#fff;border:1px solid #e4edea}
+:where(html.t-teacher) .branch svg{color:#8ba0bb}
+:where(html.t-teacher) .refresh-button{border:0;background:#eaf2ef;color:#677992}
+:where(html.t-teacher) .shift-banner{background:linear-gradient(118deg,#d8f0e8,#c3e2da);color:#345f86}
+:where(html.t-teacher) .banner-label{color:#5f8eaf}
+:where(html.t-teacher) .banner-number small{color:#688aa7}
+:where(html.t-teacher) .banner-bottom{border-top:1px solid #ffffff60}
+:where(html.t-teacher) .metric-card{background:#fff;border:1px solid var(--line);box-shadow:0 3px 8px #22314e03}
+:where(html.t-teacher) .metric-card>span:not(.metric-icon){color:#66778f}
+:where(html.t-teacher) .metric-card small{color:#a0acbb}
+:where(html.t-teacher) .blue{color:#3a8d78;background:#edf8f4}
+:where(html.t-teacher) .purple{color:#8b7cc4;background:#f0edfb}
+:where(html.t-teacher) .orange{color:#cf9c56;background:#fff4e4}
+:where(html.t-teacher) .rose{color:#c8828d;background:#fbecf0}
+:where(html.t-teacher) .rules-banner{border:1px solid #e8f6f1;background:linear-gradient(105deg,#edf8f4,#f5fbf9)}
+:where(html.t-teacher) .rules-symbol{color:#8da4d0}
+:where(html.t-teacher) .rules-banner p{color:#8a97ad}
+:where(html.t-teacher) .rules-watermark{color:#dff2ec}
+:where(html.t-teacher) .salary-banner{background:linear-gradient(115deg,#2c6b5c,#388874);color:white}
+:where(html.t-teacher) .salary-banner:after{border:25px solid #ffffff05}
+:where(html.t-teacher) .salary-banner small{color:#cee8e1}
+:where(html.t-teacher) .salary-banner span{color:#d2e9e3}
+:where(html.t-teacher) .salary-divider{background:#ffffff24}
+:where(html.t-teacher) .card{border-color:#eaf2ef;box-shadow:0 3px 10px #243b5a03}
+:where(html.t-teacher) .pill{background:#f0f9f6;color:#4f8cb9}
+:where(html.t-teacher) .schedule-row{border-bottom:1px solid var(--line)}
+:where(html.t-teacher) .schedule-row div>span{color:#8a99ac}
+:where(html.t-teacher) .schedule-row i{color:#bac3d0}
+:where(html.t-teacher) .schedule-count{background:#f5faf8;color:#8494a9}
+:where(html.t-teacher) .ot-note{background:#faf8f3;border:1px solid #f2ece0}
+:where(html.t-teacher) .ot-note>span{background:#f0e4cc;color:#b38b4b}
+:where(html.t-teacher) .ot-note p{color:#9b8969}
+:where(html.t-teacher) .ot-note small{color:#b2a48d}
+:where(html.t-teacher) footer{color:#aab4c2}
+:where(html.t-teacher) .attendance .clock{color:#35465e}
+:where(html.t-teacher) .attendance .location-icon{background:#f1f9f6;color:#368471}
+:where(html.t-teacher) .location-title{color:#405574}
+:where(html.t-teacher) .note{background:#eff9f6;border-color:#e3f4ee}
+:where(html.t-teacher) .note p{color:#8094b0}
+:where(html.t-teacher) .primary{background:#2e705f}
+:where(html.t-teacher) .primary:hover{background:#296556}
+:where(html.t-teacher) .secondary{background:#f1f9f6;border-color:#e1f3ed;color:#337e6b}
+:where(html.t-teacher) .auth .eyebrow{color:#7195b8}
+:where(html.t-teacher) th{color:#8796ab;background:#f8fcfa}
+:where(html.t-teacher) input,:where(html.t-teacher) select{border-color:#e3ece9}
+:where(html.t-teacher) label{color:#7c8ca2}
+:where(html.t-teacher) details>summary{color:#516780}
+:where(html.t-teacher) .topbar .menu-toggle:hover{color:white}
+:where(html.t-teacher) .in{color:#32846f}
+:where(html.t-teacher) .out{color:#b58246}
+:where(html.t-teacher) #toast{background:#293b53}
+:where(html.t-teacher) .workspace .admin summary{color:#5f7390}
+@media(max-width:800px){:where(html.t-teacher) .menu-open .sidebar-backdrop{border:0;background:#1d2c4455}
+}:where(html.t-teacher) .studio-map{border:1px solid #e0ece8;background:#eff3f2}
+:where(html.t-teacher) .address-result{background:#f5fbf9;color:#385b80;border:1px solid #def0ea}
+:where(html.t-teacher) .address-result:hover{background:#ebf7f3}
+:where(html.t-teacher) .coordinate-details{background:#f9fbfa}
+:where(html.t-teacher) .leaflet-control-zoom a:focus-visible{outline:3px solid #2e705f}
+:where(html.t-teacher) .map-feedback>p{color:#ac5e37}
+:where(html.t-teacher) .studio-brand-image{color:#dfbd76}
+:where(html.t-teacher) .brand .studio-brand-name small{color:#c5ad79}
+:where(html.t-teacher) .employee-stat{background:#fff;border:1px solid #e8f0ed;color:#8190a5}
+:where(html.t-teacher) .employee-stat strong{color:#35445c}
+:where(html.t-teacher) .stat-dot.blue{background:#43a38b}
+:where(html.t-teacher) .stat-dot.green{background:#66ad8e}
+:where(html.t-teacher) .stat-dot.orange{background:#d2ae70}
+:where(html.t-teacher) .stat-dot.gray{background:#a4aebd}
+:where(html.t-teacher) .archive-toggle input{accent-color:#2e705f}
+:where(html.t-teacher) .employee-name small,:where(html.t-teacher) .table-sub{color:#91a0b2}
+:where(html.t-teacher) .employee-avatar{background:#f1eee5;color:#ad905b}
+:where(html.t-teacher) .employee-role{color:#6f839f}
+:where(html.t-teacher) .employee-money{color:#3f6687}
+:where(html.t-teacher) .row-action{border:0;background:#f0f9f6;color:#417caa}
+:where(html.t-teacher) .row-action:hover{background:#e4f5ef}
+:where(html.t-teacher) .row-action.delete{color:#bd7870;background:#fcf2f0}
+:where(html.t-teacher) .employee-list-footnote{color:#9ca8b8}
+:where(html.t-teacher) .employee-empty>span{color:#9db3cb}
+:where(html.t-teacher) .employee-empty h3{color:#6c809a}
+:where(html.t-teacher) .employee-dialog,:where(html.t-teacher) .employee-delete-dialog{color:#3a4c65;border:1px solid #e5edea;box-shadow:0 20px 80px #162a4a26}
+:where(html.t-teacher) .employee-dialog::backdrop,:where(html.t-teacher) .employee-delete-dialog::backdrop{background:#16233d6b}
+:where(html.t-teacher) .dialog-heading{border-bottom:1px solid #ebf3f0;background:#fafbfd}
+:where(html.t-teacher) .dialog-heading #employee-dialog-code{color:#91a0b3}
+:where(html.t-teacher) .dialog-close{border:0;background:transparent;color:#8b9ab0}
+:where(html.t-teacher) .employee-form-fields{border:0}
+:where(html.t-teacher) .employee-form-fields h3{color:#647c9c}
+:where(html.t-teacher) .employee-form-grid textarea{color:#3c536e;border:1px solid #e3ece9}
+:where(html.t-teacher) .field-help{color:#a2adbb}
+:where(html.t-teacher) .dialog-actions{border-top:1px solid #ebf2f0}
+:where(html.t-teacher) .employee-form-message{color:#b66f58}
+:where(html.t-teacher) .danger-button{border:0;background:#b96a5c;color:white}
+:where(html.t-teacher) .employee-form-fields:disabled input,:where(html.t-teacher) .employee-form-fields:disabled select,:where(html.t-teacher) .employee-form-fields:disabled textarea{background:#f8faf9;color:#687b93}
+@media(max-width:620px){:where(html.t-teacher) .dialog-actions{background:white}
+}:where(html.t-teacher) .management-submenu{border-left:1px solid #eaf2ef}
+:where(html.t-teacher) .management-toggle.active{background:#f3faf8}
+:where(html.t-teacher) .employee-page{--directory-blue:#378572;color:#172941}
+:where(html.t-teacher) .employee-heading .eyebrow{color:#7d8ba6}
+:where(html.t-teacher) .employee-heading p{color:#71809b}
+:where(html.t-teacher) .employee-heading-actions .primary{background:linear-gradient(110deg,#3f9b84,#307765);box-shadow:0 5px 13px #37857223}
+:where(html.t-teacher) .employee-heading-actions .secondary{background:white;border:1px solid #e2f4ee;color:#657692;box-shadow:0 2px 3px #263c5d03}
+:where(html.t-teacher) .employee-stat{border:1px solid #def2eb;box-shadow:0 3px 8px #29655606}
+:where(html.t-teacher) .employee-stat-copy>span{color:#697894}
+:where(html.t-teacher) .employee-stat-copy strong{color:#1d2d47}
+:where(html.t-teacher) .employee-stat-copy small{color:#7888a3}
+:where(html.t-teacher) .employee-stat-icon.blue{color:#368471;background:#eef8f5}
+:where(html.t-teacher) .employee-stat-icon.green{color:#198a56;background:#e6f9df}
+:where(html.t-teacher) .employee-stat-icon.orange{color:#b66b18;background:#fff2e6}
+:where(html.t-teacher) .employee-stat-icon.purple{color:#3e9881;background:#f1faf7}
+:where(html.t-teacher) .employee-list.card{border:1px solid #def2eb;box-shadow:0 4px 12px #29655605}
+:where(html.t-teacher) .employee-list-head h2{color:#21344f}
+:where(html.t-teacher) .employee-list-head p{color:#74849f}
+:where(html.t-teacher) .employee-toolbar select{border:1px solid #def2eb;background:white;color:#3e5578}
+:where(html.t-teacher) .employee-search-box{border:1px solid #e4efeb;box-shadow:0 2px 5px #29655604;background:white}
+:where(html.t-teacher) .employee-search-box svg{color:#7185a3}
+:where(html.t-teacher) .employee-search-box input{border:0;background:none}
+:where(html.t-teacher) .employee-search-box:focus-within{outline:2px solid #c6e4dc}
+:where(html.t-teacher) .employee-search-box input:focus{outline:0}
+:where(html.t-teacher) .employee-table th{background:#f8faf9;border-bottom:0;color:#71829f}
+:where(html.t-teacher) .employee-table td{color:#263955;border-bottom:1px solid #eaf0ee}
+:where(html.t-teacher) .employee-table tr:last-child td{border-bottom:0}
+:where(html.t-teacher) .employee-checkbox-col input{accent-color:#3a8d78}
+:where(html.t-teacher) .employee-avatar{background:#e6f5f7;color:#1594a0}
+:where(html.t-teacher) .employee-avatar.color-1{background:#eeedfc;color:#7264c6}
+:where(html.t-teacher) .employee-avatar.color-2{background:#f2eafb;color:#a25cce}
+:where(html.t-teacher) .employee-avatar.color-3{background:#eef9f5;color:#419f88}
+:where(html.t-teacher) .employee-name strong{color:#20344e}
+:where(html.t-teacher) .employee-name small{color:#7889a5}
+:where(html.t-teacher) .employee-actions .row-action{background:#fff;border:1px solid #e3f3ee;color:#60779b}
+:where(html.t-teacher) .employee-actions .row-action.delete{border-color:#f1e7e5;color:#c68a82}
+:where(html.t-teacher) .employee-actions .row-action:hover{background:#f5fbf9}
+:where(html.t-teacher) .employee-table-footer{border-top:1px solid #eff4f2}
+:where(html.t-teacher) .employee-table-footer .archive-toggle{color:#8a98af}
+:where(html.t-teacher) .employee-table-footer .text-button{color:#7189aa}
+:where(html.t-teacher) .employee-table-footer>span{color:#3b917c}
+:where(html.t-teacher) .employee-dialog .primary{background:#378773}
+:where(html.t-teacher) body.login-screen{background:#eef8f5}
+:where(html.t-teacher) .login-shell{background:linear-gradient(145deg,#3d967f 4%,#307463 63%,#296556 100%);box-shadow:0 25px 65px #263d631c,0 3px 6px #29655606}
+:where(html.t-teacher) .login-brand{color:#2e7060}
+:where(html.t-teacher) .login-brand .studio-brand-name{color:#2e7261}
+:where(html.t-teacher) .login-brand .studio-brand-name small{color:#a58b4c}
+:where(html.t-teacher) .login-eyebrow{color:#7585a2}
+:where(html.t-teacher) .login-content h1{color:#13253e}
+:where(html.t-teacher) .login-content h1>span{color:#378572}
+:where(html.t-teacher) .login-description{color:#71819c}
+:where(html.t-teacher) .login-field{background:#f2f9f7;border:1px solid transparent}
+:where(html.t-teacher) .login-field:focus-within{border-color:#cce6e0;background:#f6fcfa}
+:where(html.t-teacher) .login-field label{color:#778aa8}
+:where(html.t-teacher) .login-field input{border:0;background:transparent;box-shadow:none;outline:none!important;color:#1d304c}
+:where(html.t-teacher) .login-field input::placeholder{color:#a3b0c6}
+:where(html.t-teacher) .login-field input:-webkit-autofill{box-shadow:0 0 0 50px #f2f9f7 inset!important}
+:where(html.t-teacher) .login-field-icon,:where(html.t-teacher) .password-toggle{color:#8da1bb}
+:where(html.t-teacher) .password-toggle{background:none;border:0;color:#6b809f}
+:where(html.t-teacher) .login-submit.primary{background:linear-gradient(105deg,#3d957f,#307564);box-shadow:0 10px 24px #34806d26;color:#fff}
+:where(html.t-teacher) .login-help{color:#7788a5}
+:where(html.t-teacher) .login-security{border-top:1px solid #e6f3ef;color:#6d809d}
+:where(html.t-teacher) .login-footer{color:#798aa6}
+:where(html.t-teacher) .login-right{color:white}
+:where(html.t-teacher) .login-today{color:#d4eae5}
+:where(html.t-teacher) .login-time strong{color:#fff}
+:where(html.t-teacher) .login-time>span{color:#d2e9e3}
+:where(html.t-teacher) .login-clock-block>p{color:#d3eee5}
+:where(html.t-teacher) .login-clock-line{background:#ffffff27}
+:where(html.t-teacher) .login-clock-block .login-tagline{color:#d6efe7}
+:where(html.t-teacher) .login-watermark{color:#ffffff21}
+@media(max-width:760px){:where(html.t-teacher) .login-shell{background:#fff}
+:where(html.t-teacher) .login-right{background:linear-gradient(120deg,#388975,#296556)}
+}@media(max-width:800px){:where(html.t-teacher) .mobile-quick-nav{background:#fff;border:1px solid #e7f1ee;box-shadow:0 3px 12px #243b5a05}
+:where(html.t-teacher) .mobile-quick-nav button{border:0;background:transparent;color:#8190a8}
+:where(html.t-teacher) .mobile-quick-nav button.active{color:#327a68;background:#f2faf7}
+}:where(html.t-teacher) .overtime-history .ot-explanation{color:#8393a8}
+:where(html.t-teacher) .ot-confirm-dialog{border:1px solid #e7eeec;background:white;color:#334b69;box-shadow:0 20px 70px #14284330}
+:where(html.t-teacher) .ot-confirm-dialog::backdrop{background:#15284180}
+:where(html.t-teacher) .ot-warning-symbol{background:#fff1d7;color:#b98935}
+:where(html.t-teacher) .ot-confirm-dialog .ot-penalty-warning{background:#fff7ed;border:1px solid #f3e6d2;color:#98723a}
+:where(html.t-teacher) .ot-confirm-ack{color:#405a7a}
+:where(html.t-teacher) .ot-confirm-ack input{accent-color:#2e705f}
+:where(html.t-teacher) .ot-confirm-dialog .ot-confirm-note{color:#8a9ab0}
+:where(html.t-teacher) .camera-dialog{border:1px solid #e3edea;background:#fff;color:#38516e;box-shadow:0 20px 80px #142b4633}
+:where(html.t-teacher) .camera-dialog::backdrop,:where(html.t-teacher) .photo-viewer::backdrop{background:#11243e9c}
+:where(html.t-teacher) .camera-close,:where(html.t-teacher) .photo-viewer-heading button{border:0;background:none;color:#7d92ae}
+:where(html.t-teacher) .camera-preview{background:#1a2738}
+:where(html.t-teacher) .camera-face-guide{border:2px dashed #ffffffab}
+:where(html.t-teacher) .camera-dialog .camera-note{color:#8a99ad}
+:where(html.t-teacher) .photo-button{border:1px solid #dff1eb;background:#f3fbf8;color:#537ca7}
+:where(html.t-teacher) .photo-viewer{border:1px solid #e4eeeb;background:white}
+:where(html.t-teacher) .photo-viewer-heading h2{color:#34516f}
+:where(html.t-teacher) .photo-viewer img{background:#f1f6f4}
+:where(html.t-teacher) .photo-viewer>p{color:#7b8da5}
+:where(html.t-teacher) .photo-gallery-card{border:1px solid #e4efeb;background:#fff}
+:where(html.t-teacher) .photo-gallery-card img{background:#f2f7f5}
+:where(html.t-teacher) .photo-gallery-card strong{color:#3b5676}
+:where(html.t-teacher) .photo-gallery-card small{color:#8a9bb0}
+:where(html.t-teacher) .photo-gallery-card:hover{border-color:#bfe0d8}
+:where(html.t-teacher) .manual-explanation{color:#8a9bb0}
+:where(html.t-teacher) .manual-stamp{background:#fff2de;color:#a17a3d}
+:where(html.t-teacher) .manual-note{color:#8999ae}
+:where(html.t-teacher) .manual-attendance-dialog{border:1px solid #e3eeea;background:white;color:#37516e}
+:where(html.t-teacher) .manual-attendance-dialog::backdrop{background:#172b4877}
+:where(html.t-teacher) .manual-attendance-dialog textarea{border:1px solid #e2ede9}
+:where(html.t-teacher) .attendance-day-row td{background:#f1f9f6!important;border-top:10px solid #fff!important;border-bottom:1px solid #dff3ec!important}
+:where(html.t-teacher) .attendance-day-heading strong{color:#436a96}
+:where(html.t-teacher) .attendance-day-heading strong:before{background:#4eb79d}
+:where(html.t-teacher) .attendance-day-heading>span{color:#8da3bd}
+:where(html.t-teacher) .ot-mode{color:#784713;background:#fffbf4}
+:where(html.t-teacher) .ot-mode.selected{border-color:#b87a25;background:#fff2db}
+:where(html.t-teacher) .selected-shift-label{color:#296556}
+:where(html.t-teacher) #attendance-help{background:#fff4e8}
+:where(html.t-teacher) .event-label.in{background:#e9f8ed;color:#24643c}
+:where(html.t-teacher) .event-label.out{background:#f3faf8;color:#3e52a1}
+:where(html.t-teacher) .event-label.event-ot{background:#fff1d9;color:#89521d}
+:where(html.t-teacher) .missing-checkout{color:#b2422d}
+:where(html.t-teacher) .request-item{border:1px solid #e4eeeb}
+:where(html.t-teacher) .request-delete{border:0;background:transparent}
+:where(html.t-teacher) .request-delete:hover,:where(html.t-teacher) .request-delete:focus-visible{background:#fff0f0}
+:where(html.t-teacher) .error-note{background:#fff4f2;border:1px solid #f3c7c2;color:#912018}
+:where(html.t-teacher) .request-item small{color:#6e7d92}
+:where(html.t-teacher) .review-note{background:#f5faf8}
+:where(html.t-teacher) .workflow-dialog{border:0;color:#162b45;box-shadow:0 24px 80px #102a4e40}
+:where(html.t-teacher) .workflow-dialog::backdrop{background:#132b4c80}
+:where(html.t-teacher) .workflow-dialog textarea{border:1px solid #dae7e3}
+:where(html.t-teacher) .payroll-audit p{border-left:3px solid #b5dcd2}
+:where(html.t-teacher) .attendance-success .success-mark{background:#e5f6e9;color:#228643}
+:where(html.t-teacher) .working-label{color:#27824b}
+:where(html.t-teacher) .late-label{border:1px solid #f1c3bb;background:#fff1ee;color:#b2422d}
+:where(html.t-teacher) .late-label small{color:#9a4a3c}
+:where(html.t-teacher) .late-label.excused{border-color:#e1e8e6;background:#f6f9f8;color:#6b7686}
+:where(html.t-teacher) .late-label.excused small{color:#6b7686}
+:where(html.t-teacher) .late-dialog .late-verdict{color:#b2422d}
+:where(html.t-teacher) .late-dialog .late-rule{background:#f7faf9}
+:where(html.t-teacher) .camera-permission-help{background:#fff5e9}
+:where(html.t-teacher) .workflow-dialog fieldset{border:1px solid #dae7e3}
+:where(html.t-teacher) .roster-heading p{color:#6d7b91}
+:where(html.t-teacher) .roster-mini>span{color:#728077}
+:where(html.t-teacher) .roster-mini>button{border:0;background:transparent;color:#52695e}
+:where(html.t-teacher) .roster-mini>button.selected{background:#398c77;color:white}
+:where(html.t-teacher) .roster-pool-heading{border-top:1px solid #e7efec}
+:where(html.t-teacher) .roster-pool-heading span{color:#347e6c;background:#f1faf7}
+:where(html.t-teacher) .roster-person{border:1px solid #e7efec;background:white;color:#183049}
+:where(html.t-teacher) .roster-person.picked{border-color:#3c937d;background:#f2faf7}
+:where(html.t-teacher) .roster-person small{color:#72839a}
+:where(html.t-teacher) .roster-avatar{background:#e7f6f1;color:#4165a5}
+:where(html.t-teacher) .roster-grip{color:#91a2b9}
+:where(html.t-teacher) .roster-modes{background:#f4f8f7;border:1px solid #e7efec}
+:where(html.t-teacher) .roster-modes button{border:0;background:transparent;color:#5c6f8d}
+:where(html.t-teacher) .roster-modes button.active{color:#388975;background:white;box-shadow:0 1px 5px #193a6620}
+:where(html.t-teacher) .roster-legend{color:#65768e;border-top:1px solid #eaf2ef}
+:where(html.t-teacher) .roster-dot.first{background:#3c9c85}
+:where(html.t-teacher) .roster-dot.second{background:#47ad94}
+:where(html.t-teacher) .roster-calendar{border:1px solid #e0ebe7;background:white;box-shadow:0 3px 15px #263e5910}
+:where(html.t-teacher) .roster-weekday{background:#f7f9f8;color:#5c6f8b;border-right:1px solid #e6eeeb;border-bottom:1px solid #e6eeeb}
+:where(html.t-teacher) .roster-day{border-right:1px solid #e6eeeb;border-bottom:1px solid #e6eeeb}
+:where(html.t-teacher) .roster-day.outside{background:#fafbfd}
+:where(html.t-teacher) .roster-day.today{background:#f6fcfa}
+:where(html.t-teacher) .roster-day-number{color:#273e56}
+:where(html.t-teacher) .roster-day-number small{color:#3a8f7a}
+:where(html.t-teacher) .roster-slot{border:1px dashed #dce6e3}
+:where(html.t-teacher) .roster-slot.drop-target{outline:2px solid #3d947e;background:#f0f9f6}
+:where(html.t-teacher) .roster-slot.second{border-color:#e2ede9}
+:where(html.t-teacher) .roster-slot-heading{color:#608478}
+:where(html.t-teacher) .roster-slot.second .roster-slot-heading{color:#667caa}
+:where(html.t-teacher) .roster-slot-add{border:0;background:#edf4f1;color:#378b71}
+:where(html.t-teacher) .roster-assignment{border:0;border-left:3px solid #31917b;background:#eaf5f1;color:#183446}
+:where(html.t-teacher) .roster-slot.second .roster-assignment{border-color:#47ad94;background:#f1faf7}
+:where(html.t-teacher) .roster-assignment small{color:#72869c}
+:where(html.t-teacher) .roster-assignment .roster-avatar{background:#fff9}
+:where(html.t-teacher) .roster-slot-empty{color:#a5b2bd}
+:where(html.t-teacher) .roster-modal-people{border:1px solid #e5efec}
+:where(html.t-teacher) .roster-modal-people label{border-bottom:1px solid #f1f5f4}
+:where(html.t-teacher) .roster-modal-people small{color:#7c8aa0}
+:where(html.t-teacher) .roster-delete{color:#af3939!important}
+:where(html.t-teacher) .roster-person,:where(html.t-teacher) .roster-assignment,:where(html.t-teacher) .roster-slot.second .roster-assignment{background:var(--person-bg,#eff5f2);color:var(--person-ink,#183446);border-left:3px solid var(--person-accent,#31917b)}
+:where(html.t-teacher) .roster-person .roster-avatar,:where(html.t-teacher) .roster-assignment .roster-avatar{background:var(--person-avatar,#e7f6f1);color:var(--person-ink,#4165a5)}
+:where(html.t-teacher) .roster-person small,:where(html.t-teacher) .roster-assignment small{color:var(--person-muted,#72869c)}
+:where(html.t-teacher) .roster-person.picked{outline:2px solid #3c937d;background:var(--person-bg,#f2faf7)}
+:where(html.t-teacher) .team-history-filters label{color:#61748e}
+:where(html.t-teacher) .avatar-button{border:0;color:#7a5232}
+:where(html.t-teacher) .avatar-button:focus-visible{outline:2px solid #2d6d5d}
+:where(html.t-teacher) .account-summary{border:1px solid #e6efec}
+:where(html.t-teacher) .account-summary small{color:#6d7b91}
+:where(html.t-teacher) .account-dialog .form-message.error{color:#b42318}
+:where(html.t-teacher) .account-dialog .hint{color:#6d7b91}
+:where(html.t-teacher) .kpi-used{color:#b42318}
+:where(html.t-teacher) .kpi-zero{color:#8290a3}
+:where(html.t-teacher) .kpi-meter span{color:#6d7b91}
+:where(html.t-teacher) .kpi-meter b{color:#14233a}
+:where(html.t-teacher) .kpi-meter i{background:linear-gradient(90deg,var(--kpi-color) var(--kpi),#ebf3f0 var(--kpi))}
+:where(html.t-teacher) .kpi-meter.good{--kpi-color:#16a34a}
+:where(html.t-teacher) .kpi-meter.warn{--kpi-color:#d97706}
+:where(html.t-teacher) .kpi-meter.bad{--kpi-color:#dc2626}
+:where(html.t-teacher) .kpi-meter.bad b{color:#b42318}
+:where(html.t-teacher) .kpi-meter.progress{--kpi-color:#3b907b}
+:where(html.t-teacher) .kpi-meter small{color:#6d7b91}
+:where(html.t-teacher) .kpi-meter small.ok{color:#15803d}
+:where(html.t-teacher) .employee-grant{border:1px solid #e6f1ed;background:#fff}
+:where(html.t-teacher) .employee-grant input{accent-color:#3a8d78}
+:where(html.t-teacher) .employee-grant strong{color:#162b45}
+:where(html.t-teacher) .employee-grant small{color:#7c8ca2}
+:where(html.t-teacher) .employee-grant:has(input:checked){border-color:#b2dad0;background:#f5fbf9}
+:where(html.t-teacher) .pay-totals>div{border:1px solid #e6efec;background:#fbfcfe}
+:where(html.t-teacher) .pay-totals span{color:#6d7b91}
+:where(html.t-teacher) .pay-totals strong{color:#14233a}
+:where(html.t-teacher) .payroll-admin .pay-row:hover td{background:#f8fbff}
+:where(html.t-teacher) .payroll-admin .pay-row.open td{background:#f5fbf9;border-bottom-color:transparent}
+:where(html.t-teacher) .pay-name{border:0;background:none;color:#14233a}
+:where(html.t-teacher) .pay-name i{color:#3b907b}
+:where(html.t-teacher) .pay-name:focus-visible{outline:2px solid #3b907b}
+:where(html.t-teacher) .payroll-admin .pay-open-hint{color:#3b907b}
+:where(html.t-teacher) .pay-slip>td{background:#f5fbf9}
+:where(html.t-teacher) .slip section,:where(html.t-teacher) .slip-sum{background:#fff;border:1px solid #e6f1ed}
+:where(html.t-teacher) .slip h4{color:#6d7b91}
+:where(html.t-teacher) .slip-line{border-bottom:1px dashed #e9f1ee;color:#263955}
+:where(html.t-teacher) .slip-line:last-child{border-bottom:0}
+:where(html.t-teacher) .slip-line small{color:#7c8ca2}
+:where(html.t-teacher) .slip-line b{color:#14233a}
+:where(html.t-teacher) .slip-line.muted>span,:where(html.t-teacher) .slip-line.muted b{color:#9aa7b8}
+:where(html.t-teacher) .slip-line.deduct b{color:#b42318}
+:where(html.t-teacher) .slip-line.final{border-top:2px solid #14233a}
+:where(html.t-teacher) .slip-line.final b{color:#0f6b3d}
+:where(html.t-teacher) .pay-input{border:1px solid #cfdbea;color:#14233a;background:#fff}
+:where(html.t-teacher) .pay-input::placeholder{color:#b4c0cf}
+:where(html.t-teacher) .pay-input:focus{outline:2px solid #3b907b;border-color:#3b907b}
+:where(html.t-teacher) .pay-input:disabled{background:#f5f8f7;color:#8290a3}
+:where(html.t-teacher) .slip-actions{border-top:1px solid #e9f1ee}
+:where(html.t-teacher) .slip-actions small{color:#7c8ca2}
+:where(html.t-teacher) .pay-totals strong.out{color:#b42318}
+:where(html.t-teacher) .resume-button{border-color:#9fc3a8;background:#f2fbf4;color:#1f6b3a}
+:where(html.t-teacher) .resume-hint{color:#5b6b7f}
+:where(html.t-teacher) .time24 b{color:#33445c}
+:where(html.t-teacher) .shift-pick-title{color:#33445c}
+:where(html.t-teacher) .shift-option{border:2px solid #dae7e3;background:#fff;color:#14233a;box-shadow:none}
+:where(html.t-teacher) .shift-option:hover{border-color:#a5d4c8;background:#f9fdfc}
+:where(html.t-teacher) .shift-option small{color:#6d7b91}
+:where(html.t-teacher) .shift-option em{color:#17663a;background:#e8f6ee}
+:where(html.t-teacher) .shift-option.selected{border-color:#378874;background:#f0f9f6;box-shadow:0 0 0 3px rgba(55,136,116,.18)}
+:where(html.t-teacher) .shift-option.selected b{color:#2a6657}
+:where(html.t-teacher) .shift-option.selected small{color:#3b5b8f}
+:where(html.t-teacher) .shift-option.full.selected{border-color:#c2410c;background:#fff4ec;box-shadow:0 0 0 3px rgba(194,65,12,.16)}
+:where(html.t-teacher) .shift-option.full.selected b{color:#9a3412}
+:where(html.t-teacher) .selected-shift-label.none{color:#b42318}
+:where(html.t-teacher) .bonus-entries li{border-bottom:1px dashed #e9f1ee}
+:where(html.t-teacher) .bonus-entries li:last-child{border-bottom:0}
+:where(html.t-teacher) .bonus-entry-day{color:#3b907b}
+:where(html.t-teacher) .bonus-entries strong{color:#14233a}
+:where(html.t-teacher) .bonus-entries small{color:#7c8ca2}
+:where(html.t-teacher) .bonus-entries b.plus{color:#0f6b3d}
+:where(html.t-teacher) .bonus-entries b.minus{color:#b42318}
+:where(html.t-teacher) .bonus-sign span{border:1px solid #cfdbea;color:#516780;background:#fff}
+:where(html.t-teacher) .bonus-sign input:checked+span{border-color:#3b907b;background:#eef8f5;color:#2d6e5e}
+:where(html.t-teacher) .bonus-sign label:last-child input:checked+span{border-color:#b42318;background:#fff0f0;color:#b42318}
+:where(html.t-teacher) .bonus-sign input:focus-visible+span{outline:2px solid #3b907b}
+:where(html.t-teacher) .bonus-entry-card h3{color:#33435a}
+:where(html.t-teacher) .bonus-person{border:1px solid #e6f1ed}
+:where(html.t-teacher) .bonus-person strong{color:#14233a}
+:where(html.t-teacher) .bonus-person span{color:#0f6b3d}
+:where(html.t-teacher) .bonus-person small{color:#7c8ca2}
+:where(html.t-teacher) .slip-note{color:#5d6f88}
+:where(html.t-teacher) .slip-note details summary{color:#2e7160}
+:where(html.t-teacher) .slip-note details span{color:#7c8ca2}
+:where(html.t-teacher) .slip-icon{border:1px solid #d9ede6;background:#f8fcfb;color:#2e7160}
+:where(html.t-teacher) .slip-icon:hover{background:#ebf7f3}
+:where(html.t-teacher) .slip-icon.danger{color:#b42318;background:#fff5f4;border-color:#f3d4d0}
+:where(html.t-teacher) .slip-icon.danger:hover{background:#fde8e6}
+:where(html.t-teacher) .slip-override{color:#9a5b00;background:#fff6e5}
+:where(html.t-teacher) .slip-sub{color:#5d6f88}
+:where(html.t-teacher) .ot-list li{border:1px solid #e6f1ed;background:#f8fbff}
+:where(html.t-teacher) .ot-day{color:#2e7160}
+:where(html.t-teacher) .ot-time{color:#14233a}
+:where(html.t-teacher) .ot-time small{color:#7c8ca2}
+:where(html.t-teacher) .ot-dur{color:#5d6f88;background:#eef8f5}
+:where(html.t-teacher) .ot-guests li{background:#f7faf9;color:#263955}
+:where(html.t-teacher) .ot-guests li b{color:#2e7160}
+:where(html.t-teacher) .slip-link{border:0;background:none;color:#327b69}
+:where(html.t-teacher) .tip-summary>div{border:1px solid #e6efec;background:#fafbfd}
+:where(html.t-teacher) .tip-summary span,:where(html.t-teacher) .tip-summary small{color:#64748b}
+:where(html.t-teacher) .tip-summary strong{color:#0f6b3d}
+:where(html.t-teacher) .tip-list li{border-bottom:1px dashed #e9f1ee}
+:where(html.t-teacher) .tip-list li:last-child{border-bottom:0}
+:where(html.t-teacher) .tip-when b,:where(html.t-teacher) .tip-who strong{color:#14233a}
+:where(html.t-teacher) .tip-when small,:where(html.t-teacher) .tip-who small{color:#7c8ca2}
+:where(html.t-teacher) .tip-amount{color:#0f6b3d}
+:where(html.t-teacher) .ts-filters>label{color:#61748e}
+:where(html.t-teacher) .ts-month-label{border:1px solid #dbe8e4;color:#14213d}
+:where(html.t-teacher) .ts-grid{border:1px solid #e6efec}
+:where(html.t-teacher) .ts-head span{color:#61748e;background:#f6fbf9}
+:where(html.t-teacher) .ts-day{border-top:1px solid #e6efec;border-left:1px solid #e6efec}
+:where(html.t-teacher) .ts-day:nth-child(7n+1){border-left:0}
+:where(html.t-teacher) .ts-day.empty{background:#fafbfd}
+:where(html.t-teacher) .ts-day.weekend{background:#fffaf2}
+:where(html.t-teacher) .ts-day.today{box-shadow:inset 0 0 0 2px #3e9780}
+:where(html.t-teacher) .ts-date b{color:#14213d}
+:where(html.t-teacher) .ts-date small{color:#61748e}
+:where(html.t-teacher) .ts-tag{border:0;border-left:4px solid var(--ts-c);background:color-mix(in srgb,var(--ts-c) 9%,#fff);box-shadow:none;color:#14213d}
+:where(html.t-teacher) .ts-tag b{color:var(--ts-c)}
+:where(html.t-teacher) .ts-dot{background:var(--ts-c)}
+:where(html.t-teacher) .ts-sum h3{color:#14213d}
+:where(html.t-teacher) .ts-sum-row{border-top:1px solid #e6efec}
+:where(html.t-teacher) .ts-sum-name{color:#14213d}
+:where(html.t-teacher) .ts-sum-nums{color:#61748e}
+:where(html.t-teacher) .ts-sum-nums b{color:#14213d}
+:where(html.t-teacher) .ts-sum-nums .out b{color:inherit}
+:where(html.t-teacher) .ts-detail-row{border-top:1px solid #e6efec}
+:where(html.t-teacher) .ts-detail textarea{border:1px solid #cfd8e6}
+:where(html.t-teacher) .ts-detail .error{color:#c92a2a}
+:where(html.t-teacher) .ts-detail .ts-del{color:#c92a2a}
+@media(max-width:800px){:where(html.t-teacher) .ts-day{border-left:0}
+}:where(html.t-teacher) .empty-shift-dialog textarea{border:1px solid #cfd8e6}
+:where(html.t-teacher) .empty-shift-dialog .form-message{color:#b42318}
+:where(html.t-teacher) .outdoor-card{border:1px solid #b7e4c7;background:#f3fbf6}
+:where(html.t-teacher) .outdoor-row{border-top:1px solid #e3eee7}
+:where(html.t-teacher) .outdoor-row small{color:#6d7b91}
+:where(html.t-teacher) .outdoor-note{color:#b45309}
+:where(html.t-teacher) .outdoor-links a{color:#378874}
+:where(html.t-teacher) .outdoor-list .outdoor-row:first-child{border-top:0}
+:where(html.t-teacher) .outdoor-btn{border:0;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 6px 16px rgba(21,128,61,.25)}
+:where(html.t-teacher) .outdoor-btn.out{background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 6px 16px rgba(234,88,12,.28)}
+:where(html.t-teacher) .outdoor-row.open{background:#fff7ed;border-top:0}
+:where(html.t-teacher) .ot-refresh{border:1px solid #e5edea;background:#fff;color:#4a5568}
+:where(html.t-teacher) .overtime-history .ot-explanation{color:#7b8794}
+:where(html.t-teacher) .ot-who{color:color-mix(in srgb,var(--ot-c) 75%,black)}
+:where(html.t-teacher) .ot-who i{background:var(--ot-c)}
+:where(html.t-teacher) .ot-sum-card{background:color-mix(in srgb,var(--ot-c) 7%,white);border:1px solid color-mix(in srgb,var(--ot-c) 22%,white)}
+:where(html.t-teacher) .ot-sum-card b{color:#1f2937}
+:where(html.t-teacher) .ot-sum-card small{color:#6b7280}
+:where(html.t-teacher) .ot-sum-card em{color:#15803d}
+:where(html.t-teacher) .ot-day-head{color:#374151}
+:where(html.t-teacher) .ot-day-head small{color:#9ca3af}
+:where(html.t-teacher) .ot-item{background:#fff;border:1px solid #eff3f2;box-shadow:inset 4px 0 0 var(--ot-c)}
+:where(html.t-teacher) .ot-item.open{background:#f3fbf6;border-color:#c9ecd6}
+:where(html.t-teacher) .ot-time{color:#1f2937}
+:where(html.t-teacher) .ot-time small{color:#9ca3af}
+:where(html.t-teacher) .ot-live{color:#15803d}
+:where(html.t-teacher) .ot-live::before{background:#16a34a}
+:where(html.t-teacher) .ot-hrs{color:#374151}
+:where(html.t-teacher) .ot-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-teacher) .ot-close-btn{border:0;background:#ea580c;color:#fff}
+:where(html.t-teacher) .ot-close-btn:hover{background:#c2410c}
+:where(html.t-teacher) .deadline-remind{background:#fff8eb;border:1px solid #f5d9a6}
+:where(html.t-teacher) .deadline-remind h4{color:#92400e}
+:where(html.t-teacher) .deadline-remind li{background:#fff}
+:where(html.t-teacher) .deadline-remind li span{color:#2d3748}
+:where(html.t-teacher) .deadline-remind small{color:#6b7280}
+:where(html.t-teacher) .deadline-remind small b{color:#b45309}
+:where(html.t-teacher) .deadline-remind .dl-over,:where(html.t-teacher) .deadline-remind .dl-today{color:#b42318}
+:where(html.t-teacher) .hist-day{border:1px solid #e8f0ed;background:#fff}
+:where(html.t-teacher) .hist-day>summary::before{color:#94a3b8}
+:where(html.t-teacher) .hist-day>summary strong{color:#1f2937}
+:where(html.t-teacher) .hist-day .hist-meta{color:#7b8794}
+:where(html.t-teacher) .hist-miss{background:#fdecec;color:#b42318}
+:where(html.t-teacher) .hist-work{background:#e8f7ee;color:#15803d}
+:where(html.t-teacher) .hist-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-teacher) .hist-day[open]>summary{border-bottom:1px solid #eff4f2;background:#fafcfb}
+/* people-finance.css */
+:where(html.t-teacher) .finance-heading p{color:#64748b}
+:where(html.t-teacher) .finance-metrics span{color:#64748b}
+:where(html.t-teacher) .advance-rules{border:2px solid #f0a33a;background:#fff8ec;color:#5c3b0b}
+:where(html.t-teacher) .advance-rules>strong{color:#9a5a00}
+:where(html.t-teacher) .advance-rules b{color:#7a3e00}
+:where(html.t-teacher) .advance-rule-line{background:#fff8ec;border:1px solid #f0c27a;color:#7a4a06}
+:where(html.t-teacher) .finance-entry{border-bottom:1px solid #e8efed}
+:where(html.t-teacher) .finance-entry:last-child{border-bottom:0}
+:where(html.t-teacher) .finance-entry small{color:#64748b}
+:where(html.t-teacher) .finance-note{background:#f4faf8;color:#52627a}
+:where(html.t-teacher) .finance-note.paid{background:#effaf3;color:#166534}
+:where(html.t-teacher) .finance-badge{background:#f3f7f6;color:#475569}
+:where(html.t-teacher) .finance-badge.pending{background:#fff3dc;color:#925807}
+:where(html.t-teacher) .finance-badge.approved,:where(html.t-teacher) .finance-badge.confirmed{background:#f0f9f6;color:#2f7261}
+:where(html.t-teacher) .finance-badge.paid,:where(html.t-teacher) .finance-badge.resolved{background:#eaf8ed;color:#166534}
+:where(html.t-teacher) .finance-badge.rejected,:where(html.t-teacher) .finance-badge.void{background:#fff0f0;color:#b42318}
+:where(html.t-teacher) .finance-pagination span{color:#64748b}
+:where(html.t-teacher) .finance-audit article{border-bottom:1px solid #e8efed}
+:where(html.t-teacher) .advance-month-pick{background:#f8fcfa;border:1px solid #e2ede9;color:#1d2d47}
+:where(html.t-teacher) .advance-month-pick span{color:#7c8ca2}
+:where(html.t-teacher) .advance-month-pick input{border:0}
+:where(html.t-teacher) .advance-month-pick:focus-within{outline:2px solid #a1d2c6}
+:where(html.t-teacher) .advance-month-step{border:1px solid #e1f3ed;background:#f1f9f6;color:#2e705f}
+:where(html.t-teacher) .advance-month-step:hover{background:#e7f5f0}
+:where(html.t-teacher) .advance-basis>span{color:#7c8ca2}
+:where(html.t-teacher) .advance-seg{background:#f3f7f6}
+:where(html.t-teacher) .advance-seg button{border:0;background:none;color:#52627a}
+:where(html.t-teacher) .advance-seg button[aria-pressed=true]{background:#fff;color:#327a68;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-teacher) .finance-page .advance-more>summary{color:#516780}
+:where(html.t-teacher) .advance-filter-foot{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .advance-filter-foot p{color:#52627a}
+:where(html.t-teacher) .advance-filter-foot b{color:#1d2d47}
+:where(html.t-teacher) .log-day-heading{border-left:3px solid #47ad93;background:#f2faf7;color:#2b695a}
+:where(html.t-teacher) .log-source{color:#64748b}
+:where(html.t-teacher) .log-content[open] summary{color:#3e9780}
+:where(html.t-teacher) .log-content>.finance-text{background:#f9fbfa}
+:where(html.t-teacher) .rule-settings .rs-head p{color:#6d7b91}
+:where(html.t-teacher) .rs-group{border:1px solid #e6efec;background:#fff}
+:where(html.t-teacher) .rs-ico{background:#f4faf8}
+:where(html.t-teacher) .rs-title{color:#14233a}
+:where(html.t-teacher) .rs-meta{color:#8592a8}
+:where(html.t-teacher) .rs-meta b{color:#b45309}
+:where(html.t-teacher) .rs-chev{color:#9aa6b8}
+:where(html.t-teacher) .rs-tile{background:#f8fcfa;border:1px solid transparent}
+:where(html.t-teacher) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
+:where(html.t-teacher) .rs-name{color:#6d7b91}
+:where(html.t-teacher) .rs-num{color:#14233a}
+:where(html.t-teacher) .rs-num small{color:#6d7b91}
+:where(html.t-teacher) .rs-note{color:#a16207}
+:where(html.t-teacher) .rs-next{background:#f0f9f6;color:#2f7261}
+:where(html.t-teacher) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-teacher) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#2f7261}
+:where(html.t-teacher) .rs-log{border:1px solid #e6efec}
+:where(html.t-teacher) .rs-log summary{color:#475569}
+:where(html.t-teacher) .rs-log small{color:#8592a8}
+:where(html.t-teacher) .rule-settings-dialog .rs-month{background:#f8fcfa}
+:where(html.t-teacher) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
+:where(html.t-teacher) .rs-field small{color:#8592a8}
+:where(html.t-teacher) .rs-input em{color:#8592a8}
+:where(html.t-teacher) .admin-fold-ico{background:#f4faf8}
+:where(html.t-teacher) .admin-fold>summary b{color:#14233a}
+:where(html.t-teacher) .admin-fold>summary small{color:#8592a8}
+:where(html.t-teacher) .admin-fold-chev{color:#9aa6b8}
+:where(html.t-teacher) .rs-list{border:1px solid #e5e7eb;background:#fff}
+:where(html.t-teacher) .rs-list-edit{border:0;background:#f3faf8;color:#378874}
+:where(html.t-teacher) .rs-chip{background:#f3f4f6}
+:where(html.t-teacher) .rs-row-del{border:0;background:none;color:#b91c1c}
+:where(html.t-teacher) .rs-pkg-row{border-bottom:1px solid #f0f5f3}
+:where(html.t-teacher) .rs-pkg-price{color:#14233a}
+:where(html.t-teacher) .rs-pkg-team{color:#6d7b91}
+:where(html.t-teacher) .rs-group-edit{border:1px solid #e6efec}
+:where(html.t-teacher) .rs-kind{border:1px solid #e6efec}
+:where(html.t-teacher) .rs-kind:has(input:checked){border-color:#378874;background:#f3faf8}
+:where(html.t-teacher) .bonus-summary{background:linear-gradient(120deg,#f2faf5 0%,#fbfaf2 100%);border:1px solid #d6ebdf}
+:where(html.t-teacher) .bs-eyebrow{color:#8a6d1f}
+:where(html.t-teacher) .bs-total{color:#0f5f43}
+:where(html.t-teacher) .bonus-summary small{color:#5f7568}
+:where(html.t-teacher) .bonus-summary small b{color:#0f5f43}
+:where(html.t-teacher) .bs-open{border:1px solid #0f5f43;background:#0f5f43;color:#fff;box-shadow:0 4px 12px rgba(15,95,67,.18)}
+:where(html.t-teacher) .bs-open:hover{background:#0c4e37}
+:where(html.t-teacher) .bd-goal{background:rgba(255,255,255,.85);border:1px solid #e3eee7}
+:where(html.t-teacher) .bd-goal-top{color:#5f7568}
+:where(html.t-teacher) .bd-goal-top b{color:#24352b}
+:where(html.t-teacher) .bd-bar{background:#e6efe9}
+:where(html.t-teacher) .bd-bar i{background:linear-gradient(90deg,#34c27a,#16a34a)}
+:where(html.t-teacher) .bd-goal small{color:#6b7f72}
+:where(html.t-teacher) .bd-goal.done small{color:#15803d}
+:where(html.t-teacher) .bonus-dlg{border:0;background:#f6faf7;box-shadow:0 30px 80px rgba(10,40,28,.32)}
+:where(html.t-teacher) .bonus-dlg::backdrop{background:rgba(12,28,20,.5)}
+:where(html.t-teacher) .bd-hero{color:#fff;background:radial-gradient(120% 90% at 85% -10%,rgba(245,210,122,.35),transparent 55%),linear-gradient(155deg,#0f5f43 0%,#137052 55%,#1b7d61 100%)}
+:where(html.t-teacher) .bd-close{border:0;background:rgba(255,255,255,.14);color:#fff}
+:where(html.t-teacher) .bd-close:hover{background:rgba(255,255,255,.24)}
+:where(html.t-teacher) .bd-eyebrow{color:#f5d27a}
+:where(html.t-teacher) .bd-label{color:#cfe9dc}
+:where(html.t-teacher) .bd-total{color:#fff6d6}
+:where(html.t-teacher) .bd-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);color:#e6f4ec}
+:where(html.t-teacher) .bd-chips b{color:#fff}
+:where(html.t-teacher) .bd-chips .minus b{color:#ffd0c4}
+:where(html.t-teacher) .bonus-dlg .bd-cheer{color:#e6f4ec}
+:where(html.t-teacher) .bd-confetti i{background:var(--c)}
+:where(html.t-teacher) .bd-content h3{color:#24352b}
+:where(html.t-teacher) .bd-item{background:#fff;border:1px solid #e3eee7}
+:where(html.t-teacher) .bd-ic{background:#eef7f1}
+:where(html.t-teacher) .bd-body strong{color:#1f2d25}
+:where(html.t-teacher) .bd-body small{color:#6b7f72}
+:where(html.t-teacher) .bd-body .slip-link{border:0;background:none;color:#0f5f43}
+:where(html.t-teacher) .bd-amt{color:#0f6b45}
+:where(html.t-teacher) .bd-item.zero{background:#fafcfb}
+:where(html.t-teacher) .bd-item.zero .bd-amt{color:#9aa9a0}
+:where(html.t-teacher) .bd-item.zero strong{color:#6b7f72}
+:where(html.t-teacher) .bd-extra{color:#5f7568}
+:where(html.t-teacher) .bd-list .slip-sub{color:#5f7568}
+:where(html.t-teacher) .bd-item .bd-goal{border:0;background:none}
+:where(html.t-teacher) .bd-zero{border:1px dashed #cfe0d6}
+:where(html.t-teacher) .bd-zero summary{color:#6b7f72}
+:where(html.t-teacher) .bd-sum{background:#fff;border:1px solid #e3eee7}
+:where(html.t-teacher) .bd-sum>div{color:#33453a}
+:where(html.t-teacher) .bd-sum small{color:#6b7f72}
+:where(html.t-teacher) .bd-sum .minus b{color:#b42318}
+:where(html.t-teacher) .bd-net{border-top:1px dashed #cfe0d6}
+:where(html.t-teacher) .bd-net b{color:#0f6b45}
+:where(html.t-teacher) .bd-history summary{color:#33453a}
+/* studio-journal.css */
+:where(html.t-teacher) .booking-page,:where(html.t-teacher) .event-log-page{--ui-border:#e1f1ec;--ui-blue:#398d78;color:var(--ui-ink)}
+:where(html.t-teacher) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
+:where(html.t-teacher) .booking-sidebar.card{border:1px solid var(--ui-border)}
+:where(html.t-teacher) .booking-mini>span{color:var(--ui-muted)}
+:where(html.t-teacher) .booking-mini>button{border:0;background:transparent;color:#5a6d88}
+:where(html.t-teacher) .booking-mini>button.in-range{background:#f4fbf9}
+:where(html.t-teacher) .booking-mini>button.selected{background:var(--ui-blue);color:white}
+:where(html.t-teacher) .booking-mini>button.has-booking:after{background:currentColor}
+:where(html.t-teacher) .booking-side-summary{border-top:1px solid #ebf2f0;border-bottom:1px solid #ebf2f0}
+:where(html.t-teacher) .booking-side-summary strong{color:var(--ui-blue)}
+:where(html.t-teacher) .booking-side-summary span{color:#6b7f99}
+:where(html.t-teacher) .booking-colour-key>span{color:#5f718a}
+:where(html.t-teacher) .booking-colour-key i{background:var(--booking-accent)}
+:where(html.t-teacher) .booking-settings-link{color:var(--ui-blue)}
+:where(html.t-teacher) .booking-toolbar.card{border:1px solid var(--ui-border);box-shadow:0 3px 12px #203c5f05}
+:where(html.t-teacher) .booking-filters>label{color:#6b7f99}
+:where(html.t-teacher) .booking-filters input,:where(html.t-teacher) .booking-filters select{background:#fff}
+:where(html.t-teacher) .booking-calendar{border:1px solid var(--ui-border);background:white;box-shadow:0 4px 15px #203c5f05}
+:where(html.t-teacher) .booking-weekday{color:#6a7b94;background:#f8fcfa;border-bottom:1px solid #e6f1ed;border-right:1px solid #ebf2f0}
+:where(html.t-teacher) .booking-day{border-right:1px solid #ebf2f0;border-bottom:1px solid #ebf2f0;background:#fff}
+:where(html.t-teacher) .booking-day.today{background:#f7fcfa}
+:where(html.t-teacher) .booking-day.outside{background:#fafbfd}
+:where(html.t-teacher) .booking-day-heading>button{border:0;background:none;color:#4e6480}
+:where(html.t-teacher) .booking-day.today .booking-day-heading>button{background:var(--ui-blue);color:#fff}
+:where(html.t-teacher) .booking-day-heading>small{color:#8798b0}
+:where(html.t-teacher) .booking-day.today .booking-day-heading>small{color:#3d9680}
+:where(html.t-teacher) .booking-card{border:1px solid transparent;border-left:3px solid var(--booking-accent);background:var(--booking-bg);color:var(--booking-ink)}
+:where(html.t-teacher) .booking-card:hover{box-shadow:0 3px 10px #20344f1a;border-top-color:var(--booking-accent)}
+:where(html.t-teacher) .booking-card-top>span{background:#ffffff90}
+:where(html.t-teacher) .booking-card-staff{border-top:1px solid #ffffff90}
+:where(html.t-teacher) .booking-card.cancelled{background:#f5f7f6;color:#8190a5;border-left-color:#b6c0cf}
+:where(html.t-teacher) .booking-day-empty{color:#a1aec1}
+:where(html.t-teacher) .booking-calendar-hint{color:#8393aa}
+:where(html.t-teacher) .booking-empty{color:#72829b}
+:where(html.t-teacher) .booking-empty strong{color:#4e6480}
+:where(html.t-teacher) .booking-settings>.card{border:1px solid var(--ui-border)}
+:where(html.t-teacher) .booking-detail-fields dt{color:#8694a9}
+:where(html.t-teacher) .booking-detail-note{background:#f6fcfa}
+:where(html.t-teacher) .log-overview-card{border:1px solid var(--ui-border);background:white;box-shadow:0 3px 12px #203c5f04}
+:where(html.t-teacher) .log-overview-icon{background:#f1faf7;color:#3d957f}
+:where(html.t-teacher) .log-overview-card.pending .log-overview-icon{color:#bd8436;background:#fff5e6}
+:where(html.t-teacher) .log-overview-card.points .log-overview-icon{color:#8c6ac7;background:#f2edfb}
+:where(html.t-teacher) .log-overview-card>div>span{color:#7b8ba3}
+:where(html.t-teacher) .log-overview-card strong{color:#253b59}
+:where(html.t-teacher) .log-journal.card{border:1px solid var(--ui-border)}
+:where(html.t-teacher) .log-journal-heading p{color:#8797ac}
+:where(html.t-teacher) .log-filters{border-bottom:1px solid #eff5f3}
+:where(html.t-teacher) .log-filters input,:where(html.t-teacher) .log-filters select{border:1px solid #e3eeea;background:#fff}
+:where(html.t-teacher) .log-date-filters label{color:#7788a1}
+:where(html.t-teacher) .log-timeline-date{color:#73849d}
+:where(html.t-teacher) .log-timeline-date>span{background:#f1faf7;border:1px solid #e8f6f1;color:#506f9d}
+:where(html.t-teacher) .log-timeline-date>small{color:#98a5b9}
+:where(html.t-teacher) .log-timeline-entry{border-left:1px solid #e5efec}
+:where(html.t-teacher) .log-timeline-entry:after{background:#eff5f3}
+:where(html.t-teacher) .log-timeline-dot{background:#a9bbd2;border:2px solid white;outline:3px solid #f1f9f6}
+:where(html.t-teacher) .log-timeline-entry.pending .log-timeline-dot{background:#d79a40;outline-color:#fff5e6}
+:where(html.t-teacher) .log-timeline-entry.confirmed .log-timeline-dot{background:#47ae95;outline-color:#f2faf7}
+:where(html.t-teacher) .log-timeline-entry.resolved .log-timeline-dot{background:#4e9c7b;outline-color:#eaf6f0}
+:where(html.t-teacher) .log-timeline-entry.void .log-timeline-dot{background:#bc9191;outline-color:#fff0f0}
+:where(html.t-teacher) .log-category{color:#8a97ac}
+:where(html.t-teacher) .finance-badge.historical{background:#f1f4f3;color:#7a8497}
+:where(html.t-teacher) .log-entry-points{color:#97a4b7}
+:where(html.t-teacher) .log-entry-points.has-points{color:#ac7459;background:#fcf4ee}
+:where(html.t-teacher) .log-timeline-entry.void .log-entry-points.has-points{color:#8a95a7;background:#f4f7f6}
+:where(html.t-teacher) .log-timeline-entry h4>button{border:0;background:none;color:#2e425e}
+:where(html.t-teacher) .log-timeline-entry h4>button:hover{color:#3a8e79}
+:where(html.t-teacher) .log-entry-preview{color:#7a889e}
+:where(html.t-teacher) .log-entry-context{color:#8d9bb0}
+:where(html.t-teacher) .log-person-chip{color:#627a9a;background:#f4faf8}
+:where(html.t-teacher) .log-source-chip{color:#98a3b4}
+:where(html.t-teacher) .log-resolution-preview{color:#639079;background:#f4f9f6}
+:where(html.t-teacher) .log-read-button{border:0;background:none;color:#6387ba}
+:where(html.t-teacher) .log-aside>.card{border:1px solid var(--ui-border)}
+:where(html.t-teacher) .log-aside-icon{background:#f2edfb;color:#9b79cf}
+:where(html.t-teacher) .log-person-score{border-bottom:1px solid #eff5f3}
+:where(html.t-teacher) .log-person-initial{background:#eff9f6;color:#7892b6}
+:where(html.t-teacher) .log-person-score small{color:#97a6bb}
+:where(html.t-teacher) .log-person-points{color:#8a6dba}
+:where(html.t-teacher) .log-rules summary{color:#8090a6}
+:where(html.t-teacher) .log-rules p{color:#8090a6}
+:where(html.t-teacher) .log-source-panel .eyebrow{color:#98a7bb}
+:where(html.t-teacher) .log-recorder-panel form>label{color:#8090a6}
+:where(html.t-teacher) .log-empty{color:#8594a9}
+:where(html.t-teacher) .log-empty>span{color:#73a890;background:#eff8f2}
+:where(html.t-teacher) .log-empty h3{color:#617794}
+:where(html.t-teacher) .log-detail-dialog .dialog-heading{border-bottom:1px solid #e9f4f0}
+:where(html.t-teacher) .log-detail-meta{color:#8391a6}
+:where(html.t-teacher) .log-detail-person>span{color:#a7805b}
+:where(html.t-teacher) .log-detail-content{background:#f7fbfa;border:1px solid #ecf3f1}
+:where(html.t-teacher) .log-detail-resolution{background:#f0f7f3;color:#507d65}
+:where(html.t-teacher) .log-detail-actions{border-top:1px solid #e9f4f0}
+:where(html.t-teacher) .booking-page button:focus-visible,:where(html.t-teacher) .event-log-page button:focus-visible,:where(html.t-teacher) .booking-detail button:focus-visible,:where(html.t-teacher) .log-detail-dialog button:focus-visible{outline:2px solid #3e9982}
+:where(html.t-teacher) .booking-more{border:0;background:none;color:#3c937e}
+:where(html.t-teacher) .booking-summary-caption{color:#8494aa}
+:where(html.t-teacher) .booking-side-summary .booking-stat.secondary strong{color:#8b9bb1}
+:where(html.t-teacher) .booking-side-summary .booking-stat.today strong{color:#268c73}
+:where(html.t-teacher) .booking-side-summary .booking-stat.upcoming strong{color:#8666bf}
+:where(html.t-teacher) .booking-filter-panel{border-top:1px solid #eff5f3}
+:where(html.t-teacher) .booking-filter-panel>summary{color:#7187a6}
+:where(html.t-teacher) .booking-page .booking-card-staff,:where(html.t-teacher) .booking-page .booking-calendar[data-mode=month] .booking-card-staff{border:0;color:inherit}
+:where(html.t-teacher) .booking-cancel-mark{color:#9b7581}
+@media(max-width:1000px){:where(html.t-teacher) .booking-sidebar.card{border:0;background:transparent;box-shadow:none}
+:where(html.t-teacher) .booking-sidebar>.booking-side-summary{border:0}
+:where(html.t-teacher) .booking-side-summary>.booking-stat{background:white;border:1px solid #e1f1ec}
+:where(html.t-teacher) .booking-page .booking-day,:where(html.t-teacher) .booking-page .booking-grid.one-day .booking-day{border-right:0}
+:where(html.t-teacher) .booking-page .booking-day.outside{background:#fff}
+:where(html.t-teacher) .booking-page .booking-day.today{background:#f7fcfa}
+:where(html.t-teacher) .booking-page .booking-calendar[data-mode=month] .booking-day{border-right:1px solid #ebf2f0}
+:where(html.t-teacher) .booking-page .booking-calendar[data-mode=month] .booking-day.outside{background:#fafbfd}
+}@media(max-width:620px){:where(html.t-teacher) .booking-page .booking-title-row+.booking-filter-panel{border-top:0}
+}@media(max-width:1000px){:where(html.t-teacher) .booking-mini-panel{background:white;border:1px solid #e1f1ec}
+:where(html.t-teacher) .booking-mini-panel>summary{color:#57789f}
+}:where(html.t-teacher) .booking-mini>button.has-booking:after{background:#3b907b}
+:where(html.t-teacher) .booking-mini>button.selected.has-booking:after{background:white}
+:where(html.t-teacher) .booking-mini-legend{color:#8597af}
+:where(html.t-teacher) .booking-mini-legend>i{background:#3b907b}
+:where(html.t-teacher) .booking-scope-tabs>button{border:1px solid #e3f3ee;background:white;color:#7c8da6}
+:where(html.t-teacher) .booking-scope-tabs>button.active{border-color:#cce6e0;background:#f3faf8;color:#35826f}
+:where(html.t-teacher) .booking-scope-tabs>button:focus-visible{outline:2px solid #3e9882}
+:where(html.t-teacher) .log-entry-more{color:#9aa8bc}
+:where(html.t-teacher) .log-has-resolution{color:#2f7a57}
+:where(html.t-teacher) .log-journal .finance-pagination{border-top:1px solid #eff5f3}
+:where(html.t-teacher) .log-page-number{border:1px solid #e3edea;background:#fff;color:#40536f}
+:where(html.t-teacher) .log-page-number.active{background:#3a8e79;border-color:#3a8e79;color:#fff}
+:where(html.t-teacher) .log-page-gap{color:#9aa8bc}
+:where(html.t-teacher) .log-page-info{color:#64748b}
+:where(html.t-teacher) .booking-detail-note .booking-detail-money{border-bottom:1px solid #e6f1ed}
+:where(html.t-teacher) .booking-detail-money b{color:#162b45}
+:where(html.t-teacher) .booking-delete-open{border:1px solid #f0d4cf;background:#fdf3f1;color:#b4483a}
+:where(html.t-teacher) .booking-delete-form{background:#fdf3f1;border:1px solid #f0d4cf}
+:where(html.t-teacher) .booking-delete-form h3{color:#9c3a2e}
+:where(html.t-teacher) .booking-delete-form p{color:#7d5a54}
+:where(html.t-teacher) .booking-delete-form textarea{border:1px solid #e6cfc9}
+:where(html.t-teacher) .log-requests{border:1px solid #f3d38b;background:#fffaf0}
+:where(html.t-teacher) .log-requests-count{background:#d97706;color:#fff}
+:where(html.t-teacher) .log-change-request{background:#fff;border:1px solid #efe2c4}
+:where(html.t-teacher) .log-change-diff dt{color:#6d7b91}
+:where(html.t-teacher) .log-change-diff s{color:#b42318}
+:where(html.t-teacher) .log-change-diff b{color:#15803d}
+:where(html.t-teacher) .log-self-note{background:#fff7e6;border:1px solid #f3d38b;color:#8a5a00}
+:where(html.t-teacher) .booking-title-row>.booking-add{background:#2e705f;color:#fff;border:0}
+:where(html.t-teacher) .booking-title-row>.booking-add:hover{background:#296556}
+:where(html.t-teacher) .booking-create-step{border:0;border-top:1px solid #eff4f2}
+:where(html.t-teacher) .booking-create-step legend{color:#162b45}
+:where(html.t-teacher) .booking-create-step legend b{background:#eef8f5;color:#2e705f}
+:where(html.t-teacher) .booking-package span{border:1.5px solid #e3edea;background:#fff}
+:where(html.t-teacher) .booking-package strong{color:#162b45}
+:where(html.t-teacher) .booking-package small{color:#7c8ca2}
+:where(html.t-teacher) .booking-package input:checked+span{border-color:#2e705f;background:#eef8f5;box-shadow:0 0 0 3px #2e705f1f}
+:where(html.t-teacher) .booking-package input:checked+span strong{color:#2e705f}
+:where(html.t-teacher) .booking-package input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-teacher) .booking-slot{border:1.5px solid #cfe3d8;background:#f3faf6;color:#1f6b4a}
+:where(html.t-teacher) .booking-slot.selected{border-color:#2e705f;background:#2e705f;color:#fff}
+:where(html.t-teacher) .booking-slot.past{border-color:#e5edea;background:#f8fcfa;color:#8a99ac}
+:where(html.t-teacher) .booking-slot.past.selected{background:#2e705f;color:#fff}
+:where(html.t-teacher) .booking-slot.busy{border-color:#ecdcdc;background:repeating-linear-gradient(135deg,#fbf3f3 0 6px,#f6eaea 6px 12px);color:#a26a6a}
+:where(html.t-teacher) .booking-slot.busy.selected{border-color:#b4483a;background:#b4483a;color:#fff}
+:where(html.t-teacher) .booking-slot-other summary{color:#337e6b}
+:where(html.t-teacher) .booking-create .booking-detail-actions{background:#fff;border-top:1px solid #eff4f2}
+:where(html.t-teacher) .booking-create-submit{border:0;background:#2e705f;color:#fff}
+:where(html.t-teacher) .booking-sheet-mark.failed{color:#b4483a}
+:where(html.t-teacher) .booking-cancel-open{border:1px solid #f3e3b5;background:#fff8e6;color:#8a6a1f}
+:where(html.t-teacher) .booking-edit-open{border:1px solid #d5efe6;background:#f1faf7;color:#2b6959}
+:where(html.t-teacher) .booking-shot-package{border:1px solid #f3dbe6;background:#fffafc}
+:where(html.t-teacher) .booking-shot-package .booking-choice>span{color:#40536f}
+:where(html.t-teacher) .booking-detail .booking-shot-save{border:0;background:#2e705f;color:#fff}
+:where(html.t-teacher) .booking-cancel-form{background:#fff8e6;border:1px solid #f3e3b5}
+:where(html.t-teacher) .booking-cancel-form h3{color:#7a5a12}
+:where(html.t-teacher) .booking-cancel-form p{color:#7d6a43}
+:where(html.t-teacher) .booking-cancel-form textarea{border:1px solid #eadcb4}
+:where(html.t-teacher) .booking-creator{border:1px solid #e6f1ed;background:#fff}
+:where(html.t-teacher) .booking-creator strong{color:#162b45}
+:where(html.t-teacher) .booking-creator small{color:#7c8ca2}
+:where(html.t-teacher) .booking-creator:has(input:checked){border-color:#2e705f;background:#f5fbf9}
+:where(html.t-teacher) .booking-choice>span{color:#7c8ca2}
+:where(html.t-teacher) .booking-chip span{border:1.5px solid #e3edea;background:#fff;color:#40536f}
+:where(html.t-teacher) .booking-chip span::before{border:1.5px solid #b9c6d6}
+:where(html.t-teacher) .booking-chip input:checked+span{border-color:#c2417a;background:#fdf0f6;color:#a3335f}
+:where(html.t-teacher) .booking-chip input:checked+span::before{border-color:#c2417a;background:#c2417a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+:where(html.t-teacher) .booking-chip input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-teacher) .booking-hold>span{color:#7c8ca2}
+:where(html.t-teacher) .booking-hold .booking-chip input:checked+span{border-color:#2e705f;background:#eef8f5;color:#2e705f}
+:where(html.t-teacher) .booking-reg>small{color:#6b7f99}
+:where(html.t-teacher) .booking-reg>span{background:#e3f4e9;color:#1d7444}
+:where(html.t-teacher) .booking-reg>span.cx{background:#fdecec;color:#b42318}
+:where(html.t-teacher) .booking-slot-other summary{border:1px dashed #9acec1;background:#f8fcfb;color:#2a6657}
+:where(html.t-teacher) .booking-card.dup{outline:2px solid #d92d20}
+:where(html.t-teacher) .booking-card-dup{color:#b42318}
+:where(html.t-teacher) .booking-slot-other label{color:#33445c}
+:where(html.t-teacher) .booking-team-form,:where(html.t-teacher) .booking-team-view{border:1px solid #d7efe7;background:#f9fcfb}
+:where(html.t-teacher) .booking-team-head>span,:where(html.t-teacher) .booking-team-view>span{color:#296556}
+:where(html.t-teacher) .booking-team-head small,:where(html.t-teacher) .booking-team-view small{color:#5b6b82}
+:where(html.t-teacher) .booking-team-view b{color:#14233a}
+:where(html.t-teacher) .booking-team-row{background:#fff;border:1px solid #e4efeb;color:#14233a}
+:where(html.t-teacher) .booking-team-row small{color:#6d7b91}
+:where(html.t-teacher) .booking-team-step button{border:1px solid #d6dee9;background:#f9fbfa;color:#327b69}
+:where(html.t-teacher) .booking-team-step input{border:0!important;background:transparent;box-shadow:none}
+:where(html.t-teacher) .booking-team-total{color:#334155}
+:where(html.t-teacher) .booking-team-total b{color:#14233a}
+:where(html.t-teacher) .booking-card-pay{color:#b54708}
+:where(html.t-teacher) .booking-pay-due{border:1px solid #fedf89;background:#fffaeb}
+:where(html.t-teacher) .booking-pay-due p{color:#93370d}
+:where(html.t-teacher) .booking-payment .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
+:where(html.t-teacher) .booking-payment.attention{outline:2px solid #f79009;background:#fffaeb}
+:where(html.t-teacher) .booking-side-summary .booking-stat.unpaid strong{color:#b54708}
+:where(html.t-teacher) .booking-cash-view img{border:1px solid #eaecf0}
+/* tasks.css */
+:where(html.t-teacher) .task-count{background:#d92d20;color:#fff}
+:where(html.t-teacher) .task-tabs{background:#f3f7f6}
+:where(html.t-teacher) .task-tabs button{border:0;background:none;color:#52627a}
+:where(html.t-teacher) .task-tabs button.active{background:#fff;color:#327a68;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-teacher) .task-card{border:1px solid #e6efec;border-left:4px solid #9fb3cf;background:#fff}
+:where(html.t-teacher) .task-card.task{border-left-color:#3a8d78}
+:where(html.t-teacher) .task-card.notice{border-left-color:#d08a12}
+:where(html.t-teacher) .task-card.unread{background:#f9fdfc;box-shadow:0 2px 10px #327a6812}
+:where(html.t-teacher) .task-card h3 button{color:#162b45}
+:where(html.t-teacher) .task-card h3 button:focus-visible{outline:2px solid #327a68}
+:where(html.t-teacher) .task-body{color:#52627a}
+:where(html.t-teacher) .task-kind.task{background:#f0f9f6;color:#2f7261}
+:where(html.t-teacher) .task-kind.notice{background:#fff3dc;color:#925807}
+:where(html.t-teacher) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-teacher) .task-progress{color:#64748b}
+:where(html.t-teacher) .task-bar{background:#eaf2ef}
+:where(html.t-teacher) .task-bar i{background:#2f9e5b}
+:where(html.t-teacher) .task-foot small{color:#64748b}
+:where(html.t-teacher) .task-empty{color:#64748b}
+:where(html.t-teacher) .task-empty span{background:#eaf8ed;color:#166534}
+:where(html.t-teacher) .task-dialog fieldset{border:1px solid #e6efec}
+:where(html.t-teacher) .task-dialog legend{color:#64748b}
+:where(html.t-teacher) .task-kind-pick label{border:1px solid #e6efec}
+:where(html.t-teacher) .task-kind-pick label:has(input:checked){border-color:#3a8d78;background:#f6fcfa}
+:where(html.t-teacher) .task-kind-pick small{color:#64748b}
+:where(html.t-teacher) .task-people{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .task-detail-body{background:#f9fbfa}
+:where(html.t-teacher) .task-cancel-note{background:#fff0f0;color:#b42318}
+:where(html.t-teacher) .task-recipients li{border-bottom:1px solid #f0f5f3}
+:where(html.t-teacher) .task-recipients p{color:#52627a}
+:where(html.t-teacher) .task-audit pre{background:#f9fbfa}
+:where(html.t-teacher) .primary.danger{background:#b42318}
+:where(html.t-teacher) .primary.danger:hover{background:#912018}
+:where(html.t-teacher) .task-chip.daily{background:#f3faf8;color:#327b69}
+:where(html.t-teacher) .daily-today li{border-top:1px solid #f0f4f3}
+:where(html.t-teacher) .daily-today li:first-child{border-top:0}
+:where(html.t-teacher) .daily-today li b{background:#fff4e5;color:#b45309}
+:where(html.t-teacher) .daily-today li.done b{background:#e7f6ec;color:#15803d}
+:where(html.t-teacher) .daily-today li.done span{color:#64748b}
+:where(html.t-teacher) .daily-due{color:#b42318}
+:where(html.t-teacher) .task-due-hint{color:#6d7b91}
+:where(html.t-teacher) .task-proof-grid figcaption{color:#6d7b91}
+:where(html.t-teacher) .daily-summary span{color:#475569;background:#f3f7f6}
+:where(html.t-teacher) .daily-summary b{color:#14233a}
+:where(html.t-teacher) .daily-summary .ok{background:#e7f6ec;color:#15803d}
+:where(html.t-teacher) .daily-summary .ok b{color:#15803d}
+:where(html.t-teacher) .daily-card{border:1px solid #e8f0ed;background:#fff}
+:where(html.t-teacher) .daily-card-head{background:hsl(var(--daily-hue) 60% 97%);border-bottom:1px solid #f0f4f3}
+:where(html.t-teacher) .daily-avatar{background:hsl(var(--daily-hue) 55% 88%);color:hsl(var(--daily-hue) 45% 28%)}
+:where(html.t-teacher) .daily-card-name small{color:#6d7b91}
+:where(html.t-teacher) .daily-add-person{border:1px solid #d6dee9;background:#fff;color:#327b69}
+:where(html.t-teacher) .daily-add-person:hover{background:#f3faf8}
+:where(html.t-teacher) .daily-item{border-top:1px solid #f2f7f5}
+:where(html.t-teacher) .daily-item:first-child{border-top:0}
+:where(html.t-teacher) .daily-mark{border:2px solid #cbd5e1;color:#fff}
+:where(html.t-teacher) .daily-item.done .daily-mark{background:#16a34a;border-color:#16a34a}
+:where(html.t-teacher) .daily-item.todo .daily-mark{border-color:#f59e0b}
+:where(html.t-teacher) .daily-title{color:#14233a}
+:where(html.t-teacher) .daily-item.paused .daily-title{color:#94a3b8}
+:where(html.t-teacher) .daily-photo-chip{background:#f3f7f6;color:#475569}
+:where(html.t-teacher) .daily-photo-chip.on{background:#f3faf8;color:#327b69}
+:where(html.t-teacher) .daily-photo-chip select{border:0;background:transparent;color:inherit}
+:where(html.t-teacher) .daily-photo-chip select:focus-visible{outline:2px solid #2d6d5d}
+:where(html.t-teacher) .daily-btn{border:1px solid #e4ece9;background:#fff;color:#334155}
+:where(html.t-teacher) .daily-btn:hover{background:#f9fbfa}
+:where(html.t-teacher) .daily-btn.resume{color:#327b69;border-color:#d4eae5}
+:where(html.t-teacher) .daily-empty{border:1px dashed #d6dee9}
+:where(html.t-teacher) .task-decline-button{color:#92400e}
+:where(html.t-teacher) .task-decline-note{background:#fff0f0;color:#b42318}
+:where(html.t-teacher) .task-declines{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-teacher) .task-declines h3{color:#92400e}
+:where(html.t-teacher) .task-declines.mine{border-color:#e6efec;background:#f9fbfa}
+:where(html.t-teacher) .task-declines.mine summary{color:#334155}
+:where(html.t-teacher) .task-decline-item{background:#fff;border:1px solid #eff4f2}
+:where(html.t-teacher) .task-decline-head small{color:#64748b}
+:where(html.t-teacher) .task-decline-reason{background:#f9fbfa}
+:where(html.t-teacher) .task-declines.followup{border-color:#d4eae5;background:#f6fcfa}
+:where(html.t-teacher) .task-declines.followup h3{color:#296556}
+:where(html.t-teacher) .task-due-form label{color:#334155}
+:where(html.t-teacher) .daily-btn.delete{color:#b42318;border-color:#f3c7c3}
+:where(html.t-teacher) .daily-btn.delete:hover{background:#fff0f0}
+:where(html.t-teacher) .task-followup-empty{background:#fff6e5;color:#92400e}
+:where(html.t-teacher) .text-button.danger{color:#b42318}
+:where(html.t-teacher) .task-delete-button{color:#b42318!important}
+:where(html.t-teacher) .task-tab-count{background:#d92d20;color:#fff}
+:where(html.t-teacher) .task-day-head{border-bottom:1px solid #ebf3f0}
+:where(html.t-teacher) .task-day-head h3{color:#14233a}
+:where(html.t-teacher) .task-day-head h3 em{color:#fff;background:#327a68}
+:where(html.t-teacher) .task-day-head h3 em.past{background:#64748b}
+:where(html.t-teacher) .task-day-head span{color:#6d7b91}
+:where(html.t-teacher) .task-day-head b{color:#b45309}
+:where(html.t-teacher) .task-card{box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-teacher) .task-card.late{border-left-color:#d92d20}
+:where(html.t-teacher) .task-chip.who{background:#f5f3ff;color:#5b21b6}
+:where(html.t-teacher) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-teacher) .task-delete-icon{border:0;background:transparent}
+:where(html.t-teacher) .task-delete-icon:hover,:where(html.t-teacher) .task-delete-icon:focus-visible{background:#fff0f0}
+:where(html.t-teacher) .task-bundle details{border:1px solid #dff3ec;background:#f9fcfb}
+:where(html.t-teacher) .task-bundle summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-teacher) .task-bundle-icon{background:#ebf7f3}
+:where(html.t-teacher) .task-bundle-name{color:#296556}
+:where(html.t-teacher) .task-bundle-name small{color:#6d7b91}
+:where(html.t-teacher) .task-bundle-done{color:#b45309;background:#fff4e5}
+:where(html.t-teacher) .task-bundle-done.ok{color:#15803d;background:#e7f6ec}
+:where(html.t-teacher) .task-pager span{color:#334155}
+:where(html.t-teacher) .task-pager small{color:#6d7b91}
+:where(html.t-teacher) .task-card.compact{box-shadow:none}
+:where(html.t-teacher) .task-switch{background:#ecf3f1}
+:where(html.t-teacher) .task-switch button{border:0;background:none;color:#52627a}
+:where(html.t-teacher) .task-switch button.active{background:#fff;color:#327a68;box-shadow:0 1px 3px #0f172a1a}
+:where(html.t-teacher) .support-card{background:#fff;border:1px solid #e6efec;border-left:3px solid #d08a12;box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-teacher) .support-card:focus-visible{outline:2px solid #327a68}
+:where(html.t-teacher) .support-card.approved{border-left-color:#3a8d78}
+:where(html.t-teacher) .support-card.done{border-left-color:#2f9e5b}
+:where(html.t-teacher) .support-card.rejected,:where(html.t-teacher) .support-card.withdrawn{border-left-color:#9aa8bb}
+:where(html.t-teacher) .support-card.hold{border-left-color:#8b6fc0}
+:where(html.t-teacher) .support-card.unread{background:#f9fdfc;box-shadow:0 2px 10px #327a6812}
+:where(html.t-teacher) .support-title{color:#162b45}
+:where(html.t-teacher) .support-card .task-body{color:#52627a}
+:where(html.t-teacher) .support-foot{color:#64748b}
+:where(html.t-teacher) .support-photo-pick{border:1px solid #d4eae5;background:#f6fcfa;color:#327b69}
+:where(html.t-teacher) .support-msg{background:#f3f7f6}
+:where(html.t-teacher) .support-msg.manager{background:#f0f9f6}
+:where(html.t-teacher) .support-msg small{color:#64748b}
+:where(html.t-teacher) .support-event{color:#475569}
+:where(html.t-teacher) .support-event p{background:#f9fbfa}
+:where(html.t-teacher) .support-event.rejected b{color:#b42318}
+:where(html.t-teacher) .support-event.done b{color:#15803d}
+:where(html.t-teacher) .support-event.approved b{color:#2f7261}
+:where(html.t-teacher) .support-event.hold b{color:#6b4fa0}
+:where(html.t-teacher) .support-empty{color:#64748b}
+:where(html.t-teacher) .support-cta{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-teacher) .support-cta p{color:#52627a}
+:where(html.t-teacher) .task-review-pick{border:1px solid #dcf1ea;background:#f8fcfb}
+:where(html.t-teacher) .task-review-pick strong{color:#14233a}
+:where(html.t-teacher) .task-review-pick small{color:#5b6b82}
+:where(html.t-teacher) .task-chip.review{background:#f3faf8;color:#327b69}
+:where(html.t-teacher) .task-reviewing{color:#b45309}
+:where(html.t-teacher) .task-review-box{border-color:#d4eae5;background:#f6fcfa}
+:where(html.t-teacher) .task-review-box h3{color:#296556}
+:where(html.t-teacher) .task-review-photos button{background:#ebf3f0}
+:where(html.t-teacher) .task-review-photos button:focus-visible{outline:2px solid #327a68}
+:where(html.t-teacher) .task-review-line.approved{color:#15803d!important}
+:where(html.t-teacher) .task-review-line.rejected{color:#b42318!important}
+:where(html.t-teacher) .group-pick{border-color:#d5efe6!important;background:#f4fbf9!important}
+:where(html.t-teacher) .support-quick-label{color:#64748b}
+:where(html.t-teacher) .support-quick-chip{border:1px solid #d9efe8;background:#f9fdfc;color:#1e3a5f}
+:where(html.t-teacher) .support-quick-chip:hover{background:#f0f9f6}
+:where(html.t-teacher) .support-quick-chip.add{color:#2f7261}
+:where(html.t-teacher) .support-quick-list li{border:1px solid #e6efec}
+/* availability.css */
+:where(html.t-teacher) .avail-week-bar small{color:#64748b}
+:where(html.t-teacher) .avail-count{color:#52627a}
+:where(html.t-teacher) .avail-count strong{color:#14233a}
+:where(html.t-teacher) .avail-progress{background:#eaf2ef}
+:where(html.t-teacher) .avail-progress i{background:#d08a12}
+:where(html.t-teacher) .avail-progress i.ok{background:#2f9e5b}
+:where(html.t-teacher) .avail-badge.done{background:#eaf8ed;color:#166534}
+:where(html.t-teacher) .avail-badge.draft{background:#fff3dc;color:#925807}
+:where(html.t-teacher) .avail-badge.warn{background:#fff0f0;color:#b42318}
+:where(html.t-teacher) .avail-day{border-bottom:1px solid #f0f5f3}
+:where(html.t-teacher) .avail-day:last-child{border-bottom:0}
+:where(html.t-teacher) .avail-day.today .avail-day-label strong{color:#378874}
+:where(html.t-teacher) .avail-day-label span{color:#64748b}
+:where(html.t-teacher) .avail-shift{border:1.5px solid #d6deea;background:#fff;color:#33445c}
+:where(html.t-teacher) .avail-shift small{color:#7a879b}
+:where(html.t-teacher) .avail-check{border:1.5px solid #c3cddb;color:#fff}
+:where(html.t-teacher) .avail-shift.on{border-color:#2f9e5b;background:#effaf3}
+:where(html.t-teacher) .avail-shift.on .avail-check{background:#2f9e5b;border-color:#2f9e5b}
+:where(html.t-teacher) .avail-shift.on small{color:#2f7a57}
+:where(html.t-teacher) .avail-shift.cancelled{border-color:#e9a5a0;background:#fff5f4}
+:where(html.t-teacher) .avail-shift.cancelled .avail-check{background:#d92d20;border-color:#d92d20}
+:where(html.t-teacher) .avail-shift.cancelled small{color:#b42318}
+:where(html.t-teacher) #avail-commit:disabled{background:#c3cddb}
+:where(html.t-teacher) .avail-urgent-dialog .dialog-heading h2{color:#b42318}
+:where(html.t-teacher) .avail-warning{background:#d92d20;color:#fff;box-shadow:0 6px 20px #d92d2040}
+:where(html.t-teacher) .danger-button{border:1.5px solid #d92d20;background:#fff;color:#b42318}
+:where(html.t-teacher) .avail-skip{color:#52627a}
+:where(html.t-teacher) .avail-reminder{background:#fff7e6;border:1px solid #f5d699}
+:where(html.t-teacher) .avail-reminder strong{color:#7a4b00}
+:where(html.t-teacher) .avail-reminder small{color:#925807}
+:where(html.t-teacher) .avail-person{border-bottom:1px solid #f0f5f3}
+:where(html.t-teacher) .avail-person:last-child{border-bottom:0}
+:where(html.t-teacher) .avail-person-count{color:#64748b}
+:where(html.t-teacher) .avail-red{color:#b42318}
+:where(html.t-teacher) .avail-mini small{color:#7a879b}
+:where(html.t-teacher) .avail-mini i,:where(html.t-teacher) .avail-mini button{background:#f2f7f5;color:#fff}
+:where(html.t-teacher) .avail-mini i.on,:where(html.t-teacher) .avail-mini button.on{background:#2f9e5b}
+:where(html.t-teacher) .avail-mini i.cx,:where(html.t-teacher) .avail-mini button.cx{background:#d92d20}
+:where(html.t-teacher) .avail-mini button{border:0;box-shadow:none}
+:where(html.t-teacher) .avail-mini button:not(.on):not(.cx){border:1px dashed #cbd5e1}
+:where(html.t-teacher) .avail-cancel-box{background:#fff5f4;border:1px solid #f3c9c5}
+:where(html.t-teacher) .avail-cancel-box h3{color:#b42318}
+:where(html.t-teacher) .avail-cancel{border-top:1px solid #f3d6d3}
+:where(html.t-teacher) .avail-cancel:first-of-type{border-top:0}
+:where(html.t-teacher) .avail-cancel small{color:#7a5450}
+:where(html.t-teacher) .avail-popup p{color:#33445c}
+:where(html.t-teacher) .avail-popup p strong{color:#14233a}
+:where(html.t-teacher) .avail-lock{color:#b42318}
+:where(html.t-teacher) .avail-shift.must{background:#f4f8f5}
+/* studio-rules.css */
+:where(html.t-teacher) .rules-cats button{border:1px solid #e3edea;background:#fff;color:#52627a}
+:where(html.t-teacher) .rules-cats button span{color:#7a879b;background:#f3f7f6}
+:where(html.t-teacher) .rules-cats button.active{background:#378874;border-color:#378874;color:#fff}
+:where(html.t-teacher) .rules-cats button.active span{background:#ffffff2e;color:#fff}
+:where(html.t-teacher) .rule-group h2{color:#5b6b82}
+:where(html.t-teacher) .rule-group h2 span{color:#7a879b;background:#f3f7f6}
+:where(html.t-teacher) .rule-rows{border:1px solid #e6efec;background:#fff}
+:where(html.t-teacher) .rule-row{border:0;border-top:1px solid #f0f5f3;background:none;color:inherit}
+:where(html.t-teacher) .rule-row:first-child{border-top:0}
+:where(html.t-teacher) .rule-row:hover{background:#f9fdfc}
+:where(html.t-teacher) .rule-row:focus-visible{outline:2px solid #378874}
+:where(html.t-teacher) .rule-code{background:#14233a;color:#fff}
+:where(html.t-teacher) .rule-name{color:#14233a}
+:where(html.t-teacher) .rule-snippet{color:#6d7b91}
+:where(html.t-teacher) .rule-points.sev-0{color:#52627a;background:#f3f7f6}
+:where(html.t-teacher) .rule-points.sev-1{color:#9a5b00;background:#fff6e0}
+:where(html.t-teacher) .rule-points.sev-2{color:#c2410c;background:#fff0e6}
+:where(html.t-teacher) .rule-points.sev-3{color:#b42318;background:#ffebe9}
+:where(html.t-teacher) .rule-cat{background:#f3faf8;color:#3b5b8f}
+:where(html.t-teacher) .rule-detail h3{color:#14233a}
+:where(html.t-teacher) .rule-content{color:#33445c}
+:where(html.t-teacher) .rule-meta{color:#7a879b}
+:where(html.t-teacher) .danger-text{color:#b42318!important;border-color:#f3c7c2!important}
+:where(html.t-teacher) .rule-audit ul{color:#52627a}
+:where(html.t-teacher) .rule-audit s{color:#b42318}
+:where(html.t-teacher) .log-rule-code{background:#14233a;color:#fff}
+:where(html.t-teacher) .log-rule-line{color:#52627a}
+:where(html.t-teacher) .rule-pick-hint{color:#b42318}
+:where(html.t-teacher) .rule-tiers{border:2px solid #e8590c;background:#fff8f1;box-shadow:0 3px 0 #fde2cf}
+:where(html.t-teacher) .rule-tiers h2{color:#9a3412}
+:where(html.t-teacher) .rule-tier-list li{background:#fff;border:1px solid #f3d3bd;border-top:5px solid}
+:where(html.t-teacher) .rule-tier-list span{color:#52627a}
+:where(html.t-teacher) .rule-tier-list b{color:#14233a}
+:where(html.t-teacher) .rule-tier-list .tier-0{border-top-color:#378874}
+:where(html.t-teacher) .rule-tier-list .tier-0 strong{color:#2a6657}
+:where(html.t-teacher) .rule-tier-list .tier-1{border-top-color:#f59f00}
+:where(html.t-teacher) .rule-tier-list .tier-1 strong{color:#9a5b00}
+:where(html.t-teacher) .rule-tier-list .tier-2{border-top-color:#e8590c}
+:where(html.t-teacher) .rule-tier-list .tier-2 strong{color:#c2410c}
+:where(html.t-teacher) .rule-tier-list .tier-3{border-top-color:#c92a2a}
+:where(html.t-teacher) .rule-tier-list .tier-3 strong{color:#b42318}
+:where(html.t-teacher) .rule-tier-notes{color:#52627a}
+:where(html.t-teacher) .rule-points.sev-ladder{color:#52627a;background:#f3f7f6}
+:where(html.t-teacher) .rule-detail-points{color:#9a3412}
+:where(html.t-teacher) .log-tier{border:1px solid #e6efec}
+:where(html.t-teacher) .log-tier legend{color:#14233a}
+:where(html.t-teacher) .log-tier .log-tier-option{border:1px solid #e3edea;background:#fff}
+:where(html.t-teacher) .log-tier-option b{color:#14233a}
+:where(html.t-teacher) .log-tier-option small{color:#6d7b91}
+:where(html.t-teacher) .log-tier .log-tier-option:has(input:checked){border-color:#378874;background:#f3faf8}
+:where(html.t-teacher) .log-tier .log-tier-option.tier-rule:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-teacher) .log-tier .log-tier-option.tier-0:has(input:checked){border-color:#3a8d78;background:#f3faf8}
+:where(html.t-teacher) .log-tier .log-tier-option.tier-1:has(input:checked){border-color:#f59f00;background:#fff6e0}
+:where(html.t-teacher) .log-tier .log-tier-option.tier-2:has(input:checked){border-color:#e8590c;background:#fff0e6}
+:where(html.t-teacher) .log-tier .log-tier-option.tier-3:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-teacher) .log-tier .log-tier-option.tier-custom:has(input[type=radio]:checked){border-color:#7048e8;background:#f3f0ff}
+:where(html.t-teacher) .log-tier .log-tier-option .tier-custom-box input{border:1px solid #cfd8e6;background:#fff}
+:where(html.t-teacher) .log-tier-fixed{background:#ffebe9;color:#b42318}
+:where(html.t-teacher) .log-tier-hint{color:#2a6657}
+:where(html.t-teacher) .rule-pick-hint.ladder{color:#52627a}
+:where(html.t-teacher) .guide-progress{color:#334155}
+:where(html.t-teacher) .guide-progress b{color:#14233a}
+:where(html.t-teacher) .guide-bar{background:#eaf2ef}
+:where(html.t-teacher) .guide-bar i{background:linear-gradient(90deg,#2f9e5b,#4cc07a)}
+:where(html.t-teacher) .guide-item{border:1px solid #e6efec;background:#fff}
+:where(html.t-teacher) .guide-item.done{border-color:#cbe9d5;background:#fbfefc}
+:where(html.t-teacher) .guide-item summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-teacher) .guide-num{background:#f3faf8;color:#327b69}
+:where(html.t-teacher) .guide-item.done .guide-num{background:#16a34a;color:#fff}
+:where(html.t-teacher) .guide-title{color:#14233a}
+:where(html.t-teacher) .guide-title small{color:#6d7b91}
+:where(html.t-teacher) .guide-item.done .guide-title small{color:#15803d}
+:where(html.t-teacher) .guide-player{background:#f4faf8}
+:where(html.t-teacher) .guide-screen{box-shadow:0 4px 18px #0f172a26;border:3px solid #1e293b;background:#fff}
+:where(html.t-teacher) .guide-ring{border:3px solid #ef4444;box-shadow:0 0 0 4px #ef444433}
+:where(html.t-teacher) .guide-tap{background:#ef4444aa}
+:where(html.t-teacher) .guide-caption{color:#14233a}
+:where(html.t-teacher) .guide-caption b{color:#327b69}
+:where(html.t-teacher) .guide-controls button{border:1px solid #d6dee9;background:#fff;color:#327b69}
+:where(html.t-teacher) .guide-dots i{background:#cbd5e1}
+:where(html.t-teacher) .guide-dots i.on{background:#327b69}
+:where(html.t-teacher) .guide-steps{color:#334155}
+:where(html.t-teacher) .guide-steps li.now{background:#fff7e6;color:#14233a}
+:where(html.t-teacher) .guide-confirm{border:2px dashed #f3d9a4;background:#fffaf0;color:#14233a}
+:where(html.t-teacher) .guide-confirm small{color:#92400e}
+:where(html.t-teacher) .guide-confirm:has(input:not(:disabled)){border-color:#f59e0b}
+:where(html.t-teacher) .guide-confirmed{background:#e7f6ec;color:#15803d}
+:where(html.t-teacher) .guide-person{border:1px solid #e6efec}
+:where(html.t-teacher) .guide-person li{color:#64748b}
+:where(html.t-teacher) .guide-person li.ok{color:#14233a}
+:where(html.t-teacher) .guide-person li small{color:#6d7b91}
+:where(html.t-teacher) .guide-cta{border:1px solid #d4eae5;background:#f6fcfa}
+:where(html.t-teacher) .guide-cta p{color:#52627a}
+:where(html.t-teacher) .update-label{color:#40536f}
+:where(html.t-teacher) .update-list{color:#26394f}
+:where(html.t-teacher) .update-manual{border:1px solid #f3dfae;background:#fff9ea}
+:where(html.t-teacher) .update-error{color:#b3372c}
+:where(html.t-teacher) .update-history summary{color:#5b6d84}
+:where(html.t-teacher) .log-entry-points.log-notice{background:#f3faf8;color:#2b6959}
+/* meetings.css */
+:where(html.t-teacher) .meeting-row{border:1px solid #e6efec;background:#fff;color:inherit}
+:where(html.t-teacher) .meeting-row:hover{background:#f9fdfc}
+:where(html.t-teacher) .meeting-row:focus-visible{outline:2px solid #378874}
+:where(html.t-teacher) .meeting-row.mine{border-color:#f5b8b0;background:#fff8f7}
+:where(html.t-teacher) .meeting-date{background:#14233a;color:#fff}
+:where(html.t-teacher) .meeting-title{color:#14233a}
+:where(html.t-teacher) .meeting-sub{color:#6d7b91}
+:where(html.t-teacher) .meeting-chip{background:#f3f7f6;color:#52627a}
+:where(html.t-teacher) .meeting-chip.wait{background:#fff6e0;color:#9a5b00}
+:where(html.t-teacher) .meeting-chip.locked{background:#e8f6ee;color:#17663a}
+:where(html.t-teacher) .meeting-chip.draft{background:#f3f7f6;color:#52627a}
+:where(html.t-teacher) .meeting-chip.mine{background:#ffebe9;color:#b42318}
+:where(html.t-teacher) .meeting-mine{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-teacher) .meeting-mine h2{color:#b42318}
+:where(html.t-teacher) .meeting-mine h2 span{background:#b42318;color:#fff}
+:where(html.t-teacher) .meeting-mine-item{border:1px solid #f1cbc6;background:#fff;color:inherit}
+:where(html.t-teacher) .meeting-mine-item small{color:#6d7b91}
+:where(html.t-teacher) .meeting-mine-item b{color:#b42318}
+:where(html.t-teacher) .meeting-detail h3{color:#14233a}
+:where(html.t-teacher) .meeting-when{color:#52627a}
+:where(html.t-teacher) .meeting-detail section{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .meeting-detail h4{color:#5b6b82}
+:where(html.t-teacher) .meeting-text{color:#33445c}
+:where(html.t-teacher) .meeting-people-head{color:#33445c}
+:where(html.t-teacher) .meeting-people{border:1px solid #f0f5f3}
+:where(html.t-teacher) .meeting-people li{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .meeting-people li:first-child{border-top:0}
+:where(html.t-teacher) .meeting-people small.ok{color:#17663a}
+:where(html.t-teacher) .meeting-people small.wait{color:#b42318}
+:where(html.t-teacher) .meeting-absent{color:#6d7b91}
+:where(html.t-teacher) .meeting-actions p{color:#33445c}
+:where(html.t-teacher) .meeting-actions small{color:#3b5b8f}
+:where(html.t-teacher) .meeting-confirm{border:2px solid #378874;background:#f6fcfa}
+:where(html.t-teacher) .meeting-confirm p{color:#1b2f4d}
+:where(html.t-teacher) .meeting-acked{background:#e8f6ee;color:#17663a}
+:where(html.t-teacher) .meeting-note{background:#fff6e0;color:#7a4a00}
+:where(html.t-teacher) .meeting-form fieldset{border:1px solid #e6efec}
+:where(html.t-teacher) .meeting-form legend{color:#14233a}
+:where(html.t-teacher) .meeting-form legend b{background:#378874;color:#fff}
+:where(html.t-teacher) .meeting-form label{color:#33445c}
+:where(html.t-teacher) .meeting-pick-tools{color:#52627a}
+:where(html.t-teacher) .meeting-form .meeting-pick-item{border:1px solid #e3edea;background:#fff}
+:where(html.t-teacher) .meeting-pick-item small{color:#b42318}
+:where(html.t-teacher) .meeting-pick-item:has(input:checked){border-color:#378874;background:#f3faf8}
+:where(html.t-teacher) .meeting-pick-item:has(input:checked) small{color:#17663a}
+:where(html.t-teacher) .meeting-label{color:#33445c}
+:where(html.t-teacher) .meeting-action-row{border:1px solid #f0f5f3;background:#fafcff}
+:where(html.t-teacher) .meeting-action-remove{color:#b42318}
+:where(html.t-teacher) .meeting-today{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-teacher) .meeting-today h2{color:#b42318}
+/* mobile.css */
+:where(html.t-teacher) .page-tabs{background:#fff;border:1px solid #e7f1ee}
+:where(html.t-teacher) .page-tabs button{border:0;background:none;color:#6b7a90}
+:where(html.t-teacher) .page-tabs button:hover{background:#f3faf8}
+:where(html.t-teacher) .page-tabs button.active{background:#eff9f6;color:#378874}
+@media(max-width:800px){:root:where(.t-teacher){--m-bg:#f3f7f6;--m-line:#e8f0ed;--m-primary:#378874;--m-primary-soft:#eff9f6}
+:where(html.t-teacher) body{background:var(--m-bg);color:var(--m-text)}
+:where(html.t-teacher) .topbar .page-title{color:#fff}
+:where(html.t-teacher) .bottom-nav{background:#fffffff2;border-top:1px solid var(--m-line);box-shadow:0 -4px 16px #10182810}
+:where(html.t-teacher) .bottom-nav button{border:0;background:none;color:#7a879b}
+:where(html.t-teacher) .bottom-nav button.active{color:var(--m-primary)}
+:where(html.t-teacher) .bottom-nav button.active svg{background:var(--m-primary-soft)}
+:where(html.t-teacher) .bottom-nav button:active svg{background:#f0f5f3}
+:where(html.t-teacher) .menu-open .bottom-nav #bottom-more{color:var(--m-primary)}
+:where(html.t-teacher) .sidebar{box-shadow:none!important}
+:where(html.t-teacher) .menu-open .sidebar{box-shadow:8px 0 30px #10182822!important}
+:where(html.t-teacher) .sidebar-user{border-bottom:1px solid var(--m-line)}
+:where(html.t-teacher) .sidebar-user small{color:var(--m-muted)}
+:where(html.t-teacher) .sidebar .nav-item{color:#33445c}
+:where(html.t-teacher) .sidebar .nav-item.active{background:var(--m-primary-soft);color:var(--m-primary)}
+:where(html.t-teacher) .sidebar-logout{border:1px solid #f1d4d4;background:#fff6f6;color:#b42318}
+:where(html.t-teacher) .card,:where(html.t-teacher) .finance-page>.card{border:0!important;box-shadow:var(--m-shadow)!important}
+:where(html.t-teacher) dialog.workflow-dialog::before,:where(html.t-teacher) dialog.finance-dialog::before{background:#d5dce6}
+:where(html.t-teacher) dialog .dialog-heading{background:#fff}
+:where(html.t-teacher) .table-wrap table.stackable tr{background:#fff;border:1px solid var(--m-line)}
+:where(html.t-teacher) .table-wrap table.stackable td{border:0!important;border-bottom:1px solid #f1f6f4!important}
+:where(html.t-teacher) .table-wrap table.stackable td:last-child{border-bottom:0!important}
+:where(html.t-teacher) .table-wrap table.stackable td[data-label]::before{color:var(--m-muted)}
+:where(html.t-teacher) .roster-calendar{border:0!important;background:none!important;box-shadow:none!important}
+:where(html.t-teacher) .roster-grid{background:none}
+:where(html.t-teacher) .roster-day{border:0!important;background:#fff;box-shadow:var(--m-shadow)}
+:where(html.t-teacher) .roster-day.today{outline:2px solid var(--m-primary)}
+:where(html.t-teacher) .roster-day-number::before{color:var(--m-muted)}
+:where(html.t-teacher) .page-tabs{box-shadow:0 3px 12px #243b5a0a}
+:where(html.t-teacher) .topbar .app-refresh{border:1px solid #ffffff33;background:#ffffff14;color:#fff}
+:where(html.t-teacher) .topbar .app-refresh:active{background:#ffffff2e}
+:where(html.t-teacher) .table-wrap table.payroll-admin tr.pay-row.open{border-bottom-color:#def1eb}
+:where(html.t-teacher) .table-wrap table.payroll-admin tr.pay-row.open td{background:none}
+:where(html.t-teacher) .table-wrap table.payroll-admin tr.pay-slip{background:#f5fbf9}
+:where(html.t-teacher) .table-wrap table.payroll-admin tr.pay-slip>td{border:0!important;background:none}
+}

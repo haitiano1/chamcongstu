@@ -151,3 +151,5 @@ footer{display:none!important}
 .slip-actions small{flex-basis:100%;text-align:center}
 }
 @media(max-width:800px) and (prefers-reduced-motion:no-preference){.sidebar{transition:transform .22s cubic-bezier(.2,.8,.2,1)!important}}
+/* Ô có nhiều nút (VD Lịch sử chấm công: Chấm hộ, Xóa lượt, Sửa giờ) xuống dòng, không làm cả trang rộng ra trên điện thoại (09/12/2026) */
+@media (max-width:800px){.table-wrap table.stackable td{flex-wrap:wrap}.table-wrap table.stackable td>*{max-width:100%}}

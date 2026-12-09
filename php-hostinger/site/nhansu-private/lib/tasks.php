@@ -686,3 +686,26 @@ function support_routes(App $a,string $path,array $b,string $method): ?array {
  }
  return null;
 }
+
+// Nhắc việc có hạn sau khi chấm vào (chủ dự án yêu cầu 09/12/2026: "task deadline nhiều ngày thì mỗi ngày sau khi checkin phải báo nhắc làm task đó
+// và ghi thời hạn deadline"). Mọi Task / Nhắc nhở còn mở có hạn mà người này chưa xong (Nhắc nhở: chưa xem), kể cả quá hạn; không tính việc
+// đang chờ duyệt / đang xin từ chối. /me trả deadlineTasks (popup sau lượt chấm vào đầu tiên trong ngày), cron nhắn Telegram một lần mỗi ngày.
+function task_deadlines(App $a,int $user): array {
+ return $a->all("SELECT t.id,t.kind,t.title,t.due_at,t.created_at FROM {{tasks}} t JOIN {{task_recipients}} r ON r.task_id=t.id AND r.user_id=? WHERE t.status='open' AND t.template_id IS NULL AND t.due_at IS NOT NULL AND ((t.kind='task' AND r.done_at IS NULL) OR (t.kind<>'task' AND r.seen_at IS NULL)) AND NOT EXISTS(SELECT 1 FROM {{task_declines}} d WHERE d.task_id=t.id AND d.user_id=r.user_id AND d.status='pending') ORDER BY t.due_at,t.title LIMIT 20",[$user]);
+}
+function task_deadline_line(array $t,int $now): string {
+ $today=local_day($now);$due=local_day((int)$t['due_at']);$days=(int)round((strtotime($due.'T00:00:00Z')-strtotime($today.'T00:00:00Z'))/86400);
+ $left=$days<0?'QUÁ HẠN '.(-$days).' ngày':($days===0?'hạn HÔM NAY':'còn '.$days.' ngày');
+ return ($t['kind']==='task'?'📌 ':'🔔 ').$t['title'].' · hạn '.date('H:i d/m',intdiv((int)$t['due_at'],1000)).' ('.$left.')';
+}
+// Cron: nhân viên tự chấm vào hôm nay (lượt đầu) mà còn việc có hạn thì nhắn Telegram một lần trong ngày (telegram_deliveries kind 'taskdl').
+function task_deadline_telegram_tick(App $a,?int $clock=null,?Telegram $tg=null): void {
+ if(!class_exists('Telegram'))return;$tg??=new Telegram($a);if(!$tg->configured())return;$now=$clock??now_ms();$day=local_day($now);
+ foreach($a->all("SELECT u.id,l.chat_id,MIN(e.time) first_in FROM {{users}} u JOIN {{telegram_links}} l ON l.user_id=u.id JOIN {{events}} e ON e.user_id=u.id AND e.type='in' AND e.source='self' AND e.time>=? WHERE u.role='employee' AND u.archived=0 AND u.status!='inactive' GROUP BY u.id,l.chat_id",[day_time($day)]) as $u){
+  if($now-(int)$u['first_in']>3*3600000)continue;$list=task_deadlines($a,(int)$u['id']);if(!$list)continue;
+  if(!$a->run("INSERT IGNORE INTO {{telegram_deliveries}}(user_id,day,shift,kind,state,attempted_at) VALUES(?,?,'','taskdl','pending',?)",[$u['id'],$day,$now])->rowCount())continue;
+  $text="⏰ Anh Gấu Studio · Việc có hạn của bạn\nBạn vừa chấm vào. Nhớ làm các việc sau trước hạn:\n".implode("\n",array_map(fn($t)=>task_deadline_line($t,$now),$list))."\nBáo xong ở mục Việc trên app.";
+  try{$tg->call('sendMessage',['chat_id'=>$u['chat_id'],'text'=>$text,'disable_web_page_preview'=>true]);$a->run("UPDATE {{telegram_deliveries}} SET state='sent',sent_at=? WHERE user_id=? AND day=? AND shift='' AND kind='taskdl'",[$now,$u['id'],$day]);}
+  catch(Throwable $x){$a->run("UPDATE {{telegram_deliveries}} SET state='error',error=? WHERE user_id=? AND day=? AND shift='' AND kind='taskdl'",[$x->getMessage(),$u['id'],$day]);}
+ }
+}

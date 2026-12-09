@@ -1,0 +1,1237 @@
+/* TỰ TẠO bởi php-hostinger/tools/build-noel-theme.py: đừng sửa tay. Đổi màu chủ đạo xanh dương theo giao diện valentine khi <html class="t-valentine">. */
+/* style.css */
+:root:where(.t-valentine){color:#263e35;background:#f5f6f2;--green:#356453;--line:#e7ebe5}
+:where(html.t-valentine) button:focus-visible,:where(html.t-valentine) a:focus-visible{outline:3px solid #c4a256}
+:where(html.t-valentine) header{border-bottom:1px solid var(--line);background:#fff}
+:where(html.t-valentine) .brandmark{background:var(--green);color:#fff}
+:where(html.t-valentine) .brand small{color:var(--muted)}
+:where(html.t-valentine) .avatar{background:#eee9dc}
+:where(html.t-valentine) .quiet{border:0;background:transparent;color:var(--muted)}
+:where(html.t-valentine) .eyebrow{color:var(--muted)}
+:where(html.t-valentine) p{color:var(--muted)}
+:where(html.t-valentine) .date{border:1px solid var(--line);background:#fff}
+:where(html.t-valentine) .card{background:#fff;border:1px solid var(--line)}
+:where(html.t-valentine) .pill{background:#eef3ed;color:var(--green)}
+:where(html.t-valentine) .location-icon{background:#f0f4ee;color:var(--green)}
+:where(html.t-valentine) .primary{border:0;background:var(--green);color:#fff}
+:where(html.t-valentine) .primary:hover{background:#274e40}
+:where(html.t-valentine) .secondary{background:#f0f4ee;color:var(--green);border:1px solid #e0e8dd}
+:where(html.t-valentine) .summary-row{border-bottom:1px solid var(--line)}
+:where(html.t-valentine) .summary-row:last-child{border:0}
+:where(html.t-valentine) .summary-row span{color:var(--muted)}
+:where(html.t-valentine) .note{background:#eaf0e7;border-color:#e0e7dc}
+:where(html.t-valentine) .note p{color:#637662}
+:where(html.t-valentine) .section-head span{color:var(--muted)}
+:where(html.t-valentine) th{color:var(--muted);border-bottom:1px solid var(--line)}
+:where(html.t-valentine) td{border-bottom:1px solid var(--line)}
+:where(html.t-valentine) tr:last-child td{border-bottom:0}
+:where(html.t-valentine) .empty{color:var(--muted)}
+:where(html.t-valentine) .in{color:#356453}
+:where(html.t-valentine) .out{color:#9b7948}
+:where(html.t-valentine) footer{color:#9aa29b}
+:where(html.t-valentine) label{color:#5f7167}
+:where(html.t-valentine) input{border:1px solid #dce3da;background:#fff;color:#263e35}
+:where(html.t-valentine) input:focus{outline:2px solid #93af9d}
+:where(html.t-valentine) .error{color:#ae473c}
+:where(html.t-valentine) #toast{background:#263e35;color:#fff;box-shadow:0 6px 30px #0002}
+:where(html.t-valentine) .text-button{border:0;background:none;color:var(--green)}
+:where(html.t-valentine) .form-message{color:var(--green)}
+:where(html.t-valentine) select{color:#263e35;background:#fff;border:1px solid #dce3da}
+:root:where(.t-valentine){--green:#752539;--line:#f1ebec;color:#354157;background:#faf7f8}
+:where(html.t-valentine) body{background:#faf7f8}
+:where(html.t-valentine) .topbar{background:#293246;border:0;color:#fff}
+:where(html.t-valentine) .brand{color:white}
+:where(html.t-valentine) .brand-logo>span{color:#f1dbdf}
+:where(html.t-valentine) .brand small{color:#abb8cf}
+:where(html.t-valentine) .menu-toggle{background:none;border:0;color:#bfc9d9}
+:where(html.t-valentine) .account .quiet{color:#c3ccda}
+:where(html.t-valentine) .avatar{background:#fff1db;color:#8a6240}
+:where(html.t-valentine) .role-badge{background:#ffffff0e;border:1px solid #ffffff17;color:#e9c6cf}
+:where(html.t-valentine) .top-caption{color:#becce0}
+:where(html.t-valentine) .sidebar{background:#fff;border-right:1px solid #f1eaeb}
+:where(html.t-valentine) .sidebar-label{color:#a0aabc}
+:where(html.t-valentine) .nav-item{background:none;border:0;color:#7b879b}
+:where(html.t-valentine) .nav-item.active{background:#f8eeef;color:#762539}
+:where(html.t-valentine) .nav-item:hover{background:#faf3f4}
+:where(html.t-valentine) .nav-arrow{color:#a3b0c4}
+:where(html.t-valentine) .nav-item.active .nav-arrow{color:#762539}
+:where(html.t-valentine) .sidebar-studio{border-top:1px solid var(--line)}
+:where(html.t-valentine) .studio-symbol{background:#f8eeef;color:#842a40}
+:where(html.t-valentine) .sidebar-studio small{color:#9aa7b8}
+:where(html.t-valentine) .sidebar-version{color:#b1bac7}
+:where(html.t-valentine) .overview-heading .eyebrow{color:#92a1b5}
+:where(html.t-valentine) .live-tag{color:#718879}
+:where(html.t-valentine) .live-tag i{background:#51b891;box-shadow:0 0 0 4px #51b89112}
+:where(html.t-valentine) .branch{background:#fff;border:1px solid #ede4e5}
+:where(html.t-valentine) .branch svg{color:#8ba0bb}
+:where(html.t-valentine) .refresh-button{border:0;background:#f2eaec;color:#677992}
+:where(html.t-valentine) .shift-banner{background:linear-gradient(118deg,#f0d8dc,#e6bfc9);color:#345f86}
+:where(html.t-valentine) .banner-label{color:#5f8eaf}
+:where(html.t-valentine) .banner-number small{color:#688aa7}
+:where(html.t-valentine) .banner-bottom{border-top:1px solid #ffffff60}
+:where(html.t-valentine) .metric-card{background:#fff;border:1px solid var(--line);box-shadow:0 3px 8px #22314e03}
+:where(html.t-valentine) .metric-card>span:not(.metric-icon){color:#66778f}
+:where(html.t-valentine) .metric-card small{color:#a0acbb}
+:where(html.t-valentine) .blue{color:#97304a;background:#f8edef}
+:where(html.t-valentine) .purple{color:#8b7cc4;background:#f0edfb}
+:where(html.t-valentine) .orange{color:#cf9c56;background:#fff4e4}
+:where(html.t-valentine) .rose{color:#c8828d;background:#fbecf0}
+:where(html.t-valentine) .rules-banner{border:1px solid #f6e8ea;background:linear-gradient(105deg,#f8edef,#fbf5f6)}
+:where(html.t-valentine) .rules-symbol{color:#8da4d0}
+:where(html.t-valentine) .rules-banner p{color:#8a97ad}
+:where(html.t-valentine) .rules-watermark{color:#f2dfe2}
+:where(html.t-valentine) .salary-banner{background:linear-gradient(115deg,#732438,#922e47);color:white}
+:where(html.t-valentine) .salary-banner:after{border:25px solid #ffffff05}
+:where(html.t-valentine) .salary-banner small{color:#ebcbd3}
+:where(html.t-valentine) .salary-banner span{color:#eccfd6}
+:where(html.t-valentine) .salary-divider{background:#ffffff24}
+:where(html.t-valentine) .card{border-color:#f2eaec;box-shadow:0 3px 10px #243b5a03}
+:where(html.t-valentine) .pill{background:#f9f0f1;color:#4f8cb9}
+:where(html.t-valentine) .schedule-row{border-bottom:1px solid var(--line)}
+:where(html.t-valentine) .schedule-row div>span{color:#8a99ac}
+:where(html.t-valentine) .schedule-row i{color:#bac3d0}
+:where(html.t-valentine) .schedule-count{background:#faf5f6;color:#8494a9}
+:where(html.t-valentine) .ot-note{background:#faf8f3;border:1px solid #f2ece0}
+:where(html.t-valentine) .ot-note>span{background:#f0e4cc;color:#b38b4b}
+:where(html.t-valentine) .ot-note p{color:#9b8969}
+:where(html.t-valentine) .ot-note small{color:#b2a48d}
+:where(html.t-valentine) footer{color:#aab4c2}
+:where(html.t-valentine) .attendance .clock{color:#35465e}
+:where(html.t-valentine) .attendance .location-icon{background:#f9f1f2;color:#8e2d45}
+:where(html.t-valentine) .location-title{color:#405574}
+:where(html.t-valentine) .note{background:#f9eff1;border-color:#f4e3e6}
+:where(html.t-valentine) .note p{color:#8094b0}
+:where(html.t-valentine) .primary{background:#78263a}
+:where(html.t-valentine) .primary:hover{background:#6d2235}
+:where(html.t-valentine) .secondary{background:#f9f1f2;border-color:#f3e1e4;color:#872a42}
+:where(html.t-valentine) .auth .eyebrow{color:#7195b8}
+:where(html.t-valentine) th{color:#8796ab;background:#fcf8f8}
+:where(html.t-valentine) input,:where(html.t-valentine) select{border-color:#ece3e4}
+:where(html.t-valentine) label{color:#7c8ca2}
+:where(html.t-valentine) details>summary{color:#516780}
+:where(html.t-valentine) .topbar .menu-toggle:hover{color:white}
+:where(html.t-valentine) .in{color:#32846f}
+:where(html.t-valentine) .out{color:#b58246}
+:where(html.t-valentine) #toast{background:#293b53}
+:where(html.t-valentine) .workspace .admin summary{color:#5f7390}
+@media(max-width:800px){:where(html.t-valentine) .menu-open .sidebar-backdrop{border:0;background:#1d2c4455}
+}:where(html.t-valentine) .studio-map{border:1px solid #ece0e2;background:#f3efef}
+:where(html.t-valentine) .address-result{background:#fbf5f6;color:#385b80;border:1px solid #f0dee1}
+:where(html.t-valentine) .address-result:hover{background:#f7ebed}
+:where(html.t-valentine) .coordinate-details{background:#fbf9f9}
+:where(html.t-valentine) .leaflet-control-zoom a:focus-visible{outline:3px solid #78263a}
+:where(html.t-valentine) .map-feedback>p{color:#ac5e37}
+:where(html.t-valentine) .studio-brand-image{color:#dfbd76}
+:where(html.t-valentine) .brand .studio-brand-name small{color:#c5ad79}
+:where(html.t-valentine) .employee-stat{background:#fff;border:1px solid #f0e8e9;color:#8190a5}
+:where(html.t-valentine) .employee-stat strong{color:#35445c}
+:where(html.t-valentine) .stat-dot.blue{background:#af3755}
+:where(html.t-valentine) .stat-dot.green{background:#66ad8e}
+:where(html.t-valentine) .stat-dot.orange{background:#d2ae70}
+:where(html.t-valentine) .stat-dot.gray{background:#a4aebd}
+:where(html.t-valentine) .archive-toggle input{accent-color:#78263a}
+:where(html.t-valentine) .employee-name small,:where(html.t-valentine) .table-sub{color:#91a0b2}
+:where(html.t-valentine) .employee-avatar{background:#f1eee5;color:#ad905b}
+:where(html.t-valentine) .employee-role{color:#6f839f}
+:where(html.t-valentine) .employee-money{color:#3f6687}
+:where(html.t-valentine) .row-action{border:0;background:#f9f0f1;color:#417caa}
+:where(html.t-valentine) .row-action:hover{background:#f5e4e7}
+:where(html.t-valentine) .row-action.delete{color:#bd7870;background:#fcf2f0}
+:where(html.t-valentine) .employee-list-footnote{color:#9ca8b8}
+:where(html.t-valentine) .employee-empty>span{color:#9db3cb}
+:where(html.t-valentine) .employee-empty h3{color:#6c809a}
+:where(html.t-valentine) .employee-dialog,:where(html.t-valentine) .employee-delete-dialog{color:#3a4c65;border:1px solid #ede5e6;box-shadow:0 20px 80px #162a4a26}
+:where(html.t-valentine) .employee-dialog::backdrop,:where(html.t-valentine) .employee-delete-dialog::backdrop{background:#16233d6b}
+:where(html.t-valentine) .dialog-heading{border-bottom:1px solid #f3ebed;background:#fafbfd}
+:where(html.t-valentine) .dialog-heading #employee-dialog-code{color:#91a0b3}
+:where(html.t-valentine) .dialog-close{border:0;background:transparent;color:#8b9ab0}
+:where(html.t-valentine) .employee-form-fields{border:0}
+:where(html.t-valentine) .employee-form-fields h3{color:#647c9c}
+:where(html.t-valentine) .employee-form-grid textarea{color:#3c536e;border:1px solid #ece3e4}
+:where(html.t-valentine) .field-help{color:#a2adbb}
+:where(html.t-valentine) .dialog-actions{border-top:1px solid #f2ebec}
+:where(html.t-valentine) .employee-form-message{color:#b66f58}
+:where(html.t-valentine) .danger-button{border:0;background:#b96a5c;color:white}
+:where(html.t-valentine) .employee-form-fields:disabled input,:where(html.t-valentine) .employee-form-fields:disabled select,:where(html.t-valentine) .employee-form-fields:disabled textarea{background:#faf8f8;color:#687b93}
+@media(max-width:620px){:where(html.t-valentine) .dialog-actions{background:white}
+}:where(html.t-valentine) .management-submenu{border-left:1px solid #f2eaec}
+:where(html.t-valentine) .management-toggle.active{background:#faf3f4}
+:where(html.t-valentine) .employee-page{--directory-blue:#8f2d46;color:#172941}
+:where(html.t-valentine) .employee-heading .eyebrow{color:#7d8ba6}
+:where(html.t-valentine) .employee-heading p{color:#71809b}
+:where(html.t-valentine) .employee-heading-actions .primary{background:linear-gradient(110deg,#a53451,#7f283e);box-shadow:0 5px 13px #8f2d4623}
+:where(html.t-valentine) .employee-heading-actions .secondary{background:white;border:1px solid #f4e2e5;color:#657692;box-shadow:0 2px 3px #263c5d03}
+:where(html.t-valentine) .employee-stat{border:1px solid #f2dee1;box-shadow:0 3px 8px #6d223506}
+:where(html.t-valentine) .employee-stat-copy>span{color:#697894}
+:where(html.t-valentine) .employee-stat-copy strong{color:#1d2d47}
+:where(html.t-valentine) .employee-stat-copy small{color:#7888a3}
+:where(html.t-valentine) .employee-stat-icon.blue{color:#8e2d45;background:#f8eeef}
+:where(html.t-valentine) .employee-stat-icon.green{color:#198a56;background:#e6f9df}
+:where(html.t-valentine) .employee-stat-icon.orange{color:#b66b18;background:#fff2e6}
+:where(html.t-valentine) .employee-stat-icon.purple{color:#a2334f;background:#faf1f3}
+:where(html.t-valentine) .employee-list.card{border:1px solid #f2dee1;box-shadow:0 4px 12px #6d223505}
+:where(html.t-valentine) .employee-list-head h2{color:#21344f}
+:where(html.t-valentine) .employee-list-head p{color:#74849f}
+:where(html.t-valentine) .employee-toolbar select{border:1px solid #f2dee2;background:white;color:#3e5578}
+:where(html.t-valentine) .employee-search-box{border:1px solid #efe4e6;box-shadow:0 2px 5px #6d223504;background:white}
+:where(html.t-valentine) .employee-search-box svg{color:#7185a3}
+:where(html.t-valentine) .employee-search-box input{border:0;background:none}
+:where(html.t-valentine) .employee-search-box:focus-within{outline:2px solid #e7c3cc}
+:where(html.t-valentine) .employee-search-box input:focus{outline:0}
+:where(html.t-valentine) .employee-table th{background:#faf8f8;border-bottom:0;color:#71829f}
+:where(html.t-valentine) .employee-table td{color:#263955;border-bottom:1px solid #f0eaeb}
+:where(html.t-valentine) .employee-table tr:last-child td{border-bottom:0}
+:where(html.t-valentine) .employee-checkbox-col input{accent-color:#97304a}
+:where(html.t-valentine) .employee-avatar{background:#e6f5f7;color:#1594a0}
+:where(html.t-valentine) .employee-avatar.color-1{background:#eeedfc;color:#7264c6}
+:where(html.t-valentine) .employee-avatar.color-2{background:#f2eafb;color:#a25cce}
+:where(html.t-valentine) .employee-avatar.color-3{background:#f9eef0;color:#ab3653}
+:where(html.t-valentine) .employee-name strong{color:#20344e}
+:where(html.t-valentine) .employee-name small{color:#7889a5}
+:where(html.t-valentine) .employee-actions .row-action{background:#fff;border:1px solid #f3e3e6;color:#60779b}
+:where(html.t-valentine) .employee-actions .row-action.delete{border-color:#f1e7e5;color:#c68a82}
+:where(html.t-valentine) .employee-actions .row-action:hover{background:#fbf5f6}
+:where(html.t-valentine) .employee-table-footer{border-top:1px solid #f4eff0}
+:where(html.t-valentine) .employee-table-footer .archive-toggle{color:#8a98af}
+:where(html.t-valentine) .employee-table-footer .text-button{color:#7189aa}
+:where(html.t-valentine) .employee-table-footer>span{color:#9b314c}
+:where(html.t-valentine) .employee-dialog .primary{background:#902d46}
+:where(html.t-valentine) body.login-screen{background:#f8eef0}
+:where(html.t-valentine) .login-shell{background:linear-gradient(145deg,#a0334e 4%,#7c273d 63%,#6d2235 100%);box-shadow:0 25px 65px #263d631c,0 3px 6px #6d223506}
+:where(html.t-valentine) .login-brand{color:#78263b}
+:where(html.t-valentine) .login-brand .studio-brand-name{color:#7a263b}
+:where(html.t-valentine) .login-brand .studio-brand-name small{color:#a58b4c}
+:where(html.t-valentine) .login-eyebrow{color:#7585a2}
+:where(html.t-valentine) .login-content h1{color:#13253e}
+:where(html.t-valentine) .login-content h1>span{color:#8f2d46}
+:where(html.t-valentine) .login-description{color:#71819c}
+:where(html.t-valentine) .login-field{background:#f9f2f3;border:1px solid transparent}
+:where(html.t-valentine) .login-field:focus-within{border-color:#e9c9d1;background:#fcf6f7}
+:where(html.t-valentine) .login-field label{color:#778aa8}
+:where(html.t-valentine) .login-field input{border:0;background:transparent;box-shadow:none;outline:none!important;color:#1d304c}
+:where(html.t-valentine) .login-field input::placeholder{color:#a3b0c6}
+:where(html.t-valentine) .login-field input:-webkit-autofill{box-shadow:0 0 0 50px #f9f2f3 inset!important}
+:where(html.t-valentine) .login-field-icon,:where(html.t-valentine) .password-toggle{color:#8da1bb}
+:where(html.t-valentine) .password-toggle{background:none;border:0;color:#6b809f}
+:where(html.t-valentine) .login-submit.primary{background:linear-gradient(105deg,#9f324e,#7e283d);box-shadow:0 10px 24px #892b4326;color:#fff}
+:where(html.t-valentine) .login-help{color:#7788a5}
+:where(html.t-valentine) .login-security{border-top:1px solid #f3e6e8;color:#6d809d}
+:where(html.t-valentine) .login-footer{color:#798aa6}
+:where(html.t-valentine) .login-right{color:white}
+:where(html.t-valentine) .login-today{color:#edd1d8}
+:where(html.t-valentine) .login-time strong{color:#fff}
+:where(html.t-valentine) .login-time>span{color:#eccfd6}
+:where(html.t-valentine) .login-clock-block>p{color:#eed3d8}
+:where(html.t-valentine) .login-clock-line{background:#ffffff27}
+:where(html.t-valentine) .login-clock-block .login-tagline{color:#efd6da}
+:where(html.t-valentine) .login-watermark{color:#ffffff21}
+@media(max-width:760px){:where(html.t-valentine) .login-shell{background:#fff}
+:where(html.t-valentine) .login-right{background:linear-gradient(120deg,#932e48,#6d2235)}
+}@media(max-width:800px){:where(html.t-valentine) .mobile-quick-nav{background:#fff;border:1px solid #f1e7e9;box-shadow:0 3px 12px #243b5a05}
+:where(html.t-valentine) .mobile-quick-nav button{border:0;background:transparent;color:#8190a8}
+:where(html.t-valentine) .mobile-quick-nav button.active{color:#82293f;background:#faf2f3}
+}:where(html.t-valentine) .overtime-history .ot-explanation{color:#8393a8}
+:where(html.t-valentine) .ot-confirm-dialog{border:1px solid #eee7e8;background:white;color:#334b69;box-shadow:0 20px 70px #14284330}
+:where(html.t-valentine) .ot-confirm-dialog::backdrop{background:#15284180}
+:where(html.t-valentine) .ot-warning-symbol{background:#fff1d7;color:#b98935}
+:where(html.t-valentine) .ot-confirm-dialog .ot-penalty-warning{background:#fff7ed;border:1px solid #f3e6d2;color:#98723a}
+:where(html.t-valentine) .ot-confirm-ack{color:#405a7a}
+:where(html.t-valentine) .ot-confirm-ack input{accent-color:#78263a}
+:where(html.t-valentine) .ot-confirm-dialog .ot-confirm-note{color:#8a9ab0}
+:where(html.t-valentine) .camera-dialog{border:1px solid #ede3e5;background:#fff;color:#38516e;box-shadow:0 20px 80px #142b4633}
+:where(html.t-valentine) .camera-dialog::backdrop,:where(html.t-valentine) .photo-viewer::backdrop{background:#11243e9c}
+:where(html.t-valentine) .camera-close,:where(html.t-valentine) .photo-viewer-heading button{border:0;background:none;color:#7d92ae}
+:where(html.t-valentine) .camera-preview{background:#1a2738}
+:where(html.t-valentine) .camera-face-guide{border:2px dashed #ffffffab}
+:where(html.t-valentine) .camera-dialog .camera-note{color:#8a99ad}
+:where(html.t-valentine) .photo-button{border:1px solid #f1dfe2;background:#fbf3f5;color:#537ca7}
+:where(html.t-valentine) .photo-viewer{border:1px solid #eee4e6;background:white}
+:where(html.t-valentine) .photo-viewer-heading h2{color:#34516f}
+:where(html.t-valentine) .photo-viewer img{background:#f6f1f2}
+:where(html.t-valentine) .photo-viewer>p{color:#7b8da5}
+:where(html.t-valentine) .photo-gallery-card{border:1px solid #efe4e6;background:#fff}
+:where(html.t-valentine) .photo-gallery-card img{background:#f7f2f3}
+:where(html.t-valentine) .photo-gallery-card strong{color:#3b5676}
+:where(html.t-valentine) .photo-gallery-card small{color:#8a9bb0}
+:where(html.t-valentine) .photo-gallery-card:hover{border-color:#e4bbc5}
+:where(html.t-valentine) .manual-explanation{color:#8a9bb0}
+:where(html.t-valentine) .manual-stamp{background:#fff2de;color:#a17a3d}
+:where(html.t-valentine) .manual-note{color:#8999ae}
+:where(html.t-valentine) .manual-attendance-dialog{border:1px solid #eee3e5;background:white;color:#37516e}
+:where(html.t-valentine) .manual-attendance-dialog::backdrop{background:#172b4877}
+:where(html.t-valentine) .manual-attendance-dialog textarea{border:1px solid #ede2e4}
+:where(html.t-valentine) .attendance-day-row td{background:#f9f1f2!important;border-top:10px solid #fff!important;border-bottom:1px solid #f3dfe3!important}
+:where(html.t-valentine) .attendance-day-heading strong{color:#436a96}
+:where(html.t-valentine) .attendance-day-heading strong:before{background:#c34262}
+:where(html.t-valentine) .attendance-day-heading>span{color:#8da3bd}
+:where(html.t-valentine) .ot-mode{color:#784713;background:#fffbf4}
+:where(html.t-valentine) .ot-mode.selected{border-color:#b87a25;background:#fff2db}
+:where(html.t-valentine) .selected-shift-label{color:#6d2235}
+:where(html.t-valentine) #attendance-help{background:#fff4e8}
+:where(html.t-valentine) .event-label.in{background:#e9f8ed;color:#24643c}
+:where(html.t-valentine) .event-label.out{background:#faf3f4;color:#3e52a1}
+:where(html.t-valentine) .event-label.event-ot{background:#fff1d9;color:#89521d}
+:where(html.t-valentine) .missing-checkout{color:#b2422d}
+:where(html.t-valentine) .request-item{border:1px solid #eee4e6}
+:where(html.t-valentine) .request-delete{border:0;background:transparent}
+:where(html.t-valentine) .request-delete:hover,:where(html.t-valentine) .request-delete:focus-visible{background:#fff0f0}
+:where(html.t-valentine) .error-note{background:#fff4f2;border:1px solid #f3c7c2;color:#912018}
+:where(html.t-valentine) .request-item small{color:#6e7d92}
+:where(html.t-valentine) .review-note{background:#faf5f6}
+:where(html.t-valentine) .workflow-dialog{border:0;color:#162b45;box-shadow:0 24px 80px #102a4e40}
+:where(html.t-valentine) .workflow-dialog::backdrop{background:#132b4c80}
+:where(html.t-valentine) .workflow-dialog textarea{border:1px solid #e7dadc}
+:where(html.t-valentine) .payroll-audit p{border-left:3px solid #e0b1bd}
+:where(html.t-valentine) .attendance-success .success-mark{background:#e5f6e9;color:#228643}
+:where(html.t-valentine) .working-label{color:#27824b}
+:where(html.t-valentine) .late-label{border:1px solid #f1c3bb;background:#fff1ee;color:#b2422d}
+:where(html.t-valentine) .late-label small{color:#9a4a3c}
+:where(html.t-valentine) .late-label.excused{border-color:#e8e1e2;background:#f9f6f6;color:#6b7686}
+:where(html.t-valentine) .late-label.excused small{color:#6b7686}
+:where(html.t-valentine) .late-dialog .late-verdict{color:#b2422d}
+:where(html.t-valentine) .late-dialog .late-rule{background:#faf7f8}
+:where(html.t-valentine) .camera-permission-help{background:#fff5e9}
+:where(html.t-valentine) .workflow-dialog fieldset{border:1px solid #e7dadc}
+:where(html.t-valentine) .roster-heading p{color:#6d7b91}
+:where(html.t-valentine) .roster-mini>span{color:#728077}
+:where(html.t-valentine) .roster-mini>button{border:0;background:transparent;color:#52695e}
+:where(html.t-valentine) .roster-mini>button.selected{background:#962f49;color:white}
+:where(html.t-valentine) .roster-pool-heading{border-top:1px solid #efe7e8}
+:where(html.t-valentine) .roster-pool-heading span{color:#872b42;background:#faf1f3}
+:where(html.t-valentine) .roster-person{border:1px solid #efe7e8;background:white;color:#183049}
+:where(html.t-valentine) .roster-person.picked{border-color:#9d324c;background:#faf2f3}
+:where(html.t-valentine) .roster-person small{color:#72839a}
+:where(html.t-valentine) .roster-avatar{background:#f6e7ea;color:#4165a5}
+:where(html.t-valentine) .roster-grip{color:#91a2b9}
+:where(html.t-valentine) .roster-modes{background:#f8f4f5;border:1px solid #efe7e8}
+:where(html.t-valentine) .roster-modes button{border:0;background:transparent;color:#5c6f8d}
+:where(html.t-valentine) .roster-modes button.active{color:#932e48;background:white;box-shadow:0 1px 5px #193a6620}
+:where(html.t-valentine) .roster-legend{color:#65768e;border-top:1px solid #f2eaec}
+:where(html.t-valentine) .roster-dot.first{background:#3c9c85}
+:where(html.t-valentine) .roster-dot.second{background:#ba3b5a}
+:where(html.t-valentine) .roster-calendar{border:1px solid #ebe0e2;background:white;box-shadow:0 3px 15px #263e5910}
+:where(html.t-valentine) .roster-weekday{background:#f9f7f7;color:#5c6f8b;border-right:1px solid #eee6e8;border-bottom:1px solid #eee6e8}
+:where(html.t-valentine) .roster-day{border-right:1px solid #eee6e8;border-bottom:1px solid #eee6e8}
+:where(html.t-valentine) .roster-day.outside{background:#fafbfd}
+:where(html.t-valentine) .roster-day.today{background:#fcf6f7}
+:where(html.t-valentine) .roster-day-number{color:#273e56}
+:where(html.t-valentine) .roster-day-number small{color:#99304a}
+:where(html.t-valentine) .roster-slot{border:1px dashed #dce6e3}
+:where(html.t-valentine) .roster-slot.drop-target{outline:2px solid #9f324d;background:#f9f0f1}
+:where(html.t-valentine) .roster-slot.second{border-color:#ede2e4}
+:where(html.t-valentine) .roster-slot-heading{color:#608478}
+:where(html.t-valentine) .roster-slot.second .roster-slot-heading{color:#667caa}
+:where(html.t-valentine) .roster-slot-add{border:0;background:#edf4f1;color:#378b71}
+:where(html.t-valentine) .roster-assignment{border:0;border-left:3px solid #31917b;background:#eaf5f1;color:#183446}
+:where(html.t-valentine) .roster-slot.second .roster-assignment{border-color:#ba3b5a;background:#faf1f3}
+:where(html.t-valentine) .roster-assignment small{color:#72869c}
+:where(html.t-valentine) .roster-assignment .roster-avatar{background:#fff9}
+:where(html.t-valentine) .roster-slot-empty{color:#a5b2bd}
+:where(html.t-valentine) .roster-modal-people{border:1px solid #efe5e7}
+:where(html.t-valentine) .roster-modal-people label{border-bottom:1px solid #f5f1f2}
+:where(html.t-valentine) .roster-modal-people small{color:#7c8aa0}
+:where(html.t-valentine) .roster-delete{color:#af3939!important}
+:where(html.t-valentine) .roster-person,:where(html.t-valentine) .roster-assignment,:where(html.t-valentine) .roster-slot.second .roster-assignment{background:var(--person-bg,#eff5f2);color:var(--person-ink,#183446);border-left:3px solid var(--person-accent,#31917b)}
+:where(html.t-valentine) .roster-person .roster-avatar,:where(html.t-valentine) .roster-assignment .roster-avatar{background:var(--person-avatar,#f6e7ea);color:var(--person-ink,#4165a5)}
+:where(html.t-valentine) .roster-person small,:where(html.t-valentine) .roster-assignment small{color:var(--person-muted,#72869c)}
+:where(html.t-valentine) .roster-person.picked{outline:2px solid #9d324c;background:var(--person-bg,#faf2f3)}
+:where(html.t-valentine) .team-history-filters label{color:#61748e}
+:where(html.t-valentine) .avatar-button{border:0;color:#7a5232}
+:where(html.t-valentine) .avatar-button:focus-visible{outline:2px solid #752539}
+:where(html.t-valentine) .account-summary{border:1px solid #efe6e8}
+:where(html.t-valentine) .account-summary small{color:#6d7b91}
+:where(html.t-valentine) .account-dialog .form-message.error{color:#b42318}
+:where(html.t-valentine) .account-dialog .hint{color:#6d7b91}
+:where(html.t-valentine) .kpi-used{color:#b42318}
+:where(html.t-valentine) .kpi-zero{color:#8290a3}
+:where(html.t-valentine) .kpi-meter span{color:#6d7b91}
+:where(html.t-valentine) .kpi-meter b{color:#14233a}
+:where(html.t-valentine) .kpi-meter i{background:linear-gradient(90deg,var(--kpi-color) var(--kpi),#f3ebed var(--kpi))}
+:where(html.t-valentine) .kpi-meter.good{--kpi-color:#16a34a}
+:where(html.t-valentine) .kpi-meter.warn{--kpi-color:#d97706}
+:where(html.t-valentine) .kpi-meter.bad{--kpi-color:#dc2626}
+:where(html.t-valentine) .kpi-meter.bad b{color:#b42318}
+:where(html.t-valentine) .kpi-meter.progress{--kpi-color:#9a314b}
+:where(html.t-valentine) .kpi-meter small{color:#6d7b91}
+:where(html.t-valentine) .kpi-meter small.ok{color:#15803d}
+:where(html.t-valentine) .employee-grant{border:1px solid #f1e6e8;background:#fff}
+:where(html.t-valentine) .employee-grant input{accent-color:#97304a}
+:where(html.t-valentine) .employee-grant strong{color:#162b45}
+:where(html.t-valentine) .employee-grant small{color:#7c8ca2}
+:where(html.t-valentine) .employee-grant:has(input:checked){border-color:#dfadba;background:#fbf5f6}
+:where(html.t-valentine) .pay-totals>div{border:1px solid #efe6e8;background:#fbfcfe}
+:where(html.t-valentine) .pay-totals span{color:#6d7b91}
+:where(html.t-valentine) .pay-totals strong{color:#14233a}
+:where(html.t-valentine) .payroll-admin .pay-row:hover td{background:#f8fbff}
+:where(html.t-valentine) .payroll-admin .pay-row.open td{background:#fbf5f6;border-bottom-color:transparent}
+:where(html.t-valentine) .pay-name{border:0;background:none;color:#14233a}
+:where(html.t-valentine) .pay-name i{color:#9a314b}
+:where(html.t-valentine) .pay-name:focus-visible{outline:2px solid #9a314b}
+:where(html.t-valentine) .payroll-admin .pay-open-hint{color:#9a314b}
+:where(html.t-valentine) .pay-slip>td{background:#fbf5f6}
+:where(html.t-valentine) .slip section,:where(html.t-valentine) .slip-sum{background:#fff;border:1px solid #f1e6e8}
+:where(html.t-valentine) .slip h4{color:#6d7b91}
+:where(html.t-valentine) .slip-line{border-bottom:1px dashed #f1e9ea;color:#263955}
+:where(html.t-valentine) .slip-line:last-child{border-bottom:0}
+:where(html.t-valentine) .slip-line small{color:#7c8ca2}
+:where(html.t-valentine) .slip-line b{color:#14233a}
+:where(html.t-valentine) .slip-line.muted>span,:where(html.t-valentine) .slip-line.muted b{color:#9aa7b8}
+:where(html.t-valentine) .slip-line.deduct b{color:#b42318}
+:where(html.t-valentine) .slip-line.final{border-top:2px solid #14233a}
+:where(html.t-valentine) .slip-line.final b{color:#0f6b3d}
+:where(html.t-valentine) .pay-input{border:1px solid #cfdbea;color:#14233a;background:#fff}
+:where(html.t-valentine) .pay-input::placeholder{color:#b4c0cf}
+:where(html.t-valentine) .pay-input:focus{outline:2px solid #9a314b;border-color:#9a314b}
+:where(html.t-valentine) .pay-input:disabled{background:#f8f5f6;color:#8290a3}
+:where(html.t-valentine) .slip-actions{border-top:1px solid #f1e9ea}
+:where(html.t-valentine) .slip-actions small{color:#7c8ca2}
+:where(html.t-valentine) .pay-totals strong.out{color:#b42318}
+:where(html.t-valentine) .resume-button{border-color:#9fc3a8;background:#f2fbf4;color:#1f6b3a}
+:where(html.t-valentine) .resume-hint{color:#5b6b7f}
+:where(html.t-valentine) .time24 b{color:#33445c}
+:where(html.t-valentine) .shift-pick-title{color:#33445c}
+:where(html.t-valentine) .shift-option{border:2px solid #e7dadc;background:#fff;color:#14233a;box-shadow:none}
+:where(html.t-valentine) .shift-option:hover{border-color:#d9a0ae;background:#fdf9fa}
+:where(html.t-valentine) .shift-option small{color:#6d7b91}
+:where(html.t-valentine) .shift-option em{color:#17663a;background:#e8f6ee}
+:where(html.t-valentine) .shift-option.selected{border-color:#912e47;background:#f9f0f1;box-shadow:0 0 0 3px rgba(145,46,71,.18)}
+:where(html.t-valentine) .shift-option.selected b{color:#6e2335}
+:where(html.t-valentine) .shift-option.selected small{color:#3b5b8f}
+:where(html.t-valentine) .shift-option.full.selected{border-color:#c2410c;background:#fff4ec;box-shadow:0 0 0 3px rgba(194,65,12,.16)}
+:where(html.t-valentine) .shift-option.full.selected b{color:#9a3412}
+:where(html.t-valentine) .selected-shift-label.none{color:#b42318}
+:where(html.t-valentine) .bonus-entries li{border-bottom:1px dashed #f1e9ea}
+:where(html.t-valentine) .bonus-entries li:last-child{border-bottom:0}
+:where(html.t-valentine) .bonus-entry-day{color:#9a314b}
+:where(html.t-valentine) .bonus-entries strong{color:#14233a}
+:where(html.t-valentine) .bonus-entries small{color:#7c8ca2}
+:where(html.t-valentine) .bonus-entries b.plus{color:#0f6b3d}
+:where(html.t-valentine) .bonus-entries b.minus{color:#b42318}
+:where(html.t-valentine) .bonus-sign span{border:1px solid #cfdbea;color:#516780;background:#fff}
+:where(html.t-valentine) .bonus-sign input:checked+span{border-color:#9a314b;background:#f8eeef;color:#762539}
+:where(html.t-valentine) .bonus-sign label:last-child input:checked+span{border-color:#b42318;background:#fff0f0;color:#b42318}
+:where(html.t-valentine) .bonus-sign input:focus-visible+span{outline:2px solid #9a314b}
+:where(html.t-valentine) .bonus-entry-card h3{color:#33435a}
+:where(html.t-valentine) .bonus-person{border:1px solid #f1e6e8}
+:where(html.t-valentine) .bonus-person strong{color:#14233a}
+:where(html.t-valentine) .bonus-person span{color:#0f6b3d}
+:where(html.t-valentine) .bonus-person small{color:#7c8ca2}
+:where(html.t-valentine) .slip-note{color:#5d6f88}
+:where(html.t-valentine) .slip-note details summary{color:#79263b}
+:where(html.t-valentine) .slip-note details span{color:#7c8ca2}
+:where(html.t-valentine) .slip-icon{border:1px solid #edd9dc;background:#fcf8f9;color:#79263b}
+:where(html.t-valentine) .slip-icon:hover{background:#f7ebed}
+:where(html.t-valentine) .slip-icon.danger{color:#b42318;background:#fff5f4;border-color:#f3d4d0}
+:where(html.t-valentine) .slip-icon.danger:hover{background:#fde8e6}
+:where(html.t-valentine) .slip-override{color:#9a5b00;background:#fff6e5}
+:where(html.t-valentine) .slip-sub{color:#5d6f88}
+:where(html.t-valentine) .ot-list li{border:1px solid #f1e6e8;background:#f8fbff}
+:where(html.t-valentine) .ot-day{color:#79263b}
+:where(html.t-valentine) .ot-time{color:#14233a}
+:where(html.t-valentine) .ot-time small{color:#7c8ca2}
+:where(html.t-valentine) .ot-dur{color:#5d6f88;background:#f8eeef}
+:where(html.t-valentine) .ot-guests li{background:#faf7f8;color:#263955}
+:where(html.t-valentine) .ot-guests li b{color:#79263b}
+:where(html.t-valentine) .slip-link{border:0;background:none;color:#842a40}
+:where(html.t-valentine) .tip-summary>div{border:1px solid #efe6e8;background:#fafbfd}
+:where(html.t-valentine) .tip-summary span,:where(html.t-valentine) .tip-summary small{color:#64748b}
+:where(html.t-valentine) .tip-summary strong{color:#0f6b3d}
+:where(html.t-valentine) .tip-list li{border-bottom:1px dashed #f1e9ea}
+:where(html.t-valentine) .tip-list li:last-child{border-bottom:0}
+:where(html.t-valentine) .tip-when b,:where(html.t-valentine) .tip-who strong{color:#14233a}
+:where(html.t-valentine) .tip-when small,:where(html.t-valentine) .tip-who small{color:#7c8ca2}
+:where(html.t-valentine) .tip-amount{color:#0f6b3d}
+:where(html.t-valentine) .ts-filters>label{color:#61748e}
+:where(html.t-valentine) .ts-month-label{border:1px solid #e8dbdd;color:#14213d}
+:where(html.t-valentine) .ts-grid{border:1px solid #efe6e8}
+:where(html.t-valentine) .ts-head span{color:#61748e;background:#fbf6f7}
+:where(html.t-valentine) .ts-day{border-top:1px solid #efe6e8;border-left:1px solid #efe6e8}
+:where(html.t-valentine) .ts-day:nth-child(7n+1){border-left:0}
+:where(html.t-valentine) .ts-day.empty{background:#fafbfd}
+:where(html.t-valentine) .ts-day.weekend{background:#fffaf2}
+:where(html.t-valentine) .ts-day.today{box-shadow:inset 0 0 0 2px #a1334e}
+:where(html.t-valentine) .ts-date b{color:#14213d}
+:where(html.t-valentine) .ts-date small{color:#61748e}
+:where(html.t-valentine) .ts-tag{border:0;border-left:4px solid var(--ts-c);background:color-mix(in srgb,var(--ts-c) 9%,#fff);box-shadow:none;color:#14213d}
+:where(html.t-valentine) .ts-tag b{color:var(--ts-c)}
+:where(html.t-valentine) .ts-dot{background:var(--ts-c)}
+:where(html.t-valentine) .ts-sum h3{color:#14213d}
+:where(html.t-valentine) .ts-sum-row{border-top:1px solid #efe6e8}
+:where(html.t-valentine) .ts-sum-name{color:#14213d}
+:where(html.t-valentine) .ts-sum-nums{color:#61748e}
+:where(html.t-valentine) .ts-sum-nums b{color:#14213d}
+:where(html.t-valentine) .ts-sum-nums .out b{color:inherit}
+:where(html.t-valentine) .ts-detail-row{border-top:1px solid #efe6e8}
+:where(html.t-valentine) .ts-detail textarea{border:1px solid #cfd8e6}
+:where(html.t-valentine) .ts-detail .error{color:#c92a2a}
+:where(html.t-valentine) .ts-detail .ts-del{color:#c92a2a}
+@media(max-width:800px){:where(html.t-valentine) .ts-day{border-left:0}
+}:where(html.t-valentine) .empty-shift-dialog textarea{border:1px solid #cfd8e6}
+:where(html.t-valentine) .empty-shift-dialog .form-message{color:#b42318}
+:where(html.t-valentine) .outdoor-card{border:1px solid #b7e4c7;background:#f3fbf6}
+:where(html.t-valentine) .outdoor-row{border-top:1px solid #e3eee7}
+:where(html.t-valentine) .outdoor-row small{color:#6d7b91}
+:where(html.t-valentine) .outdoor-note{color:#b45309}
+:where(html.t-valentine) .outdoor-links a{color:#912e47}
+:where(html.t-valentine) .outdoor-list .outdoor-row:first-child{border-top:0}
+:where(html.t-valentine) .outdoor-btn{border:0;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 6px 16px rgba(21,128,61,.25)}
+:where(html.t-valentine) .outdoor-btn.out{background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 6px 16px rgba(234,88,12,.28)}
+:where(html.t-valentine) .outdoor-row.open{background:#fff7ed;border-top:0}
+:where(html.t-valentine) .ot-refresh{border:1px solid #ede5e6;background:#fff;color:#4a5568}
+:where(html.t-valentine) .overtime-history .ot-explanation{color:#7b8794}
+:where(html.t-valentine) .ot-who{color:color-mix(in srgb,var(--ot-c) 75%,black)}
+:where(html.t-valentine) .ot-who i{background:var(--ot-c)}
+:where(html.t-valentine) .ot-sum-card{background:color-mix(in srgb,var(--ot-c) 7%,white);border:1px solid color-mix(in srgb,var(--ot-c) 22%,white)}
+:where(html.t-valentine) .ot-sum-card b{color:#1f2937}
+:where(html.t-valentine) .ot-sum-card small{color:#6b7280}
+:where(html.t-valentine) .ot-sum-card em{color:#15803d}
+:where(html.t-valentine) .ot-day-head{color:#374151}
+:where(html.t-valentine) .ot-day-head small{color:#9ca3af}
+:where(html.t-valentine) .ot-item{background:#fff;border:1px solid #f3eff0;box-shadow:inset 4px 0 0 var(--ot-c)}
+:where(html.t-valentine) .ot-item.open{background:#f3fbf6;border-color:#c9ecd6}
+:where(html.t-valentine) .ot-time{color:#1f2937}
+:where(html.t-valentine) .ot-time small{color:#9ca3af}
+:where(html.t-valentine) .ot-live{color:#15803d}
+:where(html.t-valentine) .ot-live::before{background:#16a34a}
+:where(html.t-valentine) .ot-hrs{color:#374151}
+:where(html.t-valentine) .ot-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-valentine) .ot-close-btn{border:0;background:#ea580c;color:#fff}
+:where(html.t-valentine) .ot-close-btn:hover{background:#c2410c}
+:where(html.t-valentine) .deadline-remind{background:#fff8eb;border:1px solid #f5d9a6}
+:where(html.t-valentine) .deadline-remind h4{color:#92400e}
+:where(html.t-valentine) .deadline-remind li{background:#fff}
+:where(html.t-valentine) .deadline-remind li span{color:#2d3748}
+:where(html.t-valentine) .deadline-remind small{color:#6b7280}
+:where(html.t-valentine) .deadline-remind small b{color:#b45309}
+:where(html.t-valentine) .deadline-remind .dl-over,:where(html.t-valentine) .deadline-remind .dl-today{color:#b42318}
+:where(html.t-valentine) .hist-day{border:1px solid #f0e8ea;background:#fff}
+:where(html.t-valentine) .hist-day>summary::before{color:#94a3b8}
+:where(html.t-valentine) .hist-day>summary strong{color:#1f2937}
+:where(html.t-valentine) .hist-day .hist-meta{color:#7b8794}
+:where(html.t-valentine) .hist-miss{background:#fdecec;color:#b42318}
+:where(html.t-valentine) .hist-work{background:#e8f7ee;color:#15803d}
+:where(html.t-valentine) .hist-manual{background:#fff4e0;color:#9a5b00}
+:where(html.t-valentine) .hist-day[open]>summary{border-bottom:1px solid #f4eff0;background:#fcfafb}
+/* people-finance.css */
+:where(html.t-valentine) .finance-heading p{color:#64748b}
+:where(html.t-valentine) .finance-metrics span{color:#64748b}
+:where(html.t-valentine) .advance-rules{border:2px solid #f0a33a;background:#fff8ec;color:#5c3b0b}
+:where(html.t-valentine) .advance-rules>strong{color:#9a5a00}
+:where(html.t-valentine) .advance-rules b{color:#7a3e00}
+:where(html.t-valentine) .advance-rule-line{background:#fff8ec;border:1px solid #f0c27a;color:#7a4a06}
+:where(html.t-valentine) .finance-entry{border-bottom:1px solid #efe8e9}
+:where(html.t-valentine) .finance-entry:last-child{border-bottom:0}
+:where(html.t-valentine) .finance-entry small{color:#64748b}
+:where(html.t-valentine) .finance-note{background:#faf4f5;color:#52627a}
+:where(html.t-valentine) .finance-note.paid{background:#effaf3;color:#166534}
+:where(html.t-valentine) .finance-badge{background:#f7f3f3;color:#475569}
+:where(html.t-valentine) .finance-badge.pending{background:#fff3dc;color:#925807}
+:where(html.t-valentine) .finance-badge.approved,:where(html.t-valentine) .finance-badge.confirmed{background:#f9f0f1;color:#7a273b}
+:where(html.t-valentine) .finance-badge.paid,:where(html.t-valentine) .finance-badge.resolved{background:#eaf8ed;color:#166534}
+:where(html.t-valentine) .finance-badge.rejected,:where(html.t-valentine) .finance-badge.void{background:#fff0f0;color:#b42318}
+:where(html.t-valentine) .finance-pagination span{color:#64748b}
+:where(html.t-valentine) .finance-audit article{border-bottom:1px solid #efe8e9}
+:where(html.t-valentine) .advance-month-pick{background:#fcf8f8;border:1px solid #ede2e4;color:#1d2d47}
+:where(html.t-valentine) .advance-month-pick span{color:#7c8ca2}
+:where(html.t-valentine) .advance-month-pick input{border:0}
+:where(html.t-valentine) .advance-month-pick:focus-within{outline:2px solid #d89baa}
+:where(html.t-valentine) .advance-month-step{border:1px solid #f3e1e4;background:#f9f1f2;color:#78263a}
+:where(html.t-valentine) .advance-month-step:hover{background:#f5e7e9}
+:where(html.t-valentine) .advance-basis>span{color:#7c8ca2}
+:where(html.t-valentine) .advance-seg{background:#f7f3f3}
+:where(html.t-valentine) .advance-seg button{border:0;background:none;color:#52627a}
+:where(html.t-valentine) .advance-seg button[aria-pressed=true]{background:#fff;color:#82293f;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-valentine) .finance-page .advance-more>summary{color:#516780}
+:where(html.t-valentine) .advance-filter-foot{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .advance-filter-foot p{color:#52627a}
+:where(html.t-valentine) .advance-filter-foot b{color:#1d2d47}
+:where(html.t-valentine) .log-day-heading{border-left:3px solid #b93a5a;background:#faf2f3;color:#712437}
+:where(html.t-valentine) .log-source{color:#64748b}
+:where(html.t-valentine) .log-content[open] summary{color:#a1334e}
+:where(html.t-valentine) .log-content>.finance-text{background:#fbf9f9}
+:where(html.t-valentine) .rule-settings .rs-head p{color:#6d7b91}
+:where(html.t-valentine) .rs-group{border:1px solid #efe6e8;background:#fff}
+:where(html.t-valentine) .rs-ico{background:#faf4f5}
+:where(html.t-valentine) .rs-title{color:#14233a}
+:where(html.t-valentine) .rs-meta{color:#8592a8}
+:where(html.t-valentine) .rs-meta b{color:#b45309}
+:where(html.t-valentine) .rs-chev{color:#9aa6b8}
+:where(html.t-valentine) .rs-tile{background:#fcf8f8;border:1px solid transparent}
+:where(html.t-valentine) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
+:where(html.t-valentine) .rs-name{color:#6d7b91}
+:where(html.t-valentine) .rs-num{color:#14233a}
+:where(html.t-valentine) .rs-num small{color:#6d7b91}
+:where(html.t-valentine) .rs-note{color:#a16207}
+:where(html.t-valentine) .rs-next{background:#f9f0f1;color:#7a273b}
+:where(html.t-valentine) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-valentine) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#7a273b}
+:where(html.t-valentine) .rs-log{border:1px solid #efe6e8}
+:where(html.t-valentine) .rs-log summary{color:#475569}
+:where(html.t-valentine) .rs-log small{color:#8592a8}
+:where(html.t-valentine) .rule-settings-dialog .rs-month{background:#fcf8f8}
+:where(html.t-valentine) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
+:where(html.t-valentine) .rs-field small{color:#8592a8}
+:where(html.t-valentine) .rs-input em{color:#8592a8}
+:where(html.t-valentine) .admin-fold-ico{background:#faf4f5}
+:where(html.t-valentine) .admin-fold>summary b{color:#14233a}
+:where(html.t-valentine) .admin-fold>summary small{color:#8592a8}
+:where(html.t-valentine) .admin-fold-chev{color:#9aa6b8}
+:where(html.t-valentine) .rs-list{border:1px solid #e5e7eb;background:#fff}
+:where(html.t-valentine) .rs-list-edit{border:0;background:#faf3f4;color:#912e47}
+:where(html.t-valentine) .rs-chip{background:#f3f4f6}
+:where(html.t-valentine) .rs-row-del{border:0;background:none;color:#b91c1c}
+:where(html.t-valentine) .rs-pkg-row{border-bottom:1px solid #f5f0f1}
+:where(html.t-valentine) .rs-pkg-price{color:#14233a}
+:where(html.t-valentine) .rs-pkg-team{color:#6d7b91}
+:where(html.t-valentine) .rs-group-edit{border:1px solid #efe6e8}
+:where(html.t-valentine) .rs-kind{border:1px solid #efe6e8}
+:where(html.t-valentine) .rs-kind:has(input:checked){border-color:#912e47;background:#faf3f4}
+:where(html.t-valentine) .bonus-summary{background:linear-gradient(120deg,#f2faf5 0%,#fbfaf2 100%);border:1px solid #d6ebdf}
+:where(html.t-valentine) .bs-eyebrow{color:#8a6d1f}
+:where(html.t-valentine) .bs-total{color:#0f5f43}
+:where(html.t-valentine) .bonus-summary small{color:#5f7568}
+:where(html.t-valentine) .bonus-summary small b{color:#0f5f43}
+:where(html.t-valentine) .bs-open{border:1px solid #0f5f43;background:#0f5f43;color:#fff;box-shadow:0 4px 12px rgba(15,95,67,.18)}
+:where(html.t-valentine) .bs-open:hover{background:#0c4e37}
+:where(html.t-valentine) .bd-goal{background:rgba(255,255,255,.85);border:1px solid #e3eee7}
+:where(html.t-valentine) .bd-goal-top{color:#5f7568}
+:where(html.t-valentine) .bd-goal-top b{color:#24352b}
+:where(html.t-valentine) .bd-bar{background:#e6efe9}
+:where(html.t-valentine) .bd-bar i{background:linear-gradient(90deg,#34c27a,#16a34a)}
+:where(html.t-valentine) .bd-goal small{color:#6b7f72}
+:where(html.t-valentine) .bd-goal.done small{color:#15803d}
+:where(html.t-valentine) .bonus-dlg{border:0;background:#f6faf7;box-shadow:0 30px 80px rgba(10,40,28,.32)}
+:where(html.t-valentine) .bonus-dlg::backdrop{background:rgba(12,28,20,.5)}
+:where(html.t-valentine) .bd-hero{color:#fff;background:radial-gradient(120% 90% at 85% -10%,rgba(245,210,122,.35),transparent 55%),linear-gradient(155deg,#0f5f43 0%,#137052 55%,#1b7d61 100%)}
+:where(html.t-valentine) .bd-close{border:0;background:rgba(255,255,255,.14);color:#fff}
+:where(html.t-valentine) .bd-close:hover{background:rgba(255,255,255,.24)}
+:where(html.t-valentine) .bd-eyebrow{color:#f5d27a}
+:where(html.t-valentine) .bd-label{color:#cfe9dc}
+:where(html.t-valentine) .bd-total{color:#fff6d6}
+:where(html.t-valentine) .bd-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);color:#e6f4ec}
+:where(html.t-valentine) .bd-chips b{color:#fff}
+:where(html.t-valentine) .bd-chips .minus b{color:#ffd0c4}
+:where(html.t-valentine) .bonus-dlg .bd-cheer{color:#e6f4ec}
+:where(html.t-valentine) .bd-confetti i{background:var(--c)}
+:where(html.t-valentine) .bd-content h3{color:#24352b}
+:where(html.t-valentine) .bd-item{background:#fff;border:1px solid #e3eee7}
+:where(html.t-valentine) .bd-ic{background:#eef7f1}
+:where(html.t-valentine) .bd-body strong{color:#1f2d25}
+:where(html.t-valentine) .bd-body small{color:#6b7f72}
+:where(html.t-valentine) .bd-body .slip-link{border:0;background:none;color:#0f5f43}
+:where(html.t-valentine) .bd-amt{color:#0f6b45}
+:where(html.t-valentine) .bd-item.zero{background:#fafcfb}
+:where(html.t-valentine) .bd-item.zero .bd-amt{color:#9aa9a0}
+:where(html.t-valentine) .bd-item.zero strong{color:#6b7f72}
+:where(html.t-valentine) .bd-extra{color:#5f7568}
+:where(html.t-valentine) .bd-list .slip-sub{color:#5f7568}
+:where(html.t-valentine) .bd-item .bd-goal{border:0;background:none}
+:where(html.t-valentine) .bd-zero{border:1px dashed #cfe0d6}
+:where(html.t-valentine) .bd-zero summary{color:#6b7f72}
+:where(html.t-valentine) .bd-sum{background:#fff;border:1px solid #e3eee7}
+:where(html.t-valentine) .bd-sum>div{color:#33453a}
+:where(html.t-valentine) .bd-sum small{color:#6b7f72}
+:where(html.t-valentine) .bd-sum .minus b{color:#b42318}
+:where(html.t-valentine) .bd-net{border-top:1px dashed #cfe0d6}
+:where(html.t-valentine) .bd-net b{color:#0f6b45}
+:where(html.t-valentine) .bd-history summary{color:#33453a}
+/* studio-journal.css */
+:where(html.t-valentine) .booking-page,:where(html.t-valentine) .event-log-page{--ui-border:#f1e1e4;--ui-blue:#973049;color:var(--ui-ink)}
+:where(html.t-valentine) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
+:where(html.t-valentine) .booking-sidebar.card{border:1px solid var(--ui-border)}
+:where(html.t-valentine) .booking-mini>span{color:var(--ui-muted)}
+:where(html.t-valentine) .booking-mini>button{border:0;background:transparent;color:#5a6d88}
+:where(html.t-valentine) .booking-mini>button.in-range{background:#fbf4f5}
+:where(html.t-valentine) .booking-mini>button.selected{background:var(--ui-blue);color:white}
+:where(html.t-valentine) .booking-mini>button.has-booking:after{background:currentColor}
+:where(html.t-valentine) .booking-side-summary{border-top:1px solid #f2ebec;border-bottom:1px solid #f2ebec}
+:where(html.t-valentine) .booking-side-summary strong{color:var(--ui-blue)}
+:where(html.t-valentine) .booking-side-summary span{color:#6b7f99}
+:where(html.t-valentine) .booking-colour-key>span{color:#5f718a}
+:where(html.t-valentine) .booking-colour-key i{background:var(--booking-accent)}
+:where(html.t-valentine) .booking-settings-link{color:var(--ui-blue)}
+:where(html.t-valentine) .booking-toolbar.card{border:1px solid var(--ui-border);box-shadow:0 3px 12px #203c5f05}
+:where(html.t-valentine) .booking-filters>label{color:#6b7f99}
+:where(html.t-valentine) .booking-filters input,:where(html.t-valentine) .booking-filters select{background:#fff}
+:where(html.t-valentine) .booking-calendar{border:1px solid var(--ui-border);background:white;box-shadow:0 4px 15px #203c5f05}
+:where(html.t-valentine) .booking-weekday{color:#6a7b94;background:#fcf8f8;border-bottom:1px solid #f1e6e8;border-right:1px solid #f2ebec}
+:where(html.t-valentine) .booking-day{border-right:1px solid #f2ebec;border-bottom:1px solid #f2ebec;background:#fff}
+:where(html.t-valentine) .booking-day.today{background:#fcf7f8}
+:where(html.t-valentine) .booking-day.outside{background:#fafbfd}
+:where(html.t-valentine) .booking-day-heading>button{border:0;background:none;color:#4e6480}
+:where(html.t-valentine) .booking-day.today .booking-day-heading>button{background:var(--ui-blue);color:#fff}
+:where(html.t-valentine) .booking-day-heading>small{color:#8798b0}
+:where(html.t-valentine) .booking-day.today .booking-day-heading>small{color:#a1334e}
+:where(html.t-valentine) .booking-card{border:1px solid transparent;border-left:3px solid var(--booking-accent);background:var(--booking-bg);color:var(--booking-ink)}
+:where(html.t-valentine) .booking-card:hover{box-shadow:0 3px 10px #20344f1a;border-top-color:var(--booking-accent)}
+:where(html.t-valentine) .booking-card-top>span{background:#ffffff90}
+:where(html.t-valentine) .booking-card-staff{border-top:1px solid #ffffff90}
+:where(html.t-valentine) .booking-card.cancelled{background:#f7f5f5;color:#8190a5;border-left-color:#b6c0cf}
+:where(html.t-valentine) .booking-day-empty{color:#a1aec1}
+:where(html.t-valentine) .booking-calendar-hint{color:#8393aa}
+:where(html.t-valentine) .booking-empty{color:#72829b}
+:where(html.t-valentine) .booking-empty strong{color:#4e6480}
+:where(html.t-valentine) .booking-settings>.card{border:1px solid var(--ui-border)}
+:where(html.t-valentine) .booking-detail-fields dt{color:#8694a9}
+:where(html.t-valentine) .booking-detail-note{background:#fcf6f7}
+:where(html.t-valentine) .log-overview-card{border:1px solid var(--ui-border);background:white;box-shadow:0 3px 12px #203c5f04}
+:where(html.t-valentine) .log-overview-icon{background:#faf1f3;color:#9f324e}
+:where(html.t-valentine) .log-overview-card.pending .log-overview-icon{color:#bd8436;background:#fff5e6}
+:where(html.t-valentine) .log-overview-card.points .log-overview-icon{color:#8c6ac7;background:#f2edfb}
+:where(html.t-valentine) .log-overview-card>div>span{color:#7b8ba3}
+:where(html.t-valentine) .log-overview-card strong{color:#253b59}
+:where(html.t-valentine) .log-journal.card{border:1px solid var(--ui-border)}
+:where(html.t-valentine) .log-journal-heading p{color:#8797ac}
+:where(html.t-valentine) .log-filters{border-bottom:1px solid #f5eff0}
+:where(html.t-valentine) .log-filters input,:where(html.t-valentine) .log-filters select{border:1px solid #eee3e5;background:#fff}
+:where(html.t-valentine) .log-date-filters label{color:#7788a1}
+:where(html.t-valentine) .log-timeline-date{color:#73849d}
+:where(html.t-valentine) .log-timeline-date>span{background:#faf1f3;border:1px solid #f6e8ea;color:#506f9d}
+:where(html.t-valentine) .log-timeline-date>small{color:#98a5b9}
+:where(html.t-valentine) .log-timeline-entry{border-left:1px solid #efe5e6}
+:where(html.t-valentine) .log-timeline-entry:after{background:#f5eff0}
+:where(html.t-valentine) .log-timeline-dot{background:#a9bbd2;border:2px solid white;outline:3px solid #f9f1f2}
+:where(html.t-valentine) .log-timeline-entry.pending .log-timeline-dot{background:#d79a40;outline-color:#fff5e6}
+:where(html.t-valentine) .log-timeline-entry.confirmed .log-timeline-dot{background:#bb3b5b;outline-color:#faf2f3}
+:where(html.t-valentine) .log-timeline-entry.resolved .log-timeline-dot{background:#4e9c7b;outline-color:#eaf6f0}
+:where(html.t-valentine) .log-timeline-entry.void .log-timeline-dot{background:#bc9191;outline-color:#fff0f0}
+:where(html.t-valentine) .log-category{color:#8a97ac}
+:where(html.t-valentine) .finance-badge.historical{background:#f4f1f2;color:#7a8497}
+:where(html.t-valentine) .log-entry-points{color:#97a4b7}
+:where(html.t-valentine) .log-entry-points.has-points{color:#ac7459;background:#fcf4ee}
+:where(html.t-valentine) .log-timeline-entry.void .log-entry-points.has-points{color:#8a95a7;background:#f7f4f4}
+:where(html.t-valentine) .log-timeline-entry h4>button{border:0;background:none;color:#2e425e}
+:where(html.t-valentine) .log-timeline-entry h4>button:hover{color:#98304a}
+:where(html.t-valentine) .log-entry-preview{color:#7a889e}
+:where(html.t-valentine) .log-entry-context{color:#8d9bb0}
+:where(html.t-valentine) .log-person-chip{color:#627a9a;background:#faf4f5}
+:where(html.t-valentine) .log-source-chip{color:#98a3b4}
+:where(html.t-valentine) .log-resolution-preview{color:#639079;background:#f4f9f6}
+:where(html.t-valentine) .log-read-button{border:0;background:none;color:#6387ba}
+:where(html.t-valentine) .log-aside>.card{border:1px solid var(--ui-border)}
+:where(html.t-valentine) .log-aside-icon{background:#f2edfb;color:#9b79cf}
+:where(html.t-valentine) .log-person-score{border-bottom:1px solid #f5eff0}
+:where(html.t-valentine) .log-person-initial{background:#f9eff1;color:#7892b6}
+:where(html.t-valentine) .log-person-score small{color:#97a6bb}
+:where(html.t-valentine) .log-person-points{color:#8a6dba}
+:where(html.t-valentine) .log-rules summary{color:#8090a6}
+:where(html.t-valentine) .log-rules p{color:#8090a6}
+:where(html.t-valentine) .log-source-panel .eyebrow{color:#98a7bb}
+:where(html.t-valentine) .log-recorder-panel form>label{color:#8090a6}
+:where(html.t-valentine) .log-empty{color:#8594a9}
+:where(html.t-valentine) .log-empty>span{color:#73a890;background:#eff8f2}
+:where(html.t-valentine) .log-empty h3{color:#617794}
+:where(html.t-valentine) .log-detail-dialog .dialog-heading{border-bottom:1px solid #f4e9eb}
+:where(html.t-valentine) .log-detail-meta{color:#8391a6}
+:where(html.t-valentine) .log-detail-person>span{color:#a7805b}
+:where(html.t-valentine) .log-detail-content{background:#fbf7f7;border:1px solid #f3eced}
+:where(html.t-valentine) .log-detail-resolution{background:#f0f7f3;color:#507d65}
+:where(html.t-valentine) .log-detail-actions{border-top:1px solid #f4e9eb}
+:where(html.t-valentine) .booking-page button:focus-visible,:where(html.t-valentine) .event-log-page button:focus-visible,:where(html.t-valentine) .booking-detail button:focus-visible,:where(html.t-valentine) .log-detail-dialog button:focus-visible{outline:2px solid #a43450}
+:where(html.t-valentine) .booking-more{border:0;background:none;color:#9e324d}
+:where(html.t-valentine) .booking-summary-caption{color:#8494aa}
+:where(html.t-valentine) .booking-side-summary .booking-stat.secondary strong{color:#8b9bb1}
+:where(html.t-valentine) .booking-side-summary .booking-stat.today strong{color:#268c73}
+:where(html.t-valentine) .booking-side-summary .booking-stat.upcoming strong{color:#8666bf}
+:where(html.t-valentine) .booking-filter-panel{border-top:1px solid #f5eff0}
+:where(html.t-valentine) .booking-filter-panel>summary{color:#7187a6}
+:where(html.t-valentine) .booking-page .booking-card-staff,:where(html.t-valentine) .booking-page .booking-calendar[data-mode=month] .booking-card-staff{border:0;color:inherit}
+:where(html.t-valentine) .booking-cancel-mark{color:#9b7581}
+@media(max-width:1000px){:where(html.t-valentine) .booking-sidebar.card{border:0;background:transparent;box-shadow:none}
+:where(html.t-valentine) .booking-sidebar>.booking-side-summary{border:0}
+:where(html.t-valentine) .booking-side-summary>.booking-stat{background:white;border:1px solid #f1e1e4}
+:where(html.t-valentine) .booking-page .booking-day,:where(html.t-valentine) .booking-page .booking-grid.one-day .booking-day{border-right:0}
+:where(html.t-valentine) .booking-page .booking-day.outside{background:#fff}
+:where(html.t-valentine) .booking-page .booking-day.today{background:#fcf7f8}
+:where(html.t-valentine) .booking-page .booking-calendar[data-mode=month] .booking-day{border-right:1px solid #f2ebec}
+:where(html.t-valentine) .booking-page .booking-calendar[data-mode=month] .booking-day.outside{background:#fafbfd}
+}@media(max-width:620px){:where(html.t-valentine) .booking-page .booking-title-row+.booking-filter-panel{border-top:0}
+}@media(max-width:1000px){:where(html.t-valentine) .booking-mini-panel{background:white;border:1px solid #f1e1e4}
+:where(html.t-valentine) .booking-mini-panel>summary{color:#57789f}
+}:where(html.t-valentine) .booking-mini>button.has-booking:after{background:#9a314b}
+:where(html.t-valentine) .booking-mini>button.selected.has-booking:after{background:white}
+:where(html.t-valentine) .booking-mini-legend{color:#8597af}
+:where(html.t-valentine) .booking-mini-legend>i{background:#9a314b}
+:where(html.t-valentine) .booking-scope-tabs>button{border:1px solid #f3e3e6;background:white;color:#7c8da6}
+:where(html.t-valentine) .booking-scope-tabs>button.active{border-color:#e9c9d1;background:#faf3f4;color:#8b2c44}
+:where(html.t-valentine) .booking-scope-tabs>button:focus-visible{outline:2px solid #a3334f}
+:where(html.t-valentine) .log-entry-more{color:#9aa8bc}
+:where(html.t-valentine) .log-has-resolution{color:#2f7a57}
+:where(html.t-valentine) .log-journal .finance-pagination{border-top:1px solid #f5eff0}
+:where(html.t-valentine) .log-page-number{border:1px solid #ede3e4;background:#fff;color:#40536f}
+:where(html.t-valentine) .log-page-number.active{background:#98304a;border-color:#98304a;color:#fff}
+:where(html.t-valentine) .log-page-gap{color:#9aa8bc}
+:where(html.t-valentine) .log-page-info{color:#64748b}
+:where(html.t-valentine) .booking-detail-note .booking-detail-money{border-bottom:1px solid #f1e6e8}
+:where(html.t-valentine) .booking-detail-money b{color:#162b45}
+:where(html.t-valentine) .booking-delete-open{border:1px solid #f0d4cf;background:#fdf3f1;color:#b4483a}
+:where(html.t-valentine) .booking-delete-form{background:#fdf3f1;border:1px solid #f0d4cf}
+:where(html.t-valentine) .booking-delete-form h3{color:#9c3a2e}
+:where(html.t-valentine) .booking-delete-form p{color:#7d5a54}
+:where(html.t-valentine) .booking-delete-form textarea{border:1px solid #e6cfc9}
+:where(html.t-valentine) .log-requests{border:1px solid #f3d38b;background:#fffaf0}
+:where(html.t-valentine) .log-requests-count{background:#d97706;color:#fff}
+:where(html.t-valentine) .log-change-request{background:#fff;border:1px solid #efe2c4}
+:where(html.t-valentine) .log-change-diff dt{color:#6d7b91}
+:where(html.t-valentine) .log-change-diff s{color:#b42318}
+:where(html.t-valentine) .log-change-diff b{color:#15803d}
+:where(html.t-valentine) .log-self-note{background:#fff7e6;border:1px solid #f3d38b;color:#8a5a00}
+:where(html.t-valentine) .booking-title-row>.booking-add{background:#78263a;color:#fff;border:0}
+:where(html.t-valentine) .booking-title-row>.booking-add:hover{background:#6d2235}
+:where(html.t-valentine) .booking-create-step{border:0;border-top:1px solid #f4eff0}
+:where(html.t-valentine) .booking-create-step legend{color:#162b45}
+:where(html.t-valentine) .booking-create-step legend b{background:#f8eeef;color:#78263a}
+:where(html.t-valentine) .booking-package span{border:1.5px solid #ede3e4;background:#fff}
+:where(html.t-valentine) .booking-package strong{color:#162b45}
+:where(html.t-valentine) .booking-package small{color:#7c8ca2}
+:where(html.t-valentine) .booking-package input:checked+span{border-color:#78263a;background:#f8eeef;box-shadow:0 0 0 3px #78263a1f}
+:where(html.t-valentine) .booking-package input:checked+span strong{color:#78263a}
+:where(html.t-valentine) .booking-package input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-valentine) .booking-slot{border:1.5px solid #cfe3d8;background:#f3faf6;color:#1f6b4a}
+:where(html.t-valentine) .booking-slot.selected{border-color:#78263a;background:#78263a;color:#fff}
+:where(html.t-valentine) .booking-slot.past{border-color:#ede5e7;background:#fcf8f8;color:#8a99ac}
+:where(html.t-valentine) .booking-slot.past.selected{background:#78263a;color:#fff}
+:where(html.t-valentine) .booking-slot.busy{border-color:#ecdcdc;background:repeating-linear-gradient(135deg,#fbf3f3 0 6px,#f6eaea 6px 12px);color:#a26a6a}
+:where(html.t-valentine) .booking-slot.busy.selected{border-color:#b4483a;background:#b4483a;color:#fff}
+:where(html.t-valentine) .booking-slot-other summary{color:#872a42}
+:where(html.t-valentine) .booking-create .booking-detail-actions{background:#fff;border-top:1px solid #f4eff0}
+:where(html.t-valentine) .booking-create-submit{border:0;background:#78263a;color:#fff}
+:where(html.t-valentine) .booking-sheet-mark.failed{color:#b4483a}
+:where(html.t-valentine) .booking-cancel-open{border:1px solid #f3e3b5;background:#fff8e6;color:#8a6a1f}
+:where(html.t-valentine) .booking-edit-open{border:1px solid #efd5d9;background:#faf1f3;color:#702337}
+:where(html.t-valentine) .booking-shot-package{border:1px solid #f3dbe6;background:#fffafc}
+:where(html.t-valentine) .booking-shot-package .booking-choice>span{color:#40536f}
+:where(html.t-valentine) .booking-detail .booking-shot-save{border:0;background:#78263a;color:#fff}
+:where(html.t-valentine) .booking-cancel-form{background:#fff8e6;border:1px solid #f3e3b5}
+:where(html.t-valentine) .booking-cancel-form h3{color:#7a5a12}
+:where(html.t-valentine) .booking-cancel-form p{color:#7d6a43}
+:where(html.t-valentine) .booking-cancel-form textarea{border:1px solid #eadcb4}
+:where(html.t-valentine) .booking-creator{border:1px solid #f1e6e8;background:#fff}
+:where(html.t-valentine) .booking-creator strong{color:#162b45}
+:where(html.t-valentine) .booking-creator small{color:#7c8ca2}
+:where(html.t-valentine) .booking-creator:has(input:checked){border-color:#78263a;background:#fbf5f6}
+:where(html.t-valentine) .booking-choice>span{color:#7c8ca2}
+:where(html.t-valentine) .booking-chip span{border:1.5px solid #ede3e4;background:#fff;color:#40536f}
+:where(html.t-valentine) .booking-chip span::before{border:1.5px solid #b9c6d6}
+:where(html.t-valentine) .booking-chip input:checked+span{border-color:#c2417a;background:#fdf0f6;color:#a3335f}
+:where(html.t-valentine) .booking-chip input:checked+span::before{border-color:#c2417a;background:#c2417a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+:where(html.t-valentine) .booking-chip input:focus-visible+span{outline:3px solid #c4a256}
+:where(html.t-valentine) .booking-hold>span{color:#7c8ca2}
+:where(html.t-valentine) .booking-hold .booking-chip input:checked+span{border-color:#78263a;background:#f8eeef;color:#78263a}
+:where(html.t-valentine) .booking-reg>small{color:#6b7f99}
+:where(html.t-valentine) .booking-reg>span{background:#e3f4e9;color:#1d7444}
+:where(html.t-valentine) .booking-reg>span.cx{background:#fdecec;color:#b42318}
+:where(html.t-valentine) .booking-slot-other summary{border:1px dashed #d493a4;background:#fcf8f9;color:#6e2335}
+:where(html.t-valentine) .booking-card.dup{outline:2px solid #d92d20}
+:where(html.t-valentine) .booking-card-dup{color:#b42318}
+:where(html.t-valentine) .booking-slot-other label{color:#33445c}
+:where(html.t-valentine) .booking-team-form,:where(html.t-valentine) .booking-team-view{border:1px solid #efd7db;background:#fcf9f9}
+:where(html.t-valentine) .booking-team-head>span,:where(html.t-valentine) .booking-team-view>span{color:#6d2235}
+:where(html.t-valentine) .booking-team-head small,:where(html.t-valentine) .booking-team-view small{color:#5b6b82}
+:where(html.t-valentine) .booking-team-view b{color:#14233a}
+:where(html.t-valentine) .booking-team-row{background:#fff;border:1px solid #efe4e6;color:#14233a}
+:where(html.t-valentine) .booking-team-row small{color:#6d7b91}
+:where(html.t-valentine) .booking-team-step button{border:1px solid #d6dee9;background:#fbf9f9;color:#842a40}
+:where(html.t-valentine) .booking-team-step input{border:0!important;background:transparent;box-shadow:none}
+:where(html.t-valentine) .booking-team-total{color:#334155}
+:where(html.t-valentine) .booking-team-total b{color:#14233a}
+:where(html.t-valentine) .booking-card-pay{color:#b54708}
+:where(html.t-valentine) .booking-pay-due{border:1px solid #fedf89;background:#fffaeb}
+:where(html.t-valentine) .booking-pay-due p{color:#93370d}
+:where(html.t-valentine) .booking-payment .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
+:where(html.t-valentine) .booking-payment.attention{outline:2px solid #f79009;background:#fffaeb}
+:where(html.t-valentine) .booking-side-summary .booking-stat.unpaid strong{color:#b54708}
+:where(html.t-valentine) .booking-cash-view img{border:1px solid #eaecf0}
+/* tasks.css */
+:where(html.t-valentine) .task-count{background:#d92d20;color:#fff}
+:where(html.t-valentine) .task-tabs{background:#f7f3f3}
+:where(html.t-valentine) .task-tabs button{border:0;background:none;color:#52627a}
+:where(html.t-valentine) .task-tabs button.active{background:#fff;color:#82293f;box-shadow:0 1px 3px #0f2a4a1a}
+:where(html.t-valentine) .task-card{border:1px solid #efe6e8;border-left:4px solid #9fb3cf;background:#fff}
+:where(html.t-valentine) .task-card.task{border-left-color:#97304a}
+:where(html.t-valentine) .task-card.notice{border-left-color:#d08a12}
+:where(html.t-valentine) .task-card.unread{background:#fdf9fa;box-shadow:0 2px 10px #82293f12}
+:where(html.t-valentine) .task-card h3 button{color:#162b45}
+:where(html.t-valentine) .task-card h3 button:focus-visible{outline:2px solid #82293f}
+:where(html.t-valentine) .task-body{color:#52627a}
+:where(html.t-valentine) .task-kind.task{background:#f9f0f1;color:#7a273b}
+:where(html.t-valentine) .task-kind.notice{background:#fff3dc;color:#925807}
+:where(html.t-valentine) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-valentine) .task-progress{color:#64748b}
+:where(html.t-valentine) .task-bar{background:#f2eaec}
+:where(html.t-valentine) .task-bar i{background:#2f9e5b}
+:where(html.t-valentine) .task-foot small{color:#64748b}
+:where(html.t-valentine) .task-empty{color:#64748b}
+:where(html.t-valentine) .task-empty span{background:#eaf8ed;color:#166534}
+:where(html.t-valentine) .task-dialog fieldset{border:1px solid #efe6e8}
+:where(html.t-valentine) .task-dialog legend{color:#64748b}
+:where(html.t-valentine) .task-kind-pick label{border:1px solid #efe6e8}
+:where(html.t-valentine) .task-kind-pick label:has(input:checked){border-color:#97304a;background:#fcf6f7}
+:where(html.t-valentine) .task-kind-pick small{color:#64748b}
+:where(html.t-valentine) .task-people{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .task-detail-body{background:#fbf9f9}
+:where(html.t-valentine) .task-cancel-note{background:#fff0f0;color:#b42318}
+:where(html.t-valentine) .task-recipients li{border-bottom:1px solid #f5f0f1}
+:where(html.t-valentine) .task-recipients p{color:#52627a}
+:where(html.t-valentine) .task-audit pre{background:#fbf9f9}
+:where(html.t-valentine) .primary.danger{background:#b42318}
+:where(html.t-valentine) .primary.danger:hover{background:#912018}
+:where(html.t-valentine) .task-chip.daily{background:#faf3f4;color:#842a40}
+:where(html.t-valentine) .daily-today li{border-top:1px solid #f4f0f0}
+:where(html.t-valentine) .daily-today li:first-child{border-top:0}
+:where(html.t-valentine) .daily-today li b{background:#fff4e5;color:#b45309}
+:where(html.t-valentine) .daily-today li.done b{background:#e7f6ec;color:#15803d}
+:where(html.t-valentine) .daily-today li.done span{color:#64748b}
+:where(html.t-valentine) .daily-due{color:#b42318}
+:where(html.t-valentine) .task-due-hint{color:#6d7b91}
+:where(html.t-valentine) .task-proof-grid figcaption{color:#6d7b91}
+:where(html.t-valentine) .daily-summary span{color:#475569;background:#f7f3f3}
+:where(html.t-valentine) .daily-summary b{color:#14233a}
+:where(html.t-valentine) .daily-summary .ok{background:#e7f6ec;color:#15803d}
+:where(html.t-valentine) .daily-summary .ok b{color:#15803d}
+:where(html.t-valentine) .daily-card{border:1px solid #f0e8ea;background:#fff}
+:where(html.t-valentine) .daily-card-head{background:hsl(var(--daily-hue) 60% 97%);border-bottom:1px solid #f4f0f0}
+:where(html.t-valentine) .daily-avatar{background:hsl(var(--daily-hue) 55% 88%);color:hsl(var(--daily-hue) 45% 28%)}
+:where(html.t-valentine) .daily-card-name small{color:#6d7b91}
+:where(html.t-valentine) .daily-add-person{border:1px solid #d6dee9;background:#fff;color:#842a40}
+:where(html.t-valentine) .daily-add-person:hover{background:#faf3f4}
+:where(html.t-valentine) .daily-item{border-top:1px solid #f7f2f3}
+:where(html.t-valentine) .daily-item:first-child{border-top:0}
+:where(html.t-valentine) .daily-mark{border:2px solid #cbd5e1;color:#fff}
+:where(html.t-valentine) .daily-item.done .daily-mark{background:#16a34a;border-color:#16a34a}
+:where(html.t-valentine) .daily-item.todo .daily-mark{border-color:#f59e0b}
+:where(html.t-valentine) .daily-title{color:#14233a}
+:where(html.t-valentine) .daily-item.paused .daily-title{color:#94a3b8}
+:where(html.t-valentine) .daily-photo-chip{background:#f7f3f3;color:#475569}
+:where(html.t-valentine) .daily-photo-chip.on{background:#faf3f4;color:#842a40}
+:where(html.t-valentine) .daily-photo-chip select{border:0;background:transparent;color:inherit}
+:where(html.t-valentine) .daily-photo-chip select:focus-visible{outline:2px solid #752539}
+:where(html.t-valentine) .daily-btn{border:1px solid #ece4e5;background:#fff;color:#334155}
+:where(html.t-valentine) .daily-btn:hover{background:#fbf9f9}
+:where(html.t-valentine) .daily-btn.resume{color:#842a40;border-color:#edd1d8}
+:where(html.t-valentine) .daily-empty{border:1px dashed #d6dee9}
+:where(html.t-valentine) .task-decline-button{color:#92400e}
+:where(html.t-valentine) .task-decline-note{background:#fff0f0;color:#b42318}
+:where(html.t-valentine) .task-declines{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-valentine) .task-declines h3{color:#92400e}
+:where(html.t-valentine) .task-declines.mine{border-color:#efe6e8;background:#fbf9f9}
+:where(html.t-valentine) .task-declines.mine summary{color:#334155}
+:where(html.t-valentine) .task-decline-item{background:#fff;border:1px solid #f4eff0}
+:where(html.t-valentine) .task-decline-head small{color:#64748b}
+:where(html.t-valentine) .task-decline-reason{background:#fbf9f9}
+:where(html.t-valentine) .task-declines.followup{border-color:#edd1d8;background:#fcf6f7}
+:where(html.t-valentine) .task-declines.followup h3{color:#6d2235}
+:where(html.t-valentine) .task-due-form label{color:#334155}
+:where(html.t-valentine) .daily-btn.delete{color:#b42318;border-color:#f3c7c3}
+:where(html.t-valentine) .daily-btn.delete:hover{background:#fff0f0}
+:where(html.t-valentine) .task-followup-empty{background:#fff6e5;color:#92400e}
+:where(html.t-valentine) .text-button.danger{color:#b42318}
+:where(html.t-valentine) .task-delete-button{color:#b42318!important}
+:where(html.t-valentine) .task-tab-count{background:#d92d20;color:#fff}
+:where(html.t-valentine) .task-day-head{border-bottom:1px solid #f3ebed}
+:where(html.t-valentine) .task-day-head h3{color:#14233a}
+:where(html.t-valentine) .task-day-head h3 em{color:#fff;background:#82293f}
+:where(html.t-valentine) .task-day-head h3 em.past{background:#64748b}
+:where(html.t-valentine) .task-day-head span{color:#6d7b91}
+:where(html.t-valentine) .task-day-head b{color:#b45309}
+:where(html.t-valentine) .task-card{box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-valentine) .task-card.late{border-left-color:#d92d20}
+:where(html.t-valentine) .task-chip.who{background:#f5f3ff;color:#5b21b6}
+:where(html.t-valentine) .task-due.late{background:#fff0f0;color:#b42318}
+:where(html.t-valentine) .task-delete-icon{border:0;background:transparent}
+:where(html.t-valentine) .task-delete-icon:hover,:where(html.t-valentine) .task-delete-icon:focus-visible{background:#fff0f0}
+:where(html.t-valentine) .task-bundle details{border:1px solid #f3dfe3;background:#fcf9f9}
+:where(html.t-valentine) .task-bundle summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-valentine) .task-bundle-icon{background:#f7ebed}
+:where(html.t-valentine) .task-bundle-name{color:#6d2235}
+:where(html.t-valentine) .task-bundle-name small{color:#6d7b91}
+:where(html.t-valentine) .task-bundle-done{color:#b45309;background:#fff4e5}
+:where(html.t-valentine) .task-bundle-done.ok{color:#15803d;background:#e7f6ec}
+:where(html.t-valentine) .task-pager span{color:#334155}
+:where(html.t-valentine) .task-pager small{color:#6d7b91}
+:where(html.t-valentine) .task-card.compact{box-shadow:none}
+:where(html.t-valentine) .task-switch{background:#f3eced}
+:where(html.t-valentine) .task-switch button{border:0;background:none;color:#52627a}
+:where(html.t-valentine) .task-switch button.active{background:#fff;color:#82293f;box-shadow:0 1px 3px #0f172a1a}
+:where(html.t-valentine) .support-card{background:#fff;border:1px solid #efe6e8;border-left:3px solid #d08a12;box-shadow:0 1px 2px #0f172a0a}
+:where(html.t-valentine) .support-card:focus-visible{outline:2px solid #82293f}
+:where(html.t-valentine) .support-card.approved{border-left-color:#97304a}
+:where(html.t-valentine) .support-card.done{border-left-color:#2f9e5b}
+:where(html.t-valentine) .support-card.rejected,:where(html.t-valentine) .support-card.withdrawn{border-left-color:#9aa8bb}
+:where(html.t-valentine) .support-card.hold{border-left-color:#8b6fc0}
+:where(html.t-valentine) .support-card.unread{background:#fdf9fa;box-shadow:0 2px 10px #82293f12}
+:where(html.t-valentine) .support-title{color:#162b45}
+:where(html.t-valentine) .support-card .task-body{color:#52627a}
+:where(html.t-valentine) .support-foot{color:#64748b}
+:where(html.t-valentine) .support-photo-pick{border:1px solid #edd1d8;background:#fcf6f7;color:#842a40}
+:where(html.t-valentine) .support-msg{background:#f7f3f3}
+:where(html.t-valentine) .support-msg.manager{background:#f9f0f1}
+:where(html.t-valentine) .support-msg small{color:#64748b}
+:where(html.t-valentine) .support-event{color:#475569}
+:where(html.t-valentine) .support-event p{background:#fbf9f9}
+:where(html.t-valentine) .support-event.rejected b{color:#b42318}
+:where(html.t-valentine) .support-event.done b{color:#15803d}
+:where(html.t-valentine) .support-event.approved b{color:#7a273b}
+:where(html.t-valentine) .support-event.hold b{color:#6b4fa0}
+:where(html.t-valentine) .support-empty{color:#64748b}
+:where(html.t-valentine) .support-cta{border:1px solid #f3d9a4;background:#fffaf0}
+:where(html.t-valentine) .support-cta p{color:#52627a}
+:where(html.t-valentine) .task-review-pick{border:1px solid #f1dcdf;background:#fcf8f9}
+:where(html.t-valentine) .task-review-pick strong{color:#14233a}
+:where(html.t-valentine) .task-review-pick small{color:#5b6b82}
+:where(html.t-valentine) .task-chip.review{background:#faf3f4;color:#842a40}
+:where(html.t-valentine) .task-reviewing{color:#b45309}
+:where(html.t-valentine) .task-review-box{border-color:#edd1d8;background:#fcf6f7}
+:where(html.t-valentine) .task-review-box h3{color:#6d2235}
+:where(html.t-valentine) .task-review-photos button{background:#f3ebed}
+:where(html.t-valentine) .task-review-photos button:focus-visible{outline:2px solid #82293f}
+:where(html.t-valentine) .task-review-line.approved{color:#15803d!important}
+:where(html.t-valentine) .task-review-line.rejected{color:#b42318!important}
+:where(html.t-valentine) .group-pick{border-color:#efd5d9!important;background:#fbf4f5!important}
+:where(html.t-valentine) .support-quick-label{color:#64748b}
+:where(html.t-valentine) .support-quick-chip{border:1px solid #efd9dd;background:#fdf9fa;color:#1e3a5f}
+:where(html.t-valentine) .support-quick-chip:hover{background:#f9f0f1}
+:where(html.t-valentine) .support-quick-chip.add{color:#7a273b}
+:where(html.t-valentine) .support-quick-list li{border:1px solid #efe6e8}
+/* availability.css */
+:where(html.t-valentine) .avail-week-bar small{color:#64748b}
+:where(html.t-valentine) .avail-count{color:#52627a}
+:where(html.t-valentine) .avail-count strong{color:#14233a}
+:where(html.t-valentine) .avail-progress{background:#f2eaec}
+:where(html.t-valentine) .avail-progress i{background:#d08a12}
+:where(html.t-valentine) .avail-progress i.ok{background:#2f9e5b}
+:where(html.t-valentine) .avail-badge.done{background:#eaf8ed;color:#166534}
+:where(html.t-valentine) .avail-badge.draft{background:#fff3dc;color:#925807}
+:where(html.t-valentine) .avail-badge.warn{background:#fff0f0;color:#b42318}
+:where(html.t-valentine) .avail-day{border-bottom:1px solid #f5f0f1}
+:where(html.t-valentine) .avail-day:last-child{border-bottom:0}
+:where(html.t-valentine) .avail-day.today .avail-day-label strong{color:#912e47}
+:where(html.t-valentine) .avail-day-label span{color:#64748b}
+:where(html.t-valentine) .avail-shift{border:1.5px solid #d6deea;background:#fff;color:#33445c}
+:where(html.t-valentine) .avail-shift small{color:#7a879b}
+:where(html.t-valentine) .avail-check{border:1.5px solid #c3cddb;color:#fff}
+:where(html.t-valentine) .avail-shift.on{border-color:#2f9e5b;background:#effaf3}
+:where(html.t-valentine) .avail-shift.on .avail-check{background:#2f9e5b;border-color:#2f9e5b}
+:where(html.t-valentine) .avail-shift.on small{color:#2f7a57}
+:where(html.t-valentine) .avail-shift.cancelled{border-color:#e9a5a0;background:#fff5f4}
+:where(html.t-valentine) .avail-shift.cancelled .avail-check{background:#d92d20;border-color:#d92d20}
+:where(html.t-valentine) .avail-shift.cancelled small{color:#b42318}
+:where(html.t-valentine) #avail-commit:disabled{background:#c3cddb}
+:where(html.t-valentine) .avail-urgent-dialog .dialog-heading h2{color:#b42318}
+:where(html.t-valentine) .avail-warning{background:#d92d20;color:#fff;box-shadow:0 6px 20px #d92d2040}
+:where(html.t-valentine) .danger-button{border:1.5px solid #d92d20;background:#fff;color:#b42318}
+:where(html.t-valentine) .avail-skip{color:#52627a}
+:where(html.t-valentine) .avail-reminder{background:#fff7e6;border:1px solid #f5d699}
+:where(html.t-valentine) .avail-reminder strong{color:#7a4b00}
+:where(html.t-valentine) .avail-reminder small{color:#925807}
+:where(html.t-valentine) .avail-person{border-bottom:1px solid #f5f0f1}
+:where(html.t-valentine) .avail-person:last-child{border-bottom:0}
+:where(html.t-valentine) .avail-person-count{color:#64748b}
+:where(html.t-valentine) .avail-red{color:#b42318}
+:where(html.t-valentine) .avail-mini small{color:#7a879b}
+:where(html.t-valentine) .avail-mini i,:where(html.t-valentine) .avail-mini button{background:#f7f2f3;color:#fff}
+:where(html.t-valentine) .avail-mini i.on,:where(html.t-valentine) .avail-mini button.on{background:#2f9e5b}
+:where(html.t-valentine) .avail-mini i.cx,:where(html.t-valentine) .avail-mini button.cx{background:#d92d20}
+:where(html.t-valentine) .avail-mini button{border:0;box-shadow:none}
+:where(html.t-valentine) .avail-mini button:not(.on):not(.cx){border:1px dashed #cbd5e1}
+:where(html.t-valentine) .avail-cancel-box{background:#fff5f4;border:1px solid #f3c9c5}
+:where(html.t-valentine) .avail-cancel-box h3{color:#b42318}
+:where(html.t-valentine) .avail-cancel{border-top:1px solid #f3d6d3}
+:where(html.t-valentine) .avail-cancel:first-of-type{border-top:0}
+:where(html.t-valentine) .avail-cancel small{color:#7a5450}
+:where(html.t-valentine) .avail-popup p{color:#33445c}
+:where(html.t-valentine) .avail-popup p strong{color:#14233a}
+:where(html.t-valentine) .avail-lock{color:#b42318}
+:where(html.t-valentine) .avail-shift.must{background:#f4f8f5}
+/* studio-rules.css */
+:where(html.t-valentine) .rules-cats button{border:1px solid #ede3e4;background:#fff;color:#52627a}
+:where(html.t-valentine) .rules-cats button span{color:#7a879b;background:#f7f3f3}
+:where(html.t-valentine) .rules-cats button.active{background:#912e47;border-color:#912e47;color:#fff}
+:where(html.t-valentine) .rules-cats button.active span{background:#ffffff2e;color:#fff}
+:where(html.t-valentine) .rule-group h2{color:#5b6b82}
+:where(html.t-valentine) .rule-group h2 span{color:#7a879b;background:#f7f3f3}
+:where(html.t-valentine) .rule-rows{border:1px solid #efe6e8;background:#fff}
+:where(html.t-valentine) .rule-row{border:0;border-top:1px solid #f5f0f1;background:none;color:inherit}
+:where(html.t-valentine) .rule-row:first-child{border-top:0}
+:where(html.t-valentine) .rule-row:hover{background:#fdf9fa}
+:where(html.t-valentine) .rule-row:focus-visible{outline:2px solid #912e47}
+:where(html.t-valentine) .rule-code{background:#14233a;color:#fff}
+:where(html.t-valentine) .rule-name{color:#14233a}
+:where(html.t-valentine) .rule-snippet{color:#6d7b91}
+:where(html.t-valentine) .rule-points.sev-0{color:#52627a;background:#f7f3f3}
+:where(html.t-valentine) .rule-points.sev-1{color:#9a5b00;background:#fff6e0}
+:where(html.t-valentine) .rule-points.sev-2{color:#c2410c;background:#fff0e6}
+:where(html.t-valentine) .rule-points.sev-3{color:#b42318;background:#ffebe9}
+:where(html.t-valentine) .rule-cat{background:#faf3f4;color:#3b5b8f}
+:where(html.t-valentine) .rule-detail h3{color:#14233a}
+:where(html.t-valentine) .rule-content{color:#33445c}
+:where(html.t-valentine) .rule-meta{color:#7a879b}
+:where(html.t-valentine) .danger-text{color:#b42318!important;border-color:#f3c7c2!important}
+:where(html.t-valentine) .rule-audit ul{color:#52627a}
+:where(html.t-valentine) .rule-audit s{color:#b42318}
+:where(html.t-valentine) .log-rule-code{background:#14233a;color:#fff}
+:where(html.t-valentine) .log-rule-line{color:#52627a}
+:where(html.t-valentine) .rule-pick-hint{color:#b42318}
+:where(html.t-valentine) .rule-tiers{border:2px solid #e8590c;background:#fff8f1;box-shadow:0 3px 0 #fde2cf}
+:where(html.t-valentine) .rule-tiers h2{color:#9a3412}
+:where(html.t-valentine) .rule-tier-list li{background:#fff;border:1px solid #f3d3bd;border-top:5px solid}
+:where(html.t-valentine) .rule-tier-list span{color:#52627a}
+:where(html.t-valentine) .rule-tier-list b{color:#14233a}
+:where(html.t-valentine) .rule-tier-list .tier-0{border-top-color:#912e47}
+:where(html.t-valentine) .rule-tier-list .tier-0 strong{color:#6e2335}
+:where(html.t-valentine) .rule-tier-list .tier-1{border-top-color:#f59f00}
+:where(html.t-valentine) .rule-tier-list .tier-1 strong{color:#9a5b00}
+:where(html.t-valentine) .rule-tier-list .tier-2{border-top-color:#e8590c}
+:where(html.t-valentine) .rule-tier-list .tier-2 strong{color:#c2410c}
+:where(html.t-valentine) .rule-tier-list .tier-3{border-top-color:#c92a2a}
+:where(html.t-valentine) .rule-tier-list .tier-3 strong{color:#b42318}
+:where(html.t-valentine) .rule-tier-notes{color:#52627a}
+:where(html.t-valentine) .rule-points.sev-ladder{color:#52627a;background:#f7f3f3}
+:where(html.t-valentine) .rule-detail-points{color:#9a3412}
+:where(html.t-valentine) .log-tier{border:1px solid #efe6e8}
+:where(html.t-valentine) .log-tier legend{color:#14233a}
+:where(html.t-valentine) .log-tier .log-tier-option{border:1px solid #ede3e4;background:#fff}
+:where(html.t-valentine) .log-tier-option b{color:#14233a}
+:where(html.t-valentine) .log-tier-option small{color:#6d7b91}
+:where(html.t-valentine) .log-tier .log-tier-option:has(input:checked){border-color:#912e47;background:#faf3f4}
+:where(html.t-valentine) .log-tier .log-tier-option.tier-rule:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-valentine) .log-tier .log-tier-option.tier-0:has(input:checked){border-color:#97304a;background:#faf3f4}
+:where(html.t-valentine) .log-tier .log-tier-option.tier-1:has(input:checked){border-color:#f59f00;background:#fff6e0}
+:where(html.t-valentine) .log-tier .log-tier-option.tier-2:has(input:checked){border-color:#e8590c;background:#fff0e6}
+:where(html.t-valentine) .log-tier .log-tier-option.tier-3:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.t-valentine) .log-tier .log-tier-option.tier-custom:has(input[type=radio]:checked){border-color:#7048e8;background:#f3f0ff}
+:where(html.t-valentine) .log-tier .log-tier-option .tier-custom-box input{border:1px solid #cfd8e6;background:#fff}
+:where(html.t-valentine) .log-tier-fixed{background:#ffebe9;color:#b42318}
+:where(html.t-valentine) .log-tier-hint{color:#6e2335}
+:where(html.t-valentine) .rule-pick-hint.ladder{color:#52627a}
+:where(html.t-valentine) .guide-progress{color:#334155}
+:where(html.t-valentine) .guide-progress b{color:#14233a}
+:where(html.t-valentine) .guide-bar{background:#f2eaec}
+:where(html.t-valentine) .guide-bar i{background:linear-gradient(90deg,#2f9e5b,#4cc07a)}
+:where(html.t-valentine) .guide-item{border:1px solid #efe6e8;background:#fff}
+:where(html.t-valentine) .guide-item.done{border-color:#cbe9d5;background:#fbfefc}
+:where(html.t-valentine) .guide-item summary::after{border-right:2px solid #64748b;border-bottom:2px solid #64748b}
+:where(html.t-valentine) .guide-num{background:#faf3f4;color:#842a40}
+:where(html.t-valentine) .guide-item.done .guide-num{background:#16a34a;color:#fff}
+:where(html.t-valentine) .guide-title{color:#14233a}
+:where(html.t-valentine) .guide-title small{color:#6d7b91}
+:where(html.t-valentine) .guide-item.done .guide-title small{color:#15803d}
+:where(html.t-valentine) .guide-player{background:#faf4f5}
+:where(html.t-valentine) .guide-screen{box-shadow:0 4px 18px #0f172a26;border:3px solid #1e293b;background:#fff}
+:where(html.t-valentine) .guide-ring{border:3px solid #ef4444;box-shadow:0 0 0 4px #ef444433}
+:where(html.t-valentine) .guide-tap{background:#ef4444aa}
+:where(html.t-valentine) .guide-caption{color:#14233a}
+:where(html.t-valentine) .guide-caption b{color:#842a40}
+:where(html.t-valentine) .guide-controls button{border:1px solid #d6dee9;background:#fff;color:#842a40}
+:where(html.t-valentine) .guide-dots i{background:#cbd5e1}
+:where(html.t-valentine) .guide-dots i.on{background:#842a40}
+:where(html.t-valentine) .guide-steps{color:#334155}
+:where(html.t-valentine) .guide-steps li.now{background:#fff7e6;color:#14233a}
+:where(html.t-valentine) .guide-confirm{border:2px dashed #f3d9a4;background:#fffaf0;color:#14233a}
+:where(html.t-valentine) .guide-confirm small{color:#92400e}
+:where(html.t-valentine) .guide-confirm:has(input:not(:disabled)){border-color:#f59e0b}
+:where(html.t-valentine) .guide-confirmed{background:#e7f6ec;color:#15803d}
+:where(html.t-valentine) .guide-person{border:1px solid #efe6e8}
+:where(html.t-valentine) .guide-person li{color:#64748b}
+:where(html.t-valentine) .guide-person li.ok{color:#14233a}
+:where(html.t-valentine) .guide-person li small{color:#6d7b91}
+:where(html.t-valentine) .guide-cta{border:1px solid #edd1d8;background:#fcf6f7}
+:where(html.t-valentine) .guide-cta p{color:#52627a}
+:where(html.t-valentine) .update-label{color:#40536f}
+:where(html.t-valentine) .update-list{color:#26394f}
+:where(html.t-valentine) .update-manual{border:1px solid #f3dfae;background:#fff9ea}
+:where(html.t-valentine) .update-error{color:#b3372c}
+:where(html.t-valentine) .update-history summary{color:#5b6d84}
+:where(html.t-valentine) .log-entry-points.log-notice{background:#faf3f4;color:#702337}
+/* meetings.css */
+:where(html.t-valentine) .meeting-row{border:1px solid #efe6e8;background:#fff;color:inherit}
+:where(html.t-valentine) .meeting-row:hover{background:#fdf9fa}
+:where(html.t-valentine) .meeting-row:focus-visible{outline:2px solid #912e47}
+:where(html.t-valentine) .meeting-row.mine{border-color:#f5b8b0;background:#fff8f7}
+:where(html.t-valentine) .meeting-date{background:#14233a;color:#fff}
+:where(html.t-valentine) .meeting-title{color:#14233a}
+:where(html.t-valentine) .meeting-sub{color:#6d7b91}
+:where(html.t-valentine) .meeting-chip{background:#f7f3f3;color:#52627a}
+:where(html.t-valentine) .meeting-chip.wait{background:#fff6e0;color:#9a5b00}
+:where(html.t-valentine) .meeting-chip.locked{background:#e8f6ee;color:#17663a}
+:where(html.t-valentine) .meeting-chip.draft{background:#f7f3f3;color:#52627a}
+:where(html.t-valentine) .meeting-chip.mine{background:#ffebe9;color:#b42318}
+:where(html.t-valentine) .meeting-mine{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-valentine) .meeting-mine h2{color:#b42318}
+:where(html.t-valentine) .meeting-mine h2 span{background:#b42318;color:#fff}
+:where(html.t-valentine) .meeting-mine-item{border:1px solid #f1cbc6;background:#fff;color:inherit}
+:where(html.t-valentine) .meeting-mine-item small{color:#6d7b91}
+:where(html.t-valentine) .meeting-mine-item b{color:#b42318}
+:where(html.t-valentine) .meeting-detail h3{color:#14233a}
+:where(html.t-valentine) .meeting-when{color:#52627a}
+:where(html.t-valentine) .meeting-detail section{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .meeting-detail h4{color:#5b6b82}
+:where(html.t-valentine) .meeting-text{color:#33445c}
+:where(html.t-valentine) .meeting-people-head{color:#33445c}
+:where(html.t-valentine) .meeting-people{border:1px solid #f5f0f1}
+:where(html.t-valentine) .meeting-people li{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .meeting-people li:first-child{border-top:0}
+:where(html.t-valentine) .meeting-people small.ok{color:#17663a}
+:where(html.t-valentine) .meeting-people small.wait{color:#b42318}
+:where(html.t-valentine) .meeting-absent{color:#6d7b91}
+:where(html.t-valentine) .meeting-actions p{color:#33445c}
+:where(html.t-valentine) .meeting-actions small{color:#3b5b8f}
+:where(html.t-valentine) .meeting-confirm{border:2px solid #912e47;background:#fcf6f7}
+:where(html.t-valentine) .meeting-confirm p{color:#1b2f4d}
+:where(html.t-valentine) .meeting-acked{background:#e8f6ee;color:#17663a}
+:where(html.t-valentine) .meeting-note{background:#fff6e0;color:#7a4a00}
+:where(html.t-valentine) .meeting-form fieldset{border:1px solid #efe6e8}
+:where(html.t-valentine) .meeting-form legend{color:#14233a}
+:where(html.t-valentine) .meeting-form legend b{background:#912e47;color:#fff}
+:where(html.t-valentine) .meeting-form label{color:#33445c}
+:where(html.t-valentine) .meeting-pick-tools{color:#52627a}
+:where(html.t-valentine) .meeting-form .meeting-pick-item{border:1px solid #ede3e4;background:#fff}
+:where(html.t-valentine) .meeting-pick-item small{color:#b42318}
+:where(html.t-valentine) .meeting-pick-item:has(input:checked){border-color:#912e47;background:#faf3f4}
+:where(html.t-valentine) .meeting-pick-item:has(input:checked) small{color:#17663a}
+:where(html.t-valentine) .meeting-label{color:#33445c}
+:where(html.t-valentine) .meeting-action-row{border:1px solid #f5f0f1;background:#fafcff}
+:where(html.t-valentine) .meeting-action-remove{color:#b42318}
+:where(html.t-valentine) .meeting-today{border:1px solid #f5b8b0;background:#fff8f7}
+:where(html.t-valentine) .meeting-today h2{color:#b42318}
+/* mobile.css */
+:where(html.t-valentine) .page-tabs{background:#fff;border:1px solid #f1e7e9}
+:where(html.t-valentine) .page-tabs button{border:0;background:none;color:#6b7a90}
+:where(html.t-valentine) .page-tabs button:hover{background:#faf3f4}
+:where(html.t-valentine) .page-tabs button.active{background:#f9eff1;color:#912e47}
+@media(max-width:800px){:root:where(.t-valentine){--m-bg:#f7f3f4;--m-line:#f0e8ea;--m-primary:#912e47;--m-primary-soft:#f9eff1}
+:where(html.t-valentine) body{background:var(--m-bg);color:var(--m-text)}
+:where(html.t-valentine) .topbar .page-title{color:#fff}
+:where(html.t-valentine) .bottom-nav{background:#fffffff2;border-top:1px solid var(--m-line);box-shadow:0 -4px 16px #10182810}
+:where(html.t-valentine) .bottom-nav button{border:0;background:none;color:#7a879b}
+:where(html.t-valentine) .bottom-nav button.active{color:var(--m-primary)}
+:where(html.t-valentine) .bottom-nav button.active svg{background:var(--m-primary-soft)}
+:where(html.t-valentine) .bottom-nav button:active svg{background:#f5f0f1}
+:where(html.t-valentine) .menu-open .bottom-nav #bottom-more{color:var(--m-primary)}
+:where(html.t-valentine) .sidebar{box-shadow:none!important}
+:where(html.t-valentine) .menu-open .sidebar{box-shadow:8px 0 30px #10182822!important}
+:where(html.t-valentine) .sidebar-user{border-bottom:1px solid var(--m-line)}
+:where(html.t-valentine) .sidebar-user small{color:var(--m-muted)}
+:where(html.t-valentine) .sidebar .nav-item{color:#33445c}
+:where(html.t-valentine) .sidebar .nav-item.active{background:var(--m-primary-soft);color:var(--m-primary)}
+:where(html.t-valentine) .sidebar-logout{border:1px solid #f1d4d4;background:#fff6f6;color:#b42318}
+:where(html.t-valentine) .card,:where(html.t-valentine) .finance-page>.card{border:0!important;box-shadow:var(--m-shadow)!important}
+:where(html.t-valentine) dialog.workflow-dialog::before,:where(html.t-valentine) dialog.finance-dialog::before{background:#d5dce6}
+:where(html.t-valentine) dialog .dialog-heading{background:#fff}
+:where(html.t-valentine) .table-wrap table.stackable tr{background:#fff;border:1px solid var(--m-line)}
+:where(html.t-valentine) .table-wrap table.stackable td{border:0!important;border-bottom:1px solid #f6f1f2!important}
+:where(html.t-valentine) .table-wrap table.stackable td:last-child{border-bottom:0!important}
+:where(html.t-valentine) .table-wrap table.stackable td[data-label]::before{color:var(--m-muted)}
+:where(html.t-valentine) .roster-calendar{border:0!important;background:none!important;box-shadow:none!important}
+:where(html.t-valentine) .roster-grid{background:none}
+:where(html.t-valentine) .roster-day{border:0!important;background:#fff;box-shadow:var(--m-shadow)}
+:where(html.t-valentine) .roster-day.today{outline:2px solid var(--m-primary)}
+:where(html.t-valentine) .roster-day-number::before{color:var(--m-muted)}
+:where(html.t-valentine) .page-tabs{box-shadow:0 3px 12px #243b5a0a}
+:where(html.t-valentine) .topbar .app-refresh{border:1px solid #ffffff33;background:#ffffff14;color:#fff}
+:where(html.t-valentine) .topbar .app-refresh:active{background:#ffffff2e}
+:where(html.t-valentine) .table-wrap table.payroll-admin tr.pay-row.open{border-bottom-color:#f1dee1}
+:where(html.t-valentine) .table-wrap table.payroll-admin tr.pay-row.open td{background:none}
+:where(html.t-valentine) .table-wrap table.payroll-admin tr.pay-slip{background:#fbf5f6}
+:where(html.t-valentine) .table-wrap table.payroll-admin tr.pay-slip>td{border:0!important;background:none}
+}

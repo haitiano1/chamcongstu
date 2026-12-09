@@ -163,3 +163,50 @@ body.login-screen{background:#edf2f9}.login-page{margin:0;max-width:none;min-hei
 .outdoor-card .outdoor-row{flex-direction:column;align-items:stretch}.outdoor-card .outdoor-row>div{width:100%}.outdoor-btn{width:100%;min-height:48px;padding:0 14px}.outdoor-note{color:#b45309}
 .outdoor-links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.outdoor-links a{color:#1d64d8}
 .outdoor-admin .section-head input{width:auto}.outdoor-list .outdoor-row:first-child{border-top:0}
+.outdoor-btn{border:0;border-radius:14px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 6px 16px rgba(21,128,61,.25);transition:transform .1s,filter .15s}
+.outdoor-btn.out{background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 6px 16px rgba(234,88,12,.28)}
+.outdoor-btn:hover{filter:brightness(1.05)}.outdoor-btn:active{transform:scale(.98)}.outdoor-btn:disabled{opacity:.65;cursor:wait}
+.outdoor-row.open{background:#fff7ed;margin:0 -12px;padding:10px 12px;border-radius:14px;border-top:0}
+/* Theo dõi OT gọn (09/12/2026): tóm tắt theo người, chia theo ngày, mỗi lượt một dòng; mỗi nhân viên một màu */
+.overtime-history .section-head{align-items:center}.ot-head-tools{display:flex;gap:8px;align-items:center}.ot-head-tools input{width:150px}
+.ot-refresh{width:40px;height:40px;min-height:40px;padding:0;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#4a5568;font-size:18px;cursor:pointer}
+.overtime-history .ot-explanation{margin:2px 0 12px;font-size:13px;color:#7b8794}
+.ot-who{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:color-mix(in srgb,var(--ot-c) 75%,black);min-width:0}.ot-who i{width:10px;height:10px;border-radius:50%;background:var(--ot-c);flex:none}
+.ot-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:14px}
+.ot-sum-card{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ot-c) 7%,white);border:1px solid color-mix(in srgb,var(--ot-c) 22%,white)}
+.ot-sum-card b{font-size:18px;color:#1f2937}.ot-sum-card small{font-size:12px;color:#6b7280}.ot-sum-card em{font-style:normal;color:#15803d;font-weight:700}
+.ot-days{display:grid;gap:12px}
+.ot-day-head{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:13px;font-weight:800;color:#374151;text-transform:uppercase;letter-spacing:.02em}.ot-day-head small{font-weight:500;color:#9ca3af;text-transform:none}
+.ot-item{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(120px,1fr) 90px minmax(0,1.4fr);align-items:center;gap:6px 12px;padding:9px 12px;margin-bottom:6px;border-radius:10px;background:#fff;border:1px solid #eef0f4;box-shadow:inset 4px 0 0 var(--ot-c)}
+.ot-item.open{background:#f3fbf6;border-color:#c9ecd6}
+.ot-time{font-variant-numeric:tabular-nums;font-weight:600;color:#1f2937}.ot-time small{color:#9ca3af;font-weight:500}
+.ot-live{display:inline-flex;align-items:center;gap:5px;color:#15803d}.ot-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#16a34a;animation:ot-pulse 1.6s infinite}
+@keyframes ot-pulse{50%{opacity:.3}}
+.ot-hrs{font-weight:700;color:#374151;font-variant-numeric:tabular-nums}
+.ot-extra{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+.ot-pic.photo-button{min-height:30px;padding:0 9px;font-size:12px}
+.ot-manual{padding:3px 8px;border-radius:99px;background:#fff4e0;color:#9a5b00;font-size:12px;font-weight:600}
+.ot-close-btn{min-height:32px;padding:0 12px;border:0;border-radius:8px;background:#ea580c;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.ot-close-btn:hover{background:#c2410c}
+@media(max-width:800px){.ot-item{grid-template-columns:1fr auto;gap:4px 10px}.ot-who{grid-column:1}.ot-hrs{grid-column:2;grid-row:1;text-align:right}.ot-time{grid-column:1/-1;font-size:14px}.ot-extra{grid-column:1/-1;justify-content:flex-start}.ot-extra:empty{display:none}.ot-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.ot-head-tools input{width:130px}}
+.ot-close-dialog{width:min(440px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;padding:22px;margin:auto;overflow-x:hidden}.ot-close-dialog form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.ot-close-dialog label{grid-template-columns:minmax(0,1fr)}.ot-close-dialog input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}.ot-close-dialog .time24{max-width:100%;box-sizing:border-box}.ot-close-dialog h2{margin-top:0}.ot-close-dialog label{display:grid;gap:4px;font-weight:600;font-size:14px}.ot-close-dialog .dialog-actions{display:flex;gap:8px;justify-content:flex-end}
+/* Nhắc việc có hạn trong popup chấm công thành công (09/12/2026) */
+.deadline-remind{margin:12px 0;padding:12px 14px;border-radius:14px;background:#fff8eb;border:1px solid #f5d9a6;text-align:left}
+.deadline-remind h4{margin:0 0 8px;font-size:15px;color:#92400e}
+.deadline-remind ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.deadline-remind li{display:grid;gap:2px;padding:8px 10px;border-radius:10px;background:#fff}.deadline-remind li span{font-weight:700;color:#2d3748}
+.deadline-remind small{font-size:13px;color:#6b7280}.deadline-remind small b{color:#b45309}.deadline-remind .dl-over,.deadline-remind .dl-today{color:#b42318}
+.deadline-remind .text-button{margin-top:6px}
+/* Lịch sử chấm công thu gọn theo ngày (09/12/2026) */
+.hist-days{display:grid;gap:8px}
+.hist-day{border:1px solid #e6ebf2;border-radius:12px;background:#fff;overflow:hidden}
+.hist-day>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 14px;cursor:pointer;list-style:none;user-select:none}
+.hist-day>summary::-webkit-details-marker{display:none}
+.hist-day>summary::before{content:"›";display:inline-block;width:14px;font-size:18px;font-weight:700;color:#94a3b8;transition:transform .15s}
+.hist-day[open]>summary::before{transform:rotate(90deg)}
+.hist-day>summary strong{display:inline-block;font-size:15px;color:#1f2937}.hist-day>summary strong::first-letter{text-transform:uppercase}
+.hist-day .hist-meta{font-size:13px;color:#7b8794}
+.hist-day summary em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.hist-miss{background:#fdecec;color:#b42318}.hist-work{background:#e8f7ee;color:#15803d}.hist-manual{background:#fff4e0;color:#9a5b00}
+.hist-day[open]>summary{border-bottom:1px solid #eef1f5;background:#fafbfc}
+.hist-day>table{margin:0;width:100%}
+@media(max-width:800px){.hist-day>table{padding:8px}.hist-day>summary{padding:12px}}
