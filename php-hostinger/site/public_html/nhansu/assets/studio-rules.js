@@ -1,4 +1,4 @@
-import {resetRules,RULES,ladderText} from './rule-picker.js?v=20261209-quydinh3';
+import {resetRules,RULES,ladderText} from './rule-picker.js?v=20261209-quydinh4';
 // Luật Studio: mọi người xem luật đang áp dụng; Admin thêm/sửa/ngừng áp dụng, xem lịch sử; Admin và Quản lý xóa luật.
 // Danh sách gọn theo nhóm loại luật; chạm một dòng mở chi tiết và các thao tác theo quyền.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

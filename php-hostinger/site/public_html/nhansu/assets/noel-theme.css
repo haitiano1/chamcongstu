@@ -468,6 +468,12 @@
 @media(max-width:800px){:where(html.noel) .ts-day{border-left:0}
 }:where(html.noel) .empty-shift-dialog textarea{border:1px solid #cfd8e6}
 :where(html.noel) .empty-shift-dialog .form-message{color:#b42318}
+:where(html.noel) .outdoor-card{border:1px solid #b7e4c7;background:#f3fbf6}
+:where(html.noel) .outdoor-row{border-top:1px solid #e3eee7}
+:where(html.noel) .outdoor-row small{color:#6d7b91}
+:where(html.noel) .outdoor-note{color:#b45309}
+:where(html.noel) .outdoor-links a{color:#88373d}
+:where(html.noel) .outdoor-list .outdoor-row:first-child{border-top:0}
 /* people-finance.css */
 :where(html.noel) .finance-heading p{color:#64748b}
 :where(html.noel) .finance-metrics span{color:#64748b}
@@ -536,6 +542,12 @@
 :where(html.noel) .rs-list-edit{border:0;background:#faf4f3;color:#88373d}
 :where(html.noel) .rs-chip{background:#f3f4f6}
 :where(html.noel) .rs-row-del{border:0;background:none;color:#b91c1c}
+:where(html.noel) .rs-pkg-row{border-bottom:1px solid #f5f0f0}
+:where(html.noel) .rs-pkg-price{color:#14233a}
+:where(html.noel) .rs-pkg-team{color:#6d7b91}
+:where(html.noel) .rs-group-edit{border:1px solid #efe7e6}
+:where(html.noel) .rs-kind{border:1px solid #efe7e6}
+:where(html.noel) .rs-kind:has(input:checked){border-color:#88373d;background:#faf4f3}
 /* studio-journal.css */
 :where(html.noel) .booking-page,:where(html.noel) .event-log-page{--ui-border:#f1e3e1;--ui-blue:#8d393f;color:var(--ui-ink)}
 :where(html.noel) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -1000,6 +1012,8 @@
 :where(html.noel) .log-tier .log-tier-option.tier-1:has(input:checked){border-color:#f59f00;background:#fff6e0}
 :where(html.noel) .log-tier .log-tier-option.tier-2:has(input:checked){border-color:#e8590c;background:#fff0e6}
 :where(html.noel) .log-tier .log-tier-option.tier-3:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.noel) .log-tier .log-tier-option.tier-custom:has(input[type=radio]:checked){border-color:#7048e8;background:#f3f0ff}
+:where(html.noel) .log-tier .log-tier-option .tier-custom-box input{border:1px solid #cfd8e6;background:#fff}
 :where(html.noel) .log-tier-fixed{background:#ffebe9;color:#b42318}
 :where(html.noel) .log-tier-hint{color:#662a2e}
 :where(html.noel) .rule-pick-hint.ladder{color:#52627a}

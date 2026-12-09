@@ -4,7 +4,7 @@ foreach(['bootstrap','telegram','bookings','people-finance','tasks'] as $f)requi
 $a=new App('/var/nhansu-private');$n=0;function verify($v,$message){global $n;if(!$v)throw new RuntimeException('FAIL: '.$message);$n++;}
 verify(booking_package_price('Body 999')===999&&booking_package_price('Body')===999&&booking_package_price('body 999k')===999,'Nhãn Body có giá 999');
 verify(booking_package_code('Body 999k')==='body'&&booking_package_code('Couple 999')===999&&booking_package_code('999')===999&&booking_package_code('1.499')===1499&&booking_package_code('')===null,'Mã gói');
-verify(booking_length('Body 999')===120,'Body giữ 2 tiếng');verify(BOOKING_PACKAGE_UNITS[booking_package_price('Body 999')]===2,'Body ×2 suất');
+verify(booking_length('Body 999')===120,'Body giữ 2 tiếng');verify(booking_package_units(booking_package_price('Body 999'),'2026-12')===2,'Body ×2 suất');
 try{$a->tx(function()use($a){
  $a->user=$a->one("SELECT * FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");
  $day=date('Y-m-d',strtotime(local_day(now_ms()).' +21 days'));$a->run("DELETE FROM {{shoot_bookings}} WHERE shoot_day=?",[$day]);

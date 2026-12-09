@@ -33,7 +33,10 @@ function agTime_(v){const m=String(v).trim().replace(/[hH]$/,'h00').match(/^(\d{
 function agPrice_(label){const s=String(label||''),m=s.match(/\d{1,3}(?:[.,]\d{3})+|\d+/);if(!m){const t=agNormalize_(s);return t.indexOf('couple')!==-1||t.indexOf('body')!==-1?999:t.indexOf('team')!==-1?349:0;}const n=Number(m[0].replace(/\D/g,''));return n>=10000?Math.floor(n/1000):n;}
 // Body 999 cùng giá Couple 999 (05/11/2026): so cả chữ Body để không ghi nhầm lựa chọn Couple.
 function agPackageKey_(label){return agPrice_(label)+(agNormalize_(label).indexOf('body')!==-1?'b':'');}
-function agLength_(label,note){const n=agPrice_(label);if(n===999||n===1499||n===2999)return 120;if(n===399||n===699)return 60;const m=agNormalize_(note).match(/giu (?:cho )?([1-8]) ?(?:tieng|h)\b/);return m?Number(m[1])*60:60;}
+// Số tiếng từng gói lấy từ web (Cài đặt quy định → Gói chụp, 09/12/2026): web gửi package_minutes mỗi lần poll, script lưu AG_PKG_MIN.
+// Chưa có (lần chạy đầu / web cũ) thì dùng số cũ bên dưới.
+let AG_PKG=null;
+function agLength_(label,note){const n=agPrice_(label);if(AG_PKG){const k=agPackageKey_(label),m=String(label||'').trim()&&AG_PKG[k];if(m)return m;if(n!==349&&!agNormalize_(note).match(/giu (?:cho )?([1-8]) ?(?:tieng|h)\b/))return AG_PKG['default']||60;}if(n===999||n===1499||n===2999)return 120;if(n===399||n===699)return 60;const m=agNormalize_(note).match(/giu (?:cho )?([1-8]) ?(?:tieng|h)\b/);return m?Number(m[1])*60:60;}
 function agHm_(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 function agMonthTabs_(book,now){
  const base=now.getFullYear()*12+now.getMonth(),out=[];
@@ -288,6 +291,7 @@ function dongBoAnhGau(e){
  const forced=!(e&&e.triggerUid),lock=LockService.getScriptLock();if(!lock.tryLock(1000))return;
  try{
   const p=PropertiesService.getScriptProperties(),cfg=p.getProperties();if(!cfg.AG_ENDPOINT||!cfg.AG_SYNC_KEY)throw new Error('Chưa cài kết nối. Mở menu Anh Gấu Studio → Cài kết nối web.');
+  try{AG_PKG=cfg.AG_PKG_MIN?JSON.parse(cfg.AG_PKG_MIN):null;}catch(err){AG_PKG=null;}
   const book=SpreadsheetApp.openById(cfg.AG_SHEET_ID),tabs=agTabs_(book,cfg),ids={},errors=[],hashes=JSON.parse(cfg.AG_HASHES||'{}'),now=Date.now(),live={tabs:[],ids:[]};let sent=0,clashes=0,wrote=0;
   tabs.forEach(function(t){
    try{
@@ -299,7 +303,8 @@ function dongBoAnhGau(e){
   });
   p.setProperty('AG_HASHES',JSON.stringify(hashes));
   // Kèm danh sách mã của các tab vừa gửi đủ: lịch web không còn dòng trên Sheet thì web ẩn, không hiện 2 thẻ trùng.
-  const queue=agPost_(cfg,Object.assign({sheet_id:cfg.AG_SHEET_ID,poll:true},live.tabs.length?{live:live}:{})).queue||[];
+  const polled=agPost_(cfg,Object.assign({sheet_id:cfg.AG_SHEET_ID,poll:true},live.tabs.length?{live:live}:{})),queue=polled.queue||[];
+  if(polled.package_minutes){const pm=JSON.stringify(polled.package_minutes);if(pm!==cfg.AG_PKG_MIN)p.setProperty('AG_PKG_MIN',pm);AG_PKG=polled.package_minutes;}
   if(queue.length){
    const acks=queue.map(function(q){try{return q.action==='create'?agInsert_(book,tabs,q):q.action==='update'?agUpdate_(book,tabs,q):q.action==='cancel'?agCancel_(book,tabs,q):q.action==='delete'?agDelete_(book,tabs,q):{id:q.id,ok:false,error:'Không hỗ trợ việc '+q.action};}catch(err){return {id:q.id,ok:false,error:String(err.message).slice(0,280)};}});
    agPost_(cfg,{sheet_id:cfg.AG_SHEET_ID,ack:acks});wrote=acks.filter(a=>a.ok).length;acks.filter(a=>!a.ok).forEach(a=>errors.push('Ghi lịch từ web: '+a.error));

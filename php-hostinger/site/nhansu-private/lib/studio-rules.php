@@ -97,6 +97,10 @@ const GUIDE_ITEMS=[
   'OT mở từ 18:50: bấm Chấm công OT, có hộp xác nhận. Ca 2 còn mở thì app tự chấm ra Ca 2 rồi vào OT luôn (chụp ảnh 1 lần). Kết thúc OT phải xong Việc hằng ngày.',
   'OT không tính theo giờ. Thưởng OT là hoa hồng khách OT: mỗi lịch chụp có giờ chụp trùng lượt OT của bạn = 1 khách × 2 lần mức hoa hồng của bạn. Quên chấm OT thì báo Quản lý chấm hộ đúng ngày giờ.',
   'Xem lại các lượt OT ở mục "Lịch sử OT của tôi" cuối trang Chấm công.']],
+ 'outdoor'=>['v'=>1,'page'=>'attendance','title'=>'Chấm công ngoại cảnh','steps'=>[
+  'Lịch có Ngoại cảnh (chụp ngoài studio, kể cả sáng sớm / tối muộn): khoảng 1 tiếng trước giờ chụp, trang Chấm công hiện khung "📍 Chấm công ngoại cảnh".',
+  'Tới nơi chụp: bấm Chấm vào ngoại cảnh, chụp mặt; app lấy GPS tại chỗ, không cần ở studio. Chụp xong bấm Chấm ra ngoại cảnh.',
+  'Lượt này chỉ ghi có mặt để tính tiền Ngoại cảnh và hoa hồng khách, không tính công ca. Quên chấm thì gửi Hỗ trợ cho Quản lý kiểm tra.']],
  'supplement'=>['v'=>2,'page'=>'attendance','title'=>'Yêu cầu bổ sung công','steps'=>[
   'Quên chấm công hoặc gặp sự cố: trang Chấm công → khung Yêu cầu bổ sung công → bấm Gửi yêu cầu.',
   'Bấm Ca 1, Ca 2, OT hoặc Cả 2 ca. Quên chấm cả lượt thì chọn "Cả vào và ra", nhập giờ vào, giờ ra thực tế, ghi rõ lý do → gửi.',

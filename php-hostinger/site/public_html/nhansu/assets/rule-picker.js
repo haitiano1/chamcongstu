@@ -24,10 +24,15 @@ export function ruleField(rules){
  return `<label class="rule-pick">Áp luật Studio (không bắt buộc)<select name="rule_id"><option value="">— Không chọn luật —</option>${groups.map(g=>`<optgroup label="${esc(g)}">${rules.filter(r=>r.category===g).map(r=>`<option value="${r.id}">${esc(r.code)} · ${esc(r.name)} (${fixedRule(r)?'lỗi nặng −'+r.points:'theo số lần'})</option>`).join('')}</optgroup>`).join('')}</select><small class="rule-pick-hint" hidden></small></label>`;
 }
 // Luật nặng (chủ dự án yêu cầu 09/12/2026: mức phạt phải linh hoạt): hiện thêm ô "Theo luật −N KPI" (mặc định), vẫn chọn được Nhắc nhở / Lỗi / Cảnh cáo / Kỷ luật.
+// Ô "Tự nhập" (chủ dự án yêu cầu 09/12/2026): gõ số KPI bất kỳ; gửi bằng tierBody().
 // Mức vi phạm: Nhắc nhở (chọn tay, không trừ điểm, không tính lần), lần đầu là Lỗi, sau đó Cảnh cáo và Kỷ luật.
 export function tierField(selected=1){
- return `<fieldset class="log-tier"><legend>Mức vi phạm</legend><div class="log-tier-options"><label class="log-tier-option tier-rule" hidden><input type="radio" name="offense" value="rule"><span><b>Theo luật</b><small></small></span></label>${TIERS.map(([n,name,p])=>`<label class="log-tier-option tier-${n}"><input type="radio" name="offense" value="${n}" ${selected===n?'checked':''}><span><b>${name}</b><small>${n?`−${p} KPI · Lần ${n}${n===3?' trở đi':''}`:'Không trừ điểm'}</small></span></label>`).join('')}</div><p class="log-tier-fixed" hidden></p><small class="log-tier-hint" role="status"></small></fieldset>`;
+ return `<fieldset class="log-tier"><legend>Mức vi phạm</legend><div class="log-tier-options"><label class="log-tier-option tier-rule" hidden><input type="radio" name="offense" value="rule"><span><b>Theo luật</b><small></small></span></label>${TIERS.map(([n,name,p])=>`<label class="log-tier-option tier-${n}"><input type="radio" name="offense" value="${n}" ${selected===n?'checked':''}><span><b>${name}</b><small>${n?`−${p} KPI · Lần ${n}${n===3?' trở đi':''}`:'Không trừ điểm'}</small></span></label>`).join('')}<label class="log-tier-option tier-custom"><input type="radio" name="offense" value="custom"><span><b>Tự nhập</b><small class="tier-custom-box"><input name="custom_points" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="Số KPI" aria-label="Số KPI tự nhập"> KPI</small></span></label></div><p class="log-tier-fixed" hidden></p><small class="log-tier-hint" role="status"></small></fieldset>`;
 }
+// Đổi giá trị form (offense, custom_points) thành phần gửi máy chủ: Theo luật → không gửi; Tự nhập → custom_points; còn lại offense 0–3.
+export function tierBody(b){const body={...b};delete body.offense;delete body.custom_points;if(b.offense===undefined||b.offense==='rule')return body;
+ if(b.offense==='custom'){const n=Number(String(b.custom_points||'').replace(/\D/g,''));if(!n)throw new Error('Nhập số KPI cần trừ (từ 1 trở lên).');body.custom_points=n;return body;}
+ body.offense=Number(b.offense);return body;}
 // Lần đã lưu của log cũ: ưu tiên cột offense, không có thì suy từ điểm.
 export const tierOf=row=>{if(row.offense!=null&&row.offense!=='')return Number(row.offense);const i=RULES.tiers.indexOf(Math.abs(row.points));return i>0?i:1;};
 // Gắn hành vi chọn luật:
@@ -40,6 +45,7 @@ export function bindRuleField(form,rules,opts={}){
  const person=form.querySelector('select[name=user_id]'),day=form.querySelector('[name=event_date]');
  let touched=false,seq=0;
  for(const t of tiers)t.addEventListener('change',()=>{touched=true;});
+ const custom=form.querySelector('[name=custom_points]');if(custom){const pickCustom=()=>{const t=tiers.find(x=>x.value==='custom');if(t&&!t.disabled){t.checked=true;touched=true;}};custom.addEventListener('focus',pickCustom);custom.addEventListener('click',pickCustom);custom.addEventListener('input',()=>{custom.value=custom.value.replace(/\D/g,'');pickCustom();});}
  const rule=()=>select?rules.find(x=>x.id===select.value):null;
  const subject=()=>person?(person.value?Number(person.value):null):(opts.subject??null);
  const pick=n=>{const t=tiers.find(x=>Number(x.value)===n);if(t&&!t.disabled)t.checked=true;};
@@ -49,11 +55,11 @@ export function bindRuleField(form,rules,opts={}){
   if(points){if(fixed){if(![...points.options].some(o=>Number(o.value)===Number(r.points)))points.add(new Option(r.points+' điểm (luật nặng)',String(r.points)));points.value=String(r.points);points.disabled=true;}else points.disabled=false;}
   if(!tiers.length)return;
   const who=subject(),general=who===null;
-  for(const t of tiers)t.disabled=general;
+  for(const t of tiers)t.disabled=general;if(custom)custom.disabled=general;
   const ruleOpt=form.querySelector('.tier-rule'),ruleInput=ruleOpt?.querySelector('input');
   if(ruleOpt){ruleOpt.hidden=!fixed;if(fixed)ruleOpt.querySelector('small').textContent=`−${r.points} KPI · ${r.code}`;}
   fixedNote.hidden=true;
-  if(fixed){if(!touched&&ruleInput&&!general)ruleInput.checked=true;tierHint.textContent=general?'Nhật ký chung studio không gắn nhân viên nên không trừ điểm.':`${r.code} là lỗi nặng: mặc định trừ ${r.points} điểm KPI theo luật. Có thể chọn mức khác (Nhắc nhở, Lỗi, Cảnh cáo, Kỷ luật) nếu cần.`;return;}
+  if(fixed){if(!touched&&ruleInput&&!general)ruleInput.checked=true;tierHint.textContent=general?'Nhật ký chung studio không gắn nhân viên nên không trừ điểm.':`${r.code} là lỗi nặng: mặc định trừ ${r.points} điểm KPI theo luật. Có thể chọn mức khác (Nhắc nhở, Lỗi, Cảnh cáo, Kỷ luật) hoặc Tự nhập số KPI nếu cần.`;return;}
   if(ruleInput?.checked)pick(1);
   if(general){tierHint.textContent='Nhật ký chung studio không gắn nhân viên nên không trừ điểm.';return;}
   tierHint.textContent='';if(!r||!opts.count)return;

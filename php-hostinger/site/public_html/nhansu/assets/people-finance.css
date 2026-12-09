@@ -55,3 +55,12 @@
 .rs-use{display:flex!important;flex:0 0 auto;gap:5px;align-items:center;white-space:nowrap;font-size:.85rem;margin:0!important}
 .rs-use input{width:18px!important;height:18px;margin:0}
 .rs-row-del{border:0;background:none;color:#b91c1c;font-size:1.1rem;cursor:pointer}
+/* Cài đặt quy định Đợt 4: gói chụp, nhóm thưởng, thợ mặc định */
+.rs-tile.off,.rs-list.off{opacity:.55}.rs-chip.off{opacity:.6}
+.rs-pkg-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-bottom:1px solid #eef2f7}
+.rs-pkg-row input[data-f=name]{flex:1 1 140px;min-width:0}.rs-pkg-row input[data-f=price]{width:86px}.rs-pkg-row input[data-f=units]{width:52px}
+.rs-pkg-row select{width:auto;min-width:110px}.rs-pkg-price{font-weight:700;min-width:56px;color:#14233a}.rs-pkg-team{font-size:13px;color:#6d7b91}
+.rs-group-cards{display:grid;gap:10px}.rs-group-edit{border:1px solid #e3e9f2;border-radius:12px;padding:10px 12px;margin:0;min-width:0}
+.rs-kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.rs-kind{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;margin:0;padding:6px 8px;border:1px solid #e3e9f2;border-radius:10px;cursor:pointer}
+.rs-kind input{width:18px;height:18px;min-height:0;margin:0 4px 0 0;flex:none}.rs-kind:has(input:checked){border-color:#1d64d8;background:#eef4ff}

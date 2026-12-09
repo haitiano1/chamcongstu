@@ -156,3 +156,10 @@ body.login-screen{background:#edf2f9}.login-page{margin:0;max-width:none;min-hei
 
 /* Admin/Quản lý không chấm công (chủ dự án yêu cầu 09/12/2026): ẩn khung Chấm công hôm nay. */
 .layout.no-punch{grid-template-columns:1fr}.layout>.attendance[hidden]{display:none}
+/* Chấm công ngoại cảnh (09/12/2026) */
+.outdoor-card{border:1px solid #b7e4c7;background:#f3fbf6}.outdoor-card h2{margin:0 0 4px}
+.outdoor-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #e3eee7}
+.outdoor-row>div{display:grid;gap:2px;min-width:0}.outdoor-row small{color:#6d7b91;font-size:13px;line-height:1.4}
+.outdoor-card .outdoor-row{flex-direction:column;align-items:stretch}.outdoor-card .outdoor-row>div{width:100%}.outdoor-btn{width:100%;min-height:48px;padding:0 14px}.outdoor-note{color:#b45309}
+.outdoor-links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.outdoor-links a{color:#1d64d8}
+.outdoor-admin .section-head input{width:auto}.outdoor-list .outdoor-row:first-child{border-top:0}

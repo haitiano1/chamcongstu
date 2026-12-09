@@ -4,7 +4,7 @@ const SHIFTS = [['id'=>'day_first','name'=>'Ca 1','start'=>9,'end'=>14],['id'=>'
 const PROFILE_FIELDS=['phone','department','job_title','start_date','birth_date','address','bank_name','bank_account','bank_holder','notes'];
 const CLIENT_VERSION='2026-10-20-photo2';
 // Số bản đang chạy cho Cập nhật một chạm; tools/build-release.py tự ghi theo số trên app.js.
-const APP_RELEASE='1.3.86';
+const APP_RELEASE='1.3.87';
 // Role Makeup (chủ dự án yêu cầu 02/11/2026): chỉ xem Lịch chụp trên web; mọi API khác bị chặn ở App::authenticate().
 const USER_ROLES=['admin','manager','employee','makeup'];
 const MAKEUP_ROUTES=['GET /me','POST /logout','POST /me/password','GET /bookings','GET /bookings/days','GET /bookings/summary'];
@@ -33,7 +33,7 @@ const BOOKING_CREDIT_FROM='2026-11-01';
 function summary(array $events,string $month,int $salary,array $commissions,?array $booked=null,array $early=[]): array {$unbooked=[];$start=day_time($month.'-01');$end=strtotime($month.'-01T00:00:00+07:00 +1 month')*1000;$p=pairs($events);$closed=[];$ms=0;$ot=0;$sessions=0;$credit=[];$days=[];$legacy=0;foreach($p['pairs'] as $s){$a=max($start,$s['start']);$b=min($end,$s['end']);if($s['start']>=$start&&$s['start']<$end&&!in_array($s['entry']['shift'],['day_first','day_second','ot'],true))$legacy++;if($b<=$a)continue;if($s['entry']['shift']==='ot'){$ot+=$b-$a;$sessions++;continue;}if(!empty($s['entry']['no_credit'])&&in_array($s['entry']['shift'],['day_first','day_second'],true)){$closed[$s['entry']['work_date'].':'.$s['entry']['shift']]=true;continue;}$ms+=$b-$a;if(in_array($s['entry']['shift'],['day_first','day_second'],true)){$key=$s['entry']['work_date'].':'.$s['entry']['shift'];if($booked!==null&&$s['entry']['work_date']>=BOOKING_CREDIT_FROM&&!isset($booked[$key])){if(!isset($early[$key]))$unbooked[$key]=true;}else $credit[$key]=true;}for($t=$a;$t<$b;){$d=local_day($t);$days[$d]=true;$t=min($b,day_time(gmdate('Y-m-d',strtotime($d.'T00:00:00Z')+86400)));}}$incomplete=0;$otOpen=0;foreach($p['pending'] as $s){if($s['shift']==='ot'&&$s['time']<$end)$otOpen++;elseif($s['shift']!=='ot'&&$s['time']>=$start&&$s['time']<$end)$incomplete++;}$regular=0;$customersOT=0;$commission=0;foreach($commissions as $c)if($c['served_at']>=$start&&$c['served_at']<$end){if($c['rate']===15000)$regular+=$c['customers'];if($c['rate']===30000)$customersOT+=$c['customers'];$commission+=$c['rate']*$c['customers'];}$credit=array_diff_key($credit,$closed);$unbooked=array_diff_key($unbooked,$closed);$closedDays=array_keys($closed);sort($closedDays);$empty=array_keys(array_diff_key($unbooked,$credit));sort($empty);$workdays=count($credit)/2;$monthDays=(int)gmdate('t',strtotime($month.'-01T00:00:00Z'));$base=(int)round($salary/$monthDays*$workdays);return ['otHours'=>round($ot/3600000,2),'otSessions'=>$sessions,'otIncomplete'=>$otOpen,'completedShifts'=>count($credit)+count($empty),'unbookedShifts'=>count($empty),'closedShifts'=>count($closedDays),'closedDays'=>$closedDays,'unbookedDays'=>$empty,'monthDays'=>$monthDays,'days'=>count($days),'hours'=>round($ms/3600000,2),'workdays'=>$workdays,'monthly_salary'=>$salary,'base_salary'=>$base,'regular_customers'=>$regular,'ot_customers'=>$customersOT,'commission'=>$commission,'salary'=>$base+$commission,'incomplete'=>$incomplete,'legacyShifts'=>$legacy];}
 function visible_summary(array $user,array $row): array {if($user['role']!=='employee')return $row;return array_intersect_key($row,array_flip(['days','hours','workdays','completedShifts','incomplete','otSessions','otIncomplete','legacyShifts','unbookedShifts','unbookedDays','closedShifts','closedDays','shiftCredits','emptyOff','emptyEarly','emptyNotes','kpi_quota','kpi_deducted','kpi_left','attendance_target','attendance_bonus','attendance_bonus_vnd','booking_customers','booking_unpriced','booking_unpriced_list','booking_absent','booking_commission','booking_units','booking_rate','commission','regular_customers','ot_customers','ot_rate','ot_bonus','ot_booking_customers','ot_booking_rate','ot_booking_base','ot_booking_list','ot_sessions','bonus_items','bonus_total','kpi_money','kpi_applied','bonus_updated_at','tip_total','tip_split','tip_share','outdoor_count','outdoor_days','outdoor_missed','outdoor_rate','retouch_count','retouch_rate','meal_base','meal_adjust','bonus_profile','bonus_kinds','bonus_overrides','custom_bonuses']));}
 function authorize_edit(array $actor,?array $target,array $change=[]): void {if(!in_array($actor['role'],['admin','manager'],true))fail('Bạn không có quyền quản lý nhân viên.',403);if($actor['role']==='manager'&&(($target&&$target['role']!=='employee')||isset($change['role'])&&$change['role']!=='employee'))fail('Quản lý chỉ được quản lý tài khoản Nhân viên.',403);if($target&&$target['id']===$actor['id']&&((isset($change['role'])&&$change['role']!==$actor['role'])||($change['status']??'')==='inactive'||($change['archived']??false)))fail('Bạn không thể tự hạ quyền, khóa hoặc xóa tài khoản đang sử dụng.');}
-function validate_employee(array $b,bool $create=false): array {foreach(['name','email'] as $f)if(!is_string($b[$f]??null))fail('Nhập họ tên và email.');$b['name']=trim($b['name']);$b['email']=strtolower(trim($b['email']));if(!$b['name']||!preg_match('//u',$b['name'])||text_length($b['name'])>80||!filter_var($b['email'],FILTER_VALIDATE_EMAIL)||strlen($b['email'])>254)fail('Họ tên hoặc email không hợp lệ.');if(!in_array($b['role']??'',USER_ROLES,true)||!in_array($b['status']??'',['active','probation','inactive'],true))fail('Vai trò/trạng thái không hợp lệ.');if(!is_int($b['monthly_salary']??null)||$b['monthly_salary']<0||$b['monthly_salary']>1000000000)fail('Lương cứng không hợp lệ.');if(array_key_exists('booking_rate',$b)&&(!is_int($b['booking_rate'])||$b['booking_rate']<0||$b['booking_rate']>1000000))fail('Hoa hồng mỗi khách chụp cần từ 0 đến 1.000.000đ.');if(array_key_exists('bonus_profile',$b)&&(!is_string($b['bonus_profile'])||!in_array($b['bonus_profile'],['photo','fanpage'],true)))fail('Nhóm thưởng không hợp lệ.');if($create||!empty($b['password']))if(!is_string($b['password']??null)||strlen($b['password'])<10||strlen($b['password'])>128)fail('Mật khẩu cần từ 10–128 ký tự.');foreach(PROFILE_FIELDS as $f){$b[$f]=$b[$f]??'';if(!is_string($b[$f])||!preg_match('//u',$b[$f])||text_length($b[$f])>($f==='notes'?2000:($f==='address'?500:150)))fail('Thông tin hồ sơ quá dài.');$b[$f]=trim($b[$f]);}if($b['phone']&&!preg_match('/^[+\d\s().-]{7,25}$/D',$b['phone']))fail('Số điện thoại không hợp lệ.');if($b['bank_account']&&!preg_match('/^[A-Za-z0-9 -]{3,50}$/D',$b['bank_account']))fail('Số tài khoản không hợp lệ.');foreach(['start_date','birth_date'] as $f)if($b[$f])valid_day($b[$f]);return $b;}
+function validate_employee(array $b,bool $create=false): array {foreach(['name','email'] as $f)if(!is_string($b[$f]??null))fail('Nhập họ tên và email.');$b['name']=trim($b['name']);$b['email']=strtolower(trim($b['email']));if(!$b['name']||!preg_match('//u',$b['name'])||text_length($b['name'])>80||!filter_var($b['email'],FILTER_VALIDATE_EMAIL)||strlen($b['email'])>254)fail('Họ tên hoặc email không hợp lệ.');if(!in_array($b['role']??'',USER_ROLES,true)||!in_array($b['status']??'',['active','probation','inactive'],true))fail('Vai trò/trạng thái không hợp lệ.');if(!is_int($b['monthly_salary']??null)||$b['monthly_salary']<0||$b['monthly_salary']>1000000000)fail('Lương cứng không hợp lệ.');if(array_key_exists('booking_rate',$b)&&(!is_int($b['booking_rate'])||$b['booking_rate']<0||$b['booking_rate']>1000000))fail('Hoa hồng mỗi khách chụp cần từ 0 đến 1.000.000đ.');if(array_key_exists('bonus_profile',$b)&&(!is_string($b['bonus_profile'])||!isset(payroll_groups()[$b['bonus_profile']])))fail('Nhóm thưởng không hợp lệ.');if($create||!empty($b['password']))if(!is_string($b['password']??null)||strlen($b['password'])<10||strlen($b['password'])>128)fail('Mật khẩu cần từ 10–128 ký tự.');foreach(PROFILE_FIELDS as $f){$b[$f]=$b[$f]??'';if(!is_string($b[$f])||!preg_match('//u',$b[$f])||text_length($b[$f])>($f==='notes'?2000:($f==='address'?500:150)))fail('Thông tin hồ sơ quá dài.');$b[$f]=trim($b[$f]);}if($b['phone']&&!preg_match('/^[+\d\s().-]{7,25}$/D',$b['phone']))fail('Số điện thoại không hợp lệ.');if($b['bank_account']&&!preg_match('/^[A-Za-z0-9 -]{3,50}$/D',$b['bank_account']))fail('Số tài khoản không hợp lệ.');foreach(['start_date','birth_date'] as $f)if($b[$f])valid_day($b[$f]);return $b;}
 function position_distance(mixed $p,?array $studio,int $now): int {if(!$studio)fail('Quản lý chưa cài đặt vị trí studio.');foreach(['latitude','longitude','accuracy','timestamp'] as $f)if(!isset($p[$f])||!is_numeric($p[$f])||!is_finite((float)$p[$f]))fail('Dữ liệu vị trí không hợp lệ.');if(abs($p['latitude'])>90||abs($p['longitude'])>180||$p['accuracy']<0)fail('Dữ liệu vị trí không hợp lệ.');if($now-$p['timestamp']>60000||$p['timestamp']>$now+10000)fail('Vị trí đã cũ. Vui lòng lấy lại vị trí.');$allowed=min(100,$studio['radius']);if($p['accuracy']>$allowed)fail('GPS chưa đủ chính xác: sai số khoảng '.ceil($p['accuracy']).' m, mức cho phép '.$allowed.' m. Hãy bật vị trí chính xác rồi thử lại.');$lat=deg2rad($p['latitude']-$studio['latitude']);$lon=deg2rad($p['longitude']-$studio['longitude']);$h=sin($lat/2)**2+cos(deg2rad($studio['latitude']))*cos(deg2rad($p['latitude']))*sin($lon/2)**2;$distance=6371000*2*atan2(sqrt($h),sqrt(max(0,1-$h)));if($distance>$studio['radius'])fail('Bạn cách studio '.round($distance).' m, ngoài bán kính '.$studio['radius'].' m.');return (int)round($distance);}
 function normalize_photo(mixed $value): string {if(!is_string($value)||!$value)fail('Chưa nhận được ảnh chấm công. Hãy mở camera và nhấn Dùng ảnh & chấm công.');if(strlen($value)>350000)fail('Ảnh chấm công vượt 250 KB. Hãy tải lại trang rồi chụp lại.');if(!preg_match('~^data:image/jpeg;base64,([A-Za-z0-9+/]+={0,2})$~D',$value,$m))fail('Ảnh gửi lên không đúng định dạng JPEG.');$bytes=base64_decode($m[1],true);if($bytes===false||strlen($bytes)>250000)fail('Ảnh quá lớn hoặc không hợp lệ.');$size=@getimagesizefromstring($bytes);if(!$size||$size[2]!==IMAGETYPE_JPEG||min($size[0],$size[1])<160||max($size[0],$size[1])>1280||$size[0]*$size[1]>2000000)fail('Ảnh không hợp lệ hoặc quá nhỏ. Hãy chụp lại bằng camera.');$image=@imagecreatefromstring($bytes);if(!$image)fail('Không đọc được ảnh camera.');ob_start();imagejpeg($image,null,80);$clean=ob_get_clean();imagedestroy($image);return $clean;}
 
@@ -68,6 +68,8 @@ const RULE_SETTINGS=[
  'checkin_close_min'=>['att','Đóng điểm danh sau',60,'phút',0,600,'Chấm vào lần đầu quá số phút này sau khách đầu tiên thì không tính công (Ghi có mặt).'],
  'empty_min_minutes'=>['att','Ca không khách: ở lại tối thiểu',120,'phút',0,600,''],
  'empty_note_min'=>['att','Ca không khách: ghi việc ít nhất',10,'ký tự',0,500,''],
+ 'outdoor_early_min'=>['att','Ngoại cảnh: chấm vào trước giờ chụp',60,'phút',0,600,'Nút Chấm công ngoại cảnh hiện từ số phút này trước giờ chụp tới sau giờ chụp xong cùng số phút.'],
+ 'outdoor_accuracy'=>['att','Ngoại cảnh: sai số GPS tối đa',300,'m',20,5000,'Chấm công ngoại cảnh không xét bán kính studio, chỉ cần GPS đủ chính xác để lưu vị trí.'],
  'avail_min'=>['avail','Số ca tối thiểu / tuần',10,'ca',0,14,'Phải tick đủ mới bấm Chốt.'],
  'avail_urgent_days'=>['avail','Nghỉ gấp nếu bỏ ca trong',2,'ngày',0,14,'Bỏ ca đã chốt trong số ngày này là nghỉ gấp.'],
  'avail_weekend'=>['avail','Thứ 7, CN bắt buộc đi làm',1,'bật',0,1,'1 = bật (tự tính đã đăng ký, không bỏ được), 0 = tắt.'],
@@ -93,15 +95,21 @@ function rule_settings_rows(bool $reset=false): array {
 }
 // Giá trị của $key áp dụng cho tháng $month (YYYY-MM, mặc định tháng hiện tại).
 function rule_setting(string $key,?string $month=null): int {
- if(!isset(RULE_SETTINGS[$key]))throw new LogicException('Unknown rule setting '.$key);
- $month=$month?:substr(local_day(now_ms()),0,7);$v=RULE_SETTINGS[$key][2];foreach(rule_settings_rows()[$key]??[] as $from=>$val)if($from<=$month)$v=$val;return $v;
+ $def=rule_setting_def($key);if(!$def)throw new LogicException('Unknown rule setting '.$key);
+ $month=$month?:substr(local_day(now_ms()),0,7);$v=$def[2];foreach(rule_settings_rows()[$key]??[] as $from=>$val)if($from<=$month)$v=$val;return $v;
+}
+// Định nghĩa một mục: RULE_SETTINGS, hoặc số suất của gói chụp thêm sau (unit_<giá>, Đợt 4) lấy mặc định từ gói.
+function rule_setting_def(string $key): ?array {
+ if(isset(RULE_SETTINGS[$key]))return RULE_SETTINGS[$key];
+ if(preg_match('/^unit_(\d{2,5})$/D',$key,$m))foreach(booking_packages() as $p)if(ctype_digit($p['key'])&&$p['price']===(int)$m[1])return ['units',$p['name'],$p['units'],'suất',0,50,''];
+ return null;
 }
 // Thang điểm Event log: [0 Nhắc nhở, Lỗi, Cảnh cáo, Kỷ luật].
 function kpi_tiers(?string $month=null): array {return [0,rule_setting('kpi_tier_1',$month),rule_setting('kpi_tier_2',$month),rule_setting('kpi_tier_3',$month)];}
 // Các con số giao diện cần (tháng hiện tại), trả trong /me.
 function rule_settings_public(): array {
  return ['tiers'=>kpi_tiers(),'fixed_min'=>rule_setting('kpi_fixed_min'),'kpi_monthly'=>rule_setting('kpi_monthly'),'point_vnd'=>rule_setting('kpi_point_vnd'),'late'=>[rule_setting('late_1'),rule_setting('late_2'),rule_setting('late_3')],
-  'attendance_bonus'=>rule_setting('attendance_bonus'),'attendance_days'=>rule_setting('attendance_days'),'outdoor'=>rule_setting('outdoor_bonus'),'retouch'=>rule_setting('retouch_vnd'),'meal'=>rule_setting('meal_vnd'),'fanpage'=>rule_setting('fanpage_vnd'),'ot_factor'=>rule_setting('ot_factor'),'empty_pct'=>rule_setting('empty_shift_pct'),'checkout_grace'=>rule_setting('checkout_grace_min'),'ot_open'=>rule_setting('ot_open'),'ot_max_hours'=>rule_setting('ot_max_hours'),'late_grace'=>rule_setting('late_grace_min'),'checkin_close'=>rule_setting('checkin_close_min'),'empty_min'=>rule_setting('empty_min_minutes'),'avail_min'=>rule_setting('avail_min'),'avail_urgent'=>rule_setting('avail_urgent_days'),'avail_weekend'=>rule_setting('avail_weekend'),'lists'=>array_map(fn($n)=>['all'=>rule_list($n,true),'active'=>array_keys(rule_list($n))],array_combine(array_keys(RULE_LISTS),array_keys(RULE_LISTS)))];
+  'attendance_bonus'=>rule_setting('attendance_bonus'),'attendance_days'=>rule_setting('attendance_days'),'outdoor'=>rule_setting('outdoor_bonus'),'retouch'=>rule_setting('retouch_vnd'),'meal'=>rule_setting('meal_vnd'),'fanpage'=>rule_setting('fanpage_vnd'),'ot_factor'=>rule_setting('ot_factor'),'empty_pct'=>rule_setting('empty_shift_pct'),'checkout_grace'=>rule_setting('checkout_grace_min'),'ot_open'=>rule_setting('ot_open'),'ot_max_hours'=>rule_setting('ot_max_hours'),'late_grace'=>rule_setting('late_grace_min'),'checkin_close'=>rule_setting('checkin_close_min'),'empty_min'=>rule_setting('empty_min_minutes'),'avail_min'=>rule_setting('avail_min'),'avail_urgent'=>rule_setting('avail_urgent_days'),'avail_weekend'=>rule_setting('avail_weekend'),'packages'=>array_map(fn($p)=>array_intersect_key($p,array_flip(['key','price','name','minutes','team','hidden'])),booking_packages()),'groups'=>array_map(fn($k,$g)=>['key'=>$k]+$g,array_keys(payroll_groups()),payroll_groups()),'lists'=>array_map(fn($n)=>['all'=>rule_list($n,true),'active'=>array_keys(rule_list($n))],array_combine(array_keys(RULE_LISTS),array_keys(RULE_LISTS)))];
 }
 
 // ===== Danh sách lựa chọn sửa được (Đợt 3, chủ dự án yêu cầu 09/12/2026) =====
@@ -121,3 +129,62 @@ function rule_list_items(string $name,bool $reset=false): array {
 }
 // key => nhãn; $all=true gồm cả mục đã ẩn (để hiện tên cho dữ liệu cũ).
 function rule_list(string $name,bool $all=false): array {$out=[];foreach(rule_list_items($name) as $i)if($all||!$i['hidden'])$out[$i['key']]=$i['label'];return $out;}
+
+// ===== Đợt 4 (chủ dự án yêu cầu 09/12/2026): gói chụp, nhóm thưởng, cách chia Tip, thợ mặc định =====
+// Gói chụp: meta 'booking_packages' = [{key,price,name,minutes,team,units,hidden}]. Mã gói = giá (chữ số, khớp ô Gói trên Sheet: "699", "Couple 999"),
+// riêng Body 999 mã 'body' (cùng giá Couple). Giá của gói đã có không đổi được (Sheet nhận gói theo số giá): đổi giá = thêm gói mới + ẩn gói cũ.
+// Team 349 (mã 349) là gói tính theo người, giữ chỗ 1–4 tiếng. Số tiếng sửa được (Sheet nhận qua Apps Script mỗi lần đồng bộ).
+// Số suất hoa hồng mỗi gói vẫn ở Cài đặt quy định (unit_<giá>, theo tháng); 'units' chỉ là mặc định khi thêm gói.
+const BOOKING_PACKAGE_DEFAULT=[
+ ['key'=>'399','price'=>399,'name'=>'399k','minutes'=>60,'team'=>false,'units'=>1],
+ ['key'=>'699','price'=>699,'name'=>'699k','minutes'=>60,'team'=>false,'units'=>1],
+ ['key'=>'999','price'=>999,'name'=>'Couple 999k','minutes'=>120,'team'=>false,'units'=>2],
+ ['key'=>'body','price'=>999,'name'=>'Body 999k','minutes'=>120,'team'=>false,'units'=>2],
+ ['key'=>'1499','price'=>1499,'name'=>'1499k','minutes'=>120,'team'=>false,'units'=>4],
+ ['key'=>'2999','price'=>2999,'name'=>'2999k','minutes'=>120,'team'=>false,'units'=>8],
+ ['key'=>'349','price'=>349,'name'=>'Team 349k','minutes'=>0,'team'=>true,'units'=>1],
+];
+// Độ dài lịch khi ô Gói trống (399/699 khách tới mới chọn) hoặc gói lạ không có "Giữ N tiếng".
+const BOOKING_DEFAULT_MINUTES=60;
+function booking_packages(bool $reset=false): array {
+ static $cache=null;if($reset){$cache=null;return [];}if($cache!==null)return $cache;
+ $list=array_map(fn($p)=>$p+['hidden'=>false],BOOKING_PACKAGE_DEFAULT);$a=rule_settings_app();
+ if($a)try{$saved=json_decode((string)$a->meta('booking_packages'),true);if(is_array($saved)&&$saved){$by=array_column($list,null,'key');$out=[];
+  foreach($saved as $x){if(!is_array($x)||!isset($x['key'],$x['price'],$x['name']))continue;$k=(string)$x['key'];$base=$by[$k]??null;
+   $out[]=['key'=>$k,'price'=>$base['price']??(int)$x['price'],'name'=>(string)$x['name'],'minutes'=>(int)($x['minutes']??BOOKING_DEFAULT_MINUTES),'team'=>$base['team']??false,'units'=>(int)($x['units']??($base['units']??1)),'hidden'=>!empty($x['hidden'])];unset($by[$k]);}
+  $list=array_merge($out,array_values($by));}}catch(Throwable $e){}
+ return $cache=$list;
+}
+// Gói theo mã (399, 'body', 349…); null nếu không có.
+function booking_package_find(int|string|null $code): ?array {if($code===null||$code==='')return null;foreach(booking_packages() as $p)if($p['key']===(string)$code)return $p;return null;}
+
+// Nhóm thưởng: meta 'payroll_groups' = [{key,label,kinds,hidden}]. Mỗi nhóm tick các khoản được hưởng; nhân viên chọn nhóm trong hồ sơ.
+// Tiền khách Tips chia đều cho Nhân viên đang làm thuộc nhóm có khoản Tips (trước đây: mọi Nhân viên, Tip chia 3).
+// Ngoại cảnh chỉ xét người thuộc nhóm có khoản Ngoại cảnh. Nhóm 'photo' là nhóm mặc định, không ẩn được.
+const PAYROLL_GROUP_KINDS=['attendance'=>'Chuyên cần','booking'=>'Hoa hồng khách chụp','ot'=>'Hoa hồng khách OT','tips'=>'Tiền khách Tips (được chia Tip)','no_customer'=>'Ca làm không có khách','meal'=>'Ăn uống','outdoor'=>'Ngoại cảnh','retouch'=>'Chỉnh ảnh','praise'=>'Nóng / Khen','referral'=>'Giới thiệu khách','full_day'=>'Full khách ngày','fanpage'=>'Trực Fanpage (cố định / tháng)'];
+const PAYROLL_GROUP_DEFAULT=[
+ ['key'=>'photo','label'=>'Thợ chụp','kinds'=>['attendance','booking','ot','tips','no_customer','meal','outdoor','retouch','praise','referral','full_day']],
+ ['key'=>'fanpage','label'=>'Trực Fanpage','kinds'=>['attendance','ot','tips','no_customer','meal','fanpage']],
+];
+// key => [label, kinds, hidden]
+function payroll_groups(bool $reset=false): array {
+ static $cache=null;if($reset){$cache=null;return [];}if($cache!==null)return $cache;
+ $out=[];foreach(PAYROLL_GROUP_DEFAULT as $g)$out[$g['key']]=['label'=>$g['label'],'kinds'=>$g['kinds'],'hidden'=>false];
+ $a=rule_settings_app();if($a)try{$saved=json_decode((string)$a->meta('payroll_groups'),true);if(is_array($saved)&&$saved){$list=[];
+  foreach($saved as $x)if(is_array($x)&&isset($x['key'],$x['label'])&&is_array($x['kinds']??null))$list[(string)$x['key']]=['label'=>(string)$x['label'],'kinds'=>array_values(array_intersect(array_keys(PAYROLL_GROUP_KINDS),$x['kinds'])),'hidden'=>!empty($x['hidden'])];
+  if(isset($list['photo']))$out=$list+$out;}}catch(Throwable $e){}
+ return $cache=$out;
+}
+// Mọi khoản nhóm được hưởng (gồm Chuyên cần, Hoa hồng khách chụp / OT). Nhóm không còn thì theo Thợ chụp.
+function payroll_group_kinds(?string $key): array {$g=payroll_groups();return ($g[$key??'photo']??$g['photo'])['kinds'];}
+function payroll_group_has(?string $key,string $kind): bool {return in_array($kind,payroll_group_kinds($key),true);}
+function payroll_group_label(?string $key): string {$g=payroll_groups();return ($g[$key??'photo']??$g['photo'])['label'];}
+
+// Thợ mặc định khi Sheet bỏ trống cả 2 cột thợ: meta 'booking_default_marks' = [{from,main,support}] (mã tài khoản, 0 = không có),
+// áp dụng cho lịch có ngày chụp từ 'from'; lịch trước đó giữ thợ cũ. Chưa có mốc thì Huy chính - Cường phụ (BOOKING_DEFAULT_STAFF).
+function booking_default_marks(): array {
+ $a=rule_settings_app();if(!$a)return [];try{$m=json_decode((string)$a->meta('booking_default_marks'),true);}catch(Throwable $e){return [];}
+ $out=[];foreach(is_array($m)?$m:[] as $x)if(is_array($x)&&is_string($x['from']??null))$out[]=['from'=>$x['from'],'main'=>(int)($x['main']??0),'support'=>(int)($x['support']??0),'by'=>(string)($x['by']??''),'at'=>(int)($x['at']??0)];
+ usort($out,fn($p,$q)=>strcmp($p['from'],$q['from']));return $out;
+}
+

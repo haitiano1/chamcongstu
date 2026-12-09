@@ -67,7 +67,8 @@
 .log-tier .log-tier-option.tier-1:has(input:checked){border-color:#f59f00;background:#fff6e0}
 .log-tier .log-tier-option.tier-2:has(input:checked){border-color:#e8590c;background:#fff0e6}
 .log-tier .log-tier-option.tier-3:has(input:checked){border-color:#c92a2a;background:#ffebe9}
-.log-tier .log-tier-option:has(input:disabled){opacity:.45;cursor:not-allowed}
+.log-tier .log-tier-option.tier-custom:has(input[type=radio]:checked){border-color:#7048e8;background:#f3f0ff}.log-tier .tier-custom-box{display:flex;align-items:center;gap:4px;margin-top:2px}.log-tier .log-tier-option .tier-custom-box input{width:76px;height:32px;min-height:0;padding:3px 8px;font-size:15px;font-weight:600;border:1px solid #cfd8e6;border-radius:8px;background:#fff}
+.log-tier .log-tier-option:has(input[type=radio]:disabled){opacity:.45;cursor:not-allowed}
 .log-tier-fixed{margin:0;padding:10px 12px;border-radius:10px;background:#ffebe9;color:#b42318;font-weight:600;font-size:14px;line-height:1.5}
 .log-tier-hint{display:block;margin-top:8px;font-size:13px;color:#1d4f9c;font-weight:600;line-height:1.45}.log-tier-hint:empty{display:none}
 @media(max-width:800px){.log-tier .log-tier-options{grid-template-columns:1fr 1fr}.rule-tiers{padding:12px}.rule-tier-list{grid-template-columns:1fr 1fr;gap:6px}.rule-tier-list li{padding:8px 4px}.rule-tier-list span{font-size:11px;letter-spacing:0}.rule-tier-list b{font-size:14px}.rule-tier-list strong{font-size:19px}.rule-tier-list small{display:block;font-size:11px}}
