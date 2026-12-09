@@ -37,7 +37,7 @@ try{$a->tx(function()use($a){
  verify(log_points($a,null,[],(int)$huy['id'],local_day(now_ms()))===[20,1],'Không chọn gì là Lỗi 20');
  verify(log_points($a,null,['offense'=>2],(int)$huy['id'],local_day(now_ms()))===[100,2],'Cảnh cáo 100');
  verify(log_points($a,null,[],null,local_day(now_ms()))===[0,null],'Nhật ký chung không trừ');
- denied(fn()=>log_points($a,null,['offense'=>0],(int)$huy['id'],local_day(now_ms())),400,'Không còn mức Nhắc nhở');
+ verify(log_points($a,null,['offense'=>0],(int)$huy['id'],local_day(now_ms()))===[0,0],'Nhắc nhở chọn tay: 0 điểm');
  verify(late_points(1)===20&&late_points(2)===100&&late_points(5)===300,'Đi muộn lần 1 Lỗi 20');verify(late_points(1,'2026-11')===0,'Tháng 11 giữ thang cũ');
 
  // Bảng chấm công: nhân viên gọi /report chỉ thấy lượt của mình.

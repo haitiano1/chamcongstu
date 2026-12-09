@@ -4,7 +4,7 @@ const SHIFTS = [['id'=>'day_first','name'=>'Ca 1','start'=>9,'end'=>14],['id'=>'
 const PROFILE_FIELDS=['phone','department','job_title','start_date','birth_date','address','bank_name','bank_account','bank_holder','notes'];
 const CLIENT_VERSION='2026-10-20-photo2';
 // Số bản đang chạy cho Cập nhật một chạm; tools/build-release.py tự ghi theo số trên app.js.
-const APP_RELEASE='1.3.85';
+const APP_RELEASE='1.3.86';
 // Role Makeup (chủ dự án yêu cầu 02/11/2026): chỉ xem Lịch chụp trên web; mọi API khác bị chặn ở App::authenticate().
 const USER_ROLES=['admin','manager','employee','makeup'];
 const MAKEUP_ROUTES=['GET /me','POST /logout','POST /me/password','GET /bookings','GET /bookings/days','GET /bookings/summary'];
@@ -22,7 +22,7 @@ function pairs(array $events): array {usort($events,fn($a,$b)=>[$a['time'],$a['i
 // Chấm hộ / duyệt bổ sung công ($late) luôn cho phép, miễn đúng thứ tự giờ.
 // Mở chấm OT từ 18:50 (chủ dự án yêu cầu 09/11/2026). Ca 2 còn mở mà vào OT thì cùng lượt đó tự chấm ra Ca 2 (close), khóa việc hằng ngày chuyển sang lúc kết thúc OT.
 const OT_OPEN_MINUTES=18*60+50;const OT_OPEN_LABEL='18:50';const OT_SWITCH_REASON='Chấm ra Ca 2 để vào OT.';
-function attendance_decision(array $events,mixed $shift,int $now,bool $late=false,bool $resume=false): array {$resume=$resume||$late;$day=local_day($now);$pending=pairs($events)['pending'];$ot=null;foreach($pending as $e)if($e['shift']==='ot'){$ot=$e;break;}if($shift==='ot'){if($ot)return ['type'=>'out','workDate'=>$ot['work_date']];$sec=(int)floor($now/1000)+25200;if((int)gmdate('G',$sec)*60+(int)gmdate('i',$sec)<OT_OPEN_MINUTES)fail('Chỉ được bắt đầu OT từ '.OT_OPEN_LABEL.'. OT đang mở có thể kết thúc sau nửa đêm.',409);$close=[];foreach($pending as $e)if($e['shift']!=='ot'&&$e['work_date']===$day){if($e['shift']!=='day_second')fail('Hãy chấm ra ca chính trước khi bắt đầu OT.',409);$close[]=$e['shift'];}return ['type'=>'in','workDate'=>$day,'close'=>$close];}if($ot)fail('Hãy kết thúc lượt OT đang mở trước khi chấm ca chính.',409);if(!in_array($shift,['day_first','day_second'],true))fail('Ca làm không hợp lệ.');$w=bounds($day,$shift);$own=array_values(array_filter($events,fn($e)=>$e['shift']===$shift&&$e['work_date']===$day));usort($own,fn($x,$y)=>[$x['time'],$x['id']??0]<=>[$y['time'],$y['id']??0]);$last=$own?$own[count($own)-1]:null;if($last&&$last['type']==='in'){if(!$late&&$now>$w['end']+1800000)fail('Đã quá hạn checkout '.($shift==='day_first'?'14:30':'19:30').'. Hãy gửi yêu cầu bổ sung công.',409);return ['type'=>'out','workDate'=>$day];}if($last){if(!$resume)fail('Bạn đã hoàn tất ca này hôm nay.',409);if($now<$w['start']||$now>=$w['end'])fail($shift==='day_first'?'Đã hết giờ Ca 1 (14:00), không làm tiếp Ca 1 được. Hãy chấm vào Ca 2.':'Đã hết giờ Ca 2 (19:00), không làm tiếp Ca 2 được. Sau 19:00 hãy chấm OT.',409);return ['type'=>'in','workDate'=>$day];}if($now<$w['start']||$now>=$w['end'])fail('Chỉ được chấm vào trong khung giờ của ca đã chọn.',409);return ['type'=>'in','workDate'=>$day];}
+function attendance_decision(array $events,mixed $shift,int $now,bool $late=false,bool $resume=false): array {$resume=$resume||$late;$day=local_day($now);$pending=pairs($events)['pending'];$ot=null;foreach($pending as $e)if($e['shift']==='ot'){$ot=$e;break;}if($shift==='ot'){if($ot)return ['type'=>'out','workDate'=>$ot['work_date']];$sec=(int)floor($now/1000)+25200;if((int)gmdate('G',$sec)*60+(int)gmdate('i',$sec)<rule_setting('ot_open'))fail('Chỉ được bắt đầu OT từ '.hm_label(rule_setting('ot_open')).'. OT đang mở có thể kết thúc sau nửa đêm.',409);$close=[];foreach($pending as $e)if($e['shift']!=='ot'&&$e['work_date']===$day){if($e['shift']!=='day_second')fail('Hãy chấm ra ca chính trước khi bắt đầu OT.',409);$close[]=$e['shift'];}return ['type'=>'in','workDate'=>$day,'close'=>$close];}if($ot)fail('Hãy kết thúc lượt OT đang mở trước khi chấm ca chính.',409);if(!in_array($shift,['day_first','day_second'],true))fail('Ca làm không hợp lệ.');$w=bounds($day,$shift);$own=array_values(array_filter($events,fn($e)=>$e['shift']===$shift&&$e['work_date']===$day));usort($own,fn($x,$y)=>[$x['time'],$x['id']??0]<=>[$y['time'],$y['id']??0]);$last=$own?$own[count($own)-1]:null;if($last&&$last['type']==='in'){if(!$late&&$now>$w['end']+checkout_grace_ms())fail('Đã quá hạn checkout '.late_hm_label($w['end']+checkout_grace_ms()).'. Hãy gửi yêu cầu bổ sung công.',409);return ['type'=>'out','workDate'=>$day];}if($last){if(!$resume)fail('Bạn đã hoàn tất ca này hôm nay.',409);if($now<$w['start']||$now>=$w['end'])fail($shift==='day_first'?'Đã hết giờ Ca 1 (14:00), không làm tiếp Ca 1 được. Hãy chấm vào Ca 2.':'Đã hết giờ Ca 2 (19:00), không làm tiếp Ca 2 được. Sau 19:00 hãy chấm OT.',409);return ['type'=>'in','workDate'=>$day];}if($now<$w['start']||$now>=$w['end'])fail('Chỉ được chấm vào trong khung giờ của ca đã chọn.',409);return ['type'=>'in','workDate'=>$day];}
 function has_ot(array $events,int $time,int $now): bool {$p=pairs($events);foreach($p['pairs'] as $s)if($s['entry']['shift']==='ot'&&$time>=$s['start']&&$time<=$s['end'])return true;foreach($p['pending'] as $s)if($s['shift']==='ot'&&$time>=$s['time']&&$time<=$now)return true;return false;}
 // Từ ngày này, ca mà cả studio không có khách nào trên lịch (Sheet) thì nhân viên vẫn chấm được nhưng không tính công;
 // ca studio có khách (bất kể ai chụp) thì mọi nhân viên chấm đủ ca đều có công (chủ dự án chốt 01/11/2026);
@@ -36,3 +36,88 @@ function authorize_edit(array $actor,?array $target,array $change=[]): void {if(
 function validate_employee(array $b,bool $create=false): array {foreach(['name','email'] as $f)if(!is_string($b[$f]??null))fail('Nhập họ tên và email.');$b['name']=trim($b['name']);$b['email']=strtolower(trim($b['email']));if(!$b['name']||!preg_match('//u',$b['name'])||text_length($b['name'])>80||!filter_var($b['email'],FILTER_VALIDATE_EMAIL)||strlen($b['email'])>254)fail('Họ tên hoặc email không hợp lệ.');if(!in_array($b['role']??'',USER_ROLES,true)||!in_array($b['status']??'',['active','probation','inactive'],true))fail('Vai trò/trạng thái không hợp lệ.');if(!is_int($b['monthly_salary']??null)||$b['monthly_salary']<0||$b['monthly_salary']>1000000000)fail('Lương cứng không hợp lệ.');if(array_key_exists('booking_rate',$b)&&(!is_int($b['booking_rate'])||$b['booking_rate']<0||$b['booking_rate']>1000000))fail('Hoa hồng mỗi khách chụp cần từ 0 đến 1.000.000đ.');if(array_key_exists('bonus_profile',$b)&&(!is_string($b['bonus_profile'])||!in_array($b['bonus_profile'],['photo','fanpage'],true)))fail('Nhóm thưởng không hợp lệ.');if($create||!empty($b['password']))if(!is_string($b['password']??null)||strlen($b['password'])<10||strlen($b['password'])>128)fail('Mật khẩu cần từ 10–128 ký tự.');foreach(PROFILE_FIELDS as $f){$b[$f]=$b[$f]??'';if(!is_string($b[$f])||!preg_match('//u',$b[$f])||text_length($b[$f])>($f==='notes'?2000:($f==='address'?500:150)))fail('Thông tin hồ sơ quá dài.');$b[$f]=trim($b[$f]);}if($b['phone']&&!preg_match('/^[+\d\s().-]{7,25}$/D',$b['phone']))fail('Số điện thoại không hợp lệ.');if($b['bank_account']&&!preg_match('/^[A-Za-z0-9 -]{3,50}$/D',$b['bank_account']))fail('Số tài khoản không hợp lệ.');foreach(['start_date','birth_date'] as $f)if($b[$f])valid_day($b[$f]);return $b;}
 function position_distance(mixed $p,?array $studio,int $now): int {if(!$studio)fail('Quản lý chưa cài đặt vị trí studio.');foreach(['latitude','longitude','accuracy','timestamp'] as $f)if(!isset($p[$f])||!is_numeric($p[$f])||!is_finite((float)$p[$f]))fail('Dữ liệu vị trí không hợp lệ.');if(abs($p['latitude'])>90||abs($p['longitude'])>180||$p['accuracy']<0)fail('Dữ liệu vị trí không hợp lệ.');if($now-$p['timestamp']>60000||$p['timestamp']>$now+10000)fail('Vị trí đã cũ. Vui lòng lấy lại vị trí.');$allowed=min(100,$studio['radius']);if($p['accuracy']>$allowed)fail('GPS chưa đủ chính xác: sai số khoảng '.ceil($p['accuracy']).' m, mức cho phép '.$allowed.' m. Hãy bật vị trí chính xác rồi thử lại.');$lat=deg2rad($p['latitude']-$studio['latitude']);$lon=deg2rad($p['longitude']-$studio['longitude']);$h=sin($lat/2)**2+cos(deg2rad($studio['latitude']))*cos(deg2rad($p['latitude']))*sin($lon/2)**2;$distance=6371000*2*atan2(sqrt($h),sqrt(max(0,1-$h)));if($distance>$studio['radius'])fail('Bạn cách studio '.round($distance).' m, ngoài bán kính '.$studio['radius'].' m.');return (int)round($distance);}
 function normalize_photo(mixed $value): string {if(!is_string($value)||!$value)fail('Chưa nhận được ảnh chấm công. Hãy mở camera và nhấn Dùng ảnh & chấm công.');if(strlen($value)>350000)fail('Ảnh chấm công vượt 250 KB. Hãy tải lại trang rồi chụp lại.');if(!preg_match('~^data:image/jpeg;base64,([A-Za-z0-9+/]+={0,2})$~D',$value,$m))fail('Ảnh gửi lên không đúng định dạng JPEG.');$bytes=base64_decode($m[1],true);if($bytes===false||strlen($bytes)>250000)fail('Ảnh quá lớn hoặc không hợp lệ.');$size=@getimagesizefromstring($bytes);if(!$size||$size[2]!==IMAGETYPE_JPEG||min($size[0],$size[1])<160||max($size[0],$size[1])>1280||$size[0]*$size[1]>2000000)fail('Ảnh không hợp lệ hoặc quá nhỏ. Hãy chụp lại bằng camera.');$image=@imagecreatefromstring($bytes);if(!$image)fail('Không đọc được ảnh camera.');ob_start();imagejpeg($image,null,80);$clean=ob_get_clean();imagedestroy($image);return $clean;}
+
+// ===== Cài đặt quy định (chủ dự án yêu cầu 09/12/2026: "web phải linh hoạt, sai thì tôi tự sửa, không phải sửa code") =====
+// Đợt 1: KPI / Event log và lương / thưởng. Mỗi giá trị có mốc "áp dụng từ tháng" (bảng rule_settings, khóa skey + month_from);
+// tháng M dùng mốc gần nhất ≤ M, chưa có mốc thì dùng giá trị mặc định dưới đây (đúng con số đã chốt trước đó).
+// Tháng đã chốt lương giữ bản chốt nên không bị tính lại. Mọi thay đổi ghi rule_settings_log. Chỉ Admin sửa (Quản lý xem).
+// Mỗi dòng: [nhóm, nhãn, mặc định, đơn vị, nhỏ nhất, lớn nhất, ghi chú].
+const RULE_SETTINGS=[
+ 'kpi_tier_1'=>['kpi','Lỗi',20,'điểm',0,10000,'Lỗi thường mắc lần 1 trong tháng.'],
+ 'kpi_tier_2'=>['kpi','Cảnh cáo',100,'điểm',0,10000,'Lỗi thường mắc lần 2 trong tháng.'],
+ 'kpi_tier_3'=>['kpi','Kỷ luật',300,'điểm',0,10000,'Lỗi thường mắc từ lần 3 trong tháng.'],
+ 'kpi_fixed_min'=>['kpi','Luật nặng từ',100,'điểm',1,10000,'Luật có điểm từ mức này là luật nặng (mặc định trừ đúng điểm của luật).'],
+ 'kpi_monthly'=>['kpi','KPI mỗi tháng',2000,'điểm',0,1000000,''],
+ 'kpi_point_vnd'=>['kpi','1 điểm KPI =',1000,'đ',0,1000000,'Tiền trừ vào Tổng thưởng cho mỗi điểm bị trừ.'],
+ 'late_1'=>['kpi','Đi muộn lần 1',20,'điểm',0,10000,'DM-01, hệ thống tự ghi Event log.'],
+ 'late_2'=>['kpi','Đi muộn lần 2',100,'điểm',0,10000,''],
+ 'late_3'=>['kpi','Đi muộn lần 3+',300,'điểm',0,10000,''],
+ 'attendance_bonus'=>['pay','Chuyên cần',500000,'đ',0,100000000,'Thưởng khi đi làm đủ số ngày.'],
+ 'attendance_days'=>['pay','Ngày cần đủ',28,'ngày',0,31,'Số ngày đi làm để có chuyên cần.'],
+ 'attendance_days_feb'=>['pay','Ngày cần đủ (T2)',26,'ngày',0,29,'Riêng tháng 2.'],
+ 'outdoor_bonus'=>['pay','Ngoại cảnh / lịch',150000,'đ',0,100000000,''],
+ 'retouch_vnd'=>['pay','Chỉnh ảnh / ảnh',2000,'đ',0,10000000,''],
+ 'meal_vnd'=>['pay','Ăn uống / tháng',300000,'đ',0,100000000,''],
+ 'fanpage_vnd'=>['pay','Trực Fanpage',2000000,'đ',0,1000000000,''],
+ 'ot_factor'=>['pay','Hệ số khách OT',2,'lần',0,20,'Mức hoa hồng × hệ số này cho khách chụp lúc OT.'],
+ 'empty_shift_pct'=>['pay','Ca không khách',50,'%',0,200,'% lương 1 ngày cho mỗi ca; 50% = 1/2 ngày.'],
+ 'checkout_grace_min'=>['att','Hạn chấm ra sau hết ca',30,'phút',0,240,'Ca 1 hết 14:00 + 30 phút = hạn 14:30. Quá hạn phải gửi yêu cầu bổ sung công.'],
+ 'ot_open'=>['att','Mở chấm OT từ',1130,'giờ',0,1439,'Giờ trong ngày bắt đầu được bấm Chấm công OT.'],
+ 'ot_max_hours'=>['att','OT tối đa / lượt',12,'tiếng',1,24,'Áp dụng khi chấm hộ OT.'],
+ 'late_grace_min'=>['att','Đi muộn sau khách đầu',30,'phút',0,240,'30 = khách 10:00, checkin trong phút 10:30 vẫn đúng giờ, từ 10:31 là muộn.'],
+ 'checkin_close_min'=>['att','Đóng điểm danh sau',60,'phút',0,600,'Chấm vào lần đầu quá số phút này sau khách đầu tiên thì không tính công (Ghi có mặt).'],
+ 'empty_min_minutes'=>['att','Ca không khách: ở lại tối thiểu',120,'phút',0,600,''],
+ 'empty_note_min'=>['att','Ca không khách: ghi việc ít nhất',10,'ký tự',0,500,''],
+ 'avail_min'=>['avail','Số ca tối thiểu / tuần',10,'ca',0,14,'Phải tick đủ mới bấm Chốt.'],
+ 'avail_urgent_days'=>['avail','Nghỉ gấp nếu bỏ ca trong',2,'ngày',0,14,'Bỏ ca đã chốt trong số ngày này là nghỉ gấp.'],
+ 'avail_weekend'=>['avail','Thứ 7, CN bắt buộc đi làm',1,'bật',0,1,'1 = bật (tự tính đã đăng ký, không bỏ được), 0 = tắt.'],
+ 'unit_349'=>['units','Team 349 / người',1,'suất',0,50,''],
+ 'unit_399'=>['units','Gói 399',1,'suất',0,50,''],
+ 'unit_699'=>['units','Gói 699',1,'suất',0,50,''],
+ 'unit_999'=>['units','Couple / Body 999',2,'suất',0,50,''],
+ 'unit_1499'=>['units','Gói 1499',4,'suất',0,50,''],
+ 'unit_2999'=>['units','Gói 2999',8,'suất',0,50,''],
+];
+const RULE_SETTING_GROUPS=['kpi'=>'Event log / KPI','pay'=>'Lương / thưởng','units'=>'Số suất hoa hồng theo gói','att'=>'Chấm công','avail'=>'Đăng ký ca'];
+// Đợt 2 (chủ dự án yêu cầu 09/12/2026): chấm công, đăng ký ca. Giờ trong ngày (đơn vị 'giờ') lưu bằng số phút từ 0:00.
+function late_hm_label(int $ms): string {return gmdate('H:i',intdiv($ms,1000)+25200);}
+function hm_label(int $minutes): string {return sprintf('%02d:%02d',intdiv($minutes,60)%24,$minutes%60);}
+function checkout_grace_ms(?string $month=null): int {return rule_setting('checkout_grace_min',$month)*60000;}
+function late_grace_ms(?string $month=null): int {return rule_setting('late_grace_min',$month)*60000;}
+function checkin_close_ms(?string $month=null): int {return rule_setting('checkin_close_min',$month)*60000;}
+function rule_settings_app(?App $a=null): ?App {static $app=null;if($a!==null)$app=$a;return $app;}
+function rule_settings_rows(bool $reset=false): array {
+ static $rows=null;if($reset){$rows=null;return [];}
+ if($rows===null){$rows=[];$a=rule_settings_app();if($a)try{foreach($a->all('SELECT skey,month_from,value FROM {{rule_settings}} ORDER BY month_from') as $r)$rows[$r['skey']][$r['month_from']]=(int)$r['value'];}catch(Throwable $e){$rows=[];}}
+ return $rows;
+}
+// Giá trị của $key áp dụng cho tháng $month (YYYY-MM, mặc định tháng hiện tại).
+function rule_setting(string $key,?string $month=null): int {
+ if(!isset(RULE_SETTINGS[$key]))throw new LogicException('Unknown rule setting '.$key);
+ $month=$month?:substr(local_day(now_ms()),0,7);$v=RULE_SETTINGS[$key][2];foreach(rule_settings_rows()[$key]??[] as $from=>$val)if($from<=$month)$v=$val;return $v;
+}
+// Thang điểm Event log: [0 Nhắc nhở, Lỗi, Cảnh cáo, Kỷ luật].
+function kpi_tiers(?string $month=null): array {return [0,rule_setting('kpi_tier_1',$month),rule_setting('kpi_tier_2',$month),rule_setting('kpi_tier_3',$month)];}
+// Các con số giao diện cần (tháng hiện tại), trả trong /me.
+function rule_settings_public(): array {
+ return ['tiers'=>kpi_tiers(),'fixed_min'=>rule_setting('kpi_fixed_min'),'kpi_monthly'=>rule_setting('kpi_monthly'),'point_vnd'=>rule_setting('kpi_point_vnd'),'late'=>[rule_setting('late_1'),rule_setting('late_2'),rule_setting('late_3')],
+  'attendance_bonus'=>rule_setting('attendance_bonus'),'attendance_days'=>rule_setting('attendance_days'),'outdoor'=>rule_setting('outdoor_bonus'),'retouch'=>rule_setting('retouch_vnd'),'meal'=>rule_setting('meal_vnd'),'fanpage'=>rule_setting('fanpage_vnd'),'ot_factor'=>rule_setting('ot_factor'),'empty_pct'=>rule_setting('empty_shift_pct'),'checkout_grace'=>rule_setting('checkout_grace_min'),'ot_open'=>rule_setting('ot_open'),'ot_max_hours'=>rule_setting('ot_max_hours'),'late_grace'=>rule_setting('late_grace_min'),'checkin_close'=>rule_setting('checkin_close_min'),'empty_min'=>rule_setting('empty_min_minutes'),'avail_min'=>rule_setting('avail_min'),'avail_urgent'=>rule_setting('avail_urgent_days'),'avail_weekend'=>rule_setting('avail_weekend'),'lists'=>array_map(fn($n)=>['all'=>rule_list($n,true),'active'=>array_keys(rule_list($n))],array_combine(array_keys(RULE_LISTS),array_keys(RULE_LISTS)))];
+}
+
+// ===== Danh sách lựa chọn sửa được (Đợt 3, chủ dự án yêu cầu 09/12/2026) =====
+// Lưu meta 'list_<tên>' = [{key,label,hidden}]. Mã (key) giữ nguyên khi đổi tên nên dữ liệu cũ vẫn khớp; ẩn thì không chọn mới được
+// nhưng dữ liệu cũ vẫn hiện tên. Mục khóa (locked) là mục hệ thống tự dùng, không ẩn được. Chỉ Admin sửa (rule_settings_routes).
+const RULE_LISTS=[
+ 'support_categories'=>['Loại yêu cầu Hỗ trợ',['equipment'=>'Thiết bị / cơ sở vật chất','shift'=>'Đổi ca / nghỉ','pay'=>'Lương / thưởng','other'=>'Khác'],['other']],
+ 'log_categories'=>['Loại sự việc Event log',['missing_punch'=>'Quên chấm công','late'=>'Đi trễ','early_out'=>'Về sớm','absence'=>'Vắng ca','customer'=>'Khách hàng','task'=>'Công việc','other'=>'Khác'],['missing_punch','late','absence','other']],
+ 'booking_makeup'=>['Make up (Lịch chụp)',['nam'=>'Nam','nu'=>'Nữ','toc'=>'Làm Tóc'],[]],
+ 'booking_special'=>['Đặc biệt (Lịch chụp)',['oto'=>'Ô TÔ','ngoai'=>'Ngoại Cảnh','nhom'=>'Nhóm tại Stu','sanpham'=>'Sản Phẩm'],[]],
+];
+function rule_list_items(string $name,bool $reset=false): array {
+ static $cache=[];if($reset){$cache=[];return [];}if(isset($cache[$name]))return $cache[$name];
+ $items=[];foreach(RULE_LISTS[$name][1] as $k=>$l)$items[]=['key'=>(string)$k,'label'=>$l,'hidden'=>false];
+ $a=rule_settings_app();if($a)try{$saved=json_decode((string)$a->meta('list_'.$name),true);if(is_array($saved)&&$saved)$items=array_values(array_filter(array_map(fn($x)=>is_array($x)&&isset($x['key'],$x['label'])?['key'=>(string)$x['key'],'label'=>(string)$x['label'],'hidden'=>!empty($x['hidden'])]:null,$saved)));}catch(Throwable $e){}
+ return $cache[$name]=$items;
+}
+// key => nhãn; $all=true gồm cả mục đã ẩn (để hiện tên cho dữ liệu cũ).
+function rule_list(string $name,bool $all=false): array {$out=[];foreach(rule_list_items($name) as $i)if($all||!$i['hidden'])$out[$i['key']]=$i['label'];return $out;}

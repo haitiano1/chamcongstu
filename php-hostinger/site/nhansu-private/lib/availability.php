@@ -3,14 +3,14 @@ declare(strict_types=1);
 // Đăng ký ca theo tuần (thứ Hai – Chủ nhật): nhân viên tick ca chắc chắn đi làm, tối thiểu 10 ca rồi chốt (chủ dự án đổi từ 5 lên 10 ngày 28/10/2026).
 // Sau khi chốt (hoặc khi tuần đã bắt đầu) bỏ tick là "nghỉ gấp": bắt buộc lý do, lưu lại, báo quản lý,
 // hệ thống chỉ ĐỀ XUẤT điểm KPI 100 (tái phạm trong tháng 300); người có quyền Event log mới ghi nhận.
-const AVAIL_MIN_SHIFTS=10;
+const AVAIL_MIN_SHIFTS=10;// mặc định, số thật: rule_setting('avail_min')
 // Bỏ ca đã chốt khi còn ≤ 2 ngày tới ngày của ca là nghỉ gấp; từ 3 ngày trở lên là báo trước, không tính.
-const AVAIL_URGENT_DAYS=2;
+const AVAIL_URGENT_DAYS=2;// mặc định, số thật: rule_setting('avail_urgent_days')
 const AVAIL_SHIFTS=['day_first','day_second'];
 // Thứ 7, Chủ nhật bắt buộc đi làm (chủ dự án yêu cầu 06/11/2026), từ tuần 09/11/2026: cả 2 ca tự tính là đã đăng ký, không bỏ được.
 // Ca bắt buộc không lưu vào shift_availability; mọi chỗ đọc ca đăng ký đi qua avail_shifts() để luôn có đủ, kể cả nhân viên mới.
 const AVAIL_WEEKEND_FROM='2026-11-09';
-function avail_forced(string $day): bool {return $day>=AVAIL_WEEKEND_FROM&&(int)date('N',strtotime($day.'T00:00:00Z'))>=6;}
+function avail_forced(string $day): bool {return $day>=AVAIL_WEEKEND_FROM&&rule_setting('avail_weekend',substr($day,0,7))===1&&(int)date('N',strtotime($day.'T00:00:00Z'))>=6;}
 function avail_shifts(App $a,string $from,string $to,array $users): array {
  if(!$users)return [];$in=implode(',',array_fill(0,count($users),'?'));$out=[];
  foreach($a->all("SELECT user_id,day,shift,created_at FROM {{shift_availability}} WHERE day>=? AND day<=? AND user_id IN ($in)",[$from,$to,...$users]) as $r)$out[$r['day'].'|'.$r['shift'].'|'.$r['user_id']]=$r;
@@ -80,10 +80,10 @@ function availability_telegram_tick(App $a,?int $clock=null,?Telegram $tg=null):
  }
  $sent=0;
  foreach($pending as $p){if(!$p['chat_id'])continue;if($sent>=25)return;
-  $text="📅 Anh Gấu Studio · Đăng ký ca\nBạn chưa chốt ca làm tuần tới ($label). Đã chọn {$p['count']}/".AVAIL_MIN_SHIFTS." ca.\nThứ 7, Chủ nhật bắt buộc đi làm, đã tự tính. Vào tick thêm những ca chắc chắn đi làm cho đủ tối thiểu ".AVAIL_MIN_SHIFTS." ca, rồi bấm Chốt.";
+  $text="📅 Anh Gấu Studio · Đăng ký ca\nBạn chưa chốt ca làm tuần tới ($label). Đã chọn {$p['count']}/".rule_setting('avail_min')." ca.\nThứ 7, Chủ nhật bắt buộc đi làm, đã tự tính. Vào tick thêm những ca chắc chắn đi làm cho đủ tối thiểu ".rule_setting('avail_min')." ca, rồi bấm Chốt.";
   if(avail_telegram_send($a,$tg,(int)$p['id'],(string)$p['chat_id'],$day,'avail_'.$slot,$text,$now))$sent++;}
  if($dow!==7||$slot!==20||!$pending)return;
- $text="📋 Anh Gấu Studio · Chưa chốt ca tuần $label (".count($pending)." người)\n".implode("\n",array_map(fn($p)=>'• '.$p['name'].': '.$p['count'].'/'.AVAIL_MIN_SHIFTS.' ca'.($p['chat_id']?'':' · chưa nối Telegram'),$pending));
+ $text="📋 Anh Gấu Studio · Chưa chốt ca tuần $label (".count($pending)." người)\n".implode("\n",array_map(fn($p)=>'• '.$p['name'].': '.$p['count'].'/'.rule_setting('avail_min').' ca'.($p['chat_id']?'':' · chưa nối Telegram'),$pending));
  foreach($a->all("SELECT u.id,l.chat_id FROM {{users}} u JOIN {{telegram_links}} l ON l.user_id=u.id WHERE u.role IN ('admin','manager') AND u.archived=0 AND u.status!='inactive' ORDER BY u.id") as $m){if($sent>=25)return;if(avail_telegram_send($a,$tg,(int)$m['id'],(string)$m['chat_id'],$day,'avail_list',$text,$now))$sent++;}
 }
 function availability_routes(App $a,string $path,array $b,string $method): ?array {
@@ -92,13 +92,13 @@ function availability_routes(App $a,string $path,array $b,string $method): ?arra
  if($path==='/availability/summary'&&$method==='GET'){
   $next=date('Y-m-d',strtotime($thisWeek.'T00:00:00Z')+7*86400);$state=avail_committed($a,$me,$next,$now);
   $count=count(avail_shifts($a,$next,avail_days($next)[6],[$me]));
-  return [200,['next_week'=>$next,'next_committed'=>$state['committed'],'next_count'=>$count,'min'=>AVAIL_MIN_SHIFTS,'needs_registration'=>$a->user['role']==='employee']];
+  return [200,['next_week'=>$next,'next_committed'=>$state['committed'],'next_count'=>$count,'min'=>rule_setting('avail_min'),'needs_registration'=>$a->user['role']==='employee']];
  }
  if($path==='/availability'&&$method==='GET'){
   $week=avail_week($_GET['week']??$thisWeek);$days=avail_days($week);
   $mine=avail_shifts($a,$days[0],$days[6],[$me]);
   $myCancels=$a->all('SELECT day,shift,cancelled_at,reason FROM {{shift_cancellations}} WHERE user_id=? AND day>=? AND day<=? ORDER BY cancelled_at',[$me,$days[0],$days[6]]);
-  $out=['week_start'=>$week,'days'=>$days,'this_week'=>$thisWeek,'now'=>$now,'min'=>AVAIL_MIN_SHIFTS,'urgent_days'=>AVAIL_URGENT_DAYS,'forced_days'=>array_values(array_filter($days,'avail_forced')),'mine'=>['shifts'=>$mine,'cancels'=>$myCancels]+avail_committed($a,$me,$week,$now),'can_manage'=>$manager];
+  $out=['week_start'=>$week,'days'=>$days,'this_week'=>$thisWeek,'now'=>$now,'min'=>rule_setting('avail_min'),'urgent_days'=>rule_setting('avail_urgent_days'),'forced_days'=>array_values(array_filter($days,'avail_forced')),'mine'=>['shifts'=>$mine,'cancels'=>$myCancels]+avail_committed($a,$me,$week,$now),'can_manage'=>$manager];
   if($manager){
    $people=$a->all("SELECT id,name,employee_code,role FROM {{users}} WHERE archived=0 AND status!='inactive' AND role='employee' ORDER BY name");
    $all=avail_shifts($a,$days[0],$days[6],array_map('intval',array_column($people,'id')));$cancels=avail_cancel_rows($a,$days[0],$days[6]);
@@ -135,12 +135,12 @@ function availability_routes(App $a,string $path,array $b,string $method): ?arra
   }
   if(!$active)return [200,['ok'=>true]];
   if(!avail_committed($a,$me,$week,$now)['committed']){$a->run('DELETE FROM {{shift_availability}} WHERE user_id=? AND day=? AND shift=?',[$me,$day,$shift]);avail_audit($a,$me,$day,$shift,'removed_draft');return [200,['ok'=>true]];}
-  if(avail_days_ahead($day,$now)>AVAIL_URGENT_DAYS){
+  if(avail_days_ahead($day,$now)>rule_setting('avail_urgent_days')){
    $count=count(avail_shifts($a,$week,avail_days($week)[6],[$me]));
-   if($count<=AVAIL_MIN_SHIFTS)fail('Tuần đã chốt cần giữ tối thiểu '.AVAIL_MIN_SHIFTS.' ca. Hãy chọn ca khác thay thế trước rồi mới bỏ ca này.',409);
+   if($count<=rule_setting('avail_min'))fail('Tuần đã chốt cần giữ tối thiểu '.rule_setting('avail_min').' ca. Hãy chọn ca khác thay thế trước rồi mới bỏ ca này.',409);
    $a->run('DELETE FROM {{shift_availability}} WHERE user_id=? AND day=? AND shift=?',[$me,$day,$shift]);avail_audit($a,$me,$day,$shift,'removed_notice');return [200,['ok'=>true]];
   }
-  if(($b['confirm_urgent']??false)!==true)fail('Ca còn trong vòng '.AVAIL_URGENT_DAYS.' ngày. Bỏ ca lúc này là nghỉ gấp, cần xác nhận.',409);
+  if(($b['confirm_urgent']??false)!==true)fail('Ca còn trong vòng '.rule_setting('avail_urgent_days').' ngày. Bỏ ca lúc này là nghỉ gấp, cần xác nhận.',409);
   $reason=input_text($b['reason']??'','Lý do nghỉ gấp',5,500);
   $a->run('DELETE FROM {{shift_availability}} WHERE user_id=? AND day=? AND shift=?',[$me,$day,$shift]);
   $a->run('INSERT INTO {{shift_cancellations}}(user_id,day,shift,cancelled_at,reason) VALUES(?,?,?,?,?)',[$me,$day,$shift,$now,$reason]);
@@ -154,7 +154,7 @@ function availability_routes(App $a,string $path,array $b,string $method): ?arra
   if($week<$thisWeek)fail('Tuần đã qua.',409);
   if(avail_committed($a,$me,$week,$now)['committed'])fail('Tuần này đã chốt.',409);
   $count=count(avail_shifts($a,$days[0],$days[6],[$me]));
-  if($count<AVAIL_MIN_SHIFTS)fail('Cần chọn tối thiểu '.AVAIL_MIN_SHIFTS.' ca trước khi chốt (đang có '.$count.' ca).');
+  if($count<rule_setting('avail_min'))fail('Cần chọn tối thiểu '.rule_setting('avail_min').' ca trước khi chốt (đang có '.$count.' ca).');
   $a->run('INSERT INTO {{availability_weeks}}(user_id,week_start,committed_at) VALUES(?,?,?)',[$me,$week,$now]);
   avail_audit($a,$me,$week,'week','committed',$count.' ca');
   avail_notify_managers($a,"✅ Anh Gấu Studio · Chốt đăng ký ca\n".$a->user['name'].' đã chốt '.$count.' ca tuần '.avail_week_label($week)."\n".avail_shift_lines($a,$me,$week));

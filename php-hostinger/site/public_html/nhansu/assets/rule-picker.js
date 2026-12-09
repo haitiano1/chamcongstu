@@ -1,10 +1,20 @@
 // Chọn luật Studio khi ghi Event log. Điểm KPI (chủ dự án chốt 02/11/2026): luật thường tính theo số lần mắc lỗi đó trong tháng
 // (Lần 1 Lỗi −20, Lần 2 Cảnh cáo −100, Lần 3 trở đi Kỷ luật −300); luật nặng có điểm riêng từ 100 trở lên luôn trừ đúng điểm đó.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const FIXED_MIN=100;
-export const TIERS=[[1,'Lỗi',20],[2,'Cảnh cáo',100],[3,'Kỷ luật',300]];
-export const tierName=n=>TIERS[n-1]?.[1]||'';
-export const fixedRule=r=>!!r&&Number(r.points)>=FIXED_MIN;
+// Số lấy từ Cài đặt quy định (/me rules, chủ dự án yêu cầu 09/12/2026); app.js gọi setRuleConfig sau khi tải /me.
+export const RULES={tiers:[0,20,100,300],fixed_min:100,late:[20,100,300],kpi_monthly:2000,point_vnd:1000,meal:300000,retouch:2000,attendance_bonus:500000,attendance_days:28,outdoor:150000,fanpage:2000000,ot_factor:2,empty_pct:50,checkout_grace:30,ot_open:1130,ot_max_hours:12,late_grace:30,checkin_close:60,empty_min:120,avail_min:10,avail_urgent:2,avail_weekend:1};
+export let TIERS=[];
+const NAMES=['Nhắc nhở','Lỗi','Cảnh cáo','Kỷ luật'];
+// Danh sách lựa chọn sửa được ở Cài đặt quy định (/me rules.lists): all = mọi mục kể cả đã ẩn (hiện tên dữ liệu cũ), active = mã còn chọn được.
+const LIST_DEFAULT={support_categories:{equipment:'Thiết bị / cơ sở vật chất',shift:'Đổi ca / nghỉ',pay:'Lương / thưởng',other:'Khác'},log_categories:{missing_punch:'Quên chấm công',late:'Đi trễ',early_out:'Về sớm',absence:'Vắng ca',customer:'Khách hàng',task:'Công việc',other:'Khác'},booking_makeup:{nam:'Nam',nu:'Nữ',toc:'Làm Tóc'},booking_special:{oto:'Ô TÔ',ngoai:'Ngoại Cảnh',nhom:'Nhóm tại Stu',sanpham:'Sản Phẩm'}};
+export const listAll=name=>RULES.lists?.[name]?.all||LIST_DEFAULT[name]||{};
+// Mục đang dùng (+ mã keep nếu dữ liệu cũ đang chọn mục đã ẩn) dạng [[mã, tên]].
+export const listItems=(name,keep)=>{const all=listAll(name),active=RULES.lists?.[name]?.active||Object.keys(all);return Object.entries(all).filter(([k])=>active.includes(k)||k===keep);};
+export function setRuleConfig(r){Object.assign(RULES,r||{});TIERS=RULES.tiers.map((p,n)=>[n,NAMES[n],p]);}
+setRuleConfig();
+export const ladderText=()=>`lần 1 −${RULES.tiers[1]}, lần 2 −${RULES.tiers[2]}, lần 3 trở đi −${RULES.tiers[3]}`;
+export const tierName=n=>TIERS.find(t=>t[0]===n)?.[1]||'';
+export const fixedRule=r=>!!r&&Number(r.points)>=RULES.fixed_min;
 let cache=null;
 export function loadRules(api){if(!cache)cache=api('studio-rules').then(d=>d.rows.filter(r=>r.status==='active')).catch(e=>{cache=null;throw e;});return cache;}
 export function resetRules(){cache=null;}
@@ -13,12 +23,13 @@ export function ruleField(rules){
  const groups=[...new Set(rules.map(r=>r.category))];
  return `<label class="rule-pick">Áp luật Studio (không bắt buộc)<select name="rule_id"><option value="">— Không chọn luật —</option>${groups.map(g=>`<optgroup label="${esc(g)}">${rules.filter(r=>r.category===g).map(r=>`<option value="${r.id}">${esc(r.code)} · ${esc(r.name)} (${fixedRule(r)?'lỗi nặng −'+r.points:'theo số lần'})</option>`).join('')}</optgroup>`).join('')}</select><small class="rule-pick-hint" hidden></small></label>`;
 }
-// Mức vi phạm: lần đầu luôn là Lỗi, sau đó Cảnh cáo và Kỷ luật.
+// Luật nặng (chủ dự án yêu cầu 09/12/2026: mức phạt phải linh hoạt): hiện thêm ô "Theo luật −N KPI" (mặc định), vẫn chọn được Nhắc nhở / Lỗi / Cảnh cáo / Kỷ luật.
+// Mức vi phạm: Nhắc nhở (chọn tay, không trừ điểm, không tính lần), lần đầu là Lỗi, sau đó Cảnh cáo và Kỷ luật.
 export function tierField(selected=1){
- return `<fieldset class="log-tier"><legend>Mức vi phạm</legend><div class="log-tier-options">${TIERS.map(([n,name,p])=>`<label class="log-tier-option tier-${n}"><input type="radio" name="offense" value="${n}" ${selected===n?'checked':''}><span><b>${name}</b><small>−${p} KPI · Lần ${n}${n===3?' trở đi':''}</small></span></label>`).join('')}</div><p class="log-tier-fixed" hidden></p><small class="log-tier-hint" role="status"></small></fieldset>`;
+ return `<fieldset class="log-tier"><legend>Mức vi phạm</legend><div class="log-tier-options"><label class="log-tier-option tier-rule" hidden><input type="radio" name="offense" value="rule"><span><b>Theo luật</b><small></small></span></label>${TIERS.map(([n,name,p])=>`<label class="log-tier-option tier-${n}"><input type="radio" name="offense" value="${n}" ${selected===n?'checked':''}><span><b>${name}</b><small>${n?`−${p} KPI · Lần ${n}${n===3?' trở đi':''}`:'Không trừ điểm'}</small></span></label>`).join('')}</div><p class="log-tier-fixed" hidden></p><small class="log-tier-hint" role="status"></small></fieldset>`;
 }
 // Lần đã lưu của log cũ: ưu tiên cột offense, không có thì suy từ điểm.
-export const tierOf=row=>row.offense?Number(row.offense):({20:1,100:2,300:3}[Math.abs(row.points)]??1);
+export const tierOf=row=>{if(row.offense!=null&&row.offense!=='')return Number(row.offense);const i=RULES.tiers.indexOf(Math.abs(row.points));return i>0?i:1;};
 // Gắn hành vi chọn luật:
 // - Form có ô Lần (name=offense): luật nặng → ẩn ô Lần, trừ cố định; luật thường → gợi ý Lần theo số lần đã ghi trong tháng (opts.count).
 // - Hộp ghi nhanh có ô điểm (select name=deduction): luật nặng → khóa ô điểm theo luật; luật thường → giữ ô điểm để chọn.
@@ -33,14 +44,17 @@ export function bindRuleField(form,rules,opts={}){
  const subject=()=>person?(person.value?Number(person.value):null):(opts.subject??null);
  const pick=n=>{const t=tiers.find(x=>Number(x.value)===n);if(t&&!t.disabled)t.checked=true;};
  async function sync(){
-  const r=rule(),fixed=fixedRule(r),hintText=r?(fixed?`${r.code} là lỗi nặng: trừ cố định ${r.points} điểm KPI mỗi lần.`:`${r.code} tính theo số lần mắc lỗi trong tháng: lần 1 −20, lần 2 −100, lần 3 trở đi −300.`):'';
+  const r=rule(),fixed=fixedRule(r),hintText=r?(fixed?`${r.code} là lỗi nặng: trừ cố định ${r.points} điểm KPI mỗi lần.`:`${r.code} tính theo số lần mắc lỗi trong tháng: ${ladderText()}.`):'';
   if(hint){hint.hidden=!r||tiers.length>0;hint.classList.toggle('ladder',!!r&&!fixed);hint.textContent=hintText;}
   if(points){if(fixed){if(![...points.options].some(o=>Number(o.value)===Number(r.points)))points.add(new Option(r.points+' điểm (luật nặng)',String(r.points)));points.value=String(r.points);points.disabled=true;}else points.disabled=false;}
   if(!tiers.length)return;
   const who=subject(),general=who===null;
-  for(const t of tiers)t.disabled=fixed||general;
-  box.hidden=fixed;fixedNote.hidden=!fixed;fixedNote.textContent=fixed?`${r.code} là lỗi nặng: trừ cố định ${r.points} điểm KPI mỗi lần, không tính theo số lần.`:'';
-  if(fixed){tierHint.textContent='';return;}
+  for(const t of tiers)t.disabled=general;
+  const ruleOpt=form.querySelector('.tier-rule'),ruleInput=ruleOpt?.querySelector('input');
+  if(ruleOpt){ruleOpt.hidden=!fixed;if(fixed)ruleOpt.querySelector('small').textContent=`−${r.points} KPI · ${r.code}`;}
+  fixedNote.hidden=true;
+  if(fixed){if(!touched&&ruleInput&&!general)ruleInput.checked=true;tierHint.textContent=general?'Nhật ký chung studio không gắn nhân viên nên không trừ điểm.':`${r.code} là lỗi nặng: mặc định trừ ${r.points} điểm KPI theo luật. Có thể chọn mức khác (Nhắc nhở, Lỗi, Cảnh cáo, Kỷ luật) nếu cần.`;return;}
+  if(ruleInput?.checked)pick(1);
   if(general){tierHint.textContent='Nhật ký chung studio không gắn nhân viên nên không trừ điểm.';return;}
   tierHint.textContent='';if(!r||!opts.count)return;
   const n=++seq;tierHint.textContent='Đang đếm số lần trong tháng…';
@@ -52,9 +66,9 @@ export function bindRuleField(form,rules,opts={}){
 }
 // Hộp thoại ghi Event log ngắn gọn (lỗi chấm công, nghỉ gấp): submit(body) gửi API, lỗi hiện ngay trong hộp thoại.
 // Ô điểm theo đề xuất riêng của từng loại (nghỉ gấp, đi muộn); chọn luật nặng thì điểm theo luật.
-export function ruleLogDialog({title,intro,description,suggested,rules,choices=[20,100,300],submit}){
+export function ruleLogDialog({title,intro,description,suggested,rules,choices=RULES.tiers.slice(1),submit}){
  const d=document.createElement('dialog');d.className='workflow-dialog finance-dialog';
- const values=[...new Set([...choices,suggested])].filter(n=>[20,100,300].includes(n)).sort((a,b)=>a-b);
+ const values=[...new Set([...choices,suggested])].filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b);
  d.innerHTML=`<div class="dialog-heading"><h2>${esc(title)}</h2><button class="dialog-close" aria-label="Đóng" type="button">×</button></div><form>${intro?`<p>${intro}</p>`:''}${ruleField(rules)}<label>Nội dung ghi nhận<textarea name="description" rows="4" required minlength="5" maxlength="2000">${esc(description)}</textarea></label><label>Điểm KPI<select name="deduction">${values.map(n=>`<option value="${n}" ${n===suggested?'selected':''}>${n} điểm${n===suggested?' (đề xuất)':''}</option>`).join('')}</select></label><p class="hint">Điểm KPI, khấu trừ vào thưởng tháng trong Bảng lương.</p><p class="error" role="alert"></p><button class="primary" type="submit">Ghi vào Event log</button></form>`;
  document.body.append(d);const form=d.querySelector('form');bindRuleField(form,rules);
  d.querySelector('.dialog-close').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});

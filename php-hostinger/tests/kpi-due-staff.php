@@ -21,9 +21,11 @@ try{$a->tx(function()use($a){
  $as($admin);
  $r=$log(['user_id'=>(int)$e['id'],'offense'=>2]);verify((int)$r['points']===-100&&(int)$r['offense']===2,'Tick Lần 2 thì trừ 100 (Cảnh cáo)');
  $r=$log(['user_id'=>(int)$e['id'],'offense'=>3,'rule_id'=>$thuong]);verify((int)$r['points']===-300&&(int)$r['offense']===3&&$r['rule_code']==='KD-01','Luật thường tick Lần 3 thì trừ 300, không theo điểm luật');
- try{$log(['user_id'=>(int)$e['id'],'offense'=>0,'rule_id'=>$thuong]);verify(false,'Không còn mức Nhắc nhở');}catch(HttpError $x){verify($x->status===400,'Không còn mức Nhắc nhở (12/2026)');}
- $r=$log(['user_id'=>(int)$e['id'],'offense'=>1,'rule_id'=>$nang]);verify((int)$r['points']===-300&&$r['offense']===null,'Luật nặng giữ điểm riêng −300 dù tick Lần 1');
- $r=$log(['user_id'=>(int)$e['id'],'offense'=>3,'rule_id'=>$canh]);verify((int)$r['points']===-100,'Luật 100 điểm là luật nặng, trừ đúng 100');
+ $r=$log(['user_id'=>(int)$e['id'],'offense'=>0,'rule_id'=>$thuong]);verify((int)$r['points']===0&&(int)$r['offense']===0,'Nhắc nhở chọn tay: 0 điểm (09/12/2026)');
+ try{$log(['user_id'=>(int)$e['id'],'offense'=>4]);verify(false,'Mức 4 phải bị chặn');}catch(HttpError $x){verify($x->status===400,'Mức ngoài 0–3 bị chặn');}
+ $r=$log(['user_id'=>(int)$e['id'],'offense'=>1,'rule_id'=>$nang]);verify((int)$r['points']===-20&&(int)$r['offense']===1,'Luật nặng chọn Lỗi thì trừ 20 (linh hoạt 09/12/2026)');
+ $r=$log(['user_id'=>(int)$e['id'],'rule_id'=>$nang]);verify((int)$r['points']===-300&&$r['offense']===null,'Luật nặng không chọn mức (Theo luật) thì trừ −300');
+ $r=$log(['user_id'=>(int)$e['id'],'rule_id'=>$canh]);verify((int)$r['points']===-100,'Luật 100 điểm là luật nặng, trừ đúng 100');
  verify(str_contains((string)$a->scalar("SELECT note FROM {{event_log_audit}} WHERE event_log_id=? AND action='created'",[$r['id']]),'Luật nặng KD-100'),'Lịch sử ghi rõ luật nặng');
  // Giao diện cũ (không gửi offense, deduction 0 khi chọn luật): luật thường tự đếm số lần trong tháng.
  $r=$log(['user_id'=>(int)$e2['id'],'deduction'=>0,'rule_id'=>$thuong]);verify((int)$r['points']===-20&&(int)$r['offense']===1,'Giao diện cũ chọn luật thường: tự tính Lần 1');

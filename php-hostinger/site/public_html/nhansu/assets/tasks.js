@@ -1,7 +1,7 @@
 import {moneyValue} from './money-input.js?v=20261103-tien1';
 import {apiUrl} from './paths.js';
 import {captureAttendancePhoto} from './camera.js?v=20261027-tasks2';
-import {supportPanel,bindSupport} from './support.js?v=20261103-ht2';
+import {supportPanel,bindSupport} from './support.js?v=20261209-quydinh3';
 import {groupPick} from './telegram.js?v=20261114-nhom2';
 // Việc & Nhắc nhở: Admin/Quản lý giao việc, người nhận bấm Đã xem / Đã xong (ảnh bằng chứng tùy chọn).
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -505,6 +505,37 @@
 :where(html.noel) .log-source{color:#64748b}
 :where(html.noel) .log-content[open] summary{color:#973e43}
 :where(html.noel) .log-content>.finance-text{background:#fbf9f9}
+:where(html.noel) .rule-settings .rs-head p{color:#6d7b91}
+:where(html.noel) .rs-group{border:1px solid #efe7e6;background:#fff}
+:where(html.noel) .rs-ico{background:#faf4f4}
+:where(html.noel) .rs-title{color:#14233a}
+:where(html.noel) .rs-meta{color:#8592a8}
+:where(html.noel) .rs-meta b{color:#b45309}
+:where(html.noel) .rs-chev{color:#9aa6b8}
+:where(html.noel) .rs-tile{background:#fcf8f8;border:1px solid transparent}
+:where(html.noel) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
+:where(html.noel) .rs-name{color:#6d7b91}
+:where(html.noel) .rs-num{color:#14233a}
+:where(html.noel) .rs-num small{color:#6d7b91}
+:where(html.noel) .rs-note{color:#a16207}
+:where(html.noel) .rs-next{background:#f9f1f0;color:#722f33}
+:where(html.noel) .rs-del{border:0;background:none;color:#b42318}
+:where(html.noel) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#722f33}
+:where(html.noel) .rs-log{border:1px solid #efe7e6}
+:where(html.noel) .rs-log summary{color:#475569}
+:where(html.noel) .rs-log small{color:#8592a8}
+:where(html.noel) .rule-settings-dialog .rs-month{background:#fcf8f8}
+:where(html.noel) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
+:where(html.noel) .rs-field small{color:#8592a8}
+:where(html.noel) .rs-input em{color:#8592a8}
+:where(html.noel) .admin-fold-ico{background:#faf4f4}
+:where(html.noel) .admin-fold>summary b{color:#14233a}
+:where(html.noel) .admin-fold>summary small{color:#8592a8}
+:where(html.noel) .admin-fold-chev{color:#9aa6b8}
+:where(html.noel) .rs-list{border:1px solid #e5e7eb;background:#fff}
+:where(html.noel) .rs-list-edit{border:0;background:#faf4f3;color:#88373d}
+:where(html.noel) .rs-chip{background:#f3f4f6}
+:where(html.noel) .rs-row-del{border:0;background:none;color:#b91c1c}
 /* studio-journal.css */
 :where(html.noel) .booking-page,:where(html.noel) .event-log-page{--ui-border:#f1e3e1;--ui-blue:#8d393f;color:var(--ui-ink)}
 :where(html.noel) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -828,6 +859,7 @@
 :where(html.noel) .support-card.approved{border-left-color:#8d3a3f}
 :where(html.noel) .support-card.done{border-left-color:#2f9e5b}
 :where(html.noel) .support-card.rejected,:where(html.noel) .support-card.withdrawn{border-left-color:#9aa8bb}
+:where(html.noel) .support-card.hold{border-left-color:#8b6fc0}
 :where(html.noel) .support-card.unread{background:#fdfaf9;box-shadow:0 2px 10px #7a323712}
 :where(html.noel) .support-title{color:#162b45}
 :where(html.noel) .support-card .task-body{color:#52627a}
@@ -841,6 +873,7 @@
 :where(html.noel) .support-event.rejected b{color:#b42318}
 :where(html.noel) .support-event.done b{color:#15803d}
 :where(html.noel) .support-event.approved b{color:#722f33}
+:where(html.noel) .support-event.hold b{color:#6b4fa0}
 :where(html.noel) .support-empty{color:#64748b}
 :where(html.noel) .support-cta{border:1px solid #f3d9a4;background:#fffaf0}
 :where(html.noel) .support-cta p{color:#52627a}
@@ -856,6 +889,11 @@
 :where(html.noel) .task-review-line.approved{color:#15803d!important}
 :where(html.noel) .task-review-line.rejected{color:#b42318!important}
 :where(html.noel) .group-pick{border-color:#efd8d5!important;background:#fbf5f4!important}
+:where(html.noel) .support-quick-label{color:#64748b}
+:where(html.noel) .support-quick-chip{border:1px solid #efdbd9;background:#fdfaf9;color:#1e3a5f}
+:where(html.noel) .support-quick-chip:hover{background:#f9f1f0}
+:where(html.noel) .support-quick-chip.add{color:#722f33}
+:where(html.noel) .support-quick-list li{border:1px solid #efe7e6}
 /* availability.css */
 :where(html.noel) .avail-week-bar small{color:#64748b}
 :where(html.noel) .avail-count{color:#52627a}
@@ -892,9 +930,11 @@
 :where(html.noel) .avail-person-count{color:#64748b}
 :where(html.noel) .avail-red{color:#b42318}
 :where(html.noel) .avail-mini small{color:#7a879b}
-:where(html.noel) .avail-mini i{background:#f7f3f2;color:#fff}
-:where(html.noel) .avail-mini i.on{background:#2f9e5b}
-:where(html.noel) .avail-mini i.cx{background:#d92d20}
+:where(html.noel) .avail-mini i,:where(html.noel) .avail-mini button{background:#f7f3f2;color:#fff}
+:where(html.noel) .avail-mini i.on,:where(html.noel) .avail-mini button.on{background:#2f9e5b}
+:where(html.noel) .avail-mini i.cx,:where(html.noel) .avail-mini button.cx{background:#d92d20}
+:where(html.noel) .avail-mini button{border:0;box-shadow:none}
+:where(html.noel) .avail-mini button:not(.on):not(.cx){border:1px dashed #cbd5e1}
 :where(html.noel) .avail-cancel-box{background:#fff5f4;border:1px solid #f3c9c5}
 :where(html.noel) .avail-cancel-box h3{color:#b42318}
 :where(html.noel) .avail-cancel{border-top:1px solid #f3d6d3}
@@ -955,6 +995,8 @@
 :where(html.noel) .log-tier-option b{color:#14233a}
 :where(html.noel) .log-tier-option small{color:#6d7b91}
 :where(html.noel) .log-tier .log-tier-option:has(input:checked){border-color:#88373d;background:#faf4f3}
+:where(html.noel) .log-tier .log-tier-option.tier-rule:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+:where(html.noel) .log-tier .log-tier-option.tier-0:has(input:checked){border-color:#8d3a3f;background:#faf4f3}
 :where(html.noel) .log-tier .log-tier-option.tier-1:has(input:checked){border-color:#f59f00;background:#fff6e0}
 :where(html.noel) .log-tier .log-tier-option.tier-2:has(input:checked){border-color:#e8590c;background:#fff0e6}
 :where(html.noel) .log-tier .log-tier-option.tier-3:has(input:checked){border-color:#c92a2a;background:#ffebe9}
@@ -999,6 +1041,7 @@
 :where(html.noel) .update-manual{border:1px solid #f3dfae;background:#fff9ea}
 :where(html.noel) .update-error{color:#b3372c}
 :where(html.noel) .update-history summary{color:#5b6d84}
+:where(html.noel) .log-entry-points.log-notice{background:#faf4f3;color:#692b2f}
 /* meetings.css */
 :where(html.noel) .meeting-row{border:1px solid #efe7e6;background:#fff;color:inherit}
 :where(html.noel) .meeting-row:hover{background:#fdfaf9}

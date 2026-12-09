@@ -153,3 +153,6 @@ body.login-screen{background:#edf2f9}.login-page{margin:0;max-width:none;min-hei
 /* Ca không có khách: xin off / ở lại tối thiểu 2 tiếng (17/11/2026) */
 .empty-shift-actions{display:grid;gap:10px;margin-top:18px}.empty-shift-actions button{min-height:48px;width:100%}
 .empty-shift-dialog textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;min-height:110px;margin-top:6px;padding:10px 12px;border:1px solid #cfd8e6;border-radius:10px}.empty-shift-dialog .form-message{color:#b42318;min-height:1.2em;margin:6px 0 0}
+
+/* Admin/Quản lý không chấm công (chủ dự án yêu cầu 09/12/2026): ẩn khung Chấm công hôm nay. */
+.layout.no-punch{grid-template-columns:1fr}.layout>.attendance[hidden]{display:none}

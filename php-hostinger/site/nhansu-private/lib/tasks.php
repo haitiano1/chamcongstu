@@ -507,11 +507,11 @@ function log_telegram_command(App $a,Telegram $tg,array $m,string $args): bool {
   $text=$parts[1];
   $extra=[];$rule=null;$kpi=$parts[2]??'';
   if($kpi!==''){
-   if(preg_match('/^\d+$/D',$kpi)){if(!in_array((int)$kpi,[20,100,300],true))fail('Điểm KPI cần là 20, 100 hoặc 300.');$extra=['deduction'=>(int)$kpi];}
+   if(preg_match('/^\d+$/D',$kpi)){if((int)$kpi<1||(int)$kpi>10000)fail('Điểm KPI cần là số từ 1 đến 10.000.');$extra=['deduction'=>(int)$kpi];}
    else{$rule=$a->one("SELECT id,code,name,points FROM {{studio_rules}} WHERE code=? AND status='active'",[strtoupper($kpi)]);if(!$rule)fail('Không tìm thấy luật "'.$kpi.'" đang áp dụng. Xem mã trong Luật Studio trên web.');$extra=['rule_id'=>$rule['id']];}
   }
   // Luật thường: log_routes tự đếm số lần trong tháng cho từng người; luật nặng trừ đúng điểm của luật.
-  $fixed=$rule&&(int)$rule['points']>=LOG_FIXED_POINTS;
+  $fixed=$rule&&(int)$rule['points']>=rule_setting('kpi_fixed_min');
   if($all&&($rule?$fixed:($extra['deduction']??0)!==0))fail('Nhật ký chung studio (all) không trừ điểm. Ghi tên người liên quan để áp '.($rule?'luật '.$rule['code']:'điểm KPI').'.');
   $day=local_day(now_ms());$lines=[];
   foreach($all?[null]:array_keys($subjects) as $uid){
@@ -587,8 +587,14 @@ function task_telegram_command(App $a,Telegram $tg,array $m): bool {
 // Hai bên trao đổi trong yêu cầu; Admin/Quản lý Duyệt / Từ chối (bắt buộc lý do) / Đã xử lý xong, mỗi bước Telegram báo nhân viên.
 // Nhân viên chỉ thấy yêu cầu của mình, rút được khi còn Chờ xử lý. Đường dẫn /tasks/support để nằm cùng file Việc.
 const SUPPORT_CATEGORIES=['equipment'=>'Thiết bị / cơ sở vật chất','shift'=>'Đổi ca / nghỉ','pay'=>'Lương / thưởng','other'=>'Khác'];
-const SUPPORT_STATUS=['pending'=>'Chờ xử lý','approved'=>'Đã duyệt','rejected'=>'Từ chối','done'=>'Đã xong','withdrawn'=>'Đã rút'];
+const SUPPORT_STATUS=['pending'=>'Chờ xử lý','approved'=>'Đã duyệt','rejected'=>'Từ chối','done'=>'Đã xong','withdrawn'=>'Đã rút','hold'=>'Đang treo'];
 const SUPPORT_MAX_PHOTOS=3;
+// Treo yêu cầu (chủ dự án yêu cầu 09/12/2026): Chờ xử lý / Đã duyệt → Đang treo (ghi chú không bắt buộc), Đang treo → Duyệt / Đã xong / Từ chối.
+// Yêu cầu đang treo không tính vào số chờ xử lý của Admin/Quản lý.
+const SUPPORT_FLOW=['pending'=>['approved','rejected','done','hold'],'approved'=>['rejected','done','hold'],'hold'=>['approved','rejected','done']];
+// Câu trả lời nhanh (chủ dự án yêu cầu 09/12/2026): Admin/Quản lý bấm để điền vào ô trả lời / ghi chú; thêm, xóa bằng nút ＋, dùng chung cả studio (meta support_quick_replies).
+const SUPPORT_QUICK_DEFAULT=['Đã nhận và cuối tháng họp xem xét','Không duyệt','Yêu cầu không rõ ràng'];
+function support_quick(App $a): array {$v=json_decode((string)$a->meta('support_quick_replies'),true);return is_array($v)?array_values(array_filter($v,'is_string')):SUPPORT_QUICK_DEFAULT;}
 function support_manager(App $a): bool {return in_array($a->user['role'],['admin','manager'],true);}
 // Số trên nút Việc: Admin/Quản lý = yêu cầu chưa xong (Chờ xử lý, Đã duyệt); nhân viên = yêu cầu có trả lời / đổi trạng thái chưa xem.
 function support_pending(App $a): int {
@@ -617,12 +623,18 @@ function support_routes(App $a,string $path,array $b,string $method): ?array {
  $manager=support_manager($a);$me=(int)$a->user['id'];$now=now_ms();
  if($path==='/tasks/support'&&$method==='GET'){
   $rows=$a->all("SELECT s.id,s.user_id,u.name,s.category,s.title,s.body,s.status,s.photos,s.created_at,s.updated_at,s.staff_seen_at,s.staff_notice_at,s.closed_at,s.version,(SELECT COUNT(*) FROM {{support_messages}} m WHERE m.request_id=s.id AND m.kind='comment') messages,GREATEST(s.updated_at,s.created_at) last_at FROM {{support_requests}} s JOIN {{users}} u ON u.id=s.user_id".($manager?'':' WHERE s.user_id=?').' ORDER BY s.created_at DESC LIMIT 300',$manager?[]:[$me]);
-  return [200,['rows'=>array_map('support_row',$rows),'pending'=>support_pending($a),'can_manage'=>$manager,'can_create'=>$a->user['role']==='employee','categories'=>SUPPORT_CATEGORIES,'today'=>local_day($now)]];
+  return [200,['rows'=>array_map('support_row',$rows),'pending'=>support_pending($a),'can_manage'=>$manager,'can_create'=>$a->user['role']==='employee','categories'=>rule_list('support_categories'),'category_labels'=>rule_list('support_categories',true),'quick'=>$manager?support_quick($a):[],'today'=>local_day($now)]];
+ }
+ if($path==='/tasks/support/quick'&&$method==='POST'){
+  if(!$manager)fail('Chỉ Admin hoặc Quản lý sửa câu trả lời nhanh.',403);
+  $list=$b['replies']??null;if(!is_array($list)||count($list)>20)fail('Tối đa 20 câu trả lời nhanh.');
+  $out=[];foreach($list as $t){$t=input_text($t,'Câu trả lời nhanh',1,300);if(!in_array($t,$out,true))$out[]=$t;}
+  $a->meta('support_quick_replies',json_encode($out,JSON_UNESCAPED_UNICODE));return [200,['ok'=>true,'quick'=>$out]];
  }
  if($path==='/tasks/support'&&$method==='POST'){
   if($a->user['role']!=='employee')fail('Chỉ nhân viên gửi yêu cầu hỗ trợ.',403);
   $id=entry_uuid($b['id']??null);if($a->one('SELECT id FROM {{support_requests}} WHERE id=?',[$id]))return [200,['ok'=>true,'id'=>$id,'already_saved'=>true]];
-  $category=$b['category']??'';if(!is_string($category)||!isset(SUPPORT_CATEGORIES[$category]))fail('Chọn loại yêu cầu.');
+  $category=$b['category']??'';if(!is_string($category)||!isset(rule_list('support_categories')[$category]))fail('Chọn loại yêu cầu.');
   $title=input_text($b['title']??'','Tiêu đề',3,150);$body=input_text($b['body']??'','Nội dung',5,3000);
   $list=$b['photos']??[];if(!is_array($list)||!array_is_list($list)||count($list)>SUPPORT_MAX_PHOTOS)fail('Gửi tối đa '.SUPPORT_MAX_PHOTOS.' ảnh.');
   $photos=array_values(array_filter(array_map('task_photo',$list),fn($x)=>$x!==null));
@@ -630,7 +642,7 @@ function support_routes(App $a,string $path,array $b,string $method): ?array {
    $a->run("INSERT INTO {{support_requests}}(id,user_id,category,title,body,status,photos,created_at,updated_at,staff_seen_at,staff_notice_at,version) VALUES(?,?,?,?,?,'pending',?,?,?,?,0,1)",[$id,$me,$category,$title,$body,count($photos),$now,$now,$now]);
    foreach($photos as $i=>$p)$a->run('INSERT INTO {{support_photos}}(request_id,idx,photo_jpeg) VALUES(?,?,?)',[$id,$i+1,$p]);
   });
-  $sent=support_notify($a,null,"🆘 Yêu cầu hỗ trợ mới\n👤 {$a->user['name']}\n📂 ".SUPPORT_CATEGORIES[$category]."\n📝 $title\n\n".support_clip($body).($photos?"\n📷 ".count($photos).' ảnh':''),$id);
+  $sent=support_notify($a,null,"🆘 Yêu cầu hỗ trợ mới\n👤 {$a->user['name']}\n📂 ".rule_list('support_categories',true)[$category]."\n📝 $title\n\n".support_clip($body).($photos?"\n📷 ".count($photos).' ảnh':''),$id);
   return [201,['ok'=>true,'id'=>$id,'notified'=>$sent]];
  }
  if(!preg_match('~^/tasks/support/([a-f0-9-]{36})(?:/(photo/(\d)|reply|status|withdraw))?$~D',$path,$m))return null;
@@ -662,13 +674,13 @@ function support_routes(App $a,string $path,array $b,string $method): ?array {
  }
  if($action==='status'){
   if(!$manager)fail('Chỉ Admin hoặc Quản lý xử lý yêu cầu.',403);
-  $to=$b['status']??'';$allowed=['pending'=>['approved','rejected','done'],'approved'=>['rejected','done']][$r['status']]??[];
+  $to=$b['status']??'';$allowed=SUPPORT_FLOW[$r['status']]??[];
   if(!is_string($to)||!in_array($to,$allowed,true))fail('Yêu cầu đang '.SUPPORT_STATUS[$r['status']].', không chuyển được sang trạng thái này.',409);
   $note=input_text($b['note']??'','Ghi chú',$to==='rejected'?5:0,1000);if(($b['version']??null)!==(int)$r['version'])fail('Yêu cầu vừa được người khác cập nhật. Mở lại để xem bản mới.',409);
   $a->tx(function()use($a,$id,$me,$to,$note,$now,$r){$closed=in_array($to,['rejected','done'],true);
    $a->run('UPDATE {{support_requests}} SET status=?,updated_at=?,staff_notice_at=?,closed_by=?,closed_at=?,version=version+1 WHERE id=? AND version=?',[$to,$now,$now,$closed?$me:null,$closed?$now:null,$id,(int)$r['version']]);
    $a->run("INSERT INTO {{support_messages}}(request_id,user_id,kind,status,body,created_at) VALUES(?,?,'status',?,?,?)",[$id,$me,$to,$note,$now]);});
-  $icon=['approved'=>'✅','rejected'=>'❌','done'=>'✔️'][$to];
+  $icon=['approved'=>'✅','rejected'=>'❌','done'=>'✔️','hold'=>'⏸️'][$to];
   support_notify($a,(int)$r['user_id'],"$icon Yêu cầu hỗ trợ của bạn: ".SUPPORT_STATUS[$to]."\n📝 {$r['title']}\n👤 Xử lý: {$a->user['name']}".($note!==''?"\n\n".support_clip($note):''),$id);
   return [200,['ok'=>true,'status'=>$to]];
  }

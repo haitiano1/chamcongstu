@@ -162,6 +162,15 @@ function agPackageOption_(t,cell,value){
  const col=t.sheet.getRange(t.parsed.header+2,cell.getColumn(),Math.max(t.sheet.getLastRow()-t.parsed.header-1,1),1);
  col.setDataValidations(col.getDataValidations().map(r=>[r[0]&&r[0].getCriteriaType()===C.VALUE_IN_LIST?next:r[0]]));cell.setDataValidation(next);return value;
 }
+// Make up / Đặc biệt: lựa chọn mới thêm trên web (Cài đặt quy định, 09/12/2026) mà dropdown của cột chưa có thì thêm vào dropdown cả cột,
+// giống agPackageOption_; dropdown lấy từ vùng ô thì không tự thêm được.
+function agListOptions_(t,cell,text){
+ const options=agOptions_(cell);if(!options.length)return;const missing=String(text||'').split(',').map(x=>x.trim()).filter(x=>x&&!options.some(o=>agNormalize_(o)===agNormalize_(x)));if(!missing.length)return;
+ const C=SpreadsheetApp.DataValidationCriteria,rule=cell.getDataValidation();if(!rule||rule.getCriteriaType()!==C.VALUE_IN_LIST)return;
+ const args=rule.getCriteriaValues(),next=rule.copy().requireValueInList(options.concat(missing),args[1]!==false).build();
+ const col=t.sheet.getRange(t.parsed.header+2,cell.getColumn(),Math.max(t.sheet.getLastRow()-t.parsed.header-1,1),1);
+ col.setDataValidations(col.getDataValidations().map(r=>[r[0]&&r[0].getCriteriaType()===C.VALUE_IN_LIST?next:r[0]]));cell.setDataValidation(next);
+}
 // Lịch cũ có Makeup chọn nhiều thì cách nhau ", " như dropdown chọn nhiều.
 function agPickOptions_(cell,text){const options=agOptions_(cell);return text.split(',').map(x=>x.trim()).filter(Boolean).map(x=>options.find(o=>agNormalize_(o)===agNormalize_(x))||x).join(', ');}
 // keys: lịch sửa trên web, chỉ ghi các cột này và ô bỏ trống thì xóa chữ cũ. Không có keys (lịch mới): ghi đủ.
@@ -173,7 +182,7 @@ function agWriteValues_(t,r,q,samples,keys){
  ['customer_name','customer_phone','main_alias','support_alias','note','makeup','special','package_label','deposit_label'].forEach(k=>{if(c[k]<0||!(want(k)||k==='note'&&(c.makeup<0&&want('makeup')||c.special<0&&want('special'))))return;written[c[k]]=true;const value=String(k in text?text[k]:v[k]||'');if(!value){if(keys)cell(k).setValue('');return;}
   // Gói/cọc đang là số trên Sheet thì ghi số (giữ công thức cộng tiền); còn lại ghi chữ để giữ số 0 đầu SĐT.
   const sample=samples[k]||null,number=/^\d[\d.,]*k?$/i.test(value)?Number(value.replace(/[.,]/g,'').replace(/k$/i,''))*(/k$/i.test(value)?1000:1):NaN;
-  if(k==='makeup'||k==='special'){cell(k).setValue(agPickOptions_(cell(k),value));return;}
+  if(k==='makeup'||k==='special'){agListOptions_(t,cell(k),value);cell(k).setValue(agPickOptions_(cell(k),value));return;}
   const option=k==='package_label'?agPackageOption_(t,cell(k),value):null;if(option){cell(k).setValue(option);return;}
   if(sample&&typeof sample.value==='number'&&!isNaN(number))cell(k).setValue(k==='package_label'&&number>=10000&&sample.value<10000?number/1000:number);else cell(k).setNumberFormat('@').setValue(value);});
  // Phụ thu, Tip (nhập ở Sửa lịch trên web; dòng chuyển chỗ thì ghi lại số đang có): Sheet chưa có cột thì thêm cột ở cuối. Số tiền (100000, 100.000, 100k) ghi dạng số để cộng được.

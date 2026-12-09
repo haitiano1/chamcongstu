@@ -3,9 +3,10 @@ declare(strict_types=1);
 
 const LOG_CATEGORIES=['missing_punch','late','early_out','absence','customer','task','other'];
 // Điểm KPI theo số lần mắc cùng một lỗi trong tháng: lần 1 Lỗi 20, lần 2 Cảnh cáo 100, lần 3 trở đi Kỷ luật 300.
-// Luật nặng có điểm riêng từ LOG_FIXED_POINTS trở lên luôn trừ đúng điểm đó. Đi muộn DM-01 do hệ thống tự tính (late_points).
-const LOG_TIER_POINTS=[1=>20,2=>100,3=>300];
-const LOG_TIER_NAMES=[1=>'Lỗi',2=>'Cảnh cáo',3=>'Kỷ luật'];
+// Luật nặng có điểm riêng từ kpi_fixed_min (Cài đặt quy định) trở lên luôn trừ đúng điểm đó. Đi muộn DM-01 do hệ thống tự tính (late_points).
+// Mức 0 Nhắc nhở (chủ dự án yêu cầu 09/12/2026): chọn tay trên web, không trừ điểm, không tính vào số lần mắc lỗi trong tháng.
+const LOG_TIER_POINTS=[0=>0,1=>20,2=>100,3=>300];
+const LOG_TIER_NAMES=[0=>'Nhắc nhở',1=>'Lỗi',2=>'Cảnh cáo',3=>'Kỷ luật'];
 const LOG_FIXED_POINTS=100;
 function input_text(mixed $value,string $label,int $min=0,int $max=1000): string {
  if(!is_string($value)||!preg_match('//u',$value))fail($label.' không hợp lệ.');
@@ -47,7 +48,9 @@ const BOOKING_RATE_SEED=[['huy',17500],['cuong',15000]];
 // (không nhân hệ số gói) × mức hoa hồng × 2. Huy 17.500, Cường 15.000, Tín 10.000.
 // Tín (Trực Fanpage) chỉ có hoa hồng khách OT, không có hoa hồng khách ca thường. Lịch OT không tính thêm vào hoa hồng thường.
 const BOOKING_OT_FACTOR=2;const BOOKING_RATE_SEED_OT=[['tin',10000]];
-function attendance_target(string $month): int {return substr($month,5,2)==='02'?26:28;}
+// Số suất hoa hồng theo gói (Cài đặt quy định unit_*); gói không có trong danh sách: 0 (báo gói chưa có mức).
+function booking_package_units(?int $price,string $month): int {return isset(BOOKING_PACKAGE_UNITS[$price??0])?rule_setting('unit_'.$price,$month):0;}
+function attendance_target(string $month): int {return rule_setting(substr($month,5,2)==='02'?'attendance_days_feb':'attendance_days',$month);}
 // "399", "1.499", "1499k", "1.499.000", "Gói 699 + ..." → 399 / 1499 / 699; chỉ ghi chữ "Couple" hoặc "Body" → 999, "Team" → 349.
 // Lịch Team (chủ dự án yêu cầu 03/11/2026): chụp xong thợ nhập số khách, bảng booking_team_counts, chỉ lưu trên web.
 // Từ 04/12/2026 chủ dự án chốt Team luôn 349k/người (bỏ nhập theo từng gói): chỉ một số người, lưu price=349; dữ liệu cũ theo gói
@@ -65,7 +68,7 @@ function booking_customer_items(App $a,array $rows): array {
  foreach($rows as $r){$id=$r['id'];if(isset($out[$id]))continue;
   if(isset($counts[$id])){$n=array_sum($counts[$id]);$out[$id]=['customers'=>$n,'units'=>$n,'unpriced'=>false,'team'=>$counts[$id]];continue;}
   if(isset($team[$id])&&isset($entered[$team[$id]])){$out[$id]=['customers'=>0,'units'=>0,'unpriced'=>false,'team'=>null];continue;}
-  $units=BOOKING_PACKAGE_UNITS[booking_package_price($r['package_label'])??0]??0;$out[$id]=['customers'=>1,'units'=>$units,'unpriced'=>!$units,'team'=>null];}
+  $units=booking_package_units(booking_package_price($r['package_label']),substr($r['shoot_day'],0,7));$out[$id]=['customers'=>1,'units'=>$units,'unpriced'=>!$units,'team'=>null];}
  return $out;
 }
 function booking_package_price(string $label): ?int {
@@ -99,7 +102,7 @@ function attendance_presence(App $a,array $users,string $from,string $to,int $no
  foreach($a->all('SELECT id,user_id,type,time,shift,work_date FROM {{events}} WHERE user_id IN ('.implode(',',array_fill(0,count($users),'?')).') AND time>=? AND time<?',[...$users,day_time($from)-86400000,day_time($to)+2*86400000]) as $e)$by[(int)$e['user_id']][]=['id'=>(int)$e['id'],'time'=>(int)$e['time']]+$e;
  foreach($by as $id=>$events){$p=pairs($events);
   foreach($p['pairs'] as $s)$out[$id][]=[(int)$s['entry']['time'],(int)$s['exit']['time'],$s['entry']['shift']??null,(int)$s['entry']['id'],(int)$s['exit']['id']];
-  foreach($p['pending'] as $e){$w=$e['shift']==='ot'?null:bounds($e['work_date']??local_day($e['time']),$e['shift']??null);$out[$id][]=[$e['time'],$w?max($e['time'],$w['end']+1800000):($e['shift']==='ot'?$now:$e['time']),$e['shift']??null,(int)$e['id'],null];}
+  foreach($p['pending'] as $e){$w=$e['shift']==='ot'?null:bounds($e['work_date']??local_day($e['time']),$e['shift']??null);$out[$id][]=[$e['time'],$w?max($e['time'],$w['end']+checkout_grace_ms(substr((string)($e['work_date']??local_day($e['time'])),0,7))):($e['shift']==='ot'?$now:$e['time']),$e['shift']??null,(int)$e['id'],null];}
  }
  return $out;
 }
@@ -157,7 +160,7 @@ const PAYROLL_COUNT_KINDS=['retouch_count'=>'Số ảnh chỉnh'];
 // Ăn uống (chủ dự án yêu cầu 02/11/2026): mặc định 300.000đ/tháng cho mỗi Nhân viên, đi ăn thì Trừ bớt (Nhập thưởng hoặc sửa trên phiếu lương).
 // payroll_bonuses kind meal lưu phần cộng/trừ so với mức mặc định (có thể âm); tổng nhân viên thấy = mặc định + phần đó, không dưới 0.
 const MEAL_DEFAULT_VND=300000;
-function bonus_base(string $kind,string $month): int {return $kind==='meal'&&$month>=PROGRESS_BONUS_FROM?MEAL_DEFAULT_VND:0;}
+function bonus_base(string $kind,string $month): int {return $kind==='meal'&&$month>=PROGRESS_BONUS_FROM?rule_setting('meal_vnd',$month):0;}
 const PAYROLL_BONUS_KINDS=['ot_rate'=>'Đơn giá OT','tips'=>'Tiền khách Tips','praise'=>'Nóng / Khen','referral'=>'Giới thiệu khách','outdoor'=>'Ngoại cảnh','full_day'=>'Full khách ngày','retouch'=>'Chỉnh ảnh','no_customer'=>'Ca làm không có khách','meal'=>'Ăn uống','fanpage'=>'Trực Fanpage'];
 function payroll_bonuses(App $a,string $month): array {
  $out=[];foreach($a->all('SELECT b.user_id,b.kind,b.amount,b.updated_at,u.name FROM {{payroll_bonuses}} b LEFT JOIN {{users}} u ON u.id=b.updated_by WHERE b.month=?',[$month]) as $r){
@@ -198,7 +201,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
     if($tips&&($share=tip_share($a,$month,(int)$u['id'],$tips))!==null)$items['tips']=$share;
     if(isset($outdoor[(int)$u['id']]))$items['outdoor']=$outdoor[(int)$u['id']]['amount'];
     $photos=$items['retouch_count']??0;unset($items['retouch_count']);$kinds=null;
-    if($tips){$items['retouch']=$photos*RETOUCH_PHOTO_VND;$items['meal']=max(0,MEAL_DEFAULT_VND+($items['meal']??0));$profile=$profiles[(int)$u['id']]??'photo';$kinds=array_values(array_diff(profile_kinds($profile),$auto));
+    if($tips){$items['retouch']=$photos*rule_setting('retouch_vnd',$month);$items['meal']=max(0,rule_setting('meal_vnd',$month)+($items['meal']??0));$profile=$profiles[(int)$u['id']]??'photo';$kinds=array_values(array_diff(profile_kinds($profile),$auto));
      // Khung Nhập thưởng chỉ hiện các khoản nhập tay được theo nhóm; khoản tự tính (Tips, Ngoại cảnh, Chỉnh ảnh, Ca không khách, Trực Fanpage) xem trên phiếu.
      $items=array_intersect_key($items,array_flip($kinds));}
     $people[]=['id'=>(int)$u['id'],'name'=>$u['name'],'items'=>$items,'total'=>array_sum($items),'kinds'=>$kinds];}}
@@ -271,7 +274,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
     bonus_entry_add($a,uuid_v4(),$month,$day,$b['user_id'],$kind,$amount-$shown,'Sửa tổng trên phiếu lương: '.number_format($shown,0,',','.').'đ → '.number_format($amount,0,',','.').'đ');$a->audit($b['user_id'],'bonus:'.$month.':'.$kind.':'.$old.'>'.($amount-$base));continue;}
    if($old===$amount)continue;
    bonus_set($a,$month,$b['user_id'],$kind,$amount);
-   if($kind==='retouch_count'){if($month>=PROGRESS_BONUS_FROM)bonus_entry_add($a,uuid_v4(),$month,$day,$b['user_id'],'retouch',($amount-$old)*RETOUCH_PHOTO_VND,'Số ảnh chỉnh: '.number_format($old,0,',','.').' → '.number_format($amount,0,',','.').' ảnh × '.number_format(RETOUCH_PHOTO_VND,0,',','.').'đ');$a->audit($b['user_id'],'bonus:'.$month.':'.$kind.':'.$old.'>'.$amount);continue;}
+   if($kind==='retouch_count'){if($month>=PROGRESS_BONUS_FROM)bonus_entry_add($a,uuid_v4(),$month,$day,$b['user_id'],'retouch',($amount-$old)*rule_setting('retouch_vnd',$month),'Số ảnh chỉnh: '.number_format($old,0,',','.').' → '.number_format($amount,0,',','.').' ảnh × '.number_format(RETOUCH_PHOTO_VND,0,',','.').'đ');$a->audit($b['user_id'],'bonus:'.$month.':'.$kind.':'.$old.'>'.$amount);continue;}
    if($kind!=='ot_rate')bonus_entry_add($a,uuid_v4(),$month,$day,$b['user_id'],$kind,$amount-$old,'Sửa tổng trên phiếu lương: '.number_format($old,0,',','.').'đ → '.number_format($amount,0,',','.').'đ');
    $a->audit($b['user_id'],'bonus:'.$month.':'.$kind.':'.$old.'>'.$amount);}
  });
@@ -282,7 +285,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
 // Xét theo chấm OT (tự chấm hoặc chấm hộ), không theo thợ trên lịch (Sheet không có cột Thợ, Tín không được gán lịch).
 // 'sessions' là các lượt OT trong tháng (giờ vào–ra) để phiếu lương đối chiếu khi không thấy khách.
 function booking_month_ot(App $a,array $rates,string $start,string $end,int $now): array {
- $out=[];foreach($rates as $id=>$rate)$out[$id]=['customers'=>0,'rate'=>$rate*BOOKING_OT_FACTOR,'list'=>[],'ids'=>[],'sessions'=>[]];if(!$rates)return $out;
+ $out=[];foreach($rates as $id=>$rate)$out[$id]=['customers'=>0,'base'=>$rate,'rate'=>$rate*rule_setting('ot_factor',substr($start,0,7)),'list'=>[],'ids'=>[],'sessions'=>[]];if(!$rates)return $out;
  $today=local_day($now);$minute=intdiv($now-day_time($today),60000);$present=attendance_presence($a,array_keys($rates),$start,$end,$now);
  $lo=day_time($start);$hi=day_time($end)+86400000;$ots=[];foreach($present as $id=>$list)foreach($list as $s)if(($s[2]??null)==='ot'&&$s[1]>$lo&&$s[0]<$hi){$ots[$id][]=$s;$out[$id]['sessions'][]=['in'=>(int)$s[0],'out'=>(int)$s[1],'in_id'=>$s[3]??null,'out_id'=>$s[4]??null];}
  if(!$ots)return $out;
@@ -300,27 +303,28 @@ function shift_credits(App $a,string $month): array {
 function payroll_apply(App $a,string $month,array $rows,bool $money=true): array {
  $kpi=kpi_month_deductions($a,$month);
  $progress=$month>=PROGRESS_BONUS_FROM;$bookings=$progress?booking_month_commissions($a,$month,now_ms()):[];$bonuses=$money?payroll_bonuses($a,$month):[];$tips=$money&&$progress?tip_month($a,$month):null;$outdoor=$tips?outdoor_month($a,$month,now_ms()):[];$profiles=$progress?payroll_profiles($a):[];$overrides=$money?payroll_overrides($a,$month):[];$custom=$money?payroll_custom($a,$month):[];
- foreach($rows as &$p){$used=$kpi[$p['id']]??0;$p['kpi_quota']=KPI_MONTHLY_POINTS;$p['kpi_deducted']=$used;$p['kpi_left']=KPI_MONTHLY_POINTS-$used;$profile=$progress?($profiles[(int)$p['id']]??'photo'):null;
-  if($progress&&$p['role']==='employee'){$p['attendance_target']=attendance_target($month);$p['attendance_bonus_vnd']=ATTENDANCE_BONUS_VND;$p['attendance_bonus']=$p['days']>=$p['attendance_target']?ATTENDANCE_BONUS_VND:0;}
+ foreach($rows as &$p){$used=$kpi[$p['id']]??0;$p['kpi_quota']=rule_setting('kpi_monthly',$month);$p['kpi_deducted']=$used;$p['kpi_left']=$p['kpi_quota']-$used;$profile=$progress?($profiles[(int)$p['id']]??'photo'):null;
+  if($progress&&$p['role']==='employee'){$p['attendance_target']=attendance_target($month);$p['attendance_bonus_vnd']=rule_setting('attendance_bonus',$month);$p['attendance_bonus']=$p['days']>=$p['attendance_target']?$p['attendance_bonus_vnd']:0;}
   // Trực Fanpage không có hoa hồng khách chụp.
   if($profile!=='fanpage'&&($b=$bookings[$p['id']]??null)){$p['booking_customers']=$b['customers'];$p['booking_units']=$b['units'];$p['booking_rate']=$b['rate'];$p['booking_unpriced']=$b['unpriced'];$p['booking_unpriced_list']=$b['unpriced_list'];$p['booking_absent']=$b['absent'];$p['booking_commission']=$b['rate']*$b['units'];}
-  if($progress&&$p['role']==='employee'&&($o=$bookings[$p['id']]['ot']??null)){$p['ot_booking_customers']=$o['customers'];$p['ot_booking_rate']=$o['rate'];$p['ot_booking_base']=intdiv($o['rate'],BOOKING_OT_FACTOR);$p['ot_booking_list']=$o['list'];$p['ot_sessions']=$o['sessions'];}
+  if($progress&&$p['role']==='employee'&&($o=$bookings[$p['id']]['ot']??null)){$p['ot_booking_customers']=$o['customers'];$p['ot_booking_rate']=$o['rate'];$p['ot_booking_base']=$o['base'];$p['ot_booking_list']=$o['list'];$p['ot_sessions']=$o['sessions'];}
   if(!$money)continue;$extra=$bonuses[$p['id']]??[];$items=$extra['items']??[];$p['ot_rate']=$items['ot_rate']??0;unset($items['ot_rate']);$photos=$items['retouch_count']??0;unset($items['retouch_count']);
   if($progress){$p['bonus_profile']=$profile;$p['bonus_kinds']=profile_kinds($profile);
    // Ca làm không có khách (chủ dự án chốt 02/11/2026): số ca × lương 1/2 ngày (lương cứng / số ngày của tháng / 2).
-   $empty=(int)round(($p['monthly_salary']??0)*($p['unbookedShifts']??0)/(2*max(1,(int)($p['monthDays']??30))));
+   $empty=(int)round(($p['monthly_salary']??0)*($p['unbookedShifts']??0)*rule_setting('empty_shift_pct',$month)/(100*max(1,(int)($p['monthDays']??30))));
    // Tips chia đều cho cả 3 nhân viên (chủ dự án chốt 02/11/2026: "Tip chia 3"), kể cả nhóm Trực Fanpage.
    $p['tip_total']=$tips['total'];$p['tip_split']=$tips['split'];$share=tip_share($a,$month,(int)$p['id'],$tips);if($share!==null)$p['tip_share']=$share;
    // Trực Fanpage cũng có Ăn uống 300.000đ/tháng như Thợ chụp (chủ dự án yêu cầu 03/11/2026).
-   if($profile==='fanpage'){$p['ot_rate']=0;$p['meal_base']=MEAL_DEFAULT_VND;$p['meal_adjust']=$items['meal']??0;$items=['tips'=>$share??0,'no_customer'=>$empty,'meal'=>max(0,MEAL_DEFAULT_VND+$p['meal_adjust']),'fanpage'=>FANPAGE_BONUS_VND];}
-   else{unset($items['fanpage']);$items['no_customer']=$empty;$p['retouch_count']=$photos;$p['retouch_rate']=RETOUCH_PHOTO_VND;$items['retouch']=$photos*RETOUCH_PHOTO_VND;$p['meal_base']=MEAL_DEFAULT_VND;$p['meal_adjust']=$items['meal']??0;$items['meal']=max(0,MEAL_DEFAULT_VND+$p['meal_adjust']);
+   $meal=rule_setting('meal_vnd',$month);$retouch=rule_setting('retouch_vnd',$month);
+   if($profile==='fanpage'){$p['ot_rate']=0;$p['meal_base']=$meal;$p['meal_adjust']=$items['meal']??0;$items=['tips'=>$share??0,'no_customer'=>$empty,'meal'=>max(0,$meal+$p['meal_adjust']),'fanpage'=>rule_setting('fanpage_vnd',$month)];}
+   else{unset($items['fanpage']);$items['no_customer']=$empty;$p['retouch_count']=$photos;$p['retouch_rate']=$retouch;$items['retouch']=$photos*$retouch;$p['meal_base']=$meal;$p['meal_adjust']=$items['meal']??0;$items['meal']=max(0,$meal+$p['meal_adjust']);
     if($share!==null)$items['tips']=$share;else unset($items['tips']);
-    if($o=$outdoor[(int)$p['id']]??null){$items['outdoor']=$o['amount'];$p['outdoor_count']=$o['count'];$p['outdoor_days']=$o['days'];$p['outdoor_missed']=$o['missed'];$p['outdoor_rate']=OUTDOOR_BONUS_VND;}else unset($items['outdoor']);}}
+    if($o=$outdoor[(int)$p['id']]??null){$items['outdoor']=$o['amount'];$p['outdoor_count']=$o['count'];$p['outdoor_days']=$o['days'];$p['outdoor_missed']=$o['missed'];$p['outdoor_rate']=rule_setting('outdoor_bonus',$month);}else unset($items['outdoor']);}}
   // Từ 11/2026 thưởng OT = hoa hồng khách OT (cả nhóm Trực Fanpage); tháng trước giữ lượt OT × đơn giá nhập tay.
   $p['ot_bonus']=$progress?($p['ot_booking_customers']??0)*($p['ot_booking_rate']??0):$p['otSessions']*$p['ot_rate'];if($progress)$p['ot_rate']=0;
   // Điều chỉnh tay từng khoản (chủ dự án yêu cầu 01/12/2026: thưởng không set cứng) và khoản thưởng tự thêm.
   [$p,$items]=payroll_line_apply($p,$items,$overrides[(int)$p['id']]??[],$custom[(int)$p['id']]??[]);$p['bonus_items']=$items;$p['bonus_updated_at']=$extra['at']??null;$p['bonus_updated_by']=$extra['by']??null;
-  $p['bonus_total']=(int)$p['commission']+($p['booking_commission']??0)+($p['attendance_bonus']??0)+$p['ot_bonus']+array_sum($items)+array_sum(array_column($p['custom_bonuses'],'amount'));$p['kpi_money']=$used*KPI_POINT_VND;$p['kpi_applied']=max(0,min($p['kpi_money'],$p['bonus_total']));
+  $p['bonus_total']=(int)$p['commission']+($p['booking_commission']??0)+($p['attendance_bonus']??0)+$p['ot_bonus']+array_sum($items)+array_sum(array_column($p['custom_bonuses'],'amount'));$p['kpi_money']=$used*rule_setting('kpi_point_vnd',$month);$p['kpi_applied']=max(0,min($p['kpi_money'],$p['bonus_total']));
   $p['gross_salary']=(int)$p['base_salary']+$p['bonus_total'];$p['salary']=$p['gross_salary']-$p['kpi_applied'];}
  unset($p);return $rows;
 }
@@ -513,26 +517,30 @@ function log_permissions(App $a): array {
 }
 // Điểm KPI khi ghi Event log: [điểm trừ, lần mắc lỗi trong tháng hoặc null]. Luật nặng: điểm cố định của luật.
 // Từ 01/12/2026 bỏ mức Nhắc nhở (chủ dự án yêu cầu): offense 1/2/3 → Lỗi 20 / Cảnh cáo 100 / Kỷ luật 300, vi phạm lần đầu là Lỗi.
+// 09/12/2026 thêm lại Nhắc nhở dạng chọn tay (offense 0, 0 điểm); không tự gợi ý, không tính vào số lần.
+// 09/12/2026 luật nặng cũng linh hoạt: gửi offense 0–3 thì theo mức chọn; không gửi (ô "Theo luật") thì trừ điểm cố định của luật.
 // Không gửi offense mà chọn luật thường thì tự đếm số lần trong tháng; không chọn luật, không ghi điểm thì là Lỗi 20.
 // Nhật ký chung studio (không gắn nhân viên) không trừ điểm.
 function log_points(App $a,?array $rule,array $b,?int $subject,string $day,?string $except=null): array {
- if($rule&&(int)$rule['points']>=LOG_FIXED_POINTS)return [(int)$rule['points'],null];
  $n=$b['offense']??null;
- if($n!==null){if(!is_int($n)||$n<1||$n>3)fail('Chọn mức: Lỗi, Cảnh cáo hoặc Kỷ luật.');return [LOG_TIER_POINTS[$n],$n];}
+ $m=substr($day,0,7);$tiers=kpi_tiers($m);
+ if($n!==null){if(!is_int($n)||$n<0||$n>3)fail('Chọn mức: Nhắc nhở, Lỗi, Cảnh cáo hoặc Kỷ luật.');return [$tiers[$n],$n];}
+ if($rule&&(int)$rule['points']>=rule_setting('kpi_fixed_min',$m))return [(int)$rule['points'],null];
  if($subject===null)return [0,null];
  $d=$b['deduction']??0;
- if($rule&&$d===0){$n=min(3,log_offense_count($a,$subject,$rule['id'],$day,$except)+1);return [LOG_TIER_POINTS[$n],$n];}
- if($d===0)return [LOG_TIER_POINTS[1],1];
- if(!is_int($d)||!in_array($d,[20,100,300],true))fail('Điểm KPI cần là 20, 100 hoặc 300.');
+ if($rule&&$d===0){$n=min(3,log_offense_count($a,$subject,$rule['id'],$day,$except)+1);return [$tiers[$n],$n];}
+ if($d===0)return [$tiers[1],1];
+ if(!is_int($d)||$d<1||$d>10000)fail('Điểm KPI cần là số từ 1 đến 10.000.');
  return [$d,null];
 }
 // Số lần người này đã bị ghi cùng luật trong tháng của $day (log chờ xác nhận, đã xác nhận, đã xử lý; không tính log đã hủy / đã xóa).
 function log_offense_count(App $a,int $user,string $rule,string $day,?string $except=null): int {
  $m=substr($day,0,7);
- return (int)$a->scalar("SELECT COUNT(*) FROM {{event_log}} WHERE user_id=? AND rule_id=? AND event_date>=? AND event_date<=? AND status IN ('pending','confirmed','resolved')".($except?' AND id<>?':''),[$user,$rule,$m.'-01',$m.'-31',...($except?[$except]:[])]);
+ return (int)$a->scalar("SELECT COUNT(*) FROM {{event_log}} WHERE user_id=? AND rule_id=? AND event_date>=? AND event_date<=? AND status IN ('pending','confirmed','resolved') AND (offense IS NULL OR offense<>0)".($except?' AND id<>?':''),[$user,$rule,$m.'-01',$m.'-31',...($except?[$except]:[])]);
 }
 function log_points_note(int $deduction,?int $offense,?array $rule): string {
- if($rule&&(int)$rule['points']>=LOG_FIXED_POINTS)return ' Luật nặng '.$rule['code'].': trừ cố định '.$deduction.' điểm KPI.';
+ if($offense===0)return ' Mức Nhắc nhở, không trừ điểm KPI.';
+ if($rule&&(int)$rule['points']>=rule_setting('kpi_fixed_min'))return ' Luật nặng '.$rule['code'].': trừ cố định '.$deduction.' điểm KPI.';
  return $offense?' Lần '.$offense.' trong tháng ('.LOG_TIER_NAMES[$offense].'), trừ '.$deduction.' điểm KPI.':'';
 }
 // Cấp quyền trong hồ sơ nhân viên (chủ dự án yêu cầu 30/10/2026): Viết Event Log, Lên lịch chụp; thêm Sửa Biên bản họp (02/11/2026). Chỉ Admin tick;
@@ -616,7 +624,7 @@ function log_routes(App $a,string $path,array $b,string $method,bool $approved=f
   $subject=$b['user_id']??null;if($subject!==null){if(!is_int($subject))fail('Nhân viên không hợp lệ.');$target=$a->one("SELECT id,role FROM {{users}} WHERE id=? AND archived=0 AND status!='inactive' AND role='employee'",[$subject]);if(!$target)fail('Chỉ ghi Event log cho tài khoản Nhân viên đang làm.');}
   $rule=function_exists('studio_rule_pick')?studio_rule_pick($a,$b):null;
   [$deduction,$offense]=log_points($a,$rule,$b,$subject,$day);if($subject===null&&$deduction!==0)fail($rule?'Nhật ký chung studio không trừ điểm. Chọn nhân viên liên quan để áp luật '.$rule['code'].'.':'Nhật ký chung studio chỉ ghi nhận, không trừ điểm.');
-  $category=$b['category']??'';if(!in_array($category,LOG_CATEGORIES,true))fail('Loại sự việc không hợp lệ.');
+  $category=$b['category']??'';if(!is_string($category)||!isset(rule_list('log_categories')[$category]))fail('Loại sự việc không hợp lệ.');
   $description=input_text($b['description']??null,'Nội dung sự việc',5,2000);$existing=$a->one('SELECT * FROM {{event_log}} WHERE id=?',[$id]);
   if($existing){if($existing['created_by']===$a->user['id']&&$existing['user_id']===$subject&&$existing['event_date']===$day&&$existing['category']===$category&&$existing['points']===-$deduction&&$existing['description']===$description)return [200,['id'=>$id,'already_saved'=>true]];fail('Mã sự việc đã được sử dụng.',409);}
   $status=$manage?'confirmed':'pending';$a->run("INSERT INTO {{event_log}}(id,user_id,event_date,category,description,rule_id,rule_code,rule_name,points,offense,status,created_by,created_at,updated_by,updated_at,resolution) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'')",[$id,$subject,$day,$category,$description,$rule['id']??null,$rule['code']??'',$rule['name']??'',-$deduction,$offense,$status,$a->user['id'],now_ms(),$a->user['id'],now_ms()]);
@@ -629,7 +637,7 @@ function log_routes(App $a,string $path,array $b,string $method,bool $approved=f
   if(!ctype_digit((string)($_GET['user_id']??'')))fail('Nhân viên không hợp lệ.');
   $rule=studio_rule_pick($a,['rule_id'=>(string)($_GET['rule_id']??'')]);if(!$rule)fail('Chọn luật.');
   $day=valid_day(($_GET['day']??'')?:local_day(now_ms()));
-  return [200,['count'=>log_offense_count($a,(int)$_GET['user_id'],$rule['id'],$day),'month'=>substr($day,0,7),'fixed'=>(int)$rule['points']>=LOG_FIXED_POINTS]];
+  return [200,['count'=>log_offense_count($a,(int)$_GET['user_id'],$rule['id'],$day),'month'=>substr($day,0,7),'fixed'=>(int)$rule['points']>=rule_setting('kpi_fixed_min',substr($day,0,7))]];
  }
  if($path==='/event-log'&&$method==='GET'){
   [$start,$end]=finance_range();$period=$_GET['period']??'month';if(!in_array($period,['all','month','unknown'],true))fail('Khoảng lịch sử không hợp lệ.');$params=[];$where="r.status!='deleted'";if($period==='unknown')$where.=" AND r.date_precision='unknown'";elseif($period==='month'){if(!empty($_GET['date'])){$where.=" AND ((r.date_precision='day' AND r.event_date=?) OR (r.date_precision='day_range' AND r.event_date<=? AND r.end_date>=?))";$params=[$start,$start,$start];}else{$month=substr($start,0,7);$where.=" AND ((r.date_precision='day' AND r.event_date>=? AND r.event_date<=?) OR (r.date_precision='day_range' AND r.event_date<=? AND r.end_date>=?) OR (r.date_precision IN ('month','range') AND r.event_date<=? AND (CASE WHEN r.end_month='' THEN r.event_date ELSE r.end_month END)>=?))";$params=[$start,$end,$end,$start,$month,$month];}}
@@ -646,8 +654,8 @@ function log_routes(App $a,string $path,array $b,string $method,bool $approved=f
  if(preg_match('~^/event-log/([a-f0-9-]{36})/edit$~D',$path,$m)&&$method==='POST'){
   if(!$manage)fail('Chỉ Admin, Quản lý hoặc nhân viên được Admin cấp quyền mới được chỉnh sửa Event log.',403);
   $row=$a->one('SELECT * FROM {{event_log}} WHERE id=?',[$m[1]]);if(!$row||$row['status']==='deleted')fail('Không tìm thấy sự việc.',404);entry_version($b,$row);
-  $description=input_text($b['description']??null,'Nội dung sự việc',5,2000);$note=input_text($b['note']??null,'Lý do chỉnh sửa',5,1000);$category=$b['category']??'';if(!in_array($category,LOG_CATEGORIES,true))fail('Loại sự việc không hợp lệ.');
-  if(!$approved&&log_needs_approval($a,$row))return log_request_change($a,$row,'edit',$b,['Loại'=>LOG_CATEGORY_LABELS[$row['category']]??$row['category'],'Nội dung'=>$row['description']],['Loại'=>LOG_CATEGORY_LABELS[$category],'Nội dung'=>$description,'Lý do'=>$note]);
+  $description=input_text($b['description']??null,'Nội dung sự việc',5,2000);$note=input_text($b['note']??null,'Lý do chỉnh sửa',5,1000);$category=$b['category']??'';if(!is_string($category)||!isset(rule_list('log_categories',true)[$category]))fail('Loại sự việc không hợp lệ.');
+  if(!$approved&&log_needs_approval($a,$row))return log_request_change($a,$row,'edit',$b,['Loại'=>rule_list('log_categories',true)[$row['category']]??$row['category'],'Nội dung'=>$row['description']],['Loại'=>rule_list('log_categories',true)[$category],'Nội dung'=>$description,'Lý do'=>$note]);
   $a->run('UPDATE {{event_log}} SET description=?,category=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?',[$description,$category,$a->user['id'],now_ms(),$row['id']]);
   finance_audit($a,'log',$row['id'],'edited',$note.' | Loại: '.$row['category'].' → '.$category.' | Nội dung trước: '.$row['description'].' | Nội dung sau: '.$description);return [200,['ok'=>true]];
  }
@@ -663,7 +671,7 @@ function log_routes(App $a,string $path,array $b,string $method,bool $approved=f
    $points=$row['points'];$offense=isset($row['offense'])?(int)$row['offense']:null;$rule=null;if($status==='confirmed'&&function_exists('studio_rule_pick'))$rule=studio_rule_pick($a,$b);
    if($status==='confirmed'&&($rule||array_key_exists('offense',$b)||array_key_exists('deduction',$b))){[$d,$offense]=log_points($a,$rule,$b,$row['user_id'],strlen((string)$row['event_date'])===10?$row['event_date']:local_day(now_ms()),$row['id']);if($row['user_id']===null&&$d!==0)fail('Nhật ký chung studio không trừ điểm.');$points=-$d;}
    if(!$approved&&log_needs_approval($a,$row))return log_request_change($a,$row,'resolve',$b,['Trạng thái'=>LOG_STATUS_LABELS[$row['status']]??$row['status'],'Điểm KPI'=>abs($row['points']),'Luật'=>$row['rule_code']?:'—'],['Trạng thái'=>LOG_STATUS_LABELS[$status],'Điểm KPI'=>abs($points),'Luật'=>$rule['code']??($row['rule_code']?:'—'),'Giải trình'=>$note]);
-   $a->run('UPDATE {{event_log}} SET status=?,points=?,offense=?,resolution=?,rule_id=COALESCE(?,rule_id),rule_code=COALESCE(?,rule_code),rule_name=COALESCE(?,rule_name),updated_by=?,updated_at=?,version=version+1 WHERE id=?',[$status,$points,$offense,$note,$rule['id']??null,$rule['code']??null,$rule['name']??null,$a->user['id'],now_ms(),$id]);finance_audit($a,'log',$id,$status,$note.($rule?' | Luật: '.$rule['code'].' · '.$rule['name']:'').($points!==$row['points']?' | Điểm: '.$row['points'].' → '.$points:'').($offense&&$offense!==(isset($row['offense'])?(int)$row['offense']:null)?' | Lần '.$offense.' trong tháng ('.LOG_TIER_NAMES[$offense].')':''));return [200,['ok'=>true]];
+   $a->run('UPDATE {{event_log}} SET status=?,points=?,offense=?,resolution=?,rule_id=COALESCE(?,rule_id),rule_code=COALESCE(?,rule_code),rule_name=COALESCE(?,rule_name),updated_by=?,updated_at=?,version=version+1 WHERE id=?',[$status,$points,$offense,$note,$rule['id']??null,$rule['code']??null,$rule['name']??null,$a->user['id'],now_ms(),$id]);finance_audit($a,'log',$id,$status,$note.($rule?' | Luật: '.$rule['code'].' · '.$rule['name']:'').($points!==$row['points']?' | Điểm: '.$row['points'].' → '.$points:'').($offense!==null&&$offense!==(isset($row['offense'])?(int)$row['offense']:null)?($offense===0?' | Mức Nhắc nhở':' | Lần '.$offense.' trong tháng ('.LOG_TIER_NAMES[$offense].')'):''));return [200,['ok'=>true]];
   }
  }
  // Xóa log: ẩn khỏi danh sách và không tính KPI, vẫn giữ dòng và lịch sử. Gỡ liên kết đối soát chấm công / nghỉ gấp để ghi lại được.
@@ -680,7 +688,7 @@ function log_routes(App $a,string $path,array $b,string $method,bool $approved=f
  fail('Không tìm thấy chức năng Event log.',404);
 }
 function people_finance_routes(App $a,string $path,array $b,string $method): ?array {
- return advance_routes($a,$path,$b,$method)??payroll_bonus_routes($a,$path,$b,$method)??log_routes($a,$path,$b,$method);
+ return rule_settings_routes($a,$path,$b,$method)??advance_routes($a,$path,$b,$method)??payroll_bonus_routes($a,$path,$b,$method)??log_routes($a,$path,$b,$method);
 }
 
 function load_legacy_event_log(App $a): void {
@@ -704,4 +712,55 @@ function load_legacy_event_log(App $a): void {
 }
 function finance_audit_actor(App $a,string $id,int $actor,string $action,string $note): void {
  $a->run('INSERT INTO {{event_log_audit}}(event_log_id,actor_id,action,note,time) VALUES(?,?,?,?,?)',[$id,$actor,$action,$note,now_ms()]);
+}
+
+// Cài đặt quy định (rules.php RULE_SETTINGS): Admin/Quản lý xem; chỉ Admin sửa, chọn tháng bắt đầu áp dụng (tháng chưa chốt lương).
+function rule_settings_routes(App $a,string $path,array $b,string $method): ?array {
+ if(!str_starts_with($path,'/rule-settings'))return null;$a->requireManager();
+ $now=now_ms();$month=substr(local_day($now),0,7);
+ $rows=fn()=>$a->all('SELECT r.skey,r.month_from,r.value,r.updated_at,u.name by_name FROM {{rule_settings}} r LEFT JOIN {{users}} u ON u.id=r.updated_by ORDER BY r.month_from');
+ if($path==='/rule-settings'&&$method==='GET'){
+  $marks=[];foreach($rows() as $r)$marks[$r['skey']][]=['month_from'=>$r['month_from'],'value'=>(int)$r['value'],'by'=>$r['by_name']??'','at'=>(int)$r['updated_at'],'closed'=>(bool)$a->closure($r['month_from'])];
+  $items=[];foreach(RULE_SETTINGS as $k=>[$g,$label,$def,$unit,$min,$max,$help])$items[]=['key'=>$k,'group'=>$g,'label'=>$label,'unit'=>$unit,'min'=>$min,'max'=>$max,'help'=>$help,'default'=>$def,'value'=>rule_setting($k,$month),'marks'=>$marks[$k]??[]];
+  $log=$a->all('SELECT l.skey,l.month_from,l.old_value,l.new_value,l.note,l.created_at,u.name by_name FROM {{rule_settings_log}} l LEFT JOIN {{users}} u ON u.id=l.created_by ORDER BY l.id DESC LIMIT 100');
+  return [200,['month'=>$month,'groups'=>RULE_SETTING_GROUPS,'items'=>$items,'log'=>array_map(fn($l)=>['key'=>$l['skey'],'label'=>RULE_SETTINGS[$l['skey']][1]??(RULE_LISTS[substr($l['skey'],5)][0]??$l['skey']),'list'=>str_starts_with($l['skey'],'list_'),'month_from'=>$l['month_from'],'old'=>$l['old_value']===null?null:(int)$l['old_value'],'new'=>$l['new_value']===null?null:(int)$l['new_value'],'note'=>$l['note'],'by'=>$l['by_name']??'','at'=>(int)$l['created_at']],$log),'lists'=>array_map(fn($n)=>['name'=>$n,'title'=>RULE_LISTS[$n][0],'locked'=>RULE_LISTS[$n][2],'items'=>rule_list_items($n)],array_keys(RULE_LISTS)),'can_edit'=>$a->user['role']==='admin']];
+ }
+ if($method!=='POST')return null;$a->requireAdmin();
+ $note=input_text($b['note']??'','Ghi chú',0,500);
+ if($path==='/rule-settings/list')$from='';else{
+ $from=valid_month($b['month_from']??null);if($from<'2026-01')fail('Tháng áp dụng không hợp lệ.');if($a->closure($from))fail('Tháng '.substr($from,5,2).'/'.substr($from,0,4).' đã chốt lương. Chọn tháng chưa chốt.',409);}
+ if($path==='/rule-settings'){
+  $values=$b['values']??null;if(!is_array($values)||!$values)fail('Chưa có giá trị nào thay đổi.');$changed=[];
+  foreach($values as $k=>$v){if(!isset(RULE_SETTINGS[$k]))fail('Mục cài đặt không hợp lệ.');[, $label,,$unit,$min,$max]=RULE_SETTINGS[$k];
+   if(!is_int($v)||$v<$min||$v>$max)fail($label.': nhập số từ '.number_format($min,0,',','.').' đến '.number_format($max,0,',','.').' '.$unit.'.');
+   $old=rule_setting($k,$from);if($old===$v)continue;$mark=$a->one('SELECT value FROM {{rule_settings}} WHERE skey=? AND month_from=?',[$k,$from]);
+   $a->run('INSERT INTO {{rule_settings}}(skey,month_from,value,updated_by,updated_at) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value),updated_by=VALUES(updated_by),updated_at=VALUES(updated_at)',[$k,$from,$v,$a->user['id'],$now]);
+   $a->run('INSERT INTO {{rule_settings_log}}(skey,month_from,old_value,new_value,note,created_by,created_at) VALUES(?,?,?,?,?,?,?)',[$k,$from,$mark?(int)$mark['value']:$old,$v,$note,$a->user['id'],$now]);$changed[]=$k;}
+  rule_settings_rows(true);return [200,['ok'=>true,'changed'=>$changed]];
+ }
+ if($path==='/rule-settings/list'){
+  $name=$b['list']??'';if(!is_string($name)||!isset(RULE_LISTS[$name]))fail('Danh sách không hợp lệ.');[$title,,$locked]=RULE_LISTS[$name];
+  $in=$b['items']??null;if(!is_array($in)||!$in||count($in)>40)fail('Danh sách cần 1–40 mục.');
+  $old=rule_list_items($name);$oldBy=array_column($old,null,'key');$out=[];$labels=[];$changes=[];
+  foreach($in as $x){if(!is_array($x))fail('Mục không hợp lệ.');$label=input_text($x['label']??null,'Tên mục',1,60);$fold=mb_strtolower($label,'UTF-8');if(isset($labels[$fold]))fail('Trùng tên mục: '.$label);$labels[$fold]=true;
+   $key=is_string($x['key']??null)&&isset($oldBy[$x['key']])?$x['key']:null;$hidden=!empty($x['hidden']);
+   if($key===null){$base=preg_replace('/[^a-z0-9]+/','',strtolower(iconv('UTF-8','ASCII//TRANSLIT//IGNORE',str_replace(['đ','Đ'],'d',$label))))?:'muc';$key=substr($base,0,20);$n=2;while(isset($oldBy[$key])||in_array($key,array_column($out,'key'),true))$key=substr($base,0,17).$n++;$changes[]='Thêm "'.$label.'"';}
+   else{if($oldBy[$key]['label']!==$label)$changes[]='Đổi "'.$oldBy[$key]['label'].'" → "'.$label.'"';if($hidden!==$oldBy[$key]['hidden'])$changes[]=($hidden?'Ẩn "':'Hiện lại "').$label.'"';}
+   if($hidden&&in_array($key,$locked,true))fail('"'.$label.'" là mục hệ thống dùng, không ẩn được.');
+   $out[]=['key'=>$key,'label'=>$label,'hidden'=>$hidden];}
+  foreach($old as $o)if(!in_array($o['key'],array_column($out,'key'),true)){if(in_array($o['key'],$locked,true))fail('"'.$o['label'].'" là mục hệ thống dùng, không xóa được.');$out[]=['key'=>$o['key'],'label'=>$o['label'],'hidden'=>true];$changes[]='Ẩn "'.$o['label'].'"';}
+  if(!array_filter($out,fn($x)=>!$x['hidden']))fail('Cần giữ ít nhất 1 mục đang dùng.');
+  if(!$changes)fail('Chưa có thay đổi nào.');
+  $a->meta('list_'.$name,json_encode($out,JSON_UNESCAPED_UNICODE));rule_list_items($name,true);
+  $a->run('INSERT INTO {{rule_settings_log}}(skey,month_from,old_value,new_value,note,created_by,created_at) VALUES(?,?,NULL,NULL,?,?,?)',['list_'.$name,'',mb_substr($title.': '.implode('; ',$changes).($note!==''?' · '.$note:''),0,500,'UTF-8'),$a->user['id'],$now]);
+  return [200,['ok'=>true,'items'=>$out]];
+ }
+ if($path==='/rule-settings/delete'){
+  $k=$b['key']??'';if(!is_string($k)||!isset(RULE_SETTINGS[$k]))fail('Mục cài đặt không hợp lệ.');
+  $mark=$a->one('SELECT value FROM {{rule_settings}} WHERE skey=? AND month_from=?',[$k,$from]);if(!$mark)fail('Không tìm thấy mốc này.',404);
+  $a->run('DELETE FROM {{rule_settings}} WHERE skey=? AND month_from=?',[$k,$from]);
+  $a->run('INSERT INTO {{rule_settings_log}}(skey,month_from,old_value,new_value,note,created_by,created_at) VALUES(?,?,?,NULL,?,?,?)',[$k,$from,(int)$mark['value'],$note,$a->user['id'],$now]);
+  rule_settings_rows(true);return [200,['ok'=>true]];
+ }
+ return null;
 }

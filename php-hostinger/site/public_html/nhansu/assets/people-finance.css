@@ -2,3 +2,56 @@
 @media(max-width:800px){.advance-filter{padding:16px}.advance-month-pick{flex:1}.finance-actions button{white-space:nowrap}.advance-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.advance-status button{padding:7px 4px;font-size:12px;gap:4px;min-width:0}.advance-filter-row{gap:10px}.advance-filter-row label,.advance-basis{flex:1 1 100%;min-width:0}.advance-filter-row>.secondary{flex:1}.finance-heading{flex-direction:column}.finance-heading>.primary{width:100%}.finance-heading h1{font-size:25px}.finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.finance-metrics>.card{padding:15px}.finance-metrics strong{font-size:20px}.finance-filters label{max-width:none;min-width:120px}.finance-filters button{flex:1}.finance-entry-heading{gap:8px}.finance-entry-heading>div{min-width:0}.finance-badge{white-space:normal;text-align:center;flex-shrink:0;max-width:46%}.finance-pagination{justify-content:center;gap:8px}.finance-pagination .secondary{padding:9px}.finance-dialog{width:calc(100% - 24px);max-width:560px;padding:20px}.finance-actions button{flex:1}.finance-page>.card{padding:18px}}
 
 .log-day-heading{margin:24px 0 0;padding:12px 14px;border-left:3px solid #528be6;background:#edf4ff;border-radius:0 8px 8px 0;font-size:14px;color:#23549b}.log-source{font-size:12px;color:#64748b}.log-content summary{line-height:1.6;font-weight:500}.log-content[open] summary{color:#2563eb}.log-content>.finance-text{padding:14px;background:#f8fafc;border-radius:8px}
+
+/* Cài đặt quy định (Quản lý studio, chủ dự án yêu cầu 09/12/2026; làm gọn lại cùng ngày) */
+.rule-settings .rs-head h2{margin:0 0 4px}.rule-settings .rs-head p{margin:0 0 12px;font-size:13px;color:#6d7b91;line-height:1.5}
+.rs-groups{display:grid;gap:8px}
+.rs-group{border:1px solid #e3e9f2;border-radius:14px;background:#fff;overflow:hidden}
+.rs-group>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;min-height:52px}
+.rs-group>summary::-webkit-details-marker{display:none}
+.rs-ico{width:32px;height:32px;border-radius:10px;background:#f3f6fb;display:grid;place-items:center;font-size:16px;flex:none}
+.rs-title{font-weight:700;font-size:14px;color:#14233a;flex:1;min-width:0}
+.rs-meta{font-size:12px;color:#8592a8;white-space:nowrap}.rs-meta b{color:#b45309;font-weight:600}
+.rs-chev{font-size:20px;color:#9aa6b8;transition:transform .15s;line-height:1}.rs-group[open] .rs-chev{transform:rotate(90deg)}
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:0 12px 12px}
+.rs-tile{display:grid;gap:2px;align-content:start;padding:10px 12px;border-radius:12px;background:#f7f9fc;border:1px solid transparent;min-width:0}
+.rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
+.rs-name{font-size:12px;color:#6d7b91;font-weight:600;line-height:1.35}
+.rs-num{font-size:17px;color:#14233a;font-weight:700;line-height:1.3;white-space:nowrap}.rs-num small{font-size:12px;font-weight:600;color:#6d7b91}
+.rs-note{font-size:11px;color:#a16207}
+.rs-next{justify-self:start;display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-size:11px;font-weight:600;background:#eaf2ff;color:#1859b6;border-radius:999px;padding:2px 8px}
+.rs-del{border:0;background:none;color:#b42318;font-size:11px;padding:0 0 0 2px;min-height:0;width:auto;cursor:pointer}
+.rs-edit{display:block;width:calc(100% - 24px);margin:0 12px 12px;min-height:42px;border:1px dashed #c9d6ea;border-radius:10px;background:#fff;color:#1859b6;font-weight:600;font-size:13px;cursor:pointer}
+.rs-log{margin-top:10px;border:1px solid #e3e9f2;border-radius:14px;padding:10px 14px}.rs-log summary{cursor:pointer;font-weight:600;font-size:13px;color:#475569}
+.rs-log ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;max-height:260px;overflow:auto}.rs-log li{font-size:13px;line-height:1.45}.rs-log small{display:block;color:#8592a8;font-size:11px}
+.rule-settings-dialog .rs-month{display:grid;gap:4px;padding:10px 12px;background:#f7f9fc;border-radius:12px;margin-bottom:12px}
+.rule-settings-dialog .rs-month label{margin:0}.rule-settings-dialog .rs-month-hint{margin:0;font-size:12px;color:#6d7b91}
+.rs-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.rs-field{display:grid;gap:4px;margin:0;min-width:0}.rs-field small{font-size:11px;color:#8592a8;line-height:1.35}
+.rs-input{position:relative;display:block}.rs-input input{width:100%;margin:0;padding-right:44px}
+.rs-input em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:#8592a8;pointer-events:none}
+.rule-settings-dialog .rs-note-field{margin-top:12px}
+@media(max-width:420px){.rs-grid{grid-template-columns:1fr 1fr}.rs-num{font-size:16px}}
+/* Vị trí chấm công thu gọn cuối Quản lý studio (chủ dự án yêu cầu 09/12/2026: chỉ cài một lần) */
+.admin-fold>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;min-height:48px}
+.admin-fold>summary::-webkit-details-marker{display:none}
+.admin-fold-ico{width:36px;height:36px;border-radius:10px;background:#f3f6fb;display:grid;place-items:center;font-size:18px;flex:none}
+.admin-fold>summary>span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}.admin-fold>summary b{font-size:15px;color:#14233a}
+.admin-fold>summary small{font-size:12px;color:#8592a8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-fold-chev{font-size:22px;color:#9aa6b8;transition:transform .15s}.admin-fold[open] .admin-fold-chev{transform:rotate(90deg)}
+.admin-fold[open]>.admin-grid{margin-top:14px}
+
+/* Cài đặt quy định: danh sách lựa chọn */
+.rs-lists{display:grid;gap:10px;padding:4px 2px 8px}
+.rs-list{border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;background:#fff}
+.rs-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.rs-list-edit{border:0;background:#eef4ff;color:#1d4ed8;border-radius:8px;padding:5px 10px;font-weight:600;cursor:pointer}
+.rs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rs-chip{background:#f3f4f6;border-radius:999px;padding:4px 10px;font-size:.85rem}
+.rs-chip.off{text-decoration:line-through;opacity:.55}
+.rs-list-rows{display:grid;gap:8px;margin:10px 0}
+.rs-list-row{display:flex;gap:8px;align-items:center}
+.rs-list-row>input{flex:1 1 auto;min-width:0;width:auto}
+.rs-use{display:flex!important;flex:0 0 auto;gap:5px;align-items:center;white-space:nowrap;font-size:.85rem;margin:0!important}
+.rs-use input{width:18px!important;height:18px;margin:0}
+.rs-row-del{border:0;background:none;color:#b91c1c;font-size:1.1rem;cursor:pointer}

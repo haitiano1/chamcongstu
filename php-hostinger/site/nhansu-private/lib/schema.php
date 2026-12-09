@@ -71,5 +71,7 @@ function schema(): array {return [
 'task_creators'=>"user_id BIGINT PRIMARY KEY,granted_by BIGINT NOT NULL,granted_at BIGINT NOT NULL",
 'booking_payment_photos'=>"booking_id CHAR(36) PRIMARY KEY,photo_jpeg MEDIUMBLOB NOT NULL,user_id BIGINT NOT NULL,created_at BIGINT NOT NULL",
 'telegram_group_outbox'=>"id BIGINT PRIMARY KEY AUTO_INCREMENT,kind VARCHAR(16) NOT NULL,ref_id VARCHAR(64) NOT NULL,state VARCHAR(16) NOT NULL,created_at BIGINT NOT NULL,sent_at BIGINT NULL,error TEXT NULL,UNIQUE KEY group_ref(kind,ref_id),INDEX group_state(state)",
+'rule_settings'=>"skey VARCHAR(40) NOT NULL,month_from VARCHAR(7) NOT NULL,value BIGINT NOT NULL,updated_by BIGINT NOT NULL,updated_at BIGINT NOT NULL,PRIMARY KEY(skey,month_from)",
+'rule_settings_log'=>"id BIGINT PRIMARY KEY AUTO_INCREMENT,skey VARCHAR(40) NOT NULL,month_from VARCHAR(7) NOT NULL,old_value BIGINT NULL,new_value BIGINT NULL,note VARCHAR(500) NOT NULL DEFAULT '',created_by BIGINT NOT NULL,created_at BIGINT NOT NULL,INDEX rule_settings_log_at(created_at)",
 'telegram_deliveries'=>"user_id BIGINT NOT NULL,day VARCHAR(10) NOT NULL,shift VARCHAR(32) NOT NULL,kind VARCHAR(8) NOT NULL,state VARCHAR(16) NOT NULL,attempted_at BIGINT NOT NULL,sent_at BIGINT NULL,error TEXT NULL,PRIMARY KEY(user_id,day,shift,kind)",
 ];}
