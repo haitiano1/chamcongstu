@@ -616,32 +616,35 @@
 :where(html.t-spring) .bd-net b{color:#0f6b45}
 :where(html.t-spring) .bd-history summary{color:#33453a}
 :where(html.t-spring) .rs-sec{color:#8592a8}
-:where(html.t-spring) .rs-list-box{border:1px solid #efe6e9;background:#fff}
-:where(html.t-spring) .rs-fold+.rs-fold{border-top:1px solid #f5f0f2}
+:where(html.t-spring) .rs-fold{border:1px solid #ede2e6;background:#fff;box-shadow:0 1px 2px rgba(20,35,58,.05)}
+:where(html.t-spring) .rs-fold[open]{border-color:#c6d3e6;box-shadow:0 2px 8px rgba(20,35,58,.07)}
 :where(html.t-spring) .rs-fold>summary:hover{background:#fafbfd}
-:where(html.t-spring) .rs-fold[open]>summary{background:#fcf8f9}
-:where(html.t-spring) .rs-ico{background:#faf4f6}
+:where(html.t-spring) .rs-fold[open]>summary{background:#fbf6f8;border-bottom:1px solid #efe6e9}
+:where(html.t-spring) .rs-ico{background:#f7f3f4}
 :where(html.t-spring) .rs-sum b{color:#14233a}
 :where(html.t-spring) .rs-sum small{color:#8592a8}
 :where(html.t-spring) .rs-badge{color:#b45309;background:#fff4e0}
 :where(html.t-spring) .rs-badge.next{color:#336d52;background:#f9f0f3}
 :where(html.t-spring) .rs-chev{color:#9aa6b8}
-:where(html.t-spring) .rs-row{border-bottom:1px dashed #f2eaed}
-:where(html.t-spring) .rs-label{color:#536179}
+:where(html.t-spring) .rs-rows{border:1px solid #ede2e6;background:#fff}
+:where(html.t-spring) .rs-row{box-shadow:1px 0 0 #f0e9eb,0 1px 0 #f0e9eb}
+:where(html.t-spring) .rs-label{color:#4a5870}
 :where(html.t-spring) .rs-val{color:#14233a}
 :where(html.t-spring) .rs-val small{color:#8592a8}
+:where(html.t-spring) .rs-row.changed{background:#fffaf0}
 :where(html.t-spring) .rs-row.changed .rs-val{color:#b45309}
 :where(html.t-spring) .rs-was{color:#a3a9b5}
 :where(html.t-spring) .rs-off{color:#8592a8}
 :where(html.t-spring) .rs-next{background:#f9f0f3;color:#336d52}
 :where(html.t-spring) .rs-del{border:0;background:none;color:#b42318}
-:where(html.t-spring) .rs-edit{border:1px solid #f0d9e1;background:#fff;color:#336d52}
+:where(html.t-spring) .rs-edit{border:1px solid #c9d6ea;background:#fff;color:#336d52}
 :where(html.t-spring) .rs-edit:hover{background:#faf3f5}
 :where(html.t-spring) .rs-foot-note{color:#8592a8}
-:where(html.t-spring) .rs-block{border-bottom:1px dashed #f2eaed}
+:where(html.t-spring) .rs-block{border:1px solid #ede2e6}
 :where(html.t-spring) .rs-block-head span{color:#8592a8}
+:where(html.t-spring) .rs-chips.pad{border:1px solid #ede2e6}
 :where(html.t-spring) .rs-chip{background:#f7f2f4;color:#3b4a61}
-:where(html.t-spring) .rs-log{border:1px solid #efe6e9;background:#fff}
+:where(html.t-spring) .rs-log{border:1px solid #ede2e6;background:#fff}
 :where(html.t-spring) .rs-log summary{color:#475569}
 :where(html.t-spring) .rs-log small{color:#8592a8}
 /* studio-journal.css */

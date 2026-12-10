@@ -616,32 +616,35 @@
 :where(html.t-teacher) .bd-net b{color:#0f6b45}
 :where(html.t-teacher) .bd-history summary{color:#33453a}
 :where(html.t-teacher) .rs-sec{color:#8592a8}
-:where(html.t-teacher) .rs-list-box{border:1px solid #e6efec;background:#fff}
-:where(html.t-teacher) .rs-fold+.rs-fold{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .rs-fold{border:1px solid #e2ede9;background:#fff;box-shadow:0 1px 2px rgba(20,35,58,.05)}
+:where(html.t-teacher) .rs-fold[open]{border-color:#c6d3e6;box-shadow:0 2px 8px rgba(20,35,58,.07)}
 :where(html.t-teacher) .rs-fold>summary:hover{background:#fafbfd}
-:where(html.t-teacher) .rs-fold[open]>summary{background:#f8fcfa}
-:where(html.t-teacher) .rs-ico{background:#f4faf8}
+:where(html.t-teacher) .rs-fold[open]>summary{background:#f6fbf9;border-bottom:1px solid #e6efec}
+:where(html.t-teacher) .rs-ico{background:#f3f7f6}
 :where(html.t-teacher) .rs-sum b{color:#14233a}
 :where(html.t-teacher) .rs-sum small{color:#8592a8}
 :where(html.t-teacher) .rs-badge{color:#b45309;background:#fff4e0}
 :where(html.t-teacher) .rs-badge.next{color:#2f7261;background:#f0f9f6}
 :where(html.t-teacher) .rs-chev{color:#9aa6b8}
-:where(html.t-teacher) .rs-row{border-bottom:1px dashed #eaf2ef}
-:where(html.t-teacher) .rs-label{color:#536179}
+:where(html.t-teacher) .rs-rows{border:1px solid #e2ede9;background:#fff}
+:where(html.t-teacher) .rs-row{box-shadow:1px 0 0 #e9f0ee,0 1px 0 #e9f0ee}
+:where(html.t-teacher) .rs-label{color:#4a5870}
 :where(html.t-teacher) .rs-val{color:#14233a}
 :where(html.t-teacher) .rs-val small{color:#8592a8}
+:where(html.t-teacher) .rs-row.changed{background:#fffaf0}
 :where(html.t-teacher) .rs-row.changed .rs-val{color:#b45309}
 :where(html.t-teacher) .rs-was{color:#a3a9b5}
 :where(html.t-teacher) .rs-off{color:#8592a8}
 :where(html.t-teacher) .rs-next{background:#f0f9f6;color:#2f7261}
 :where(html.t-teacher) .rs-del{border:0;background:none;color:#b42318}
-:where(html.t-teacher) .rs-edit{border:1px solid #d9f0e8;background:#fff;color:#2f7261}
+:where(html.t-teacher) .rs-edit{border:1px solid #c9d6ea;background:#fff;color:#2f7261}
 :where(html.t-teacher) .rs-edit:hover{background:#f3faf8}
 :where(html.t-teacher) .rs-foot-note{color:#8592a8}
-:where(html.t-teacher) .rs-block{border-bottom:1px dashed #eaf2ef}
+:where(html.t-teacher) .rs-block{border:1px solid #e2ede9}
 :where(html.t-teacher) .rs-block-head span{color:#8592a8}
+:where(html.t-teacher) .rs-chips.pad{border:1px solid #e2ede9}
 :where(html.t-teacher) .rs-chip{background:#f2f7f5;color:#3b4a61}
-:where(html.t-teacher) .rs-log{border:1px solid #e6efec;background:#fff}
+:where(html.t-teacher) .rs-log{border:1px solid #e2ede9;background:#fff}
 :where(html.t-teacher) .rs-log summary{color:#475569}
 :where(html.t-teacher) .rs-log small{color:#8592a8}
 /* studio-journal.css */

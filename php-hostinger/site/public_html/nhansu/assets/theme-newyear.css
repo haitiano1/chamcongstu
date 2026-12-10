@@ -616,32 +616,35 @@
 :where(html.t-newyear) .bd-net b{color:#0f6b45}
 :where(html.t-newyear) .bd-history summary{color:#33453a}
 :where(html.t-newyear) .rs-sec{color:#8592a8}
-:where(html.t-newyear) .rs-list-box{border:1px solid #e9e6ef;background:#fff}
-:where(html.t-newyear) .rs-fold+.rs-fold{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .rs-fold{border:1px solid #e6e2ed;background:#fff;box-shadow:0 1px 2px rgba(20,35,58,.05)}
+:where(html.t-newyear) .rs-fold[open]{border-color:#c6d3e6;box-shadow:0 2px 8px rgba(20,35,58,.07)}
 :where(html.t-newyear) .rs-fold>summary:hover{background:#fafbfd}
-:where(html.t-newyear) .rs-fold[open]>summary{background:#f9f8fc}
-:where(html.t-newyear) .rs-ico{background:#f6f4fa}
+:where(html.t-newyear) .rs-fold[open]>summary{background:#f8f6fb;border-bottom:1px solid #e9e6ef}
+:where(html.t-newyear) .rs-ico{background:#f4f3f7}
 :where(html.t-newyear) .rs-sum b{color:#14233a}
 :where(html.t-newyear) .rs-sum small{color:#8592a8}
 :where(html.t-newyear) .rs-badge{color:#b45309;background:#fff4e0}
 :where(html.t-newyear) .rs-badge.next{color:#483070;background:#f3f0f9}
 :where(html.t-newyear) .rs-chev{color:#9aa6b8}
-:where(html.t-newyear) .rs-row{border-bottom:1px dashed #edeaf2}
-:where(html.t-newyear) .rs-label{color:#536179}
+:where(html.t-newyear) .rs-rows{border:1px solid #e6e2ed;background:#fff}
+:where(html.t-newyear) .rs-row{box-shadow:1px 0 0 #ebe9f0,0 1px 0 #ebe9f0}
+:where(html.t-newyear) .rs-label{color:#4a5870}
 :where(html.t-newyear) .rs-val{color:#14233a}
 :where(html.t-newyear) .rs-val small{color:#8592a8}
+:where(html.t-newyear) .rs-row.changed{background:#fffaf0}
 :where(html.t-newyear) .rs-row.changed .rs-val{color:#b45309}
 :where(html.t-newyear) .rs-was{color:#a3a9b5}
 :where(html.t-newyear) .rs-off{color:#8592a8}
 :where(html.t-newyear) .rs-next{background:#f3f0f9;color:#483070}
 :where(html.t-newyear) .rs-del{border:0;background:none;color:#b42318}
-:where(html.t-newyear) .rs-edit{border:1px solid #e1d9f0;background:#fff;color:#483070}
+:where(html.t-newyear) .rs-edit{border:1px solid #c9d6ea;background:#fff;color:#483070}
 :where(html.t-newyear) .rs-edit:hover{background:#f6f3fa}
 :where(html.t-newyear) .rs-foot-note{color:#8592a8}
-:where(html.t-newyear) .rs-block{border-bottom:1px dashed #edeaf2}
+:where(html.t-newyear) .rs-block{border:1px solid #e6e2ed}
 :where(html.t-newyear) .rs-block-head span{color:#8592a8}
+:where(html.t-newyear) .rs-chips.pad{border:1px solid #e6e2ed}
 :where(html.t-newyear) .rs-chip{background:#f4f2f7;color:#3b4a61}
-:where(html.t-newyear) .rs-log{border:1px solid #e9e6ef;background:#fff}
+:where(html.t-newyear) .rs-log{border:1px solid #e6e2ed;background:#fff}
 :where(html.t-newyear) .rs-log summary{color:#475569}
 :where(html.t-newyear) .rs-log small{color:#8592a8}
 /* studio-journal.css */

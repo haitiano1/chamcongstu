@@ -616,32 +616,35 @@
 :where(html.t-halloween) .bd-net b{color:#0f6b45}
 :where(html.t-halloween) .bd-history summary{color:#33453a}
 :where(html.t-halloween) .rs-sec{color:#8592a8}
-:where(html.t-halloween) .rs-list-box{border:1px solid #efeae6;background:#fff}
-:where(html.t-halloween) .rs-fold+.rs-fold{border-top:1px solid #f5f2f0}
+:where(html.t-halloween) .rs-fold{border:1px solid #ede8e2;background:#fff;box-shadow:0 1px 2px rgba(20,35,58,.05)}
+:where(html.t-halloween) .rs-fold[open]{border-color:#c6d3e6;box-shadow:0 2px 8px rgba(20,35,58,.07)}
 :where(html.t-halloween) .rs-fold>summary:hover{background:#fafbfd}
-:where(html.t-halloween) .rs-fold[open]>summary{background:#fcfaf8}
-:where(html.t-halloween) .rs-ico{background:#faf7f4}
+:where(html.t-halloween) .rs-fold[open]>summary{background:#fbf9f6;border-bottom:1px solid #efeae6}
+:where(html.t-halloween) .rs-ico{background:#f7f5f3}
 :where(html.t-halloween) .rs-sum b{color:#14233a}
 :where(html.t-halloween) .rs-sum small{color:#8592a8}
 :where(html.t-halloween) .rs-badge{color:#b45309;background:#fff4e0}
 :where(html.t-halloween) .rs-badge.next{color:#82461f;background:#f9f4f0}
 :where(html.t-halloween) .rs-chev{color:#9aa6b8}
-:where(html.t-halloween) .rs-row{border-bottom:1px dashed #f2eeea}
-:where(html.t-halloween) .rs-label{color:#536179}
+:where(html.t-halloween) .rs-rows{border:1px solid #ede8e2;background:#fff}
+:where(html.t-halloween) .rs-row{box-shadow:1px 0 0 #f0ece9,0 1px 0 #f0ece9}
+:where(html.t-halloween) .rs-label{color:#4a5870}
 :where(html.t-halloween) .rs-val{color:#14233a}
 :where(html.t-halloween) .rs-val small{color:#8592a8}
+:where(html.t-halloween) .rs-row.changed{background:#fffaf0}
 :where(html.t-halloween) .rs-row.changed .rs-val{color:#b45309}
 :where(html.t-halloween) .rs-was{color:#a3a9b5}
 :where(html.t-halloween) .rs-off{color:#8592a8}
 :where(html.t-halloween) .rs-next{background:#f9f4f0;color:#82461f}
 :where(html.t-halloween) .rs-del{border:0;background:none;color:#b42318}
-:where(html.t-halloween) .rs-edit{border:1px solid #f0e4d9;background:#fff;color:#82461f}
+:where(html.t-halloween) .rs-edit{border:1px solid #c9d6ea;background:#fff;color:#82461f}
 :where(html.t-halloween) .rs-edit:hover{background:#faf6f3}
 :where(html.t-halloween) .rs-foot-note{color:#8592a8}
-:where(html.t-halloween) .rs-block{border-bottom:1px dashed #f2eeea}
+:where(html.t-halloween) .rs-block{border:1px solid #ede8e2}
 :where(html.t-halloween) .rs-block-head span{color:#8592a8}
+:where(html.t-halloween) .rs-chips.pad{border:1px solid #ede8e2}
 :where(html.t-halloween) .rs-chip{background:#f7f4f2;color:#3b4a61}
-:where(html.t-halloween) .rs-log{border:1px solid #efeae6;background:#fff}
+:where(html.t-halloween) .rs-log{border:1px solid #ede8e2;background:#fff}
 :where(html.t-halloween) .rs-log summary{color:#475569}
 :where(html.t-halloween) .rs-log small{color:#8592a8}
 /* studio-journal.css */
