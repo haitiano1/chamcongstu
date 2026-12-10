@@ -550,24 +550,6 @@
 :where(html.t-midautumn) .log-content[open] summary{color:#ac6128}
 :where(html.t-midautumn) .log-content>.finance-text{background:#fbfaf9}
 :where(html.t-midautumn) .rule-settings .rs-head p{color:#6d7b91}
-:where(html.t-midautumn) .rs-group{border:1px solid #efebe6;background:#fff}
-:where(html.t-midautumn) .rs-ico{background:#faf7f4}
-:where(html.t-midautumn) .rs-title{color:#14233a}
-:where(html.t-midautumn) .rs-meta{color:#8592a8}
-:where(html.t-midautumn) .rs-meta b{color:#b45309}
-:where(html.t-midautumn) .rs-chev{color:#9aa6b8}
-:where(html.t-midautumn) .rs-tile{background:#fcfaf8;border:1px solid transparent}
-:where(html.t-midautumn) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
-:where(html.t-midautumn) .rs-name{color:#6d7b91}
-:where(html.t-midautumn) .rs-num{color:#14233a}
-:where(html.t-midautumn) .rs-num small{color:#6d7b91}
-:where(html.t-midautumn) .rs-note{color:#a16207}
-:where(html.t-midautumn) .rs-next{background:#f9f5f0;color:#824a1f}
-:where(html.t-midautumn) .rs-del{border:0;background:none;color:#b42318}
-:where(html.t-midautumn) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#824a1f}
-:where(html.t-midautumn) .rs-log{border:1px solid #efebe6}
-:where(html.t-midautumn) .rs-log summary{color:#475569}
-:where(html.t-midautumn) .rs-log small{color:#8592a8}
 :where(html.t-midautumn) .rule-settings-dialog .rs-month{background:#fcfaf8}
 :where(html.t-midautumn) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
 :where(html.t-midautumn) .rs-field small{color:#8592a8}
@@ -576,9 +558,7 @@
 :where(html.t-midautumn) .admin-fold>summary b{color:#14233a}
 :where(html.t-midautumn) .admin-fold>summary small{color:#8592a8}
 :where(html.t-midautumn) .admin-fold-chev{color:#9aa6b8}
-:where(html.t-midautumn) .rs-list{border:1px solid #e5e7eb;background:#fff}
-:where(html.t-midautumn) .rs-list-edit{border:0;background:#faf7f3;color:#9b5824}
-:where(html.t-midautumn) .rs-chip{background:#f3f4f6}
+:where(html.t-midautumn) .admin-fold+.admin-fold{border-top:1px solid var(--line)}
 :where(html.t-midautumn) .rs-row-del{border:0;background:none;color:#b91c1c}
 :where(html.t-midautumn) .rs-pkg-row{border-bottom:1px solid #f5f3f0}
 :where(html.t-midautumn) .rs-pkg-price{color:#14233a}
@@ -635,6 +615,35 @@
 :where(html.t-midautumn) .bd-net{border-top:1px dashed #cfe0d6}
 :where(html.t-midautumn) .bd-net b{color:#0f6b45}
 :where(html.t-midautumn) .bd-history summary{color:#33453a}
+:where(html.t-midautumn) .rs-sec{color:#8592a8}
+:where(html.t-midautumn) .rs-list-box{border:1px solid #efebe6;background:#fff}
+:where(html.t-midautumn) .rs-fold+.rs-fold{border-top:1px solid #f5f3f0}
+:where(html.t-midautumn) .rs-fold>summary:hover{background:#fafbfd}
+:where(html.t-midautumn) .rs-fold[open]>summary{background:#fcfaf8}
+:where(html.t-midautumn) .rs-ico{background:#faf7f4}
+:where(html.t-midautumn) .rs-sum b{color:#14233a}
+:where(html.t-midautumn) .rs-sum small{color:#8592a8}
+:where(html.t-midautumn) .rs-badge{color:#b45309;background:#fff4e0}
+:where(html.t-midautumn) .rs-badge.next{color:#824a1f;background:#f9f5f0}
+:where(html.t-midautumn) .rs-chev{color:#9aa6b8}
+:where(html.t-midautumn) .rs-row{border-bottom:1px dashed #f2eeea}
+:where(html.t-midautumn) .rs-label{color:#536179}
+:where(html.t-midautumn) .rs-val{color:#14233a}
+:where(html.t-midautumn) .rs-val small{color:#8592a8}
+:where(html.t-midautumn) .rs-row.changed .rs-val{color:#b45309}
+:where(html.t-midautumn) .rs-was{color:#a3a9b5}
+:where(html.t-midautumn) .rs-off{color:#8592a8}
+:where(html.t-midautumn) .rs-next{background:#f9f5f0;color:#824a1f}
+:where(html.t-midautumn) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-midautumn) .rs-edit{border:1px solid #f0e6d9;background:#fff;color:#824a1f}
+:where(html.t-midautumn) .rs-edit:hover{background:#faf7f3}
+:where(html.t-midautumn) .rs-foot-note{color:#8592a8}
+:where(html.t-midautumn) .rs-block{border-bottom:1px dashed #f2eeea}
+:where(html.t-midautumn) .rs-block-head span{color:#8592a8}
+:where(html.t-midautumn) .rs-chip{background:#f7f5f2;color:#3b4a61}
+:where(html.t-midautumn) .rs-log{border:1px solid #efebe6;background:#fff}
+:where(html.t-midautumn) .rs-log summary{color:#475569}
+:where(html.t-midautumn) .rs-log small{color:#8592a8}
 /* studio-journal.css */
 :where(html.t-midautumn) .booking-page,:where(html.t-midautumn) .event-log-page{--ui-border:#f1eae1;--ui-blue:#a05b26;color:var(--ui-ink)}
 :where(html.t-midautumn) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

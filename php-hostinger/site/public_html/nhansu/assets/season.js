@@ -38,7 +38,7 @@ export function applySeason(key,save=true){
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',key?THEMES[key].bar[0]:PLAIN);
  if(!key)return null;
  if(key==='noel')html.classList.add('noel');
- else{html.classList.add('themed','t-'+key);const link=document.createElement('link');link.rel='stylesheet';link.id='season-theme-css';link.href=new URL(`theme-${key}.css?v=20261209-mua3`,import.meta.url).href;document.head.append(link);}
+ else{html.classList.add('themed','t-'+key);const link=document.createElement('link');link.rel='stylesheet';link.id='season-theme-css';link.href=new URL(`theme-${key}.css?v=20261210-gon1`,import.meta.url).href;document.head.append(link);}
  fall(key);return key;
 }
 applySeason();

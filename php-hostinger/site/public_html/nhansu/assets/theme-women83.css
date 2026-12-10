@@ -550,24 +550,6 @@
 :where(html.t-women83) .log-content[open] summary{color:#973e6a}
 :where(html.t-women83) .log-content>.finance-text{background:#fbf9fa}
 :where(html.t-women83) .rule-settings .rs-head p{color:#6d7b91}
-:where(html.t-women83) .rs-group{border:1px solid #efe6ea;background:#fff}
-:where(html.t-women83) .rs-ico{background:#faf4f7}
-:where(html.t-women83) .rs-title{color:#14233a}
-:where(html.t-women83) .rs-meta{color:#8592a8}
-:where(html.t-women83) .rs-meta b{color:#b45309}
-:where(html.t-women83) .rs-chev{color:#9aa6b8}
-:where(html.t-women83) .rs-tile{background:#fcf8fa;border:1px solid transparent}
-:where(html.t-women83) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
-:where(html.t-women83) .rs-name{color:#6d7b91}
-:where(html.t-women83) .rs-num{color:#14233a}
-:where(html.t-women83) .rs-num small{color:#6d7b91}
-:where(html.t-women83) .rs-note{color:#a16207}
-:where(html.t-women83) .rs-next{background:#f9f0f4;color:#722f50}
-:where(html.t-women83) .rs-del{border:0;background:none;color:#b42318}
-:where(html.t-women83) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#722f50}
-:where(html.t-women83) .rs-log{border:1px solid #efe6ea}
-:where(html.t-women83) .rs-log summary{color:#475569}
-:where(html.t-women83) .rs-log small{color:#8592a8}
 :where(html.t-women83) .rule-settings-dialog .rs-month{background:#fcf8fa}
 :where(html.t-women83) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
 :where(html.t-women83) .rs-field small{color:#8592a8}
@@ -576,9 +558,7 @@
 :where(html.t-women83) .admin-fold>summary b{color:#14233a}
 :where(html.t-women83) .admin-fold>summary small{color:#8592a8}
 :where(html.t-women83) .admin-fold-chev{color:#9aa6b8}
-:where(html.t-women83) .rs-list{border:1px solid #e5e7eb;background:#fff}
-:where(html.t-women83) .rs-list-edit{border:0;background:#faf3f6;color:#883760}
-:where(html.t-women83) .rs-chip{background:#f3f4f6}
+:where(html.t-women83) .admin-fold+.admin-fold{border-top:1px solid var(--line)}
 :where(html.t-women83) .rs-row-del{border:0;background:none;color:#b91c1c}
 :where(html.t-women83) .rs-pkg-row{border-bottom:1px solid #f5f0f2}
 :where(html.t-women83) .rs-pkg-price{color:#14233a}
@@ -635,6 +615,35 @@
 :where(html.t-women83) .bd-net{border-top:1px dashed #cfe0d6}
 :where(html.t-women83) .bd-net b{color:#0f6b45}
 :where(html.t-women83) .bd-history summary{color:#33453a}
+:where(html.t-women83) .rs-sec{color:#8592a8}
+:where(html.t-women83) .rs-list-box{border:1px solid #efe6ea;background:#fff}
+:where(html.t-women83) .rs-fold+.rs-fold{border-top:1px solid #f5f0f2}
+:where(html.t-women83) .rs-fold>summary:hover{background:#fafbfd}
+:where(html.t-women83) .rs-fold[open]>summary{background:#fcf8fa}
+:where(html.t-women83) .rs-ico{background:#faf4f7}
+:where(html.t-women83) .rs-sum b{color:#14233a}
+:where(html.t-women83) .rs-sum small{color:#8592a8}
+:where(html.t-women83) .rs-badge{color:#b45309;background:#fff4e0}
+:where(html.t-women83) .rs-badge.next{color:#722f50;background:#f9f0f4}
+:where(html.t-women83) .rs-chev{color:#9aa6b8}
+:where(html.t-women83) .rs-row{border-bottom:1px dashed #f2eaee}
+:where(html.t-women83) .rs-label{color:#536179}
+:where(html.t-women83) .rs-val{color:#14233a}
+:where(html.t-women83) .rs-val small{color:#8592a8}
+:where(html.t-women83) .rs-row.changed .rs-val{color:#b45309}
+:where(html.t-women83) .rs-was{color:#a3a9b5}
+:where(html.t-women83) .rs-off{color:#8592a8}
+:where(html.t-women83) .rs-next{background:#f9f0f4;color:#722f50}
+:where(html.t-women83) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-women83) .rs-edit{border:1px solid #f0d9e4;background:#fff;color:#722f50}
+:where(html.t-women83) .rs-edit:hover{background:#faf3f6}
+:where(html.t-women83) .rs-foot-note{color:#8592a8}
+:where(html.t-women83) .rs-block{border-bottom:1px dashed #f2eaee}
+:where(html.t-women83) .rs-block-head span{color:#8592a8}
+:where(html.t-women83) .rs-chip{background:#f7f2f4;color:#3b4a61}
+:where(html.t-women83) .rs-log{border:1px solid #efe6ea;background:#fff}
+:where(html.t-women83) .rs-log summary{color:#475569}
+:where(html.t-women83) .rs-log small{color:#8592a8}
 /* studio-journal.css */
 :where(html.t-women83) .booking-page,:where(html.t-women83) .event-log-page{--ui-border:#f1e1e9;--ui-blue:#8d3963;color:var(--ui-ink)}
 :where(html.t-women83) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

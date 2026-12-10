@@ -550,24 +550,6 @@
 :where(html.t-hung) .log-content[open] summary{color:#9a5d3a}
 :where(html.t-hung) .log-content>.finance-text{background:#fbfaf9}
 :where(html.t-hung) .rule-settings .rs-head p{color:#6d7b91}
-:where(html.t-hung) .rs-group{border:1px solid #efeae6;background:#fff}
-:where(html.t-hung) .rs-ico{background:#faf7f4}
-:where(html.t-hung) .rs-title{color:#14233a}
-:where(html.t-hung) .rs-meta{color:#8592a8}
-:where(html.t-hung) .rs-meta b{color:#b45309}
-:where(html.t-hung) .rs-chev{color:#9aa6b8}
-:where(html.t-hung) .rs-tile{background:#fcf9f8;border:1px solid transparent}
-:where(html.t-hung) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
-:where(html.t-hung) .rs-name{color:#6d7b91}
-:where(html.t-hung) .rs-num{color:#14233a}
-:where(html.t-hung) .rs-num small{color:#6d7b91}
-:where(html.t-hung) .rs-note{color:#a16207}
-:where(html.t-hung) .rs-next{background:#f9f4f0;color:#74472c}
-:where(html.t-hung) .rs-del{border:0;background:none;color:#b42318}
-:where(html.t-hung) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#74472c}
-:where(html.t-hung) .rs-log{border:1px solid #efeae6}
-:where(html.t-hung) .rs-log summary{color:#475569}
-:where(html.t-hung) .rs-log small{color:#8592a8}
 :where(html.t-hung) .rule-settings-dialog .rs-month{background:#fcf9f8}
 :where(html.t-hung) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
 :where(html.t-hung) .rs-field small{color:#8592a8}
@@ -576,9 +558,7 @@
 :where(html.t-hung) .admin-fold>summary b{color:#14233a}
 :where(html.t-hung) .admin-fold>summary small{color:#8592a8}
 :where(html.t-hung) .admin-fold-chev{color:#9aa6b8}
-:where(html.t-hung) .rs-list{border:1px solid #e5e7eb;background:#fff}
-:where(html.t-hung) .rs-list-edit{border:0;background:#faf6f3;color:#8b5435}
-:where(html.t-hung) .rs-chip{background:#f3f4f6}
+:where(html.t-hung) .admin-fold+.admin-fold{border-top:1px solid var(--line)}
 :where(html.t-hung) .rs-row-del{border:0;background:none;color:#b91c1c}
 :where(html.t-hung) .rs-pkg-row{border-bottom:1px solid #f5f2f0}
 :where(html.t-hung) .rs-pkg-price{color:#14233a}
@@ -635,6 +615,35 @@
 :where(html.t-hung) .bd-net{border-top:1px dashed #cfe0d6}
 :where(html.t-hung) .bd-net b{color:#0f6b45}
 :where(html.t-hung) .bd-history summary{color:#33453a}
+:where(html.t-hung) .rs-sec{color:#8592a8}
+:where(html.t-hung) .rs-list-box{border:1px solid #efeae6;background:#fff}
+:where(html.t-hung) .rs-fold+.rs-fold{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .rs-fold>summary:hover{background:#fafbfd}
+:where(html.t-hung) .rs-fold[open]>summary{background:#fcf9f8}
+:where(html.t-hung) .rs-ico{background:#faf7f4}
+:where(html.t-hung) .rs-sum b{color:#14233a}
+:where(html.t-hung) .rs-sum small{color:#8592a8}
+:where(html.t-hung) .rs-badge{color:#b45309;background:#fff4e0}
+:where(html.t-hung) .rs-badge.next{color:#74472c;background:#f9f4f0}
+:where(html.t-hung) .rs-chev{color:#9aa6b8}
+:where(html.t-hung) .rs-row{border-bottom:1px dashed #f2eeea}
+:where(html.t-hung) .rs-label{color:#536179}
+:where(html.t-hung) .rs-val{color:#14233a}
+:where(html.t-hung) .rs-val small{color:#8592a8}
+:where(html.t-hung) .rs-row.changed .rs-val{color:#b45309}
+:where(html.t-hung) .rs-was{color:#a3a9b5}
+:where(html.t-hung) .rs-off{color:#8592a8}
+:where(html.t-hung) .rs-next{background:#f9f4f0;color:#74472c}
+:where(html.t-hung) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-hung) .rs-edit{border:1px solid #f0e4d9;background:#fff;color:#74472c}
+:where(html.t-hung) .rs-edit:hover{background:#faf6f3}
+:where(html.t-hung) .rs-foot-note{color:#8592a8}
+:where(html.t-hung) .rs-block{border-bottom:1px dashed #f2eeea}
+:where(html.t-hung) .rs-block-head span{color:#8592a8}
+:where(html.t-hung) .rs-chip{background:#f7f4f2;color:#3b4a61}
+:where(html.t-hung) .rs-log{border:1px solid #efeae6;background:#fff}
+:where(html.t-hung) .rs-log summary{color:#475569}
+:where(html.t-hung) .rs-log small{color:#8592a8}
 /* studio-journal.css */
 :where(html.t-hung) .booking-page,:where(html.t-hung) .event-log-page{--ui-border:#f1e8e1;--ui-blue:#905736;color:var(--ui-ink)}
 :where(html.t-hung) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

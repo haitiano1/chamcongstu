@@ -550,24 +550,6 @@
 :where(html.noel) .log-content[open] summary{color:#973e43}
 :where(html.noel) .log-content>.finance-text{background:#fbf9f9}
 :where(html.noel) .rule-settings .rs-head p{color:#6d7b91}
-:where(html.noel) .rs-group{border:1px solid #efe7e6;background:#fff}
-:where(html.noel) .rs-ico{background:#faf4f4}
-:where(html.noel) .rs-title{color:#14233a}
-:where(html.noel) .rs-meta{color:#8592a8}
-:where(html.noel) .rs-meta b{color:#b45309}
-:where(html.noel) .rs-chev{color:#9aa6b8}
-:where(html.noel) .rs-tile{background:#fcf8f8;border:1px solid transparent}
-:where(html.noel) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
-:where(html.noel) .rs-name{color:#6d7b91}
-:where(html.noel) .rs-num{color:#14233a}
-:where(html.noel) .rs-num small{color:#6d7b91}
-:where(html.noel) .rs-note{color:#a16207}
-:where(html.noel) .rs-next{background:#f9f1f0;color:#722f33}
-:where(html.noel) .rs-del{border:0;background:none;color:#b42318}
-:where(html.noel) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#722f33}
-:where(html.noel) .rs-log{border:1px solid #efe7e6}
-:where(html.noel) .rs-log summary{color:#475569}
-:where(html.noel) .rs-log small{color:#8592a8}
 :where(html.noel) .rule-settings-dialog .rs-month{background:#fcf8f8}
 :where(html.noel) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
 :where(html.noel) .rs-field small{color:#8592a8}
@@ -576,9 +558,7 @@
 :where(html.noel) .admin-fold>summary b{color:#14233a}
 :where(html.noel) .admin-fold>summary small{color:#8592a8}
 :where(html.noel) .admin-fold-chev{color:#9aa6b8}
-:where(html.noel) .rs-list{border:1px solid #e5e7eb;background:#fff}
-:where(html.noel) .rs-list-edit{border:0;background:#faf4f3;color:#88373d}
-:where(html.noel) .rs-chip{background:#f3f4f6}
+:where(html.noel) .admin-fold+.admin-fold{border-top:1px solid var(--line)}
 :where(html.noel) .rs-row-del{border:0;background:none;color:#b91c1c}
 :where(html.noel) .rs-pkg-row{border-bottom:1px solid #f5f0f0}
 :where(html.noel) .rs-pkg-price{color:#14233a}
@@ -635,6 +615,35 @@
 :where(html.noel) .bd-net{border-top:1px dashed #cfe0d6}
 :where(html.noel) .bd-net b{color:#0f6b45}
 :where(html.noel) .bd-history summary{color:#33453a}
+:where(html.noel) .rs-sec{color:#8592a8}
+:where(html.noel) .rs-list-box{border:1px solid #efe7e6;background:#fff}
+:where(html.noel) .rs-fold+.rs-fold{border-top:1px solid #f5f0f0}
+:where(html.noel) .rs-fold>summary:hover{background:#fafbfd}
+:where(html.noel) .rs-fold[open]>summary{background:#fcf8f8}
+:where(html.noel) .rs-ico{background:#faf4f4}
+:where(html.noel) .rs-sum b{color:#14233a}
+:where(html.noel) .rs-sum small{color:#8592a8}
+:where(html.noel) .rs-badge{color:#b45309;background:#fff4e0}
+:where(html.noel) .rs-badge.next{color:#722f33;background:#f9f1f0}
+:where(html.noel) .rs-chev{color:#9aa6b8}
+:where(html.noel) .rs-row{border-bottom:1px dashed #f2ebea}
+:where(html.noel) .rs-label{color:#536179}
+:where(html.noel) .rs-val{color:#14233a}
+:where(html.noel) .rs-val small{color:#8592a8}
+:where(html.noel) .rs-row.changed .rs-val{color:#b45309}
+:where(html.noel) .rs-was{color:#a3a9b5}
+:where(html.noel) .rs-off{color:#8592a8}
+:where(html.noel) .rs-next{background:#f9f1f0;color:#722f33}
+:where(html.noel) .rs-del{border:0;background:none;color:#b42318}
+:where(html.noel) .rs-edit{border:1px solid #f0dbd9;background:#fff;color:#722f33}
+:where(html.noel) .rs-edit:hover{background:#faf4f3}
+:where(html.noel) .rs-foot-note{color:#8592a8}
+:where(html.noel) .rs-block{border-bottom:1px dashed #f2ebea}
+:where(html.noel) .rs-block-head span{color:#8592a8}
+:where(html.noel) .rs-chip{background:#f7f3f2;color:#3b4a61}
+:where(html.noel) .rs-log{border:1px solid #efe7e6;background:#fff}
+:where(html.noel) .rs-log summary{color:#475569}
+:where(html.noel) .rs-log small{color:#8592a8}
 /* studio-journal.css */
 :where(html.noel) .booking-page,:where(html.noel) .event-log-page{--ui-border:#f1e3e1;--ui-blue:#8d393f;color:var(--ui-ink)}
 :where(html.noel) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

@@ -550,24 +550,6 @@
 :where(html.t-winter) .log-content[open] summary{color:#4e5d86}
 :where(html.t-winter) .log-content>.finance-text{background:#f9fafb}
 :where(html.t-winter) .rule-settings .rs-head p{color:#6d7b91}
-:where(html.t-winter) .rs-group{border:1px solid #e6e9ef;background:#fff}
-:where(html.t-winter) .rs-ico{background:#f4f6fa}
-:where(html.t-winter) .rs-title{color:#14233a}
-:where(html.t-winter) .rs-meta{color:#8592a8}
-:where(html.t-winter) .rs-meta b{color:#b45309}
-:where(html.t-winter) .rs-chev{color:#9aa6b8}
-:where(html.t-winter) .rs-tile{background:#f8f9fc;border:1px solid transparent}
-:where(html.t-winter) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
-:where(html.t-winter) .rs-name{color:#6d7b91}
-:where(html.t-winter) .rs-num{color:#14233a}
-:where(html.t-winter) .rs-num small{color:#6d7b91}
-:where(html.t-winter) .rs-note{color:#a16207}
-:where(html.t-winter) .rs-next{background:#f0f3f9;color:#3b4765}
-:where(html.t-winter) .rs-del{border:0;background:none;color:#b42318}
-:where(html.t-winter) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#3b4765}
-:where(html.t-winter) .rs-log{border:1px solid #e6e9ef}
-:where(html.t-winter) .rs-log summary{color:#475569}
-:where(html.t-winter) .rs-log small{color:#8592a8}
 :where(html.t-winter) .rule-settings-dialog .rs-month{background:#f8f9fc}
 :where(html.t-winter) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
 :where(html.t-winter) .rs-field small{color:#8592a8}
@@ -576,9 +558,7 @@
 :where(html.t-winter) .admin-fold>summary b{color:#14233a}
 :where(html.t-winter) .admin-fold>summary small{color:#8592a8}
 :where(html.t-winter) .admin-fold-chev{color:#9aa6b8}
-:where(html.t-winter) .rs-list{border:1px solid #e5e7eb;background:#fff}
-:where(html.t-winter) .rs-list-edit{border:0;background:#f3f5fa;color:#475478}
-:where(html.t-winter) .rs-chip{background:#f3f4f6}
+:where(html.t-winter) .admin-fold+.admin-fold{border-top:1px solid var(--line)}
 :where(html.t-winter) .rs-row-del{border:0;background:none;color:#b91c1c}
 :where(html.t-winter) .rs-pkg-row{border-bottom:1px solid #f0f2f5}
 :where(html.t-winter) .rs-pkg-price{color:#14233a}
@@ -635,6 +615,35 @@
 :where(html.t-winter) .bd-net{border-top:1px dashed #cfe0d6}
 :where(html.t-winter) .bd-net b{color:#0f6b45}
 :where(html.t-winter) .bd-history summary{color:#33453a}
+:where(html.t-winter) .rs-sec{color:#8592a8}
+:where(html.t-winter) .rs-list-box{border:1px solid #e6e9ef;background:#fff}
+:where(html.t-winter) .rs-fold+.rs-fold{border-top:1px solid #f0f2f5}
+:where(html.t-winter) .rs-fold>summary:hover{background:#fafbfd}
+:where(html.t-winter) .rs-fold[open]>summary{background:#f8f9fc}
+:where(html.t-winter) .rs-ico{background:#f4f6fa}
+:where(html.t-winter) .rs-sum b{color:#14233a}
+:where(html.t-winter) .rs-sum small{color:#8592a8}
+:where(html.t-winter) .rs-badge{color:#b45309;background:#fff4e0}
+:where(html.t-winter) .rs-badge.next{color:#3b4765;background:#f0f3f9}
+:where(html.t-winter) .rs-chev{color:#9aa6b8}
+:where(html.t-winter) .rs-row{border-bottom:1px dashed #eaedf2}
+:where(html.t-winter) .rs-label{color:#536179}
+:where(html.t-winter) .rs-val{color:#14233a}
+:where(html.t-winter) .rs-val small{color:#8592a8}
+:where(html.t-winter) .rs-row.changed .rs-val{color:#b45309}
+:where(html.t-winter) .rs-was{color:#a3a9b5}
+:where(html.t-winter) .rs-off{color:#8592a8}
+:where(html.t-winter) .rs-next{background:#f0f3f9;color:#3b4765}
+:where(html.t-winter) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-winter) .rs-edit{border:1px solid #d9e1f0;background:#fff;color:#3b4765}
+:where(html.t-winter) .rs-edit:hover{background:#f3f5fa}
+:where(html.t-winter) .rs-foot-note{color:#8592a8}
+:where(html.t-winter) .rs-block{border-bottom:1px dashed #eaedf2}
+:where(html.t-winter) .rs-block-head span{color:#8592a8}
+:where(html.t-winter) .rs-chip{background:#f2f4f7;color:#3b4a61}
+:where(html.t-winter) .rs-log{border:1px solid #e6e9ef;background:#fff}
+:where(html.t-winter) .rs-log summary{color:#475569}
+:where(html.t-winter) .rs-log small{color:#8592a8}
 /* studio-journal.css */
 :where(html.t-winter) .booking-page,:where(html.t-winter) .event-log-page{--ui-border:#e1e6f1;--ui-blue:#49577d;color:var(--ui-ink)}
 :where(html.t-winter) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

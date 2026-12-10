@@ -550,24 +550,6 @@
 :where(html.t-newyear) .log-content[open] summary{color:#5f4095}
 :where(html.t-newyear) .log-content>.finance-text{background:#faf9fb}
 :where(html.t-newyear) .rule-settings .rs-head p{color:#6d7b91}
-:where(html.t-newyear) .rs-group{border:1px solid #e9e6ef;background:#fff}
-:where(html.t-newyear) .rs-ico{background:#f6f4fa}
-:where(html.t-newyear) .rs-title{color:#14233a}
-:where(html.t-newyear) .rs-meta{color:#8592a8}
-:where(html.t-newyear) .rs-meta b{color:#b45309}
-:where(html.t-newyear) .rs-chev{color:#9aa6b8}
-:where(html.t-newyear) .rs-tile{background:#f9f8fc;border:1px solid transparent}
-:where(html.t-newyear) .rs-tile.changed{background:#fffaf0;border-color:#f6dfb0}
-:where(html.t-newyear) .rs-name{color:#6d7b91}
-:where(html.t-newyear) .rs-num{color:#14233a}
-:where(html.t-newyear) .rs-num small{color:#6d7b91}
-:where(html.t-newyear) .rs-note{color:#a16207}
-:where(html.t-newyear) .rs-next{background:#f3f0f9;color:#483070}
-:where(html.t-newyear) .rs-del{border:0;background:none;color:#b42318}
-:where(html.t-newyear) .rs-edit{border:1px dashed #c9d6ea;background:#fff;color:#483070}
-:where(html.t-newyear) .rs-log{border:1px solid #e9e6ef}
-:where(html.t-newyear) .rs-log summary{color:#475569}
-:where(html.t-newyear) .rs-log small{color:#8592a8}
 :where(html.t-newyear) .rule-settings-dialog .rs-month{background:#f9f8fc}
 :where(html.t-newyear) .rule-settings-dialog .rs-month-hint{color:#6d7b91}
 :where(html.t-newyear) .rs-field small{color:#8592a8}
@@ -576,9 +558,7 @@
 :where(html.t-newyear) .admin-fold>summary b{color:#14233a}
 :where(html.t-newyear) .admin-fold>summary small{color:#8592a8}
 :where(html.t-newyear) .admin-fold-chev{color:#9aa6b8}
-:where(html.t-newyear) .rs-list{border:1px solid #e5e7eb;background:#fff}
-:where(html.t-newyear) .rs-list-edit{border:0;background:#f6f3fa;color:#553986}
-:where(html.t-newyear) .rs-chip{background:#f3f4f6}
+:where(html.t-newyear) .admin-fold+.admin-fold{border-top:1px solid var(--line)}
 :where(html.t-newyear) .rs-row-del{border:0;background:none;color:#b91c1c}
 :where(html.t-newyear) .rs-pkg-row{border-bottom:1px solid #f2f0f5}
 :where(html.t-newyear) .rs-pkg-price{color:#14233a}
@@ -635,6 +615,35 @@
 :where(html.t-newyear) .bd-net{border-top:1px dashed #cfe0d6}
 :where(html.t-newyear) .bd-net b{color:#0f6b45}
 :where(html.t-newyear) .bd-history summary{color:#33453a}
+:where(html.t-newyear) .rs-sec{color:#8592a8}
+:where(html.t-newyear) .rs-list-box{border:1px solid #e9e6ef;background:#fff}
+:where(html.t-newyear) .rs-fold+.rs-fold{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .rs-fold>summary:hover{background:#fafbfd}
+:where(html.t-newyear) .rs-fold[open]>summary{background:#f9f8fc}
+:where(html.t-newyear) .rs-ico{background:#f6f4fa}
+:where(html.t-newyear) .rs-sum b{color:#14233a}
+:where(html.t-newyear) .rs-sum small{color:#8592a8}
+:where(html.t-newyear) .rs-badge{color:#b45309;background:#fff4e0}
+:where(html.t-newyear) .rs-badge.next{color:#483070;background:#f3f0f9}
+:where(html.t-newyear) .rs-chev{color:#9aa6b8}
+:where(html.t-newyear) .rs-row{border-bottom:1px dashed #edeaf2}
+:where(html.t-newyear) .rs-label{color:#536179}
+:where(html.t-newyear) .rs-val{color:#14233a}
+:where(html.t-newyear) .rs-val small{color:#8592a8}
+:where(html.t-newyear) .rs-row.changed .rs-val{color:#b45309}
+:where(html.t-newyear) .rs-was{color:#a3a9b5}
+:where(html.t-newyear) .rs-off{color:#8592a8}
+:where(html.t-newyear) .rs-next{background:#f3f0f9;color:#483070}
+:where(html.t-newyear) .rs-del{border:0;background:none;color:#b42318}
+:where(html.t-newyear) .rs-edit{border:1px solid #e1d9f0;background:#fff;color:#483070}
+:where(html.t-newyear) .rs-edit:hover{background:#f6f3fa}
+:where(html.t-newyear) .rs-foot-note{color:#8592a8}
+:where(html.t-newyear) .rs-block{border-bottom:1px dashed #edeaf2}
+:where(html.t-newyear) .rs-block-head span{color:#8592a8}
+:where(html.t-newyear) .rs-chip{background:#f4f2f7;color:#3b4a61}
+:where(html.t-newyear) .rs-log{border:1px solid #e9e6ef;background:#fff}
+:where(html.t-newyear) .rs-log summary{color:#475569}
+:where(html.t-newyear) .rs-log small{color:#8592a8}
 /* studio-journal.css */
 :where(html.t-newyear) .booking-page,:where(html.t-newyear) .event-log-page{--ui-border:#e7e1f1;--ui-blue:#583b8b;color:var(--ui-ink)}
 :where(html.t-newyear) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
