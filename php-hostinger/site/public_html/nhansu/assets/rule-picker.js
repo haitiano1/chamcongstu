@@ -2,7 +2,7 @@
 // (Lần 1 Lỗi −20, Lần 2 Cảnh cáo −100, Lần 3 trở đi Kỷ luật −300); luật nặng có điểm riêng từ 100 trở lên luôn trừ đúng điểm đó.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Số lấy từ Cài đặt quy định (/me rules, chủ dự án yêu cầu 09/12/2026); app.js gọi setRuleConfig sau khi tải /me.
-export const RULES={tiers:[0,20,100,300],fixed_min:100,late:[20,100,300],kpi_monthly:2000,point_vnd:1000,meal:300000,retouch:2000,attendance_bonus:500000,attendance_days:28,outdoor:150000,fanpage:2000000,ot_factor:2,empty_pct:50,checkout_grace:30,ot_open:1130,ot_max_hours:12,late_grace:30,checkin_close:60,empty_min:120,avail_min:10,avail_urgent:2,avail_weekend:1};
+export const RULES={tiers:[0,20,100,300],fixed_min:100,late:[20,100,300],kpi_monthly:2000,point_vnd:1000,meal:300000,retouch:2000,attendance_bonus:500000,attendance_days:28,outdoor:150000,fanpage:2000000,ot_factor:2,empty_pct:50,checkout_grace:30,ot_open:1130,ot_max_hours:12,late_grace:30,checkin_close:60,empty_min:120,avail_min:10,avail_urgent:2,avail_weekend:1,team_price:349000,booking_from:420,booking_to:1320,advance_hours:24,support_photos:3,task_photos:10,meeting_remind:10};
 export let TIERS=[];
 const NAMES=['Nhắc nhở','Lỗi','Cảnh cáo','Kỷ luật'];
 // Danh sách lựa chọn sửa được ở Cài đặt quy định (/me rules.lists): all = mọi mục kể cả đã ẩn (hiện tên dữ liệu cũ), active = mã còn chọn được.

@@ -238,7 +238,7 @@ function booking_input(array $b,?string $keepDay=null): array {
 // Vướng lịch (chủ dự án yêu cầu 05/11/2026): không chặn hẳn. Lần đầu trả 409 kèm các lịch vướng để web hiện popup; bấm Vẫn đặt lịch thì gửi lại allow_overlap.
 // Mọi POST đã khóa write_lock trong giao dịch nên hai người thêm/sửa cùng lúc vẫn thấy lịch của nhau.
 function booking_check_slot(App $a,array $b,string $day,int $start,int $end,?string $exclude=null): ?array {
- if($start<420||$end>1320)fail('Giờ chụp cần trong khoảng 07:00–22:00.');
+ $from=rule_setting('booking_from');$to=rule_setting('booking_to');if($start<$from||$end>$to)fail('Giờ chụp cần trong khoảng '.hm_label($from).'–'.hm_label($to).'.');
  if(($b['allow_overlap']??false)===true)return null;
  $hit=array_values(array_filter(booking_busy($a,$day),fn($x)=>$x['id']!==$exclude&&$start<$x['end']&&$x['start']<$end));if(!$hit)return null;$x=$hit[0];
  return [409,['error'=>'Khung '.booking_hm($start).'–'.booking_hm($end).' trùng lịch '.booking_hm($x['start']).'–'.booking_hm($x['end']).($x['customer_name']!==''?' của '.$x['customer_name']:'').'. Chọn giờ khác.','conflicts'=>$hit]];

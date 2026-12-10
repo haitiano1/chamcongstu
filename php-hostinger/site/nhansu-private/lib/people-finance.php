@@ -430,7 +430,7 @@ function finance_page(): int {
 function advance_request_text(string $name,string $day,int $amount,string $reason,int $now): string {
  $weekday=['CN','T2','T3','T4','T5','T6','T7'][(int)date('w',strtotime($day.'T00:00:00Z'))];
  return "💰 Anh Gấu Studio · Yêu cầu ứng lương\n".$name.' xin ứng '.number_format($amount,0,',','.')."đ\nNgày muốn nhận: ".$weekday.' '.date('d/m/Y',strtotime($day.'T00:00:00Z'))."\nLý do: ".$reason
-  ."\n\nVui lòng duyệt trong 24 giờ tới (trước ".gmdate('H:i d/m',(int)floor($now/1000)+86400+7*3600).'). Vào mục Ứng lương để Duyệt hoặc Từ chối.';
+  ."\n\nVui lòng duyệt trong ".($h=rule_setting('advance_review_hours'))." giờ tới (trước ".gmdate('H:i d/m',(int)floor($now/1000)+$h*3600+7*3600).'). Vào mục Ứng lương để Duyệt hoặc Từ chối.';
 }
 function advance_notify_managers(App $a,string $text,?Telegram $tg=null): int {
  if(!class_exists('Telegram'))return 0;$tg??=new Telegram($a);if(!$tg->configured())return 0;$sent=0;
@@ -812,7 +812,10 @@ function rule_settings_routes(App $a,string $path,array $b,string $method): ?arr
    $old=rule_setting($k,$from);if($old===$v)continue;$mark=$a->one('SELECT value FROM {{rule_settings}} WHERE skey=? AND month_from=?',[$k,$from]);
    $a->run('INSERT INTO {{rule_settings}}(skey,month_from,value,updated_by,updated_at) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value),updated_by=VALUES(updated_by),updated_at=VALUES(updated_at)',[$k,$from,$v,$a->user['id'],$now]);
    $a->run('INSERT INTO {{rule_settings_log}}(skey,month_from,old_value,new_value,note,created_by,created_at) VALUES(?,?,?,?,?,?,?)',[$k,$from,$mark?(int)$mark['value']:$old,$v,$note,$a->user['id'],$now]);$changed[]=$k;}
-  rule_settings_rows(true);return [200,['ok'=>true,'changed'=>$changed]];
+  rule_settings_rows(true);
+  // Khung giờ đặt lịch phải hợp lệ (ít nhất 1 tiếng), không thì trả lại như cũ (giao dịch hủy).
+  if(rule_setting('booking_to',$from)-rule_setting('booking_from',$from)<60)fail('Đặt lịch sớm nhất phải trước Chụp xong muộn nhất ít nhất 1 tiếng.');
+  return [200,['ok'=>true,'changed'=>$changed]];
  }
  if($path==='/rule-settings/list'){
   $name=$b['list']??'';if(!is_string($name)||!isset(RULE_LISTS[$name]))fail('Danh sách không hợp lệ.');[$title,,$locked]=RULE_LISTS[$name];

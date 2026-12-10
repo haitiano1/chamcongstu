@@ -61,7 +61,8 @@ function avail_shift_lines(App $a,int $user,string $week): string {
 // Telegram nhắc Đăng ký ca (chủ dự án yêu cầu 31/10/2026). Cron mỗi phút: thứ 7 và Chủ nhật lúc 9h và 20h nhắn riêng từng người chưa chốt
 // tuần tới (Nhân viên và Quản lý, như popup trên web); 20h Chủ nhật gửi Admin/Quản lý danh sách người chưa chốt. Cron lỡ giờ thì gửi bù
 // trong 3 tiếng. Mỗi tin giữ chỗ trong telegram_deliveries (kind 'avail', shift avail_9 / avail_20 / avail_list) nên không gửi lặp.
-const AVAIL_REMIND_HOURS=[9,20];
+// Giờ nhắc chốt ca (phút trong ngày), sửa ở Cài đặt quy định (chủ dự án yêu cầu 10/12/2026). Lần 2 Chủ nhật gửi thêm danh sách cho Admin / Quản lý.
+function avail_remind_minutes(): array {return [rule_setting('avail_remind_1'),rule_setting('avail_remind_2')];}
 function avail_telegram_send(App $a,Telegram $tg,int $user,string $chat,string $day,string $slot,string $text,int $now): bool {
  if(!$a->run("INSERT IGNORE INTO {{telegram_deliveries}}(user_id,day,shift,kind,state,attempted_at) VALUES(?,?,?,'avail','pending',?)",[$user,$day,$slot,$now])->rowCount())return false;
  try{$tg->call('sendMessage',['chat_id'=>$chat,'text'=>$text,'disable_web_page_preview'=>true]+$tg->button('Mở Đăng ký ca',$a->config['app_url'].'/#availability'));
@@ -72,7 +73,7 @@ function avail_telegram_send(App $a,Telegram $tg,int $user,string $chat,string $
 function availability_telegram_tick(App $a,?int $clock=null,?Telegram $tg=null): void {
  if(!class_exists('Telegram'))return;$tg??=new Telegram($a);if(!$tg->configured())return;
  $now=$clock??now_ms();$day=local_day($now);$dow=(int)date('N',strtotime($day.'T00:00:00Z'));if($dow<6)return;
- $hour=intdiv($now-day_time($day),3600000);$slot=null;foreach(AVAIL_REMIND_HOURS as $h)if($hour>=$h&&$hour<$h+3)$slot=$h;if($slot===null)return;
+ $min=intdiv($now-day_time($day),60000);$slot=null;foreach(avail_remind_minutes() as $h)if($min>=$h&&$min<$h+180)$slot=$h;if($slot===null)return;$slotKey=$slot%60?$slot.'m':(string)intdiv($slot,60);
  $next=date('Y-m-d',strtotime(avail_this_week($now).'T00:00:00Z')+7*86400);$days=avail_days($next);$label=avail_week_label($next);$pending=[];
  foreach($a->all("SELECT u.id,u.name,l.chat_id FROM {{users}} u LEFT JOIN {{telegram_links}} l ON l.user_id=u.id WHERE u.role='employee' AND u.archived=0 AND u.status!='inactive' ORDER BY u.name") as $p){
   if(avail_committed($a,(int)$p['id'],$next,$now)['committed'])continue;
@@ -81,8 +82,8 @@ function availability_telegram_tick(App $a,?int $clock=null,?Telegram $tg=null):
  $sent=0;
  foreach($pending as $p){if(!$p['chat_id'])continue;if($sent>=25)return;
   $text="📅 Anh Gấu Studio · Đăng ký ca\nBạn chưa chốt ca làm tuần tới ($label). Đã chọn {$p['count']}/".rule_setting('avail_min')." ca.\nThứ 7, Chủ nhật bắt buộc đi làm, đã tự tính. Vào tick thêm những ca chắc chắn đi làm cho đủ tối thiểu ".rule_setting('avail_min')." ca, rồi bấm Chốt.";
-  if(avail_telegram_send($a,$tg,(int)$p['id'],(string)$p['chat_id'],$day,'avail_'.$slot,$text,$now))$sent++;}
- if($dow!==7||$slot!==20||!$pending)return;
+  if(avail_telegram_send($a,$tg,(int)$p['id'],(string)$p['chat_id'],$day,'avail_'.$slotKey,$text,$now))$sent++;}
+ if($dow!==7||$slot!==avail_remind_minutes()[1]||!$pending)return;
  $text="📋 Anh Gấu Studio · Chưa chốt ca tuần $label (".count($pending)." người)\n".implode("\n",array_map(fn($p)=>'• '.$p['name'].': '.$p['count'].'/'.rule_setting('avail_min').' ca'.($p['chat_id']?'':' · chưa nối Telegram'),$pending));
  foreach($a->all("SELECT u.id,l.chat_id FROM {{users}} u JOIN {{telegram_links}} l ON l.user_id=u.id WHERE u.role IN ('admin','manager') AND u.archived=0 AND u.status!='inactive' ORDER BY u.id") as $m){if($sent>=25)return;if(avail_telegram_send($a,$tg,(int)$m['id'],(string)$m['chat_id'],$day,'avail_list',$text,$now))$sent++;}
 }

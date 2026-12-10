@@ -9,7 +9,7 @@ const stamp=v=>v?new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',da
 // Giá trị áp dụng cho tháng (mốc gần nhất ≤ tháng, không có thì mặc định).
 const valueAt=(item,month)=>{let v=item.default;for(const m of item.marks)if(m.month_from<=month)v=m.value;return v;};
 
-const ICON={kpi:'⚠️',pay:'💰',units:'📸',att:'🕘',avail:'📅'};
+const ICON={kpi:'⚠️',pay:'💰',units:'📸',att:'🕘',avail:'📅',book:'🗓️',other:'🔔'};
 const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 // Hiện số gọn: 500.000đ, 20 điểm, ×2, 50%, 28 ngày, 1 suất.
 const fmt=(v,unit)=>v===null||v===undefined?'—':unit==='giờ'?hm(v):unit==='bật'?(v?'Bật':'Tắt'):unit==='đ'?`${num(v)}đ`:unit==='lần'?`×${num(v)}`:unit==='%'?`${num(v)}%`:`${num(v)} <small>${esc(unit)}</small>`;

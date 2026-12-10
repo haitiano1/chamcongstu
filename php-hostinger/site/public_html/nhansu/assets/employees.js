@@ -1,5 +1,5 @@
 import {moneyText,moneyValue} from './money-input.js?v=20261103-tien1';
-import {RULES} from './rule-picker.js?v=20261209-quydinh4';
+import {RULES} from './rule-picker.js?v=20261210-quydinh5';
 // Nhóm thưởng lấy từ Cài đặt quy định (Đợt 4, /me rules.groups): nhóm đã ẩn chỉ hiện khi đang là nhóm của người đó.
 const GROUP_KIND_SHORT={attendance:'Chuyên cần',booking:'Hoa hồng khách',ot:'Hoa hồng OT',tips:'Tips',no_customer:'Ca không khách',meal:'Ăn uống',outdoor:'Ngoại cảnh',retouch:'Chỉnh ảnh',praise:'Nóng/Khen',referral:'Giới thiệu',full_day:'Full khách',fanpage:'Trực Fanpage'};
 const groupOptions=keep=>(RULES.groups||[{key:'photo',label:'Thợ chụp',kinds:[]}]).filter(g=>!g.hidden||g.key===keep).map(g=>`<option value="${g.key}">${g.label.replace(/[<&"]/g,'')}</option>`).join('');

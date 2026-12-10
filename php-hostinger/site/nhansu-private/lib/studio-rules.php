@@ -138,7 +138,7 @@ const GUIDE_ITEMS=[
   'Đọc kỹ Thêm → Luật Studio. Lỗi được ghi ở Thêm → Event log, ai cũng xem được.']],
  'advances'=>['v'=>1,'page'=>'advances','title'=>'Ứng lương','steps'=>[
   'Bấm Bảng công → Ứng lương → Gửi yêu cầu: chọn ngày muốn ứng, số tiền, ghi lý do.',
-  'Không ứng gấp, nên báo trước ít nhất 1 ngày. Quản lý / Admin nhận Telegram và duyệt trong 24 giờ.',
+  'Không ứng gấp, nên báo trước ít nhất 1 ngày. Quản lý / Admin nhận Telegram và duyệt trong thời hạn ghi trên phiếu.',
   'Theo dõi trạng thái phiếu ngay trên trang Ứng lương.']],
  'meetings'=>['v'=>1,'page'=>'meetings','title'=>'Biên bản họp','steps'=>[
   'Sau buổi họp, biên bản chờ bạn xác nhận hiện khung đỏ ở đầu trang Chấm công, bot cũng nhắc.',

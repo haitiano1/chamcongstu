@@ -1,5 +1,5 @@
 import { time24,bindTime24 } from './time24.js?v=20261102-24h1';
-import {RULES} from './rule-picker.js?v=20261209-quydinh4';
+import {RULES} from './rule-picker.js?v=20261210-quydinh5';
 // Bảng lương. Nhân viên giữ bảng công cũ (app.js); Admin/Quản lý xem bảng gọn, bấm tên mở phiếu lương
 // tính từ trên xuống theo mẫu chủ dự án (31/10/2026): lương → OT → khách chụp → thưởng → tạm tính → KPI → tiền cuối.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);

@@ -23,7 +23,7 @@ function task_due(mixed $value,string $kind): ?int {
 const TASK_MAX_PHOTOS=10;
 function task_photo_count(mixed $value): int {
  if(is_bool($value))return $value?1:0;
- if(!is_int($value)||$value<0||$value>TASK_MAX_PHOTOS)fail('Số ảnh bắt buộc cần từ 0 đến '.TASK_MAX_PHOTOS.'.');
+ $max=rule_setting('task_max_photos');if(!is_int($value)||$value<0||$value>$max)fail('Số ảnh bắt buộc cần từ 0 đến '.$max.'.');
  return $value;
 }
 function task_photo(mixed $value): ?string {
@@ -112,7 +112,7 @@ function task_cash_lines(App $a,string $day): array {
  $vnd=fn(int $v)=>number_format($v,0,',','.').'đ';$lines=[];$total=0;$unknown=0;$done=[];
  foreach($rows as $r){
   $label=trim((string)$r['package_label']);$price=$label!==''?booking_package_price($label):null;$min=(int)$r['minutes'];
-  if($price===BOOKING_TEAM_PRICE){if(isset($done[$min]))continue;$n=1;if(isset($people[$min])){$n=$people[$min];$done[$min]=true;}$money=$n*BOOKING_TEAM_PRICE*1000;$pack="Team $n người × 349k";}
+  if($price===BOOKING_TEAM_PRICE){if(isset($done[$min]))continue;$n=1;if(isset($people[$min])){$n=$people[$min];$done[$min]=true;}$tp=rule_setting('team_price',substr($day,0,7));$money=$n*$tp;$pack="Team $n người × ".number_format($tp/1000,0,',','.').'k';}
   elseif($price){$money=$price*1000;$pack='Gói '.(preg_match('/\pL/u',$label)?$label:$price.'k');}
   else{$money=null;$pack='chưa chọn gói';$unknown++;}
   $sur=booking_tip_vnd($r['surcharge_label']??'');$tip=booking_tip_vnd($r['tip_label']??'');
@@ -193,7 +193,7 @@ function task_routes(App $a,string $path,array $b,string $method): ?array {
   $cashTask=$t['template_id']!==null&&(int)$a->scalar('SELECT cash_only FROM {{task_templates}} WHERE id=?',[$t['template_id']])===1;$cashAmount=null;
   if($cashTask){$cashAmount=$b['cash_amount']??null;if(!is_int($cashAmount)||$cashAmount<=0||$cashAmount>1000000000)fail('Nhập tổng số tiền mặt thu được hôm nay.');}
   // Bản cũ gửi một ảnh ở 'photo'; bản mới gửi danh sách 'photos'.
-  $list=array_key_exists('photos',$b)?$b['photos']:(($b['photo']??null)!==null&&$b['photo']!==''?[$b['photo']]:[]);if(!is_array($list)||!array_is_list($list)||count($list)>TASK_MAX_PHOTOS)fail('Gửi tối đa '.TASK_MAX_PHOTOS.' ảnh bằng chứng.');
+  $list=array_key_exists('photos',$b)?$b['photos']:(($b['photo']??null)!==null&&$b['photo']!==''?[$b['photo']]:[]);if(!is_array($list)||!array_is_list($list)||count($list)>($maxPhotos=max(rule_setting('task_max_photos'),(int)$t['require_photo'])))fail('Gửi tối đa '.$maxPhotos.' ảnh bằng chứng.');
   $photos=array_values(array_filter(array_map('task_photo',$list),fn($x)=>$x!==null));$need=(int)$t['require_photo'];
   if(count($photos)<$need)fail($need>1?'Việc này cần chụp đủ '.$need.' ảnh bằng chứng (mới có '.count($photos).').':'Việc này bắt buộc chụp ảnh bằng chứng bằng camera.');$now=now_ms();
   $review=(int)($t['require_review']??0)===1;
@@ -636,7 +636,7 @@ function support_routes(App $a,string $path,array $b,string $method): ?array {
   $id=entry_uuid($b['id']??null);if($a->one('SELECT id FROM {{support_requests}} WHERE id=?',[$id]))return [200,['ok'=>true,'id'=>$id,'already_saved'=>true]];
   $category=$b['category']??'';if(!is_string($category)||!isset(rule_list('support_categories')[$category]))fail('Chọn loại yêu cầu.');
   $title=input_text($b['title']??'','Tiêu đề',3,150);$body=input_text($b['body']??'','Nội dung',5,3000);
-  $list=$b['photos']??[];if(!is_array($list)||!array_is_list($list)||count($list)>SUPPORT_MAX_PHOTOS)fail('Gửi tối đa '.SUPPORT_MAX_PHOTOS.' ảnh.');
+  $list=$b['photos']??[];if(!is_array($list)||!array_is_list($list)||count($list)>rule_setting('support_max_photos'))fail('Gửi tối đa '.rule_setting('support_max_photos').' ảnh.');
   $photos=array_values(array_filter(array_map('task_photo',$list),fn($x)=>$x!==null));
   $a->tx(function()use($a,$id,$me,$category,$title,$body,$photos,$now){
    $a->run("INSERT INTO {{support_requests}}(id,user_id,category,title,body,status,photos,created_at,updated_at,staff_seen_at,staff_notice_at,version) VALUES(?,?,?,?,?,'pending',?,?,?,?,0,1)",[$id,$me,$category,$title,$body,count($photos),$now,$now,$now]);
