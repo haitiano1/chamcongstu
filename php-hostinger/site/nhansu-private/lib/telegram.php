@@ -85,7 +85,7 @@ function tg_group_text(App $a,array $q): ?array {
   return [$text,'Mở mục Việc','/#tasks'];
  }
  if($q['kind']==='log'||$q['kind']==='logdm'){
-  $r=$a->one('SELECT e.*,(SELECT name FROM {{users}} WHERE id=e.user_id) person,(SELECT name FROM {{users}} WHERE id=e.created_by) creator FROM {{event_log}} e WHERE e.id=?',[$q['ref_id']]);
+  $r=$a->one('SELECT e.*,(SELECT name FROM {{users}} WHERE id=e.user_id) person FROM {{event_log}} e WHERE e.id=?',[$q['ref_id']]);
   if(!$r||in_array($r['status'],['deleted','void'],true))return null;
   $pts=-(int)$r['points'];$n=$r['offense']===null?null:(int)$r['offense'];$fixed=$r['rule_code']!==''&&$pts>=rule_setting('kpi_fixed_min',substr((string)$r['event_date'],0,7)?:null)&&$n===null;
   $kpi=$pts>0?'➖ Trừ '.$pts.' điểm KPI'.($n?' · Lần '.$n.' trong tháng ('.LOG_TIER_NAMES[$n].')':($fixed?' · lỗi nặng, điểm cố định':'')):($r['user_id']===null?'Nhật ký chung · không trừ điểm':($n===0?'🔔 Nhắc nhở · không trừ điểm':'Không trừ điểm'));
@@ -94,8 +94,7 @@ function tg_group_text(App $a,array $q): ?array {
    .($r['rule_code']!==''?"\nLuật: ".$r['rule_code'].' · '.$r['rule_name']:'')
    ."\n".$kpi
    .($r['status']==='pending'?"\nTrạng thái: Chờ xác nhận":'')
-   ."\n\n".$cut($r['description'],2000)
-   ."\n\nGhi bởi: ".$r['creator'];
+   ."\n\n".$cut($r['description'],2000);// Không ghi tên người ghi log (chủ dự án yêu cầu 10/12/2026).
   return [$text,'Mở Event log','/#eventlog',$r['user_id']];
  }
  return null;
