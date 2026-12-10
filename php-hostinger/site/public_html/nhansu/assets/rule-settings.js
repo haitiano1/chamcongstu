@@ -97,7 +97,7 @@ export function bindRuleSettings({api,toast}){
  // Thợ mặc định cho lịch Sheet để trống cột thợ, từ ngày chụp chọn.
  function editStaff(){
   const people=data.staff,opts=(none,v)=>(none?`<option value="0">— Không có —</option>`:'')+people.map(p=>`<option value="${p.id}" ${p.id===v?'selected':''} ${p.alias?'':'disabled'}>${esc(p.name)}${p.alias?'':' (chưa ghép tên)'}</option>`).join('');
-  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now()),cur=data.default_staff.marks.at(-1);
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now()),cur=data.default_staff.today;// chọn sẵn thợ đang áp dụng hôm nay (Huy - Cường khi chưa có mốc)
   const d=dialogShell('📸 Thợ mặc định',`<p class="hint">Google Sheet không có cột Thợ nên lịch để trống thợ được gán cho 2 người này (dùng cho Lịch của tôi, mốc đi muộn, hoa hồng khách). Lịch có ngày chụp trước ngày bắt đầu giữ thợ cũ.</p><label>Áp dụng cho lịch chụp từ ngày<input name="from" type="date" required value="${today}"></label><label>Thợ chính<select name="main">${opts(false,cur?.main)}</select></label><label>Thợ phụ<select name="support">${opts(true,cur?.support)}</select></label>`,'Lưu thợ mặc định');
   const f=d.querySelector('form');f.onsubmit=e=>{e.preventDefault();send(d,'rule-settings/staff',{from:f.elements.from.value,main:Number(f.elements.main.value),support:Number(f.elements.support.value)},'staff',x=>`Đã lưu thợ mặc định${x.relinked?`, gán lại ${x.relinked} lịch`:''}.`);};
   d.showModal();

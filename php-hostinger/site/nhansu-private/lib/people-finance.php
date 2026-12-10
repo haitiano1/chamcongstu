@@ -722,11 +722,13 @@ function finance_audit_actor(App $a,string $id,int $actor,string $action,string 
 
 // ===== Đợt 4 (chủ dự án yêu cầu 09/12/2026): gói chụp, nhóm thưởng (kèm cách chia Tip), thợ mặc định. Lưu meta, ghi rule_settings_log. =====
 const RULE_EXTRA_LOG=['booking_packages'=>'Gói chụp','payroll_groups'=>'Nhóm thưởng','booking_default_marks'=>'Thợ mặc định'];
+// Người đang là thợ mặc định (theo tên ghép trên lịch) để popup Thợ mặc định chọn sẵn đúng người (sửa 10/12/2026: trước đó chưa có mốc thì chọn sẵn người đầu danh sách).
+function default_staff_id(App $a,string $alias): int {return $alias===''?0:(int)($a->scalar("SELECT m.user_id FROM {{booking_aliases}} m JOIN {{users}} u ON u.id=m.user_id WHERE m.alias_label=? AND u.archived=0 ORDER BY m.user_id LIMIT 1",[$alias])?:0);}
 function rule_settings_extra(App $a): array {
  $profiles=payroll_profiles($a);$staff=array_map(fn($p)=>['id'=>(int)$p['id'],'name'=>$p['name'],'group'=>$profiles[(int)$p['id']]??'photo','alias'=>(string)($a->scalar('SELECT alias_label FROM {{booking_aliases}} WHERE user_id=? ORDER BY alias_label LIMIT 1',[$p['id']])?:'')],finance_people($a));
  $names=array_column($staff,'name','id');$fallback=booking_default_staff($a,'0000-00-00');
  return ['packages'=>booking_packages(),'default_minutes'=>BOOKING_DEFAULT_MINUTES,'pay_groups'=>array_map(fn($k,$g)=>['key'=>$k]+$g+['count'=>count(array_filter($staff,fn($p)=>$p['group']===$k))],array_keys(payroll_groups()),payroll_groups()),'group_kinds'=>PAYROLL_GROUP_KINDS,
-  'staff'=>$staff,'default_staff'=>['base'=>$fallback,'marks'=>array_map(fn($m)=>$m+['main_name'=>$names[$m['main']]??'','support_name'=>$names[$m['support']]??''],booking_default_marks()),'today'=>booking_default_staff($a)]];
+  'staff'=>$staff,'default_staff'=>['base'=>$fallback,'marks'=>array_map(fn($m)=>$m+['main_name'=>$names[$m['main']]??'','support_name'=>$names[$m['support']]??''],booking_default_marks()),'today'=>($today=booking_default_staff($a))+['main'=>default_staff_id($a,$today['main_alias']),'support'=>default_staff_id($a,$today['support_alias'])]]];
 }
 function rule_extra_log(App $a,string $key,string $text,string $note,int $now): void {
  $a->run('INSERT INTO {{rule_settings_log}}(skey,month_from,old_value,new_value,note,created_by,created_at) VALUES(?,?,NULL,NULL,?,?,?)',[$key,'',mb_substr(RULE_EXTRA_LOG[$key].': '.$text.($note!==''?' · '.$note:''),0,500,'UTF-8'),$a->user['id'],$now]);
