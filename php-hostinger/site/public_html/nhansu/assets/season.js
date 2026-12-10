@@ -66,7 +66,9 @@ const GROUPS=[['Ngày lễ',['noel','tet','newyear','valentine','women83','hung'
 const card=(k,on)=>{const t=THEMES[k];return `<button type="button" class="season-card k-${k}${on?' on':''}" data-season-pick="${k}" style="--c1:${t.bar[0]};--c2:${t.bar[1]}"><span class="season-card-bar" aria-hidden="true"></span><span>${t.name}</span>${on?'<em>Đang dùng</em>':''}</button>`;};
 // Trên trang chỉ một dòng: giao diện đang dùng + nút Đổi giao diện; bấm mới mở popup chọn (chủ dự án yêu cầu 09/12/2026).
 const chip=k=>k?`<span class="season-now k-${k}" style="--c1:${THEMES[k].bar[0]};--c2:${THEMES[k].bar[1]}"><i aria-hidden="true"></i>${THEMES[k].name}</span>`:'<span class="season-now off" style="--c1:#293246;--c2:#3a4560"><i aria-hidden="true"></i>Giao diện thường</span>';
-export function seasonPanel(key){key=THEMES[key]?key:null;return `<section class="card season-panel" data-page="studio"><div class="season-row"><div><h2>🎨 Giao diện ngày lễ · 4 mùa</h2><p>Đang dùng: <span data-season-now>${chip(key)}</span></p></div><button type="button" class="season-open" data-season-open>Đổi giao diện</button></div></section>`;}
+// Giấu vào khay thu gọn cùng Vị trí chấm công (chủ dự án yêu cầu 10/12/2026): mặc định đóng, dòng tóm tắt ghi giao diện đang dùng; mở ra mới có nút Đổi giao diện.
+const nowName=k=>k?THEMES[k].name:'Giao diện thường';
+export function seasonPanel(key){key=THEMES[key]?key:null;return `<details class="admin-fold season-panel season-fold"><summary><span class="admin-fold-ico" aria-hidden="true">🎨</span><span><b>Giao diện ngày lễ · 4 mùa</b><small>Đang dùng: <span data-season-name>${nowName(key)}</span></small></span><span class="admin-fold-chev" aria-hidden="true">›</span></summary><div class="season-row"><p>Đang dùng: <span data-season-now>${chip(key)}</span></p><button type="button" class="season-open" data-season-open>Đổi giao diện</button></div></details>`;}
 function dialogHtml(key){return `<div class="season-dlg-head"><div><h2>🎨 Chọn giao diện</h2><p>Bấm để <b>xem thử</b> trên máy bạn, ưng thì <b>Áp dụng cho mọi người</b>. Giao diện không tự đổi theo ngày.</p></div><button type="button" class="season-x" data-season-close aria-label="Đóng">×</button></div>
 <div class="season-dlg-body">${GROUPS.map(([g,keys])=>`<h3 class="season-group">${g}</h3><div class="season-grid">${keys.map(k=>card(k,k===key)).join('')}</div>`).join('')}
 <h3 class="season-group">Giao diện thường</h3><div class="season-grid"><button type="button" class="season-card off${key?'':' on'}" data-season-pick="off" style="--c1:#293246;--c2:#3a4560"><span class="season-card-bar" aria-hidden="true">⏻</span><span>Tắt (giao diện thường)</span>${key?'':'<em>Đang dùng</em>'}</button></div></div>
@@ -84,7 +86,7 @@ export function bindSeason({api,toast}){
    const c=e.target.closest('[data-season-pick]');
    if(c){const k=c.dataset.seasonPick;pick=k===(live||'off')?null:k;applySeason(pick?(pick==='off'?null:pick):live,false);show();return;}
    if(!e.target.closest('[data-season-apply]')||!pick)return;apply.disabled=true;
-   try{await api('season',{mode:pick});live=pick==='off'?null:pick;saved=true;applySeason(live);seasonGreeting();panel.querySelector('[data-season-now]').innerHTML=chip(live);
+   try{await api('season',{mode:pick});live=pick==='off'?null:pick;saved=true;applySeason(live);seasonGreeting();panel.querySelector('[data-season-now]').innerHTML=chip(live);const nm=panel.querySelector('[data-season-name]');if(nm)nm.textContent=nowName(live);
     toast(live?`Đã áp dụng giao diện ${name(pick)} cho mọi người. Máy khác thấy khi mở lại hoặc bấm ↻.`:'Đã tắt, về giao diện thường cho mọi người. Máy khác thấy khi mở lại hoặc bấm ↻.');dlg.close();}
    catch(error){toast(error.message);apply.disabled=false;}
   };

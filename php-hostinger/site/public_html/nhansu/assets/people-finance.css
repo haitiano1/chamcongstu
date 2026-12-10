@@ -40,6 +40,7 @@
 .admin-fold>summary small{font-size:12px;color:#8592a8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .admin-fold-chev{font-size:22px;color:#9aa6b8;transition:transform .15s}.admin-fold[open] .admin-fold-chev{transform:rotate(90deg)}
 .admin-fold[open]>.admin-grid{margin-top:14px}
+.admin-fold+.admin-fold{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.season-fold[open]>.season-row{margin-top:12px}
 
 /* Cài đặt quy định: danh sách lựa chọn */
 .rs-lists{display:grid;gap:10px;padding:4px 2px 8px}
