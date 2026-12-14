@@ -13,7 +13,7 @@ try{$a->tx(function()use($a){
  $a->run("DELETE FROM {{shoot_bookings}} WHERE shoot_day>='2026-09-01' AND shoot_day<='2026-09-30'");$a->run("DELETE FROM {{cashbook_entries}} WHERE day LIKE '2026-09%'");
  $add=function(string $day,int $min,string $pkg,string $name,array $x=[])use($a){$id=uuid_v4();$a->run("INSERT INTO {{shoot_bookings}}(id,source_sheet,source_tab,source_row,shoot_day,minutes,package_label,customer_name,customer_phone,main_alias,support_alias,note,deposit_label,surcharge_label,tip_label,payment_label,status,created_at,updated_at) VALUES(?,'test','test',0,?,?,?,?,'','','',?,?,?,?,?,'active',0,0)",[$id,$day,$min,$pkg,$name,$x['note']??'',$x['deposit']??'',$x['surcharge']??'',$x['tip']??'',$x['pay']??'']);return $id;};
  $b1=$add('2026-09-05',600,'399','Khách 1',['surcharge'=>'100','tip'=>'50k','pay'=>'Tiền mặt','note'=>'Make up: Nữ']);
- $b2=$add('2026-09-05',720,'699','Khách 2',['deposit'=>'200']);
+ $b2=$add('2026-09-05',720,'699','Khách 2',['deposit'=>'200','note'=>'Make up: Nam']);
  $t1=$add('2026-09-06',900,'Team 349','Team A',['pay'=>'CK']);$t2=$add('2026-09-06',900,'Team 349','Team A2',['pay'=>'Chuyển khoản']);
  $b4=$add('2026-09-07',600,'','Khách 4');
  $a->run('INSERT INTO {{booking_team_counts}}(booking_id,price,count,updated_by,updated_at) VALUES(?,349,3,?,0)',[$t1,$admin['id']]);
@@ -54,6 +54,7 @@ try{$a->tx(function()use($a){
  $denied(fn()=>$call('/cashbook/entry/delete',['id'=>$out,'version'=>1]),403,'Không xóa khoản người khác');
  $call('/cashbook/entry',['id'=>$mine,'version'=>1,'kind'=>'out','day'=>'2026-09-12','category'=>'makeup','title'=>'Trả thợ make up chị A','amount'=>150000,'method'=>'transfer']);
  $denied(fn()=>$call('/cashbook/entry',['id'=>$mine,'version'=>1,'kind'=>'out','day'=>'2026-09-12','category'=>'makeup','title'=>'Cũ','amount'=>1,'method'=>'cash']),409,'Bản cũ bị chặn');
+ $denied(fn()=>$call('/cashbook/booking',['id'=>$b4,'makeup'=>100000]),409,'Lịch Ko MK (theo Sheet) không nhận tiền make up');verify($call('/cashbook/booking',['id'=>$b4,'deposit'=>50000,'makeup'=>null])[1]['changed'],'Lịch Ko MK vẫn nhập cọc');$call('/cashbook/booking',['id'=>$b4,'deposit'=>null]);
  $r=$call('/cashbook/booking',['id'=>$b2,'makeup'=>100000])[1];verify($r['makeup']===100000&&$r['deposit']===200000&&$r['deposit_sheet'],'Nhân viên nhập make up, cọc vẫn lấy Sheet');
  $call('/cashbook/entry/delete',['id'=>$mine,'version'=>2,'note'=>'nhập nhầm']);verify($a->scalar('SELECT status FROM {{cashbook_entries}} WHERE id=?',[$mine])==='deleted','Xóa mềm');
  verify((int)$a->scalar('SELECT COUNT(*) FROM {{cashbook_audit}} WHERE entry_id=?',[$mine])===3,'Nhật ký tạo / sửa / xóa');

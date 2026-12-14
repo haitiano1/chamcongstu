@@ -658,6 +658,7 @@
 :where(html.noel) .cb-lines li.total{border-bottom:0;border-top:1px solid #cfd8e3}
 :where(html.noel) .cb-lines li.warn b{color:#b45309}
 :where(html.noel) .cb-warn{color:#b45309}
+:where(html.noel) .cb-nomk{background:#f7f3f3;color:#475569}
 :where(html.noel) .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
 :where(html.noel) .cb-day{border:1px solid #f0e9e8;background:#fff}
 :where(html.noel) .cb-day>summary::before{color:#8b9ab0}

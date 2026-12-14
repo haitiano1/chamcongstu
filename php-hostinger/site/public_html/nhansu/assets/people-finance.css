@@ -143,6 +143,7 @@
 .cb-lines li.total{border-bottom:0;border-top:1px solid #cfd8e3;font-weight:700}
 .cb-lines li.warn b{color:#b45309}
 .cb-warn{color:#b45309;font-weight:600}
+.cb-nomk{margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:#f1f5f9;color:#475569;font-size:14px}
 .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
 .cb-day{border:1px solid #e6ebf2;border-radius:10px;margin:8px 0;background:#fff}
 .cb-day>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 14px;cursor:pointer;list-style:none}

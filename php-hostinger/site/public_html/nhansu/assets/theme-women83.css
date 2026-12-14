@@ -658,6 +658,7 @@
 :where(html.t-women83) .cb-lines li.total{border-bottom:0;border-top:1px solid #cfd8e3}
 :where(html.t-women83) .cb-lines li.warn b{color:#b45309}
 :where(html.t-women83) .cb-warn{color:#b45309}
+:where(html.t-women83) .cb-nomk{background:#f7f3f5;color:#475569}
 :where(html.t-women83) .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
 :where(html.t-women83) .cb-day{border:1px solid #f0e8ec;background:#fff}
 :where(html.t-women83) .cb-day>summary::before{color:#8b9ab0}

@@ -935,7 +935,7 @@ function cashbook_routes(App $a,string $path,array $b,string $method): ?array {
  }
  // Cọc / tiền make up của một lịch (lịch đang hoạt động; null hoặc 0 = bỏ). Lịch tháng nào cũng sửa được (thu chi không theo chốt lương).
  if($path==='/cashbook/booking'&&$method==='POST'){
-  $row=$a->one('SELECT id,shoot_day,status,deposit_label FROM {{shoot_bookings}} WHERE id=?',[entry_uuid($b['id']??null)]);
+  $row=$a->one('SELECT id,shoot_day,status,deposit_label,note,sheet_fields_json FROM {{shoot_bookings}} WHERE id=?',[entry_uuid($b['id']??null)]);
   if(!$row||!in_array($row['status'],['active'],true))fail('Không tìm thấy lịch đang hoạt động.',404);
   $old=$a->one('SELECT deposit,makeup FROM {{booking_money}} WHERE booking_id=?',[$row['id']]);$set=[];
   foreach(['deposit'=>'Tiền cọc','makeup'=>'Tiền make up'] as $k=>$label)if(array_key_exists($k,$b))$set[$k]=$b[$k]===null?null:(cashbook_amount($b[$k],$label)?:null);
@@ -943,6 +943,8 @@ function cashbook_routes(App $a,string $path,array $b,string $method): ?array {
   $next=['deposit'=>array_key_exists('deposit',$set)?$set['deposit']:($old['deposit']??null),'makeup'=>array_key_exists('makeup',$set)?$set['makeup']:($old['makeup']??null)];
   $prev=['deposit'=>$old?($old['deposit']===null?null:(int)$old['deposit']):null,'makeup'=>$old?($old['makeup']===null?null:(int)$old['makeup']):null];
   if($next===$prev)return [200,['ok'=>true,'changed'=>false]];
+  // Có make up hay không theo cột Makeup trên Sheet: Ko MK thì không nhận tiền make up mới (xóa số cũ vẫn được).
+  if(($set['makeup']??null)!==null&&$set['makeup']!==$prev['makeup']&&booking_makeup_label($row)==='Ko MK')fail('Lịch này không make up (theo cột Makeup trên Sheet). Vào Sửa lịch chọn Make up trước rồi nhập tiền.',409);
   if($next['deposit']===null&&$next['makeup']===null)$a->run('DELETE FROM {{booking_money}} WHERE booking_id=?',[$row['id']]);
   else $a->run('INSERT INTO {{booking_money}}(booking_id,deposit,makeup,updated_by,updated_at) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE deposit=VALUES(deposit),makeup=VALUES(makeup),updated_by=VALUES(updated_by),updated_at=VALUES(updated_at)',[$row['id'],$next['deposit'],$next['makeup'],$a->user['id'],now_ms()]);
   $a->run('INSERT INTO {{booking_audit}}(booking_id,actor_id,action,before_json,after_json,time) VALUES(?,?,?,?,?,?)',[$row['id'],$a->user['id'],'money',json_encode($prev,JSON_THROW_ON_ERROR),json_encode($next,JSON_THROW_ON_ERROR),now_ms()]);
