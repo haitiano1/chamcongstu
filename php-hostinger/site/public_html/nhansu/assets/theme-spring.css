@@ -659,6 +659,7 @@
 :where(html.t-spring) .cb-lines li.warn b{color:#b45309}
 :where(html.t-spring) .cb-warn{color:#b45309}
 :where(html.t-spring) .cb-nomk{background:#f7f3f4;color:#475569}
+:where(html.t-spring) .cb-default{color:#0f766e}
 :where(html.t-spring) .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
 :where(html.t-spring) .cb-day{border:1px solid #f0e8eb;background:#fff}
 :where(html.t-spring) .cb-day>summary::before{color:#8b9ab0}

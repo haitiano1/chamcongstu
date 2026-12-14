@@ -659,6 +659,7 @@
 :where(html.t-women2010) .cb-lines li.warn b{color:#b45309}
 :where(html.t-women2010) .cb-warn{color:#b45309}
 :where(html.t-women2010) .cb-nomk{background:#f7f3f4;color:#475569}
+:where(html.t-women2010) .cb-default{color:#0f766e}
 :where(html.t-women2010) .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
 :where(html.t-women2010) .cb-day{border:1px solid #f0e8ea;background:#fff}
 :where(html.t-women2010) .cb-day>summary::before{color:#8b9ab0}

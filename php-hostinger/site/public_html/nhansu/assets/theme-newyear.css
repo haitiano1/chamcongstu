@@ -659,6 +659,7 @@
 :where(html.t-newyear) .cb-lines li.warn b{color:#b45309}
 :where(html.t-newyear) .cb-warn{color:#b45309}
 :where(html.t-newyear) .cb-nomk{background:#f4f3f7;color:#475569}
+:where(html.t-newyear) .cb-default{color:#0f766e}
 :where(html.t-newyear) .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
 :where(html.t-newyear) .cb-day{border:1px solid #ebe8f0;background:#fff}
 :where(html.t-newyear) .cb-day>summary::before{color:#8b9ab0}

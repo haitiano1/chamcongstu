@@ -4,7 +4,7 @@ const SHIFTS = [['id'=>'day_first','name'=>'Ca 1','start'=>9,'end'=>14],['id'=>'
 const PROFILE_FIELDS=['phone','department','job_title','start_date','birth_date','address','bank_name','bank_account','bank_holder','notes'];
 const CLIENT_VERSION='2026-10-20-photo2';
 // Số bản đang chạy cho Cập nhật một chạm; tools/build-release.py tự ghi theo số trên app.js.
-const APP_RELEASE='1.3.96';
+const APP_RELEASE='1.3.97';
 // Role Makeup (chủ dự án yêu cầu 02/11/2026): chỉ xem Lịch chụp trên web; mọi API khác bị chặn ở App::authenticate().
 const USER_ROLES=['admin','manager','employee','makeup'];
 // Phiên đăng nhập: 30 ngày, tự gia hạn khi còn mở app (trước 10/12/2026 là 7 ngày cố định từ lúc đăng nhập).
@@ -77,6 +77,7 @@ const RULE_SETTINGS=[
  'avail_weekend'=>['avail','Thứ 7, CN bắt buộc đi làm',1,'bật',0,1,'1 = bật (tự tính đã đăng ký, không bỏ được), 0 = tắt.'],
  'gps_accuracy'=>['att','Sai số GPS tối đa ở studio',100,'m',10,1000,'GPS sai số lớn hơn mức này (hoặc lớn hơn bán kính studio) thì chưa cho chấm công.'],
  'team_price'=>['book','Giá Team / người',349000,'đ',0,100000000,'Tính tiền khách Team (số người × giá) ở lịch chụp và tin tiền mặt. Mã gói trên Sheet vẫn là 349.'],
+ 'deposit_default'=>['book','Cọc mặc định / lịch',100000,'đ',0,100000000,'Thu chi: lịch chưa nhập cọc (trên web hoặc cột Cọc trên Sheet) thì tính khách đã cọc số này. Khách cọc khác thì sửa ở ✎ Cọc.'],
  'booking_from'=>['book','Đặt lịch sớm nhất',420,'giờ',0,1439,'Giờ bắt đầu chụp sớm nhất được đặt lịch.'],
  'booking_to'=>['book','Chụp xong muộn nhất',1320,'giờ',0,1439,'Giờ khách chụp xong muộn nhất (giờ bắt đầu + độ dài gói).'],
  'advance_review_hours'=>['other','Hạn duyệt ứng lương',24,'tiếng',1,720,'Quản lý / Admin duyệt phiếu ứng lương trong số tiếng này.'],

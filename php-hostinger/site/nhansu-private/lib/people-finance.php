@@ -860,11 +860,20 @@ function cashbook_can_view(App $a): bool {return in_array($a->user['role'],['adm
 function cashbook_can_enter(App $a): bool {return cashbook_can_view($a)||$a->user['role']==='employee'&&(bool)$a->one('SELECT user_id FROM {{cashbook_editors}} WHERE user_id=?',[$a->user['id']]);}
 function cashbook_access(App $a): array {return ['view'=>cashbook_can_view($a),'enter'=>cashbook_can_enter($a)];}
 // Cọc / tiền make up của từng lịch. Cọc chưa nhập trên web mà Sheet có cột Cọc thì đọc số ở cột đó.
+// Cọc của lịch: nhập trên web (kể cả 0 = không cọc) > cột Cọc trên Sheet > cọc mặc định (Cài đặt quy định, chủ dự án chốt 14/12/2026: 100.000đ).
+// Nhóm Team cùng ngày cùng giờ chỉ một lịch nhận cọc mặc định: lịch đã nhập số người, không có thì mã nhỏ nhất. $rows cần id, shoot_day, minutes, package_label, deposit_label.
 function booking_money(App $a,array $rows): array {
  $ids=array_values(array_unique(array_column($rows,'id')));if(!$ids)return [];$saved=[];
  foreach($a->all('SELECT booking_id,deposit,makeup FROM {{booking_money}} WHERE booking_id IN ('.implode(',',array_fill(0,count($ids),'?')).')',$ids) as $r)$saved[$r['booking_id']]=$r;
- $out=[];foreach($rows as $r){$s=$saved[$r['id']]??null;$web=$s&&$s['deposit']!==null;$dep=$web?(int)$s['deposit']:booking_tip_vnd($r['deposit_label']??'');
-  $out[$r['id']]=['deposit'=>$dep,'makeup'=>$s&&$s['makeup']!==null?(int)$s['makeup']:0,'deposit_sheet'=>!$web&&$dep>0];}
+ $teamKey=fn($r)=>booking_package_price((string)($r['package_label']??''))===BOOKING_TEAM_PRICE?$r['shoot_day'].'|'.$r['minutes']:null;
+ $days=array_values(array_unique(array_map(fn($r)=>$r['shoot_day'],array_filter($rows,fn($r)=>$teamKey($r)!==null))));$first=[];
+ if($days)foreach($a->all("SELECT b.id,b.shoot_day,b.minutes,b.package_label FROM {{shoot_bookings}} b WHERE b.status='active' AND b.shoot_day IN (".implode(',',array_fill(0,count($days),'?')).') ORDER BY EXISTS(SELECT 1 FROM {{booking_team_counts}} c WHERE c.booking_id=b.id) DESC,b.id',$days) as $r)if(($k=$teamKey($r))!==null)$first[$k]??=$r['id'];
+ $out=[];foreach($rows as $r){$s=$saved[$r['id']]??null;$sheet=booking_tip_vnd($r['deposit_label']??'');$k=$teamKey($r);
+  if($s&&$s['deposit']!==null){$dep=(int)$s['deposit'];$src='web';}
+  elseif($sheet>0){$dep=$sheet;$src='sheet';}
+  elseif($k===null||($first[$k]??$r['id'])===$r['id']){$dep=rule_setting('deposit_default',substr((string)$r['shoot_day'],0,7));$src=$dep>0?'default':'none';}
+  else{$dep=0;$src='team';}
+  $out[$r['id']]=['deposit'=>$dep,'makeup'=>$s&&$s['makeup']!==null?(int)$s['makeup']:0,'deposit_sheet'=>$src==='sheet','deposit_source'=>$src];}
  return $out;
 }
 function cashbook_payment_key(string $label): string {$l=booking_payment_label($label);if($l==='')return '';$k=array_search($l,BOOKING_PAYMENT,true);return $k===false?'other':$k;}
@@ -878,7 +887,7 @@ function cashbook_bookings(App $a,string $start,string $end,int $now): array {
   else $package=$price?$price*1000:0;
   $m=$money[$id];$sur=booking_tip_vnd($r['surcharge_label']);$tip=booking_tip_vnd($r['tip_label']);
   $out[]=['id'=>$id,'day'=>$r['shoot_day'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'package_label'=>$label,'makeup_type'=>booking_makeup_label($r),'team_people'=>$people,
-   'package'=>$package,'no_package'=>$label===''||!$price,'surcharge'=>$sur,'makeup'=>$m['makeup'],'tip'=>$tip,'deposit'=>$m['deposit'],'deposit_sheet'=>$m['deposit_sheet'],
+   'package'=>$package,'no_package'=>$label===''||!$price,'surcharge'=>$sur,'makeup'=>$m['makeup'],'tip'=>$tip,'deposit'=>$m['deposit'],'deposit_sheet'=>$m['deposit_sheet'],'deposit_source'=>$m['deposit_source'],
    // Cọc lớn hơn tiền tính được (VD chưa chọn gói) thì coi tiền lịch bằng cọc, để Đã nhận + Chưa thu luôn bằng Tổng thu.
    'total'=>max($package+$sur+$m['makeup']+$tip,$m['deposit']),'payment'=>cashbook_payment_key((string)$r['payment_label']),'payment_label'=>$r['payment_label'],
    'shot'=>$r['shoot_day']<$today||$r['shoot_day']===$today&&(int)$r['minutes']<=$nowMin];}
@@ -895,7 +904,7 @@ function cashbook_month(App $a,string $month): array {
  $bookings=cashbook_bookings($a,$start,$end,$now);$entries=cashbook_entries($a,$start,$end,$view?null:(int)$a->user['id']);
  $base=['month'=>$month,'today'=>local_day($now),'view'=>$view,'enter'=>true,'me'=>(int)$a->user['id'],'lists'=>$lists,'methods'=>CASHBOOK_METHODS,'entries'=>$entries];
  // Người được cấp quyền nhập: chỉ thấy lịch để nhập cọc / tiền make up, không có số tiền gói, phụ thu, Tip hay tổng.
- if(!$view)return $base+['bookings'=>array_map(fn($b)=>array_intersect_key($b,array_flip(['id','day','minutes','customer_name','package_label','makeup_type','deposit','deposit_sheet','makeup','shot'])),$bookings)];
+ if(!$view)return $base+['bookings'=>array_map(fn($b)=>array_intersect_key($b,array_flip(['id','day','minutes','customer_name','package_label','makeup_type','deposit','deposit_sheet','deposit_source','makeup','shot'])),$bookings)];
  $kinds=['package'=>0,'surcharge'=>0,'makeup'=>0,'tip'=>0,'other_in'=>0];$recv=['cash'=>0,'transfer'=>0,'other'=>0,'deposit'=>0];$unpaid=0;$unpaidRows=[];$noPackage=0;$up=['count'=>0,'expected'=>0,'deposit'=>0];$shot=0;
  foreach($bookings as $b){
   if(!$b['shot']){$up['count']++;$up['expected']+=$b['total'];$up['deposit']+=$b['deposit'];continue;}
@@ -935,10 +944,10 @@ function cashbook_routes(App $a,string $path,array $b,string $method): ?array {
  }
  // Cọc / tiền make up của một lịch (lịch đang hoạt động; null hoặc 0 = bỏ). Lịch tháng nào cũng sửa được (thu chi không theo chốt lương).
  if($path==='/cashbook/booking'&&$method==='POST'){
-  $row=$a->one('SELECT id,shoot_day,status,deposit_label,note,sheet_fields_json FROM {{shoot_bookings}} WHERE id=?',[entry_uuid($b['id']??null)]);
+  $row=$a->one('SELECT id,shoot_day,minutes,package_label,status,deposit_label,note,sheet_fields_json FROM {{shoot_bookings}} WHERE id=?',[entry_uuid($b['id']??null)]);
   if(!$row||!in_array($row['status'],['active'],true))fail('Không tìm thấy lịch đang hoạt động.',404);
   $old=$a->one('SELECT deposit,makeup FROM {{booking_money}} WHERE booking_id=?',[$row['id']]);$set=[];
-  foreach(['deposit'=>'Tiền cọc','makeup'=>'Tiền make up'] as $k=>$label)if(array_key_exists($k,$b))$set[$k]=$b[$k]===null?null:(cashbook_amount($b[$k],$label)?:null);
+  foreach(['deposit'=>'Tiền cọc','makeup'=>'Tiền make up'] as $k=>$label)if(array_key_exists($k,$b))$set[$k]=$b[$k]===null?null:(($v=cashbook_amount($b[$k],$label))||$k==='deposit'?$v:null); // cọc 0 = khách không cọc; để trống = về cọc Sheet / mặc định
   if(!$set)fail('Chưa có gì để lưu.');
   $next=['deposit'=>array_key_exists('deposit',$set)?$set['deposit']:($old['deposit']??null),'makeup'=>array_key_exists('makeup',$set)?$set['makeup']:($old['makeup']??null)];
   $prev=['deposit'=>$old?($old['deposit']===null?null:(int)$old['deposit']):null,'makeup'=>$old?($old['makeup']===null?null:(int)$old['makeup']):null];

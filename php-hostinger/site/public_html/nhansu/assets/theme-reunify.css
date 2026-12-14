@@ -659,6 +659,7 @@
 :where(html.t-reunify) .cb-lines li.warn b{color:#b45309}
 :where(html.t-reunify) .cb-warn{color:#b45309}
 :where(html.t-reunify) .cb-nomk{background:#f7f3f3;color:#475569}
+:where(html.t-reunify) .cb-default{color:#0f766e}
 :where(html.t-reunify) .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
 :where(html.t-reunify) .cb-day{border:1px solid #f0e9e8;background:#fff}
 :where(html.t-reunify) .cb-day>summary::before{color:#8b9ab0}

@@ -37,12 +37,13 @@ try{$a->tx(function()use($a){
  $g=$call('/cashbook',[],'GET')[1];$s=$g['summary'];
  verify($s['in']===2945000,'Tổng thu = 699k + 699k + 1.047k + 300k + thu khác 200k: '.$s['in']);
  verify($s['kinds']===['package'=>2445000,'surcharge'=>100000,'makeup'=>150000,'tip'=>50000,'other_in'=>200000],'Theo khoản '.json_encode($s['kinds']));
- verify($s['received']===['cash'=>599000,'transfer'=>1247000,'other'=>0,'deposit'=>600000],'Theo cách nhận '.json_encode($s['received']));
+ verify($s['received']===['cash'=>599000,'transfer'=>1147000,'other'=>0,'deposit'=>700000],'Theo cách nhận '.json_encode($s['received']));
  verify($s['unpaid']===499000&&count($s['unpaid_rows'])===2,'Chưa thu 499k (Khách 2 trừ cọc Sheet); Khách 4 chưa chọn gói, cọc đủ');
  verify($s['received_total']+$s['unpaid']===$s['in'],'Đã nhận + Chưa thu = Tổng thu');
  verify($s['no_package']===1&&$s['shot']===5,'Đếm lịch chưa chọn gói / đã chụp');
  verify($s['out']['total']===500000&&$s['out']['cash']===500000&&$s['out']['by_category'][0]['category']==='utility','Chi theo danh mục');
  verify($s['net']===2945000-500000-$s['salary']['total'],'Còn lại = thu − chi − lương');
+ $bk=array_column($g['bookings'],null,'id');verify($bk[$t1]['deposit']===100000&&$bk[$t1]['deposit_source']==='default'&&$bk[$t2]['deposit']===0&&$bk[$t2]['deposit_source']==='team'&&$bk[$b1]['deposit_source']==='web','Cọc mặc định 100k, nhóm Team chỉ tính một lần ở lịch đã nhập số người');
  $bk=array_column($g['bookings'],null,'id');verify($bk[$t1]['team_people']===3&&$bk[$t2]['team_people']===0&&$bk[$b2]['deposit_sheet']===true&&$bk[$b1]['makeup_type']==='Nữ MK','Team gộp nhóm, cọc Sheet, loại make up');
  // Cấp quyền Nhập thu chi cho nhân viên.
  save_user_grants($a,(int)$staff['id'],'employee',['cashbook'=>true]);verify((bool)$a->one('SELECT 1 FROM {{cashbook_editors}} WHERE user_id=?',[$staff['id']]),'Admin tick quyền');
@@ -54,7 +55,7 @@ try{$a->tx(function()use($a){
  $denied(fn()=>$call('/cashbook/entry/delete',['id'=>$out,'version'=>1]),403,'Không xóa khoản người khác');
  $call('/cashbook/entry',['id'=>$mine,'version'=>1,'kind'=>'out','day'=>'2026-09-12','category'=>'makeup','title'=>'Trả thợ make up chị A','amount'=>150000,'method'=>'transfer']);
  $denied(fn()=>$call('/cashbook/entry',['id'=>$mine,'version'=>1,'kind'=>'out','day'=>'2026-09-12','category'=>'makeup','title'=>'Cũ','amount'=>1,'method'=>'cash']),409,'Bản cũ bị chặn');
- $denied(fn()=>$call('/cashbook/booking',['id'=>$b4,'makeup'=>100000]),409,'Lịch Ko MK (theo Sheet) không nhận tiền make up');verify($call('/cashbook/booking',['id'=>$b4,'deposit'=>50000,'makeup'=>null])[1]['changed'],'Lịch Ko MK vẫn nhập cọc');$call('/cashbook/booking',['id'=>$b4,'deposit'=>null]);
+ $denied(fn()=>$call('/cashbook/booking',['id'=>$b4,'makeup'=>100000]),409,'Lịch Ko MK (theo Sheet) không nhận tiền make up');verify($call('/cashbook/booking',['id'=>$b4,'deposit'=>50000,'makeup'=>null])[1]['changed'],'Lịch Ko MK vẫn nhập cọc');$r=$call('/cashbook/booking',['id'=>$b4,'deposit'=>null])[1];verify($r['deposit']===100000&&$r['deposit_source']==='default','Xóa cọc web thì về cọc mặc định');$r=$call('/cashbook/booking',['id'=>$b4,'deposit'=>0])[1];verify($r['changed']&&$r['deposit']===0&&$r['deposit_source']==='web','Nhập 0 = khách không cọc');
  $r=$call('/cashbook/booking',['id'=>$b2,'makeup'=>100000])[1];verify($r['makeup']===100000&&$r['deposit']===200000&&$r['deposit_sheet'],'Nhân viên nhập make up, cọc vẫn lấy Sheet');
  $call('/cashbook/entry/delete',['id'=>$mine,'version'=>2,'note'=>'nhập nhầm']);verify($a->scalar('SELECT status FROM {{cashbook_entries}} WHERE id=?',[$mine])==='deleted','Xóa mềm');
  verify((int)$a->scalar('SELECT COUNT(*) FROM {{cashbook_audit}} WHERE entry_id=?',[$mine])===3,'Nhật ký tạo / sửa / xóa');

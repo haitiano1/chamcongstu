@@ -659,6 +659,7 @@
 :where(html.t-midautumn) .cb-lines li.warn b{color:#b45309}
 :where(html.t-midautumn) .cb-warn{color:#b45309}
 :where(html.t-midautumn) .cb-nomk{background:#f7f5f3;color:#475569}
+:where(html.t-midautumn) .cb-default{color:#0f766e}
 :where(html.t-midautumn) .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
 :where(html.t-midautumn) .cb-day{border:1px solid #f0ece8;background:#fff}
 :where(html.t-midautumn) .cb-day>summary::before{color:#8b9ab0}

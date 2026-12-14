@@ -659,6 +659,7 @@
 :where(html.t-tet) .cb-lines li.warn b{color:#b45309}
 :where(html.t-tet) .cb-warn{color:#b45309}
 :where(html.t-tet) .cb-nomk{background:#f7f3f3;color:#475569}
+:where(html.t-tet) .cb-default{color:#0f766e}
 :where(html.t-tet) .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
 :where(html.t-tet) .cb-day{border:1px solid #f0eae8;background:#fff}
 :where(html.t-tet) .cb-day>summary::before{color:#8b9ab0}
