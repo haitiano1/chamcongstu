@@ -162,6 +162,10 @@
 .cb-list li small{color:#64748b;font-size:12px;line-height:1.45}
 .cb-list li strong{white-space:nowrap}
 .cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
+.cb-calc{color:#334155!important}
+.cb-calc b{color:#0f172a}
+.cb-amount{display:grid;justify-items:end;gap:2px;flex:none}
+.cb-amount small{color:#0f766e!important;font-weight:600}
 .cb-actions{display:flex;gap:4px;flex:none}
 .cb-actions .text-button{padding:6px 8px;text-decoration:none;white-space:nowrap}
 .cb-cash-check{margin:0;padding:8px 14px 12px}

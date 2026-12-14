@@ -669,6 +669,9 @@
 :where(html.t-women83) .cb-list li{border-top:1px solid #f5f0f2}
 :where(html.t-women83) .cb-list li small{color:#64748b}
 :where(html.t-women83) .cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
+:where(html.t-women83) .cb-calc{color:#334155!important}
+:where(html.t-women83) .cb-calc b{color:#0f172a}
+:where(html.t-women83) .cb-amount small{color:#0f766e!important}
 :where(html.t-women83) .booking-money{border:1px solid #ede5e9;background:#fafbfd}
 :where(html.t-women83) .booking-money b{color:#b45309}
 /* studio-journal.css */

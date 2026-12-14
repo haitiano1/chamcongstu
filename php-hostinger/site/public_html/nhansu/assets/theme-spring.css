@@ -669,6 +669,9 @@
 :where(html.t-spring) .cb-list li{border-top:1px solid #f5f0f2}
 :where(html.t-spring) .cb-list li small{color:#64748b}
 :where(html.t-spring) .cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
+:where(html.t-spring) .cb-calc{color:#334155!important}
+:where(html.t-spring) .cb-calc b{color:#0f172a}
+:where(html.t-spring) .cb-amount small{color:#0f766e!important}
 :where(html.t-spring) .booking-money{border:1px solid #ede5e8;background:#fafbfd}
 :where(html.t-spring) .booking-money b{color:#b45309}
 /* studio-journal.css */
