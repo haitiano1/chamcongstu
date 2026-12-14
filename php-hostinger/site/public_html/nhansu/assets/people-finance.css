@@ -122,3 +122,59 @@
 .rs-log{margin-top:12px;border:1px solid #dfe6f0;border-radius:12px;padding:10px 14px;background:#fff}.rs-log summary{cursor:pointer;font-weight:600;font-size:13px;color:#475569}
 .rs-log ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;max-height:260px;overflow:auto}.rs-log li{font-size:13px;line-height:1.45}.rs-log small{display:block;color:#8592a8;font-size:11px}
 @media(max-width:600px){.rs-body{padding:12px}.rs-rows,.rs-blocks{grid-template-columns:1fr}.rs-fold>summary{padding:10px 12px}.rs-actions .rs-edit{width:100%}}
+/* Thu chi (14/12/2026): trang #cashbook (cashbook.js) và khung Cọc / MK trong popup lịch chụp. */
+.cb-filter{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cb-filter .advance-month{flex:1}
+.cb-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cb-metrics small{color:#7a889c;font-size:12px;line-height:1.4}
+.cb-metrics strong{font-size:clamp(17px,1.6vw,22px);white-space:nowrap}
+.cb-metrics .cb-due strong{color:#b45309}
+.cb-metrics .cb-net{background:#f2faf5;border-color:#cfe9d9}
+.cb-metrics .cb-net strong{color:#17733f}
+.cb-metrics .cb-net.neg{background:#fdf3f2;border-color:#f3d2cf}
+.cb-metrics .cb-net.neg strong{color:#b42318}
+.cb-grid{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}
+.cb-grid>.card{margin:0}
+.cb-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cb-cols h3{font-size:13px;color:#52627a;margin:0 0 6px}
+.cb-lines{list-style:none;margin:0;padding:0}
+.cb-lines li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #e6ebf2;font-size:14px}
+.cb-lines li b{white-space:nowrap}
+.cb-lines li.total{border-bottom:0;border-top:1px solid #cfd8e3;font-weight:700}
+.cb-lines li.warn b{color:#b45309}
+.cb-warn{color:#b45309;font-weight:600}
+.cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
+.cb-day{border:1px solid #e6ebf2;border-radius:10px;margin:8px 0;background:#fff}
+.cb-day>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 14px;cursor:pointer;list-style:none}
+.cb-day>summary::-webkit-details-marker{display:none}
+.cb-day>summary::before{content:'›';color:#8b9ab0;font-size:18px;line-height:1;transition:transform .15s}
+.cb-day[open]>summary::before{transform:rotate(90deg)}
+.cb-day-meta{color:#64748b;font-size:13px}
+.cb-day-sum{margin-left:auto;display:flex;gap:10px;font-size:14px}
+.cb-day-sum em{font-style:normal;font-weight:700}
+.cb-day-sum .cb-in,.cb-entry.cb-in strong{color:#17733f}
+.cb-day-sum .cb-out,.cb-entry.cb-out strong{color:#b42318}
+.cb-list{list-style:none;margin:0;padding:0 14px 6px}
+.cb-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef2f7}
+.cb-list li>div{flex:1;min-width:0;display:grid;gap:3px}
+.cb-list li small{color:#64748b;font-size:12px;line-height:1.45}
+.cb-list li strong{white-space:nowrap}
+.cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
+.cb-actions{display:flex;gap:4px;flex:none}
+.cb-actions .text-button{padding:6px 8px;text-decoration:none;white-space:nowrap}
+.cb-cash-check{margin:0;padding:8px 14px 12px}
+.cb-inline{display:inline-flex!important;align-items:center;gap:6px}
+.cb-inline input{margin:0!important}
+.booking-money{margin:14px 0 0;padding:10px 12px;border:1px solid #e3e8ef;border-radius:10px;background:#fafbfd;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.booking-money b{color:#b45309}
+.booking-money .secondary{flex:none;padding:6px 12px}
+@media (max-width:800px){
+ .cb-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cb-metrics .cb-net{grid-column:1/-1}
+ .cb-grid,.cb-cols{grid-template-columns:1fr}
+ .cb-list{padding:0 10px 6px}
+ .cb-list li{flex-wrap:wrap}
+ .cb-list li>div{flex-basis:100%}
+ .cb-list li strong{margin-right:auto}
+ .cb-day-sum{margin-left:0;flex-basis:100%}
+}

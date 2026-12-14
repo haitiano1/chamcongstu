@@ -647,6 +647,28 @@
 :where(html.t-newyear) .rs-log{border:1px solid #e6e2ed;background:#fff}
 :where(html.t-newyear) .rs-log summary{color:#475569}
 :where(html.t-newyear) .rs-log small{color:#8592a8}
+:where(html.t-newyear) .cb-metrics small{color:#7a889c}
+:where(html.t-newyear) .cb-metrics .cb-due strong{color:#b45309}
+:where(html.t-newyear) .cb-metrics .cb-net{background:#f2faf5;border-color:#cfe9d9}
+:where(html.t-newyear) .cb-metrics .cb-net strong{color:#17733f}
+:where(html.t-newyear) .cb-metrics .cb-net.neg{background:#fdf3f2;border-color:#f3d2cf}
+:where(html.t-newyear) .cb-metrics .cb-net.neg strong{color:#b42318}
+:where(html.t-newyear) .cb-cols h3{color:#52627a}
+:where(html.t-newyear) .cb-lines li{border-bottom:1px dashed #ebe8f0}
+:where(html.t-newyear) .cb-lines li.total{border-bottom:0;border-top:1px solid #cfd8e3}
+:where(html.t-newyear) .cb-lines li.warn b{color:#b45309}
+:where(html.t-newyear) .cb-warn{color:#b45309}
+:where(html.t-newyear) .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
+:where(html.t-newyear) .cb-day{border:1px solid #ebe8f0;background:#fff}
+:where(html.t-newyear) .cb-day>summary::before{color:#8b9ab0}
+:where(html.t-newyear) .cb-day-meta{color:#64748b}
+:where(html.t-newyear) .cb-day-sum .cb-in,:where(html.t-newyear) .cb-entry.cb-in strong{color:#17733f}
+:where(html.t-newyear) .cb-day-sum .cb-out,:where(html.t-newyear) .cb-entry.cb-out strong{color:#b42318}
+:where(html.t-newyear) .cb-list li{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .cb-list li small{color:#64748b}
+:where(html.t-newyear) .cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
+:where(html.t-newyear) .booking-money{border:1px solid #e8e5ed;background:#fafbfd}
+:where(html.t-newyear) .booking-money b{color:#b45309}
 /* studio-journal.css */
 :where(html.t-newyear) .booking-page,:where(html.t-newyear) .event-log-page{--ui-border:#e7e1f1;--ui-blue:#583b8b;color:var(--ui-ink)}
 :where(html.t-newyear) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

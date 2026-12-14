@@ -4,7 +4,7 @@ const SHIFTS = [['id'=>'day_first','name'=>'Ca 1','start'=>9,'end'=>14],['id'=>'
 const PROFILE_FIELDS=['phone','department','job_title','start_date','birth_date','address','bank_name','bank_account','bank_holder','notes'];
 const CLIENT_VERSION='2026-10-20-photo2';
 // Số bản đang chạy cho Cập nhật một chạm; tools/build-release.py tự ghi theo số trên app.js.
-const APP_RELEASE='1.3.94';
+const APP_RELEASE='1.3.95';
 // Role Makeup (chủ dự án yêu cầu 02/11/2026): chỉ xem Lịch chụp trên web; mọi API khác bị chặn ở App::authenticate().
 const USER_ROLES=['admin','manager','employee','makeup'];
 // Phiên đăng nhập: 30 ngày, tự gia hạn khi còn mở app (trước 10/12/2026 là 7 ngày cố định từ lúc đăng nhập).
@@ -134,6 +134,9 @@ const RULE_LISTS=[
  'log_categories'=>['Loại sự việc Event log',['missing_punch'=>'Quên chấm công','late'=>'Đi trễ','early_out'=>'Về sớm','absence'=>'Vắng ca','customer'=>'Khách hàng','task'=>'Công việc','other'=>'Khác'],['missing_punch','late','absence','other']],
  'booking_makeup'=>['Make up (Lịch chụp)',['nam'=>'Nam','nu'=>'Nữ','toc'=>'Làm Tóc'],[]],
  'booking_special'=>['Đặc biệt (Lịch chụp)',['oto'=>'Ô TÔ','ngoai'=>'Ngoại Cảnh','nhom'=>'Nhóm tại Stu','sanpham'=>'Sản Phẩm'],[]],
+ // Thu chi (chủ dự án yêu cầu 14/12/2026): danh mục khoản chi / khoản thu khác nhập tay.
+ 'cash_out'=>['Danh mục chi (Thu chi)',['rent'=>'Mặt bằng','utility'=>'Điện, nước, internet','makeup'=>'Trả thợ make up','props'=>'Đạo cụ, trang phục','equipment'=>'Thiết bị, sửa chữa','print'=>'In ảnh, khung ảnh','ads'=>'Quảng cáo','food'=>'Ăn uống','other'=>'Khác'],['other']],
+ 'cash_in'=>['Danh mục thu khác (Thu chi)',['product'=>'Bán sản phẩm','print'=>'In ảnh, khung ảnh','rent'=>'Cho thuê đồ','other'=>'Khác'],['other']],
 ];
 function rule_list_items(string $name,bool $reset=false): array {
  static $cache=[];if($reset){$cache=[];return [];}if(isset($cache[$name]))return $cache[$name];

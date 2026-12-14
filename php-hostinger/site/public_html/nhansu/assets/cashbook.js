@@ -1,0 +1,126 @@
+// Thu chi (chủ dự án yêu cầu 14/12/2026): Công & lương → Thu chi (#cashbook). Admin / Quản lý xem số tổng của tháng; nhân viên được Admin tick
+// quyền Nhập thu chi chỉ nhập cọc, tiền make up từng lịch và các khoản thu khác / chi của mình (không thấy tổng). Máy chủ: cashbook_* cuối people-finance.php.
+import {moneyText,moneyValue} from './money-input.js?v=20261103-tien1';
+import {apiUrl} from './paths.js';
+import {jpegDataBytes,PHOTO_TARGET_BYTES} from './photo-upload.js?v=20261020-photo2';
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=v=>Number(v||0).toLocaleString('vi-VN')+'đ';
+const clock=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+const dmy=s=>`${s.slice(8)}/${s.slice(5,7)}`;
+const weekday=s=>{const w=new Date(s+'T12:00:00Z').getUTCDay();return w?'T'+(w+1):'CN';};
+const monthLabel=m=>`${Number(m.slice(5))}/${m.slice(0,4)}`;
+const stepMonth=(m,n)=>{const d=new Date(m+'-15T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7);};
+const todayVN=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+const PAY={cash:'Tiền mặt',transfer:'Chuyển khoản',other:'Khác'};
+const hasMakeup=b=>b.makeup_type&&b.makeup_type!=='Ko MK';
+
+// Ảnh hóa đơn: thu về JPEG cạnh dài tối đa 1280px, dưới ~180 KB (như ảnh Hỗ trợ). Đọc bằng FileReader vì CSP không cho blob:.
+async function fileToJpeg(file){if(file.size>25*1024*1024)throw new Error('Ảnh quá lớn (trên 25 MB). Hãy chọn ảnh khác.');
+ const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error('Không đọc được ảnh này.'));r.readAsDataURL(file);});
+ const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Không đọc được ảnh này. Hãy chọn ảnh JPG/PNG khác.'));i.src=url;});
+ const w=img.naturalWidth,h=img.naturalHeight;if(Math.min(w,h)<120)throw new Error('Ảnh quá nhỏ, hãy chọn ảnh rõ hơn.');
+ let edge=Math.min(1280,Math.max(w,h));
+ while(edge>=320){const s=edge/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);if(Math.min(c.width,c.height)<120)break;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+  for(const q of [.82,.7,.55,.4]){const v=c.toDataURL('image/jpeg',q);if(jpegDataBytes(v)<=PHOTO_TARGET_BYTES)return v;}
+  edge=Math.floor(edge*.8);}
+ throw new Error('Ảnh quá lớn, chưa nén được. Hãy chọn ảnh khác.');
+}
+
+export function cashbookPage(user,access){if(!access?.enter)return '';const view=!!access.view;const m=todayVN().slice(0,7);
+ return `<section class="finance-page cashbook-page" data-page="cashbook" hidden><div class="finance-heading"><div><span class="eyebrow">ANH GẤU STUDIO · THU CHI</span><h1>${view?'Thu chi của studio':'Nhập thu chi'}</h1><p>${view?'Tiền khách theo lịch chụp (gói, phụ thu, make up, Tip), khoản thu khác và khoản chi trong tháng. Tổng thu tính cả tiền chưa nhận.':'Nhập tiền cọc, tiền make up của từng lịch và các khoản thu / chi bạn đã làm. Số tổng chỉ Admin và Quản lý xem.'}</p></div><button class="primary" id="cb-new" type="button">＋ Ghi thu / chi</button></div>
+<div class="card advance-filter cb-filter"><div class="advance-month"><button type="button" class="advance-month-step" data-cb-step="-1" aria-label="Tháng trước">‹</button><div class="advance-month-pick"><strong id="cb-month-label">Tháng ${monthLabel(m)}</strong><span aria-hidden="true">▾</span><input id="cb-month" type="month" aria-label="Chọn tháng" value="${m}"></div><button type="button" class="advance-month-step" data-cb-step="1" aria-label="Tháng sau">›</button></div>${view?'<button type="button" class="secondary" id="cb-export">⬇ Xuất CSV</button>':''}</div>
+<div id="cb-body"><p class="hint">Đang tải…</p></div></section>`;}
+
+export function bindCashbook({api,user,toast,access}){
+ const page=document.querySelector('[data-page="cashbook"]');if(!page)return;const view=!!access.view;
+ const monthInput=page.querySelector('#cb-month'),body=page.querySelector('#cb-body');let data=null,loading=0;
+ async function load(){const month=monthInput.value||todayVN().slice(0,7);page.querySelector('#cb-month-label').textContent='Tháng '+monthLabel(month);const n=++loading;
+  try{const d=await api('cashbook?month='+month);if(n!==loading)return;data=d;render();}catch(e){if(n===loading)body.innerHTML=`<p class="form-message">${esc(e.message)}</p>`;}}
+ // Trang đang mở sẵn lúc tải app (link #cashbook) thì showPage đã chạy trước khi gắn sự kiện: tải luôn.
+ page.addEventListener('refresh',load);monthInput.onchange=load;if(!page.hidden)load();
+ for(const b of page.querySelectorAll('[data-cb-step]'))b.onclick=()=>{monthInput.value=stepMonth(monthInput.value||todayVN().slice(0,7),Number(b.dataset.cbStep));load();};
+ page.querySelector('#cb-new').onclick=()=>entryDialog(null);
+ const exp=page.querySelector('#cb-export');if(exp)exp.onclick=exportCsv;
+
+ // Nhóm lịch + khoản nhập tay theo ngày, mới nhất trước.
+ function byDay(){const days=new Map();const get=d=>{if(!days.has(d))days.set(d,{day:d,bookings:[],entries:[]});return days.get(d);};
+  for(const b of data.bookings)get(b.day).bookings.push(b);for(const e of data.entries)get(e.day).entries.push(e);
+  return [...days.values()].sort((a,b)=>a.day<b.day?1:-1);}
+ const catLabel=e=>esc(e.category_label||e.category);
+ const entryRow=e=>`<li class="cb-entry cb-${e.kind}"><div><b>${e.kind==='in'?'Thu':'Chi'} · ${catLabel(e)}</b><span>${esc(e.title)}</span><small>${PAY[e.method]||e.method}${e.note?' · '+esc(e.note):''}${view&&e.by_name?' · '+esc(e.by_name):''}${e.has_photo?` · <a href="${apiUrl('cashbook/entry/'+e.id+'/photo')}" target="_blank" rel="noopener">📷 Ảnh</a>`:''}</small></div><strong>${e.kind==='in'?'+':'−'}${vnd(e.amount)}</strong><span class="cb-actions"><button type="button" class="text-button" data-cb-edit="${e.id}" aria-label="Sửa">✎</button><button type="button" class="text-button" data-cb-del="${e.id}" aria-label="Xóa">🗑</button></span></li>`;
+ const bookingLine=b=>{const mk=hasMakeup(b),miss=b.shot&&mk&&!b.makeup;
+  return `<li class="cb-booking${miss?' missing':''}"><div><b>${clock(b.minutes)} ${esc(b.customer_name||'Khách')}</b><small>${esc(b.package_label?'Gói '+b.package_label:'Chưa chọn gói')}${b.team_people!=null?` · ${b.team_people} người`:''} · ${esc(b.makeup_type||'Ko MK')}${view?` · ${b.payment?PAY[b.payment]:(b.shot?'<span class="cb-warn">chưa ghi thanh toán</span>':'chưa chụp')}`:''}</small>
+<small class="cb-money">${b.deposit?`Cọc ${vnd(b.deposit)}${b.deposit_sheet?' (Sheet)':''}`:'Chưa có cọc'} · ${b.makeup?`Make up ${vnd(b.makeup)}`:(mk?'<span class="cb-warn">chưa nhập tiền make up</span>':'Không make up')}${view&&b.surcharge?` · Phụ thu ${vnd(b.surcharge)}`:''}${view&&b.tip?` · Tip ${vnd(b.tip)}`:''}</small></div>${view?`<strong>${vnd(b.total)}</strong>`:''}<span class="cb-actions"><button type="button" class="text-button" data-cb-money="${b.id}">✎ Cọc / MK</button></span></li>`;};
+ function dayBlock(g,open){const bIn=g.bookings.filter(b=>b.shot).reduce((n,b)=>n+b.total,0)+g.entries.filter(e=>e.kind==='in').reduce((n,e)=>n+e.amount,0),out=g.entries.filter(e=>e.kind==='out').reduce((n,e)=>n+e.amount,0);
+  const missing=g.bookings.filter(b=>b.shot&&hasMakeup(b)&&!b.makeup).length;
+  const cash=g.bookings.filter(b=>b.shot&&b.payment==='cash').reduce((n,b)=>n+b.total-b.deposit,0),counted=view?data.counted?.[g.day]:undefined;
+  return `<details class="cb-day"${open?' open':''}><summary><span><b>${weekday(g.day)} ${dmy(g.day)}</b>${g.day===data.today?' · Hôm nay':''}</span><span class="cb-day-meta">${g.bookings.length?g.bookings.length+' lịch':''}${g.entries.length?(g.bookings.length?' · ':'')+g.entries.length+' khoản':''}${missing?` · <span class="cb-warn">${missing} chưa nhập MK</span>`:''}</span>${view?`<span class="cb-day-sum"><em class="cb-in">+${vnd(bIn)}</em>${out?` <em class="cb-out">−${vnd(out)}</em>`:''}</span>`:''}</summary>
+${g.bookings.length?`<ul class="cb-list">${g.bookings.map(bookingLine).join('')}</ul>`:''}${g.entries.length?`<ul class="cb-list">${g.entries.map(entryRow).join('')}</ul>`:''}${view&&(cash||counted!==undefined)?`<p class="hint cb-cash-check">Tiền mặt theo lịch: <b>${vnd(cash)}</b>${counted!==undefined?` · Đếm cuối ngày: <b>${vnd(counted)}</b>`:''}</p>`:''}</details>`;}
+
+ function render(){const days=byDay();
+  if(!view){const mine=data.entries,missing=data.bookings.filter(b=>b.shot&&hasMakeup(b)&&!b.makeup).length;
+   const bookingDays=days.filter(g=>g.bookings.length);
+   body.innerHTML=`${missing?`<div class="card cb-alert">💄 Còn <b>${missing} lịch</b> có make up đã chụp mà chưa nhập tiền make up trong tháng này.</div>`:''}
+<section class="card"><h2>Cọc · tiền make up theo lịch</h2><p class="hint">Bấm ✎ Cọc / MK ở từng lịch để nhập. Lịch sắp tới cũng nhập cọc được.</p>${bookingDays.length?bookingDays.map(g=>dayBlock({...g,entries:[]},g.day===data.today)).join(''):'<p>Tháng này chưa có lịch.</p>'}</section>
+<section class="card"><h2>Khoản bạn đã ghi</h2>${mine.length?`<ul class="cb-list">${[...mine].reverse().map(e=>entryRow(e).replace('<div>',`<div><small>${weekday(e.day)} ${dmy(e.day)}</small>`)).join('')}</ul>`:'<p class="hint">Chưa ghi khoản nào trong tháng. Bấm ＋ Ghi thu / chi.</p>'}</section>`;
+   bindRows();return;}
+  const s=data.summary,k=s.kinds,r=s.received,sal=s.salary,outAll=s.out.total+sal.total;
+  const line=(label,v,cls='')=>`<li class="${cls}"><span>${label}</span><b>${vnd(v)}</b></li>`;
+  body.innerHTML=`<div class="finance-metrics cb-metrics"><div class="card"><span>Tổng thu</span><strong>${vnd(s.in)}</strong><small>${s.shot} lịch đã chụp${k.other_in?' + thu khác':''}</small></div><div class="card"><span>Đã nhận</span><strong>${vnd(s.received_total)}</strong><small>TM ${vnd(r.cash)} · CK ${vnd(r.transfer)}</small></div><div class="card${s.unpaid?' cb-due':''}"><span>Chưa thu</span><strong>${vnd(s.unpaid)}</strong><small>${s.unpaid_rows.length} lịch chưa ghi thanh toán</small></div><div class="card"><span>Tổng chi</span><strong>${vnd(outAll)}</strong><small>Gồm lương ${vnd(sal.total)}</small></div><div class="card cb-net ${s.net<0?'neg':''}"><span>Còn lại</span><strong>${vnd(s.net)}</strong><small>Tổng thu − Tổng chi</small></div></div>
+<div class="cb-grid"><section class="card"><h2>Tiền thu</h2><div class="cb-cols"><div><h3>Theo khoản</h3><ul class="cb-lines">${line('Gói chụp',k.package)}${line('Phụ thu',k.surcharge)}${line('Make up',k.makeup)}${line('Tip',k.tip)}${line('Thu khác',k.other_in)}${line('Tổng thu',s.in,'total')}</ul></div><div><h3>Theo cách nhận</h3><ul class="cb-lines">${line('Tiền mặt',r.cash)}${line('Chuyển khoản',r.transfer)}${r.other?line('Khác',r.other):''}${line('Cọc',r.deposit)}${line('Chưa thu',s.unpaid,s.unpaid?'warn':'')}${line('Tổng thu',s.in,'total')}</ul></div></div>
+${s.no_package?`<p class="hint cb-warn">⚠ ${s.no_package} lịch đã chụp chưa chọn gói, chưa tính tiền gói.</p>`:''}${s.upcoming.count?`<p class="hint">Lịch sắp tới trong tháng: <b>${s.upcoming.count} lịch</b>, dự kiến ${vnd(s.upcoming.expected)}${s.upcoming.deposit?`, đã cọc ${vnd(s.upcoming.deposit)}`:''} (chưa tính vào Tổng thu).</p>`:''}</section>
+<section class="card"><h2>Tiền chi</h2><ul class="cb-lines">${s.out.by_category.map(c=>line(esc(c.label),c.amount)).join('')}${line(`Lương nhân viên (${sal.closed?'đã chốt':'tạm tính'}${sal.advance?', gồm ứng '+vnd(sal.advance):''})`,sal.total)}${line('Tổng chi',outAll,'total')}</ul>${sal.error?`<p class="hint cb-warn">${esc(sal.error)}</p>`:''}<p class="hint">Chi nhập tay: Tiền mặt ${vnd(s.out.cash)} · Chuyển khoản ${vnd(s.out.transfer)}. Lương lấy từ Bảng lương tháng này.</p></section></div>
+${s.unpaid_rows.length?`<section class="card"><h2>Chưa thu · ${vnd(s.unpaid)}</h2><p class="hint">Lịch đã chụp mà chưa ghi khách trả Tiền mặt hay Chuyển khoản. Ghi ở Lịch chụp → mở lịch → Ghi thanh toán.</p><ul class="cb-lines">${s.unpaid_rows.map(u=>`<li><span>${weekday(u.day)} ${dmy(u.day)} · ${clock(u.minutes)} ${esc(u.customer_name||'Khách')}${u.no_package?' <span class="cb-warn">(chưa chọn gói)</span>':''}</span><b>${vnd(u.amount)}</b></li>`).join('')}</ul></section>`:''}
+<section class="card"><h2>Theo ngày</h2><p class="hint">Bấm từng ngày để xem lịch và khoản thu / chi; ✎ Cọc / MK để nhập cọc, tiền make up.</p>${days.length?days.map(g=>dayBlock(g,g.day===data.today)).join(''):'<p>Tháng này chưa có lịch hay khoản thu chi.</p>'}</section>`;
+  bindRows();}
+ function bindRows(){for(const b of body.querySelectorAll('[data-cb-money]'))b.onclick=()=>moneyDialog(data.bookings.find(x=>x.id===b.dataset.cbMoney));
+  for(const b of body.querySelectorAll('[data-cb-edit]'))b.onclick=()=>entryDialog(data.entries.find(x=>x.id===b.dataset.cbEdit));
+  for(const b of body.querySelectorAll('[data-cb-del]'))b.onclick=()=>removeEntry(data.entries.find(x=>x.id===b.dataset.cbDel));}
+
+ function moneyDialog(b){if(!b)return;openMoneyDialog({api,toast,booking:b,onSaved:load});}
+ function entryDialog(e){const d=document.createElement('dialog');d.className='workflow-dialog finance-dialog cb-dialog';const kind=e?.kind||'out';
+  const opts=k=>{const all=data.lists[k]||{},active=data.lists[k+'_active']||Object.keys(all);return Object.entries(all).filter(([c])=>active.includes(c)||c===e?.category).map(([c,l])=>`<option value="${esc(c)}" ${c===e?.category?'selected':''}>${esc(l)}</option>`).join('');};
+  d.innerHTML=`<div class="dialog-heading"><h2>${e?'✎ Sửa khoản thu / chi':'＋ Ghi thu / chi'}</h2><button type="button" class="dialog-close" aria-label="Đóng">×</button></div><form>
+<div class="booking-choice" role="radiogroup" aria-label="Loại"><div>${[['out','Chi'],['in','Thu khác']].map(([v,l])=>`<label class="booking-chip plain"><input type="radio" name="kind" value="${v}" ${v===kind?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
+<label>Ngày<input name="day" type="date" required max="${data.today}" value="${e?.day||data.today}"></label>
+<label>Danh mục<select name="category" required></select></label>
+<label>Nội dung<input name="title" required minlength="2" maxlength="200" value="${esc(e?.title||'')}" placeholder="VD: Mua bóng đèn, trả thợ make up chị A…"></label>
+<label>Số tiền<input name="amount" type="text" inputmode="numeric" data-money required value="${e?moneyText(e.amount):''}" placeholder="VD: 150.000"></label>
+<div class="booking-choice" role="radiogroup" aria-label="Trả bằng"><span>Trả / nhận bằng</span><div>${Object.entries(data.methods).map(([v,l])=>`<label class="booking-chip plain"><input type="radio" name="method" value="${v}" ${v===(e?.method||'cash')?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
+<label>Ghi chú (không bắt buộc)<textarea name="note" rows="2" maxlength="500">${esc(e?.note||'')}</textarea></label>
+<label>Ảnh hóa đơn (không bắt buộc)<input name="photo" type="file" accept="image/*"></label>${e?.has_photo?`<p class="hint">Đã có ảnh · <a href="${apiUrl('cashbook/entry/'+e.id+'/photo')}" target="_blank" rel="noopener">📷 Xem</a> · <label class="cb-inline"><input type="checkbox" name="drop_photo"> Bỏ ảnh</label></p>`:''}
+<p class="form-message" role="status"></p><div class="dialog-actions"><button type="button" class="secondary" data-cancel>Hủy</button><button type="submit" class="primary">${e?'Lưu':'Ghi'}</button></div></form>`;
+  document.body.append(d);const f=d.querySelector('form'),cat=f.elements.category,msg=f.querySelector('.form-message');
+  const fill=()=>{const k=f.elements.kind.value==='in'?'in':'out';cat.innerHTML=opts(k);};fill();f.onchange=ev=>{if(ev.target.name==='kind')fill();};
+  d.querySelector('.dialog-close').onclick=d.querySelector('[data-cancel]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+  f.onsubmit=async ev=>{ev.preventDefault();const btn=f.querySelector('[type=submit]');msg.textContent='';const amount=moneyValue(f.elements.amount.value);if(!amount){msg.textContent='Nhập số tiền.';return;}btn.disabled=true;
+   try{const file=f.elements.photo.files[0];const payload={kind:f.elements.kind.value,day:f.elements.day.value,category:cat.value,title:f.elements.title.value.trim(),amount,method:f.elements.method.value,note:f.elements.note.value.trim()};
+    if(file)payload.photo=await fileToJpeg(file);else if(f.elements.drop_photo?.checked)payload.photo='';if(e){payload.id=e.id;payload.version=e.version;}
+    await api('cashbook/entry',payload);d.close();toast(e?'Đã lưu khoản thu / chi.':'Đã ghi khoản '+(payload.kind==='in'?'thu':'chi')+' '+vnd(amount)+'.');
+    if(payload.day.slice(0,7)!==monthInput.value)monthInput.value=payload.day.slice(0,7);load();}catch(err){msg.textContent=err.message;btn.disabled=false;}};}
+ function removeEntry(e){if(!e)return;const d=document.createElement('dialog');d.className='workflow-dialog finance-dialog cb-dialog';
+  d.innerHTML=`<div class="dialog-heading"><h2>🗑 Xóa khoản ${e.kind==='in'?'thu':'chi'} này?</h2><button type="button" class="dialog-close" aria-label="Đóng">×</button></div><form><p><strong>${esc(e.title)}</strong> · ${dmy(e.day)} · ${vnd(e.amount)}</p><label>Lý do (không bắt buộc)<input name="note" maxlength="300"></label><p class="form-message" role="status"></p><div class="dialog-actions"><button type="button" class="secondary" data-cancel>Không xóa</button><button type="submit" class="danger-button">Xóa</button></div></form>`;
+  document.body.append(d);const f=d.querySelector('form');d.querySelector('.dialog-close').onclick=d.querySelector('[data-cancel]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+  f.onsubmit=async ev=>{ev.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;try{await api('cashbook/entry/delete',{id:e.id,version:e.version,note:f.elements.note.value.trim()});d.close();toast('Đã xóa khoản này.');load();}catch(err){f.querySelector('.form-message').textContent=err.message;btn.disabled=false;}};}
+ function exportCsv(){if(!data?.view)return;const cell=v=>'"'+String(v??'').replace(/^[=+@\-]/,"'$&").replaceAll('"','""')+'"';
+  const rows=[['Ngày','Giờ','Loại','Danh mục / Gói','Nội dung / Khách','Gói','Phụ thu','Make up','Tip','Cọc','Số tiền','Trả bằng','Trạng thái','Ghi chú','Người ghi']];
+  for(const b of data.bookings)rows.push([b.day,clock(b.minutes),'Lịch chụp',b.package_label||'Chưa chọn gói',b.customer_name,b.package,b.surcharge,b.makeup,b.tip,b.deposit,b.total,b.payment?PAY[b.payment]:'',b.shot?(b.payment?'Đã nhận':'Chưa thu'):'Sắp tới','','']);
+  for(const e of data.entries)rows.push([e.day,'',e.kind==='in'?'Thu khác':'Chi',e.category_label,e.title,'','','','','',e.kind==='in'?e.amount:-e.amount,PAY[e.method]||e.method,'',e.note,e.by_name]);
+  const s=data.summary;rows.push([],['Tổng thu','','','','','','','','','',s.in],['Đã nhận','','','','','','','','','',s.received_total],['Chưa thu','','','','','','','','','',s.unpaid],['Chi nhập tay','','','','','','','','','',-s.out.total],['Lương nhân viên','','','','','','','','','',-s.salary.total],['Còn lại','','','','','','','','','',s.net]);
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`thu-chi-${data.month}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+}
+
+// Popup nhập cọc / tiền make up của một lịch; dùng ở trang Thu chi và popup Lịch chụp (bookings.js).
+export function openMoneyDialog({api,toast,booking:b,onSaved}){const d=document.createElement('dialog');d.className='workflow-dialog finance-dialog cb-dialog';
+ const deposit=b.deposit??b.money?.deposit??0,makeup=b.makeup_vnd??(typeof b.makeup==='number'?b.makeup:b.money?.makeup)??0,sheet=b.deposit_sheet??b.money?.deposit_sheet;
+ const mkType=b.makeup_type||(typeof b.makeup==='string'?b.makeup:'');
+ d.innerHTML=`<div class="dialog-heading"><h2>💰 Cọc · tiền make up</h2><button type="button" class="dialog-close" aria-label="Đóng">×</button></div><form><p><strong>${dmy(b.day||b.shoot_day)} · ${clock(b.minutes)} ${esc(b.customer_name||'Khách')}</strong><br><small class="hint">${esc(b.package_label?'Gói '+b.package_label:'Chưa chọn gói')} · ${esc(mkType||'Ko MK')}</small></p>
+<label>Tiền cọc khách đã chuyển<input name="deposit" type="text" inputmode="numeric" data-money value="${deposit?moneyText(deposit):''}" placeholder="Để trống nếu không cọc"></label>${sheet?'<p class="hint">Số cọc đang lấy từ cột Cọc trên Sheet. Nhập ở đây thì web dùng số này.</p>':''}
+<label>Tiền make up khách trả<input name="makeup" type="text" inputmode="numeric" data-money value="${makeup?moneyText(makeup):''}" placeholder="Để trống nếu không make up"></label>
+<p class="hint">Chỉ lưu trên web (không ghi Sheet). Tiền make up cộng vào tiền khách của lịch này ở trang Thu chi.</p>
+<p class="form-message" role="status"></p><div class="dialog-actions"><button type="button" class="secondary" data-cancel>Hủy</button><button type="submit" class="primary">Lưu</button></div></form>`;
+ document.body.append(d);const f=d.querySelector('form'),msg=f.querySelector('.form-message');d.querySelector('.dialog-close').onclick=d.querySelector('[data-cancel]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+ f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;msg.textContent='';
+  try{const x=await api('cashbook/booking',{id:b.id,deposit:moneyValue(f.elements.deposit.value)||null,makeup:moneyValue(f.elements.makeup.value)||null});d.close();toast(x.changed?'Đã lưu cọc / tiền make up.':'Không có gì thay đổi.');onSaved?.();}catch(err){msg.textContent=err.message;btn.disabled=false;}};}

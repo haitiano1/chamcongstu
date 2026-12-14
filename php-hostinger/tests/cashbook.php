@@ -1,0 +1,70 @@
+<?php
+// Thu chi (chủ dự án yêu cầu 14/12/2026): tiền khách theo lịch, cọc / make up, khoản thu khác / chi, quyền Nhập thu chi. Chạy trong giao dịch rồi hoàn tác.
+foreach(['bootstrap','telegram','bookings','people-finance','tasks','availability','meetings'] as $f)require_once __DIR__.'/../site/nhansu-private/lib/'.$f.'.php';
+$a=new App('/var/nhansu-private');$n=0;function verify($v,$message){global $n;if(!$v)throw new RuntimeException('FAIL: '.$message);$n++;}
+try{$a->tx(function()use($a){
+ $a->run('DELETE FROM {{rule_settings}}');rule_settings_rows(true);$a->run("DELETE FROM {{meta}} WHERE `key` IN ('list_cash_in','list_cash_out')");rule_list_items('',true);
+ $admin=$a->one("SELECT * FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");
+ $staff=$a->one("SELECT * FROM {{users}} WHERE role='employee' AND archived=0 AND status!='inactive' ORDER BY id LIMIT 1");
+ $a->run('DELETE FROM {{cashbook_editors}}');
+ $call=fn(string $path,array $b=[],string $m='POST')=>cashbook_routes($a,$path,$b,$m);
+ $denied=function(callable $fn,int $status,string $msg){try{$fn();verify(false,$msg);}catch(HttpError $e){verify($e->status===$status,$msg.' ('.$e->getMessage().')');}};
+ $month='2026-09';$_GET['month']=$month;
+ $a->run("DELETE FROM {{shoot_bookings}} WHERE shoot_day>='2026-09-01' AND shoot_day<='2026-09-30'");$a->run("DELETE FROM {{cashbook_entries}} WHERE day LIKE '2026-09%'");
+ $add=function(string $day,int $min,string $pkg,string $name,array $x=[])use($a){$id=uuid_v4();$a->run("INSERT INTO {{shoot_bookings}}(id,source_sheet,source_tab,source_row,shoot_day,minutes,package_label,customer_name,customer_phone,main_alias,support_alias,note,deposit_label,surcharge_label,tip_label,payment_label,status,created_at,updated_at) VALUES(?,'test','test',0,?,?,?,?,'','','',?,?,?,?,?,'active',0,0)",[$id,$day,$min,$pkg,$name,$x['note']??'',$x['deposit']??'',$x['surcharge']??'',$x['tip']??'',$x['pay']??'']);return $id;};
+ $b1=$add('2026-09-05',600,'399','Khách 1',['surcharge'=>'100','tip'=>'50k','pay'=>'Tiền mặt','note'=>'Make up: Nữ']);
+ $b2=$add('2026-09-05',720,'699','Khách 2',['deposit'=>'200']);
+ $t1=$add('2026-09-06',900,'Team 349','Team A',['pay'=>'CK']);$t2=$add('2026-09-06',900,'Team 349','Team A2',['pay'=>'Chuyển khoản']);
+ $b4=$add('2026-09-07',600,'','Khách 4');
+ $a->run('INSERT INTO {{booking_team_counts}}(booking_id,price,count,updated_by,updated_at) VALUES(?,349,3,?,0)',[$t1,$admin['id']]);
+ // Nhân viên chưa có quyền: chặn mọi đường /cashbook.
+ $a->user=$staff;verify(cashbook_access($a)===['view'=>false,'enter'=>false],'Nhân viên chưa được cấp quyền');
+ $denied(fn()=>$call('/cashbook',[],'GET'),403,'Chưa có quyền xem trang');
+ // Admin nhập cọc / make up.
+ $a->user=$admin;verify(cashbook_access($a)===['view'=>true,'enter'=>true],'Admin xem và nhập');
+ $r=$call('/cashbook/booking',['id'=>$b1,'deposit'=>100000,'makeup'=>150000])[1];verify($r['changed']&&$r['deposit']===100000&&$r['makeup']===150000,'Lưu cọc + make up');
+ verify($call('/cashbook/booking',['id'=>$b1,'deposit'=>100000,'makeup'=>150000])[1]['changed']===false,'Không đổi thì không ghi');
+ $call('/cashbook/booking',['id'=>$b4,'deposit'=>300000]);
+ $denied(fn()=>$call('/cashbook/booking',['id'=>$b1,'deposit'=>-5]),400,'Số âm bị chặn');
+ verify((int)$a->scalar("SELECT COUNT(*) FROM {{booking_audit}} WHERE booking_id=? AND action='money'",[$b1])===1,'Ghi nhật ký lịch');
+ // Khoản thu / chi.
+ $out=$call('/cashbook/entry',['kind'=>'out','day'=>'2026-09-10','category'=>'utility','title'=>'Tiền điện','amount'=>500000,'method'=>'cash','note'=>''])[1]['id'];
+ $call('/cashbook/entry',['kind'=>'in','day'=>'2026-09-11','category'=>'product','title'=>'Bán khung ảnh','amount'=>200000,'method'=>'transfer']);
+ $denied(fn()=>$call('/cashbook/entry',['kind'=>'out','day'=>'2026-09-10','category'=>'product','title'=>'Sai danh mục','amount'=>1,'method'=>'cash']),400,'Danh mục phải đúng loại');
+ $denied(fn()=>$call('/cashbook/entry',['kind'=>'out','day'=>'2099-01-01','category'=>'other','title'=>'Tương lai','amount'=>1,'method'=>'cash']),400,'Ngày chưa tới bị chặn');
+ $denied(fn()=>$call('/cashbook/entry',['kind'=>'out','day'=>'2026-09-10','category'=>'other','title'=>'Không tiền','amount'=>0,'method'=>'cash']),400,'Số tiền 0 bị chặn');
+ // Tổng tháng.
+ $g=$call('/cashbook',[],'GET')[1];$s=$g['summary'];
+ verify($s['in']===2945000,'Tổng thu = 699k + 699k + 1.047k + 300k + thu khác 200k: '.$s['in']);
+ verify($s['kinds']===['package'=>2445000,'surcharge'=>100000,'makeup'=>150000,'tip'=>50000,'other_in'=>200000],'Theo khoản '.json_encode($s['kinds']));
+ verify($s['received']===['cash'=>599000,'transfer'=>1247000,'other'=>0,'deposit'=>600000],'Theo cách nhận '.json_encode($s['received']));
+ verify($s['unpaid']===499000&&count($s['unpaid_rows'])===2,'Chưa thu 499k (Khách 2 trừ cọc Sheet); Khách 4 chưa chọn gói, cọc đủ');
+ verify($s['received_total']+$s['unpaid']===$s['in'],'Đã nhận + Chưa thu = Tổng thu');
+ verify($s['no_package']===1&&$s['shot']===5,'Đếm lịch chưa chọn gói / đã chụp');
+ verify($s['out']['total']===500000&&$s['out']['cash']===500000&&$s['out']['by_category'][0]['category']==='utility','Chi theo danh mục');
+ verify($s['net']===2945000-500000-$s['salary']['total'],'Còn lại = thu − chi − lương');
+ $bk=array_column($g['bookings'],null,'id');verify($bk[$t1]['team_people']===3&&$bk[$t2]['team_people']===0&&$bk[$b2]['deposit_sheet']===true&&$bk[$b1]['makeup_type']==='Nữ MK','Team gộp nhóm, cọc Sheet, loại make up');
+ // Cấp quyền Nhập thu chi cho nhân viên.
+ save_user_grants($a,(int)$staff['id'],'employee',['cashbook'=>true]);verify((bool)$a->one('SELECT 1 FROM {{cashbook_editors}} WHERE user_id=?',[$staff['id']]),'Admin tick quyền');
+ $a->user=$staff;verify(cashbook_access($a)===['view'=>false,'enter'=>true],'Nhân viên được nhập, không xem tổng');
+ $g=$call('/cashbook',[],'GET')[1];verify(!isset($g['summary'])&&!$g['view']&&!$g['entries']&&!array_key_exists('total',$g['bookings'][0])&&!array_key_exists('tip',$g['bookings'][0]),'Nhân viên không thấy tổng, tiền lịch, khoản người khác');
+ $mine=$call('/cashbook/entry',['kind'=>'out','day'=>'2026-09-12','category'=>'makeup','title'=>'Trả thợ make up','amount'=>120000,'method'=>'cash'])[1]['id'];
+ $g=$call('/cashbook',[],'GET')[1];verify(count($g['entries'])===1&&$g['entries'][0]['id']===$mine,'Chỉ thấy khoản mình ghi');
+ $denied(fn()=>$call('/cashbook/entry',['id'=>$out,'version'=>1,'kind'=>'out','day'=>'2026-09-10','category'=>'utility','title'=>'Sửa','amount'=>1,'method'=>'cash']),403,'Không sửa khoản người khác');
+ $denied(fn()=>$call('/cashbook/entry/delete',['id'=>$out,'version'=>1]),403,'Không xóa khoản người khác');
+ $call('/cashbook/entry',['id'=>$mine,'version'=>1,'kind'=>'out','day'=>'2026-09-12','category'=>'makeup','title'=>'Trả thợ make up chị A','amount'=>150000,'method'=>'transfer']);
+ $denied(fn()=>$call('/cashbook/entry',['id'=>$mine,'version'=>1,'kind'=>'out','day'=>'2026-09-12','category'=>'makeup','title'=>'Cũ','amount'=>1,'method'=>'cash']),409,'Bản cũ bị chặn');
+ $r=$call('/cashbook/booking',['id'=>$b2,'makeup'=>100000])[1];verify($r['makeup']===100000&&$r['deposit']===200000&&$r['deposit_sheet'],'Nhân viên nhập make up, cọc vẫn lấy Sheet');
+ $call('/cashbook/entry/delete',['id'=>$mine,'version'=>2,'note'=>'nhập nhầm']);verify($a->scalar('SELECT status FROM {{cashbook_entries}} WHERE id=?',[$mine])==='deleted','Xóa mềm');
+ verify((int)$a->scalar('SELECT COUNT(*) FROM {{cashbook_audit}} WHERE entry_id=?',[$mine])===3,'Nhật ký tạo / sửa / xóa');
+ // Popup lịch: người được nhập thấy tiền cọc / make up, người khác không.
+ $rows=booking_routes($a,'/bookings',[],'GET')[1]['rows'];$hit=array_values(array_filter($rows,fn($x)=>$x['id']===$b2));verify($hit&&$hit[0]['money']['makeup']===100000,'Popup lịch có tiền cọc / make up');
+ save_user_grants($a,(int)$staff['id'],'employee',['cashbook'=>false]);
+ $rows=booking_routes($a,'/bookings',[],'GET')[1]['rows'];verify(!array_filter($rows,fn($x)=>isset($x['money'])),'Bỏ quyền thì không thấy');
+ $denied(fn()=>$call('/cashbook',[],'GET'),403,'Bỏ quyền thì chặn');
+ // Quản lý xem tổng; đổi role thì bỏ quyền riêng.
+ $mgr=$a->one("SELECT * FROM {{users}} WHERE role='manager' AND archived=0 LIMIT 1");if($mgr){$a->user=$mgr;verify(cashbook_access($a)['view'],'Quản lý xem tổng');}
+ verify(isset(RULE_LISTS['cash_in'],RULE_LISTS['cash_out'])&&rule_list('cash_out')['utility']==='Điện, nước, internet','Danh mục nằm trong Cài đặt quy định');
+ throw new RuntimeException('rollback');
+});}catch(RuntimeException $e){if($e->getMessage()!=='rollback')throw $e;}
+echo "OK $n checks\n";

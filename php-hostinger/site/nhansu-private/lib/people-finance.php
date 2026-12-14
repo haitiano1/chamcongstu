@@ -551,7 +551,7 @@ function log_points_note(int $deduction,?int $offense,?array $rule,bool $custom=
 }
 // Cấp quyền trong hồ sơ nhân viên (chủ dự án yêu cầu 30/10/2026): Viết Event Log, Lên lịch chụp; thêm Sửa Biên bản họp (02/11/2026). Chỉ Admin tick;
 // Admin và Quản lý luôn có đủ các quyền nên không giữ dòng cấp quyền cho họ; Makeup không được cấp quyền nào.
-const USER_GRANTS=['event_log'=>['event_log_recorders','grant_event_log','revoke_event_log'],'bookings'=>['booking_creators','grant_booking_create','revoke_booking_create'],'meetings'=>['meeting_editors','grant_meeting_edit','revoke_meeting_edit'],'bonus'=>['payroll_bonus_editors','grant_bonus_entry','revoke_bonus_entry'],'booking_delete'=>['booking_deleters','grant_booking_delete','revoke_booking_delete'],'tasks'=>['task_creators','grant_task_create','revoke_task_create']];
+const USER_GRANTS=['event_log'=>['event_log_recorders','grant_event_log','revoke_event_log'],'bookings'=>['booking_creators','grant_booking_create','revoke_booking_create'],'meetings'=>['meeting_editors','grant_meeting_edit','revoke_meeting_edit'],'bonus'=>['payroll_bonus_editors','grant_bonus_entry','revoke_bonus_entry'],'booking_delete'=>['booking_deleters','grant_booking_delete','revoke_booking_delete'],'tasks'=>['task_creators','grant_task_create','revoke_task_create'],'cashbook'=>['cashbook_editors','grant_cashbook','revoke_cashbook']];
 function user_grants(App $a): array {$out=[];foreach(USER_GRANTS as $k=>[$table])$out[$k]=array_fill_keys(array_map('intval',array_column($a->all('SELECT user_id FROM {{'.$table.'}}'),'user_id')),true);return $out;}
 function save_user_grants(App $a,int $id,string $role,mixed $grants): void {
  if(!is_array($grants))fail('Cấp quyền không hợp lệ.');
@@ -694,7 +694,7 @@ function log_routes(App $a,string $path,array $b,string $method,bool $approved=f
  fail('Không tìm thấy chức năng Event log.',404);
 }
 function people_finance_routes(App $a,string $path,array $b,string $method): ?array {
- return rule_settings_routes($a,$path,$b,$method)??advance_routes($a,$path,$b,$method)??payroll_bonus_routes($a,$path,$b,$method)??log_routes($a,$path,$b,$method);
+ return cashbook_routes($a,$path,$b,$method)??rule_settings_routes($a,$path,$b,$method)??advance_routes($a,$path,$b,$method)??payroll_bonus_routes($a,$path,$b,$method)??log_routes($a,$path,$b,$method);
 }
 
 function load_legacy_event_log(App $a): void {
@@ -842,6 +842,132 @@ function rule_settings_routes(App $a,string $path,array $b,string $method): ?arr
   $a->run('DELETE FROM {{rule_settings}} WHERE skey=? AND month_from=?',[$k,$from]);
   $a->run('INSERT INTO {{rule_settings_log}}(skey,month_from,old_value,new_value,note,created_by,created_at) VALUES(?,?,?,NULL,?,?,?)',[$k,$from,(int)$mark['value'],$note,$a->user['id'],$now]);
   rule_settings_rows(true);return [200,['ok'=>true]];
+ }
+ return null;
+}
+
+// ===== Thu chi (chủ dự án yêu cầu 14/12/2026, theo đề xuất của nhân viên: tháng đó Stu nhận bao nhiêu tiền, chi bao nhiêu) =====
+// Trang Công & lương → Thu chi (#cashbook, assets/cashbook.js). Chỉ Admin / Quản lý xem số tổng. Nhân viên được Admin tick quyền Nhập thu chi
+// (cashbook_editors, hồ sơ nhân viên) chỉ nhập: cọc và tiền make up của từng lịch (booking_money, chỉ lưu trên web, không ghi Sheet) và các
+// khoản thu khác / chi (cashbook_entries; danh mục sửa ở Cài đặt quy định, RULE_LISTS cash_in / cash_out); chỉ thấy khoản mình ghi, không thấy tổng.
+// Tiền một lịch = gói (Team: số người × Giá Team; nhóm Team cùng giờ đã nhập số người thì tính một lần, như phiếu lương) + phụ thu + make up + Tip.
+// Lịch đã tới giờ chụp: đã ghi Tiền mặt / Chuyển khoản thì phần còn lại sau cọc vào cách trả đó, chưa ghi thì vào Chưa thu. Tổng thu tính cả tiền
+// chưa nhận (chủ dự án đồng ý: "tiền chưa nhận và đã nhận vẫn tính vào"). Lịch sắp tới thống kê riêng (dự kiến, cọc đã nhận).
+// Chi = khoản chi nhập tay + lương nhân viên của tháng (tạm tính theo Bảng lương, đã gồm ứng lương đã chi).
+const CASHBOOK_METHODS=['cash'=>'Tiền mặt','transfer'=>'Chuyển khoản'];
+const CASHBOOK_MAX_VND=1000000000;
+function cashbook_can_view(App $a): bool {return in_array($a->user['role'],['admin','manager'],true);}
+function cashbook_can_enter(App $a): bool {return cashbook_can_view($a)||$a->user['role']==='employee'&&(bool)$a->one('SELECT user_id FROM {{cashbook_editors}} WHERE user_id=?',[$a->user['id']]);}
+function cashbook_access(App $a): array {return ['view'=>cashbook_can_view($a),'enter'=>cashbook_can_enter($a)];}
+// Cọc / tiền make up của từng lịch. Cọc chưa nhập trên web mà Sheet có cột Cọc thì đọc số ở cột đó.
+function booking_money(App $a,array $rows): array {
+ $ids=array_values(array_unique(array_column($rows,'id')));if(!$ids)return [];$saved=[];
+ foreach($a->all('SELECT booking_id,deposit,makeup FROM {{booking_money}} WHERE booking_id IN ('.implode(',',array_fill(0,count($ids),'?')).')',$ids) as $r)$saved[$r['booking_id']]=$r;
+ $out=[];foreach($rows as $r){$s=$saved[$r['id']]??null;$web=$s&&$s['deposit']!==null;$dep=$web?(int)$s['deposit']:booking_tip_vnd($r['deposit_label']??'');
+  $out[$r['id']]=['deposit'=>$dep,'makeup'=>$s&&$s['makeup']!==null?(int)$s['makeup']:0,'deposit_sheet'=>!$web&&$dep>0];}
+ return $out;
+}
+function cashbook_payment_key(string $label): string {$l=booking_payment_label($label);if($l==='')return '';$k=array_search($l,BOOKING_PAYMENT,true);return $k===false?'other':$k;}
+function cashbook_bookings(App $a,string $start,string $end,int $now): array {
+ $rows=$a->all("SELECT id,shoot_day,minutes,customer_name,package_label,note,sheet_fields_json,deposit_label,surcharge_label,tip_label,payment_label FROM {{shoot_bookings}} WHERE status='active' AND shoot_day>=? AND shoot_day<=? ORDER BY shoot_day,minutes,id",[$start,$end]);
+ $money=booking_money($a,$rows);$team=[];foreach($rows as $r)if(booking_package_price((string)$r['package_label'])===BOOKING_TEAM_PRICE)$team[$r['id']]=$r['shoot_day'].'|'.$r['minutes'];
+ $counts=booking_team_counts($a,array_keys($team));$entered=[];foreach($counts as $id=>$c)$entered[$team[$id]]=true;
+ $today=local_day($now);$nowMin=intdiv($now-day_time($today),60000);$out=[];
+ foreach($rows as $r){$id=$r['id'];$label=trim((string)$r['package_label']);$price=$label!==''?booking_package_price($label):null;$people=null;
+  if($price===BOOKING_TEAM_PRICE){$people=isset($counts[$id])?array_sum($counts[$id]):(isset($entered[$team[$id]])?0:1);$package=$people*rule_setting('team_price',substr($r['shoot_day'],0,7));}
+  else $package=$price?$price*1000:0;
+  $m=$money[$id];$sur=booking_tip_vnd($r['surcharge_label']);$tip=booking_tip_vnd($r['tip_label']);
+  $out[]=['id'=>$id,'day'=>$r['shoot_day'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'package_label'=>$label,'makeup_type'=>booking_makeup_label($r),'team_people'=>$people,
+   'package'=>$package,'no_package'=>$label===''||!$price,'surcharge'=>$sur,'makeup'=>$m['makeup'],'tip'=>$tip,'deposit'=>$m['deposit'],'deposit_sheet'=>$m['deposit_sheet'],
+   // Cọc lớn hơn tiền tính được (VD chưa chọn gói) thì coi tiền lịch bằng cọc, để Đã nhận + Chưa thu luôn bằng Tổng thu.
+   'total'=>max($package+$sur+$m['makeup']+$tip,$m['deposit']),'payment'=>cashbook_payment_key((string)$r['payment_label']),'payment_label'=>$r['payment_label'],
+   'shot'=>$r['shoot_day']<$today||$r['shoot_day']===$today&&(int)$r['minutes']<=$nowMin];}
+ return $out;
+}
+function cashbook_entries(App $a,string $start,string $end,?int $mine=null): array {
+ $rows=$a->all("SELECT e.id,e.day,e.kind,e.category,e.title,e.amount,e.method,e.note,(e.photo_jpeg IS NOT NULL) has_photo,e.created_by,e.created_at,e.updated_at,e.version,u.name by_name FROM {{cashbook_entries}} e LEFT JOIN {{users}} u ON u.id=e.created_by WHERE e.status='active' AND e.day>=? AND e.day<=?".($mine!==null?' AND e.created_by=?':'').' ORDER BY e.day,e.created_at',[$start,$end,...($mine!==null?[$mine]:[])]);
+ $lists=['in'=>rule_list('cash_in',true),'out'=>rule_list('cash_out',true)];
+ return array_map(fn($r)=>['id'=>$r['id'],'day'=>$r['day'],'kind'=>$r['kind'],'category'=>$r['category'],'category_label'=>$lists[$r['kind']][$r['category']]??$r['category'],'title'=>$r['title'],'amount'=>(int)$r['amount'],'method'=>$r['method'],'note'=>$r['note'],'has_photo'=>(bool)$r['has_photo'],'by'=>(int)$r['created_by'],'by_name'=>$r['by_name']??'','created_at'=>(int)$r['created_at'],'updated_at'=>(int)$r['updated_at'],'version'=>(int)$r['version']],$rows);
+}
+function cashbook_month(App $a,string $month): array {
+ $start=$month.'-01';$end=date('Y-m-t',strtotime($start));$now=now_ms();$view=cashbook_can_view($a);
+ $lists=['in'=>rule_list('cash_in',true),'out'=>rule_list('cash_out',true),'in_active'=>array_keys(rule_list('cash_in')),'out_active'=>array_keys(rule_list('cash_out'))];
+ $bookings=cashbook_bookings($a,$start,$end,$now);$entries=cashbook_entries($a,$start,$end,$view?null:(int)$a->user['id']);
+ $base=['month'=>$month,'today'=>local_day($now),'view'=>$view,'enter'=>true,'me'=>(int)$a->user['id'],'lists'=>$lists,'methods'=>CASHBOOK_METHODS,'entries'=>$entries];
+ // Người được cấp quyền nhập: chỉ thấy lịch để nhập cọc / tiền make up, không có số tiền gói, phụ thu, Tip hay tổng.
+ if(!$view)return $base+['bookings'=>array_map(fn($b)=>array_intersect_key($b,array_flip(['id','day','minutes','customer_name','package_label','makeup_type','deposit','deposit_sheet','makeup','shot'])),$bookings)];
+ $kinds=['package'=>0,'surcharge'=>0,'makeup'=>0,'tip'=>0,'other_in'=>0];$recv=['cash'=>0,'transfer'=>0,'other'=>0,'deposit'=>0];$unpaid=0;$unpaidRows=[];$noPackage=0;$up=['count'=>0,'expected'=>0,'deposit'=>0];$shot=0;
+ foreach($bookings as $b){
+  if(!$b['shot']){$up['count']++;$up['expected']+=$b['total'];$up['deposit']+=$b['deposit'];continue;}
+  $shot++;foreach(['package','surcharge','makeup','tip'] as $k)$kinds[$k]+=$b[$k];$kinds['package']+=$b['total']-($b['package']+$b['surcharge']+$b['makeup']+$b['tip']);
+  if($b['no_package'])$noPackage++;$recv['deposit']+=$b['deposit'];$rest=$b['total']-$b['deposit'];
+  if($b['payment']!=='')$recv[$b['payment']]+=$rest;else{$unpaid+=$rest;$unpaidRows[]=['id'=>$b['id'],'day'=>$b['day'],'minutes'=>$b['minutes'],'customer_name'=>$b['customer_name'],'amount'=>$rest,'no_package'=>$b['no_package']];}
+ }
+ $out=['total'=>0,'cash'=>0,'transfer'=>0,'by_category'=>[]];
+ foreach($entries as $e){if($e['kind']==='in'){$kinds['other_in']+=$e['amount'];$recv[$e['method']]+=$e['amount'];}else{$out['total']+=$e['amount'];$out[$e['method']]+=$e['amount'];$out['by_category'][$e['category']]=($out['by_category'][$e['category']]??0)+$e['amount'];}}
+ arsort($out['by_category']);$out['by_category']=array_map(fn($k,$v)=>['category'=>$k,'label'=>$lists['out'][$k]??$k,'amount'=>$v],array_keys($out['by_category']),$out['by_category']);
+ // Lương nhân viên của tháng (Bảng lương, sau trừ KPI, đã gồm ứng lương đã chi). Lỗi tính lương thì vẫn hiện thu chi.
+ $salary=['total'=>0,'advance'=>0,'people'=>0,'closed'=>false,'error'=>null];
+ try{$m=$a->monthly($month);$salary['closed']=$m['closed'];foreach($m['rows'] as $p){$salary['total']+=(int)($p['salary']??0);$salary['advance']+=(int)($p['advance_total']??0);$salary['people']++;}}catch(Throwable $e){$salary['error']='Chưa tính được lương tháng này.';}
+ // Tiền mặt đếm cuối ngày (Việc hằng ngày loại tiền mặt), để Admin đối chiếu với tiền mặt theo lịch.
+ $counted=[];foreach($a->all("SELECT t.task_day d,SUM(r.cash_amount) v FROM {{tasks}} t JOIN {{task_recipients}} r ON r.task_id=t.id WHERE t.task_day>=? AND t.task_day<=? AND t.status!='deleted' AND r.cash_amount IS NOT NULL GROUP BY t.task_day",[$start,$end]) as $r)$counted[$r['d']]=(int)$r['v'];
+ $in=array_sum($kinds);
+ return $base+['bookings'=>$bookings,'counted'=>$counted,'summary'=>['in'=>$in,'kinds'=>$kinds,'received'=>$recv,'received_total'=>array_sum($recv),'unpaid'=>$unpaid,'unpaid_rows'=>$unpaidRows,'no_package'=>$noPackage,'shot'=>$shot,'upcoming'=>$up,'out'=>$out,'salary'=>$salary,'net'=>$in-$out['total']-$salary['total']]];
+}
+function cashbook_amount(mixed $v,string $label,int $min=0): int {if(!is_int($v)||$v<$min||$v>CASHBOOK_MAX_VND)fail($label.' không hợp lệ (tối đa 1 tỷ).');return $v;}
+function cashbook_entry_audit(App $a,string $id,string $action,?array $before,?array $after,string $note=''): void {
+ $a->run('INSERT INTO {{cashbook_audit}}(entry_id,actor_id,action,before_json,after_json,note,time) VALUES(?,?,?,?,?,?,?)',[$id,$a->user['id'],$action,$before===null?null:json_encode($before,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),$after===null?null:json_encode($after,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),$note,now_ms()]);
+}
+// Người nhập sửa / xóa khoản mình ghi; Admin / Quản lý sửa / xóa mọi khoản.
+function cashbook_entry_row(App $a,mixed $id): array {
+ $row=$a->one("SELECT id,day,kind,category,title,amount,method,note,(photo_jpeg IS NOT NULL) has_photo,status,created_by,version FROM {{cashbook_entries}} WHERE id=?",[entry_uuid($id)]);
+ if(!$row||$row['status']!=='active')fail('Khoản này không còn. Tải lại trang.',404);
+ if(!cashbook_can_view($a)&&(int)$row['created_by']!==(int)$a->user['id'])fail('Bạn chỉ sửa được khoản mình đã ghi.',403);
+ return $row;
+}
+function cashbook_routes(App $a,string $path,array $b,string $method): ?array {
+ if(!str_starts_with($path,'/cashbook'))return null;
+ if(!cashbook_can_enter($a))fail('Bạn chưa được Admin cấp quyền Nhập thu chi.',403);
+ if($path==='/cashbook'&&$method==='GET')return [200,cashbook_month($a,valid_month($_GET['month']??substr(local_day(now_ms()),0,7)))];
+ if(preg_match('~^/cashbook/entry/([a-f0-9-]{36})/photo$~D',$path,$m)&&$method==='GET'){
+  $row=cashbook_entry_row($a,$m[1]);$photo=$a->scalar('SELECT photo_jpeg FROM {{cashbook_entries}} WHERE id=?',[$row['id']]);if(!$photo)fail('Khoản này không có ảnh.',404);
+  header('Content-Type: image/jpeg');header('Content-Disposition: inline');header('Cache-Control: private, max-age=300');echo $photo;exit;
+ }
+ // Cọc / tiền make up của một lịch (lịch đang hoạt động; null hoặc 0 = bỏ). Lịch tháng nào cũng sửa được (thu chi không theo chốt lương).
+ if($path==='/cashbook/booking'&&$method==='POST'){
+  $row=$a->one('SELECT id,shoot_day,status,deposit_label FROM {{shoot_bookings}} WHERE id=?',[entry_uuid($b['id']??null)]);
+  if(!$row||!in_array($row['status'],['active'],true))fail('Không tìm thấy lịch đang hoạt động.',404);
+  $old=$a->one('SELECT deposit,makeup FROM {{booking_money}} WHERE booking_id=?',[$row['id']]);$set=[];
+  foreach(['deposit'=>'Tiền cọc','makeup'=>'Tiền make up'] as $k=>$label)if(array_key_exists($k,$b))$set[$k]=$b[$k]===null?null:(cashbook_amount($b[$k],$label)?:null);
+  if(!$set)fail('Chưa có gì để lưu.');
+  $next=['deposit'=>array_key_exists('deposit',$set)?$set['deposit']:($old['deposit']??null),'makeup'=>array_key_exists('makeup',$set)?$set['makeup']:($old['makeup']??null)];
+  $prev=['deposit'=>$old?($old['deposit']===null?null:(int)$old['deposit']):null,'makeup'=>$old?($old['makeup']===null?null:(int)$old['makeup']):null];
+  if($next===$prev)return [200,['ok'=>true,'changed'=>false]];
+  if($next['deposit']===null&&$next['makeup']===null)$a->run('DELETE FROM {{booking_money}} WHERE booking_id=?',[$row['id']]);
+  else $a->run('INSERT INTO {{booking_money}}(booking_id,deposit,makeup,updated_by,updated_at) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE deposit=VALUES(deposit),makeup=VALUES(makeup),updated_by=VALUES(updated_by),updated_at=VALUES(updated_at)',[$row['id'],$next['deposit'],$next['makeup'],$a->user['id'],now_ms()]);
+  $a->run('INSERT INTO {{booking_audit}}(booking_id,actor_id,action,before_json,after_json,time) VALUES(?,?,?,?,?,?)',[$row['id'],$a->user['id'],'money',json_encode($prev,JSON_THROW_ON_ERROR),json_encode($next,JSON_THROW_ON_ERROR),now_ms()]);
+  return [200,['ok'=>true,'changed'=>true]+booking_money($a,[$row])[$row['id']]];
+ }
+ if($path==='/cashbook/entry'&&$method==='POST'){
+  $kind=$b['kind']??'';if(!in_array($kind,['in','out'],true))fail('Chọn Thu hoặc Chi.');
+  $day=valid_day($b['day']??'');if($day>local_day(now_ms()))fail('Chưa tới ngày này. Ghi khoản đã thu / đã chi.');
+  $method_=$b['method']??'';if(!isset(CASHBOOK_METHODS[$method_]))fail('Chọn Tiền mặt hoặc Chuyển khoản.');
+  $amount=cashbook_amount($b['amount']??null,'Số tiền',1);$title=input_text($b['title']??'','Nội dung',2,200);$note=input_text($b['note']??'','Ghi chú',0,500);
+  $list=$kind==='in'?'cash_in':'cash_out';$cat=$b['category']??'';$old=isset($b['id'])?cashbook_entry_row($a,$b['id']):null;
+  if(!is_string($cat)||!isset(rule_list($list)[$cat])&&!($old&&$old['kind']===$kind&&$old['category']===$cat))fail('Chọn danh mục trong danh sách.');
+  $photo=array_key_exists('photo',$b)&&$b['photo']!==null&&$b['photo']!==''?task_photo($b['photo']):null;$dropPhoto=($b['photo']??null)==='';
+  $after=['day'=>$day,'kind'=>$kind,'category'=>$cat,'title'=>$title,'amount'=>$amount,'method'=>$method_,'note'=>$note];$now=now_ms();
+  if($old){entry_version($b,['version'=>(int)$old['version']]);
+   $before=array_intersect_key($old,$after);$before['amount']=(int)$before['amount'];
+   $a->run('UPDATE {{cashbook_entries}} SET day=?,kind=?,category=?,title=?,amount=?,method=?,note=?,'.($photo!==null?'photo_jpeg=?,':($dropPhoto?'photo_jpeg=NULL,':'')).'updated_by=?,updated_at=?,version=version+1 WHERE id=?',[...array_values($after),...($photo!==null?[$photo]:[]),$a->user['id'],$now,$old['id']]);
+   cashbook_entry_audit($a,$old['id'],'edit',$before,$after+($photo!==null?['photo'=>'mới']:($dropPhoto?['photo'=>'bỏ']:[])));return [200,['ok'=>true,'id'=>$old['id']]];}
+  $id=uuid_v4();$a->run('INSERT INTO {{cashbook_entries}}(id,day,kind,category,title,amount,method,note,photo_jpeg,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',[$id,...array_values($after),$photo,$a->user['id'],$now,$a->user['id'],$now]);
+  cashbook_entry_audit($a,$id,'create',null,$after+['photo'=>$photo!==null]);return [200,['ok'=>true,'id'=>$id]];
+ }
+ if($path==='/cashbook/entry/delete'&&$method==='POST'){
+  $row=cashbook_entry_row($a,$b['id']??null);entry_version($b,['version'=>(int)$row['version']]);$note=input_text($b['note']??'','Lý do',0,300);
+  $a->run("UPDATE {{cashbook_entries}} SET status='deleted',deleted_by=?,deleted_at=?,delete_note=?,version=version+1 WHERE id=?",[$a->user['id'],now_ms(),$note,$row['id']]);
+  cashbook_entry_audit($a,$row['id'],'delete',null,null,$note);return [200,['ok'=>true]];
  }
  return null;
 }
