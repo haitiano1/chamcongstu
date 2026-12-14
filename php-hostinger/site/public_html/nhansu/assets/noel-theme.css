@@ -671,6 +671,7 @@
 :where(html.noel) .cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
 :where(html.noel) .cb-calc{color:#334155!important}
 :where(html.noel) .cb-calc b{color:#0f172a}
+:where(html.noel) .cb-mkline{color:#9d174d!important}
 :where(html.noel) .cb-amount small{color:#0f766e!important}
 :where(html.noel) .booking-money{border:1px solid #ede6e5;background:#fafbfd}
 :where(html.noel) .booking-money b{color:#b45309}

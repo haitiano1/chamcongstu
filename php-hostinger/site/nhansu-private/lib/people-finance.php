@@ -889,7 +889,8 @@ function cashbook_bookings(App $a,string $start,string $end,int $now): array {
   $out[]=['id'=>$id,'day'=>$r['shoot_day'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'package_label'=>$label,'makeup_type'=>booking_makeup_label($r),'team_people'=>$people,
    'package'=>$package,'no_package'=>$label===''||!$price,'surcharge'=>$sur,'makeup'=>$m['makeup'],'tip'=>$tip,'deposit'=>$m['deposit'],'deposit_sheet'=>$m['deposit_sheet'],'deposit_source'=>$m['deposit_source'],
    // Cọc lớn hơn tiền tính được (VD chưa chọn gói) thì coi tiền lịch bằng cọc, để Đã nhận + Chưa thu luôn bằng Tổng thu.
-   'total'=>max($package+$sur+$m['makeup']+$tip,$m['deposit']),'payment'=>cashbook_payment_key((string)$r['payment_label']),'payment_label'=>$r['payment_label'],
+   // Tiền make up khách trả thẳng thợ (chủ dự án chốt 14/12/2026): không cộng vào tiền lịch / Tổng thu, chỉ lưu để thống kê khung Make up tháng.
+   'total'=>max($package+$sur+$tip,$m['deposit']),'payment'=>cashbook_payment_key((string)$r['payment_label']),'payment_label'=>$r['payment_label'],
    'shot'=>$r['shoot_day']<$today||$r['shoot_day']===$today&&(int)$r['minutes']<=$nowMin];}
  return $out;
 }
@@ -905,10 +906,10 @@ function cashbook_month(App $a,string $month): array {
  $base=['month'=>$month,'today'=>local_day($now),'view'=>$view,'enter'=>true,'me'=>(int)$a->user['id'],'lists'=>$lists,'methods'=>CASHBOOK_METHODS,'entries'=>$entries];
  // Người được cấp quyền nhập: chỉ thấy lịch để nhập cọc / tiền make up, không có số tiền gói, phụ thu, Tip hay tổng.
  if(!$view)return $base+['bookings'=>array_map(fn($b)=>array_intersect_key($b,array_flip(['id','day','minutes','customer_name','package_label','makeup_type','deposit','deposit_sheet','deposit_source','makeup','shot'])),$bookings)];
- $kinds=['package'=>0,'surcharge'=>0,'makeup'=>0,'tip'=>0,'other_in'=>0];$recv=['cash'=>0,'transfer'=>0,'other'=>0,'deposit'=>0];$unpaid=0;$unpaidRows=[];$noPackage=0;$up=['count'=>0,'expected'=>0,'deposit'=>0];$shot=0;
+ $kinds=['package'=>0,'surcharge'=>0,'tip'=>0,'other_in'=>0];$recv=['cash'=>0,'transfer'=>0,'other'=>0,'deposit'=>0];$unpaid=0;$unpaidRows=[];$noPackage=0;$up=['count'=>0,'expected'=>0,'deposit'=>0];$shot=0;
  foreach($bookings as $b){
   if(!$b['shot']){$up['count']++;$up['expected']+=$b['total'];$up['deposit']+=$b['deposit'];continue;}
-  $shot++;foreach(['package','surcharge','makeup','tip'] as $k)$kinds[$k]+=$b[$k];$kinds['package']+=$b['total']-($b['package']+$b['surcharge']+$b['makeup']+$b['tip']);
+  $shot++;foreach(['package','surcharge','tip'] as $k)$kinds[$k]+=$b[$k];$kinds['package']+=$b['total']-($b['package']+$b['surcharge']+$b['tip']);
   if($b['no_package'])$noPackage++;$recv['deposit']+=$b['deposit'];$rest=$b['total']-$b['deposit'];
   if($b['payment']!=='')$recv[$b['payment']]+=$rest;else{$unpaid+=$rest;$unpaidRows[]=['id'=>$b['id'],'day'=>$b['day'],'minutes'=>$b['minutes'],'customer_name'=>$b['customer_name'],'amount'=>$rest,'no_package'=>$b['no_package']];}
  }
@@ -921,7 +922,7 @@ function cashbook_month(App $a,string $month): array {
  // Tiền mặt đếm cuối ngày (Việc hằng ngày loại tiền mặt), để Admin đối chiếu với tiền mặt theo lịch.
  $counted=[];foreach($a->all("SELECT t.task_day d,SUM(r.cash_amount) v FROM {{tasks}} t JOIN {{task_recipients}} r ON r.task_id=t.id WHERE t.task_day>=? AND t.task_day<=? AND t.status!='deleted' AND r.cash_amount IS NOT NULL GROUP BY t.task_day",[$start,$end]) as $r)$counted[$r['d']]=(int)$r['v'];
  $in=array_sum($kinds);
- // Thống kê make up tháng (chủ dự án yêu cầu 14/12/2026): lịch đã chụp có make up theo Sheet (hoặc đã nhập tiền MK), tiền theo loại, lịch chưa nhập tiền, khoản chi Trả thợ make up.
+ // Thống kê make up tháng (chủ dự án yêu cầu 14/12/2026; tiền make up không nằm trong Tổng thu): lịch đã chụp có make up theo Sheet (hoặc đã nhập tiền MK), tiền theo loại, lịch chưa nhập tiền, khoản chi Trả thợ make up.
  $mk=['total'=>0,'count'=>0,'entered'=>0,'missing'=>0,'by_type'=>[],'upcoming'=>0,'paid_out'=>0];
  foreach($bookings as $b){if($b['makeup_type']==='Ko MK'&&!$b['makeup'])continue;if(!$b['shot']){$mk['upcoming']++;continue;}
   $mk['count']++;$mk['total']+=$b['makeup'];$b['makeup']?$mk['entered']++:$mk['missing']++;$t=$b['makeup_type']==='Ko MK'?'Khác':$b['makeup_type'];

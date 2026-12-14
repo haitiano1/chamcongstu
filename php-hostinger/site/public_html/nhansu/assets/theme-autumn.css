@@ -671,6 +671,7 @@
 :where(html.t-autumn) .cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
 :where(html.t-autumn) .cb-calc{color:#334155!important}
 :where(html.t-autumn) .cb-calc b{color:#0f172a}
+:where(html.t-autumn) .cb-mkline{color:#9d174d!important}
 :where(html.t-autumn) .cb-amount small{color:#0f766e!important}
 :where(html.t-autumn) .booking-money{border:1px solid #ede9e5;background:#fafbfd}
 :where(html.t-autumn) .booking-money b{color:#b45309}

@@ -671,6 +671,7 @@
 :where(html.t-teacher) .cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
 :where(html.t-teacher) .cb-calc{color:#334155!important}
 :where(html.t-teacher) .cb-calc b{color:#0f172a}
+:where(html.t-teacher) .cb-mkline{color:#9d174d!important}
 :where(html.t-teacher) .cb-amount small{color:#0f766e!important}
 :where(html.t-teacher) .booking-money{border:1px solid #e5edea;background:#fafbfd}
 :where(html.t-teacher) .booking-money b{color:#b45309}

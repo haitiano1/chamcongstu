@@ -671,6 +671,7 @@
 :where(html.t-valentine) .cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
 :where(html.t-valentine) .cb-calc{color:#334155!important}
 :where(html.t-valentine) .cb-calc b{color:#0f172a}
+:where(html.t-valentine) .cb-mkline{color:#9d174d!important}
 :where(html.t-valentine) .cb-amount small{color:#0f766e!important}
 :where(html.t-valentine) .booking-money{border:1px solid #ede5e7;background:#fafbfd}
 :where(html.t-valentine) .booking-money b{color:#b45309}

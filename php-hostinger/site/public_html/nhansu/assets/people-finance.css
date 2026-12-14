@@ -164,6 +164,7 @@
 .cb-booking.missing{background:linear-gradient(90deg,#fff8ec,transparent 60%)}
 .cb-calc{color:#334155!important}
 .cb-calc b{color:#0f172a}
+.cb-mkline{color:#9d174d!important}
 .cb-amount{display:grid;justify-items:end;gap:2px;flex:none}
 .cb-amount small{color:#0f766e!important;font-weight:600}
 .cb-actions{display:flex;gap:4px;flex:none}
