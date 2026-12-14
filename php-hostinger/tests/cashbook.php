@@ -65,6 +65,16 @@ try{$a->tx(function()use($a){
  save_user_grants($a,(int)$staff['id'],'employee',['cashbook'=>false]);
  $rows=booking_routes($a,'/bookings',[],'GET')[1]['rows'];verify(!array_filter($rows,fn($x)=>isset($x['money'])),'Bỏ quyền thì không thấy');
  $denied(fn()=>$call('/cashbook',[],'GET'),403,'Bỏ quyền thì chặn');
+ // Lên lịch chụp (không có Nhập thu chi): chỉ nhập tiền make up; thiếu tiền make up của lịch hôm nay đã chụp thì khóa chấm ra ca 2.
+ $today=local_day(now_ms());$tm=$add($today,30,'699','Khách MK hôm nay',['note'=>'Make up: Nữ','pay'=>'Tiền mặt']);$tn=$add($today,90,'399','Khách không MK',['pay'=>'Tiền mặt']);
+ $a->run('DELETE FROM {{booking_creators}} WHERE user_id=?',[$staff['id']]);$a->run('INSERT INTO {{booking_creators}}(user_id,granted_by,granted_at) VALUES(?,?,0)',[$staff['id'],$admin['id']]);
+ $a->user=$staff;verify(cashbook_makeup_enter($a)&&!cashbook_can_enter($a),'Lên lịch chụp: nhập make up, không vào trang Thu chi');
+ $denied(fn()=>$call('/cashbook',[],'GET'),403,'Không mở trang Thu chi');$denied(fn()=>$call('/cashbook/booking',['id'=>$tm,'deposit'=>200000]),403,'Không sửa cọc');
+ if(intdiv(now_ms()-day_time($today),60000)>=150){
+  $miss=array_column(booking_checkout_missing($a,$today),'missing','id');verify(($miss[$tm]??[])===['makeup']&&!isset($miss[$tn]),'Thiếu tiền make up thì vào danh sách khóa '.json_encode($miss[$tm]??null));
+  $_GET['month']=substr($today,0,7);$rows=booking_routes($a,'/bookings',[],'GET')[1]['rows'];$_GET['month']=$month;$hit=array_values(array_filter($rows,fn($x)=>$x['id']===$tm));verify($hit&&!empty($hit[0]['makeup_due'])&&$hit[0]['money']['deposit_edit']===false,'Thẻ lịch nhắc chưa nhập MK, cọc chỉ xem');
+  $call('/cashbook/booking',['id'=>$tm,'makeup'=>150000]);verify(!isset(array_column(booking_checkout_missing($a,$today),'missing','id')[$tm]),'Nhập tiền make up xong thì hết khóa');
+ }
  // Quản lý xem tổng; đổi role thì bỏ quyền riêng.
  $mgr=$a->one("SELECT * FROM {{users}} WHERE role='manager' AND archived=0 LIMIT 1");if($mgr){$a->user=$mgr;verify(cashbook_access($a)['view'],'Quản lý xem tổng');}
  verify(isset(RULE_LISTS['cash_in'],RULE_LISTS['cash_out'])&&rule_list('cash_out')['utility']==='Điện, nước, internet','Danh mục nằm trong Cài đặt quy định');

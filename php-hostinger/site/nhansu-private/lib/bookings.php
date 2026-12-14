@@ -144,20 +144,23 @@ function booking_cash_day(App $a,string $day): bool {return (bool)$a->one("SELEC
 // khi lịch đang hoạt động hôm nay đã chụp xong (giờ + độ dài gói) mà còn chưa chọn gói hoặc chưa ghi Tiền mặt/Chuyển khoản.
 // Vào OT vẫn chấm bình thường. Admin/Quản lý và nhân viên không có quyền Lên lịch chụp không bị khóa.
 function booking_checkout_locked_user(App $a): bool {return $a->user['role']==='employee'&&(bool)$a->one('SELECT user_id FROM {{booking_creators}} WHERE user_id=?',[$a->user['id']]);}
+// Từ BOOKING_MAKEUP_FROM (chủ dự án yêu cầu 14/12/2026): lịch có make up theo Sheet mà chưa nhập tiền make up (booking_money) cũng khóa chấm ra như thiếu gói / thanh toán.
+const BOOKING_MAKEUP_FROM='2026-12-14';
 function booking_checkout_missing(App $a,string $day): array {
  if($day<BOOKING_CASH_FROM)return [];$nowMs=now_ms();if($day>local_day($nowMs))return [];$nowMin=$day<local_day($nowMs)?PHP_INT_MAX:intdiv($nowMs-day_time($day),60000);$out=[];
- foreach($a->all("SELECT b.id,b.shoot_day,b.minutes,b.customer_name,b.package_label,b.payment_label,b.note FROM {{shoot_bookings}} b WHERE b.shoot_day=? AND b.status='active' ORDER BY b.minutes,b.id",[$day]) as $r){
+ foreach($a->all("SELECT b.id,b.shoot_day,b.minutes,b.customer_name,b.package_label,b.payment_label,b.note,b.sheet_fields_json,m.makeup mk FROM {{shoot_bookings}} b LEFT JOIN {{booking_money}} m ON m.booking_id=b.id WHERE b.shoot_day=? AND b.status='active' ORDER BY b.minutes,b.id",[$day]) as $r){
   if((int)$r['minutes']+booking_length($r['package_label'],$r['note'])>$nowMin)continue;$miss=[];
   if(trim($r['package_label'])==='')$miss[]='package';if(trim($r['payment_label'])==='')$miss[]='payment';
+  if($day>=BOOKING_MAKEUP_FROM&&!(int)($r['mk']??0)&&booking_makeup_label($r)!=='Ko MK')$miss[]='makeup';
   if($miss)$out[]=['id'=>$r['id'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'missing'=>$miss];}
  return $out;
 }
-function booking_missing_text(array $r): string {return booking_hm($r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:'').' ('.implode(', ',array_map(fn($m)=>['package'=>'chưa chọn gói','payment'=>'chưa ghi thanh toán'][$m],$r['missing'])).')';}
+function booking_missing_text(array $r): string {return booking_hm($r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:'').' ('.implode(', ',array_map(fn($m)=>['package'=>'chưa chọn gói','payment'=>'chưa ghi thanh toán','makeup'=>'chưa nhập tiền make up'][$m],$r['missing'])).')';}
 function booking_payment_block_checkout(App $a,array $b): void {
  $shift=$b['shift']??'';if(($b['type']??'')!=='out'||!in_array($shift,['day_second','ot'],true)||!booking_checkout_locked_user($a))return;$day=local_day(now_ms());
  if($shift==='ot'){$open=array_values(array_filter(pairs($a->events($a->user['id']))['pending'],fn($e)=>$e['shift']==='ot'));if(!$open||$open[0]['work_date']!==$day)return;}
  $left=booking_checkout_missing($a,$day);
- if($left)fail('Lịch đã chụp xong còn thiếu, cần ghi trước khi chấm ra '.($shift==='ot'?'OT':'ca 2').': '.implode('; ',array_map('booking_missing_text',$left)).'. Vào Lịch chụp, mở lịch để chọn gói / ghi thanh toán.',409);
+ if($left)fail('Lịch đã chụp xong còn thiếu, cần ghi trước khi chấm ra '.($shift==='ot'?'OT':'ca 2').': '.implode('; ',array_map('booking_missing_text',$left)).'. Vào Lịch chụp, mở lịch để chọn gói / ghi thanh toán / nhập tiền make up (✎ MK).',409);
 }
 // Một lựa chọn hoặc để trống; app cũ còn trong bộ nhớ đệm gửi mảng thì nhận mảng tối đa 1 phần tử.
 function booking_pick(mixed $value,array $options,string $label): string {
@@ -724,11 +727,13 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   // Mọi role xem đủ thông tin Sheet trong popup; chỉ Quản lý/Admin được xóa lịch.
   $rows=$a->all('SELECT b.* FROM {{shoot_bookings}} b WHERE '.$where.' ORDER BY b.shoot_day,b.minutes,b.id LIMIT 100 OFFSET '.(($page-1)*100),$params);
   $photos=$rows?array_flip(array_column($a->all('SELECT booking_id FROM {{booking_payment_photos}} WHERE booking_id IN ('.implode(',',array_fill(0,count($rows),'?')).')',array_column($rows,'id')),'booking_id')):[];
-  $states=booking_sheet_states($a,array_column($rows,'id'));$perms=booking_permissions($a);$cash=function_exists('cashbook_can_enter')&&cashbook_can_enter($a);$money=$cash?booking_money($a,$rows):[];$teams=booking_team_counts($a,array_column($rows,'id'));$nowMs=now_ms();$todayDay=local_day($nowMs);$nowMin=intdiv($nowMs-day_time($todayDay),60000);
+  $states=booking_sheet_states($a,array_column($rows,'id'));$perms=booking_permissions($a);$cash=function_exists('cashbook_makeup_enter')&&cashbook_makeup_enter($a);$cashFull=$cash&&cashbook_can_enter($a);$money=$cash?booking_money($a,$rows):[];$teams=booking_team_counts($a,array_column($rows,'id'));$nowMs=now_ms();$todayDay=local_day($nowMs);$nowMin=intdiv($nowMs-day_time($todayDay),60000);
   foreach($rows as &$row){if($perms['can_create']&&$row['status']==='active')$row['edit']=booking_form($row);$row['makeup']=booking_makeup_label($row);$row['sheet_fields']=json_decode($row['sheet_fields_json']??'null',true);unset($row['sheet_fields_json']);$row['sheet_state']=$states[$row['id']]??null;$row['staff']=$a->all('SELECT s.user_id,s.staff_role,u.name FROM {{booking_staff}} s JOIN {{users}} u ON u.id=s.user_id WHERE s.booking_id=?',[$row['id']]);if(booking_package_price($row['package_label'])===BOOKING_TEAM_PRICE){$row['team_counts']=(object)($teams[$row['id']]??[]);$row['team_edit']=$row['status']==='active'&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']<=$nowMin))&&($perms['can_create']||($a->user['role']==='employee'&&in_array((int)$a->user['id'],array_map(fn($s)=>(int)$s['user_id'],$row['staff']),true)));}$row['shift']=booking_shift($row['minutes'])??($row['minutes']>=1140?'ot':'outside');
    $row['payment_photo']=isset($photos[$row['id']]);
    // Thu chi (14/12/2026): người được nhập thu chi thấy / sửa cọc và tiền make up trong popup lịch.
-   if($cash&&$row['status']==='active')$row['money']=$money[$row['id']];
+   // Người chỉ được tick Lên lịch chụp: nhập tiền make up, cọc chỉ xem (deposit_edit=false).
+   if($cash&&$row['status']==='active')$row['money']=$money[$row['id']]+['deposit_edit'=>$cashFull];
+   if($perms['can_create']&&$row['status']==='active'&&$row['makeup']!=='Ko MK'&&$row['shoot_day']>=BOOKING_MAKEUP_FROM&&!($money[$row['id']]['makeup']??0)&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']+booking_length($row['package_label'],$row['note'])<=$nowMin)))$row['makeup_due']=true;
    if($perms['can_create']&&$row['status']==='active'&&$row['payment_label']===''&&$row['shoot_day']>=BOOKING_PAYMENT_FROM&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']+booking_length($row['package_label'],$row['note'])<=$nowMin)))$row['payment_due']=true;}
   // Lịch của tôi: kèm ca đã Đăng ký ca và ca nghỉ gấp của chính mình trong tháng để hiện trên từng ngày (chủ dự án yêu cầu 31/10/2026; chỉ để xem).
   $mine=$person!==null&&$page===1?['registered'=>array_map(fn($s)=>['day'=>$s['day'],'shift'=>$s['shift']],avail_shifts($a,$start,$end,[$person])),'urgent_cancels'=>$a->all('SELECT day,shift FROM {{shift_cancellations}} WHERE user_id=? AND day>=? AND day<=?',[$person,$start,$end])]:[];

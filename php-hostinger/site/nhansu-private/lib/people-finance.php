@@ -858,6 +858,8 @@ const CASHBOOK_METHODS=['cash'=>'Tiền mặt','transfer'=>'Chuyển khoản'];
 const CASHBOOK_MAX_VND=1000000000;
 function cashbook_can_view(App $a): bool {return in_array($a->user['role'],['admin','manager'],true);}
 function cashbook_can_enter(App $a): bool {return cashbook_can_view($a)||$a->user['role']==='employee'&&(bool)$a->one('SELECT user_id FROM {{cashbook_editors}} WHERE user_id=?',[$a->user['id']]);}
+// Nhân viên được tick Lên lịch chụp (bị khóa chấm ra khi thiếu, booking_checkout_locked_user) nhập được tiền make up của lịch, không sửa cọc (chủ dự án 14/12/2026).
+function cashbook_makeup_enter(App $a): bool {return cashbook_can_enter($a)||function_exists('booking_checkout_locked_user')&&booking_checkout_locked_user($a);}
 function cashbook_access(App $a): array {return ['view'=>cashbook_can_view($a),'enter'=>cashbook_can_enter($a)];}
 // Cọc / tiền make up của từng lịch. Cọc chưa nhập trên web mà Sheet có cột Cọc thì đọc số ở cột đó.
 // Cọc của lịch: nhập trên web (kể cả 0 = không cọc) > cột Cọc trên Sheet > cọc mặc định (Cài đặt quy định, chủ dự án chốt 14/12/2026: 100.000đ).
@@ -944,7 +946,9 @@ function cashbook_entry_row(App $a,mixed $id): array {
 }
 function cashbook_routes(App $a,string $path,array $b,string $method): ?array {
  if(!str_starts_with($path,'/cashbook'))return null;
- if(!cashbook_can_enter($a))fail('Bạn chưa được Admin cấp quyền Nhập thu chi.',403);
+ $full=cashbook_can_enter($a);
+ if(!$full&&!($path==='/cashbook/booking'&&$method==='POST'&&cashbook_makeup_enter($a)))fail('Bạn chưa được Admin cấp quyền Nhập thu chi.',403);
+ if(!$full&&array_key_exists('deposit',$b))fail('Bạn chỉ nhập được tiền make up. Cọc cần quyền Nhập thu chi.',403);
  if($path==='/cashbook'&&$method==='GET')return [200,cashbook_month($a,valid_month($_GET['month']??substr(local_day(now_ms()),0,7)))];
  if(preg_match('~^/cashbook/entry/([a-f0-9-]{36})/photo$~D',$path,$m)&&$method==='GET'){
   $row=cashbook_entry_row($a,$m[1]);$photo=$a->scalar('SELECT photo_jpeg FROM {{cashbook_entries}} WHERE id=?',[$row['id']]);if(!$photo)fail('Khoản này không có ảnh.',404);
