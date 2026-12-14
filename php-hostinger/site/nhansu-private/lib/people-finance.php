@@ -921,7 +921,14 @@ function cashbook_month(App $a,string $month): array {
  // Tiền mặt đếm cuối ngày (Việc hằng ngày loại tiền mặt), để Admin đối chiếu với tiền mặt theo lịch.
  $counted=[];foreach($a->all("SELECT t.task_day d,SUM(r.cash_amount) v FROM {{tasks}} t JOIN {{task_recipients}} r ON r.task_id=t.id WHERE t.task_day>=? AND t.task_day<=? AND t.status!='deleted' AND r.cash_amount IS NOT NULL GROUP BY t.task_day",[$start,$end]) as $r)$counted[$r['d']]=(int)$r['v'];
  $in=array_sum($kinds);
- return $base+['bookings'=>$bookings,'counted'=>$counted,'summary'=>['in'=>$in,'kinds'=>$kinds,'received'=>$recv,'received_total'=>array_sum($recv),'unpaid'=>$unpaid,'unpaid_rows'=>$unpaidRows,'no_package'=>$noPackage,'shot'=>$shot,'upcoming'=>$up,'out'=>$out,'salary'=>$salary,'net'=>$in-$out['total']-$salary['total']]];
+ // Thống kê make up tháng (chủ dự án yêu cầu 14/12/2026): lịch đã chụp có make up theo Sheet (hoặc đã nhập tiền MK), tiền theo loại, lịch chưa nhập tiền, khoản chi Trả thợ make up.
+ $mk=['total'=>0,'count'=>0,'entered'=>0,'missing'=>0,'by_type'=>[],'upcoming'=>0,'paid_out'=>0];
+ foreach($bookings as $b){if($b['makeup_type']==='Ko MK'&&!$b['makeup'])continue;if(!$b['shot']){$mk['upcoming']++;continue;}
+  $mk['count']++;$mk['total']+=$b['makeup'];$b['makeup']?$mk['entered']++:$mk['missing']++;$t=$b['makeup_type']==='Ko MK'?'Khác':$b['makeup_type'];
+  $mk['by_type'][$t]??=['type'=>$t,'count'=>0,'amount'=>0,'missing'=>0];$mk['by_type'][$t]['count']++;$mk['by_type'][$t]['amount']+=$b['makeup'];if(!$b['makeup'])$mk['by_type'][$t]['missing']++;}
+ $mk['by_type']=array_values($mk['by_type']);usort($mk['by_type'],fn($x,$y)=>$y['count']<=>$x['count']);
+ foreach($entries as $e)if($e['kind']==='out'&&$e['category']==='makeup')$mk['paid_out']+=$e['amount'];
+ return $base+['bookings'=>$bookings,'counted'=>$counted,'summary'=>['makeup'=>$mk,'in'=>$in,'kinds'=>$kinds,'received'=>$recv,'received_total'=>array_sum($recv),'unpaid'=>$unpaid,'unpaid_rows'=>$unpaidRows,'no_package'=>$noPackage,'shot'=>$shot,'upcoming'=>$up,'out'=>$out,'salary'=>$salary,'net'=>$in-$out['total']-$salary['total']]];
 }
 function cashbook_amount(mixed $v,string $label,int $min=0): int {if(!is_int($v)||$v<$min||$v>CASHBOOK_MAX_VND)fail($label.' không hợp lệ (tối đa 1 tỷ).');return $v;}
 function cashbook_entry_audit(App $a,string $id,string $action,?array $before,?array $after,string $note=''): void {

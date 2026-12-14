@@ -42,6 +42,7 @@ try{$a->tx(function()use($a){
  verify($s['received_total']+$s['unpaid']===$s['in'],'Đã nhận + Chưa thu = Tổng thu');
  verify($s['no_package']===1&&$s['shot']===5,'Đếm lịch chưa chọn gói / đã chụp');
  verify($s['out']['total']===500000&&$s['out']['cash']===500000&&$s['out']['by_category'][0]['category']==='utility','Chi theo danh mục');
+ $mt=array_column($s['makeup']['by_type'],null,'type');verify($s['makeup']['total']===150000&&$s['makeup']['count']===2&&$s['makeup']['missing']===1&&$mt['Nữ MK']['amount']===150000&&$mt['Nam MK']['missing']===1&&$s['makeup']['paid_out']===0,'Thống kê make up tháng '.json_encode($s['makeup']));
  verify($s['net']===2945000-500000-$s['salary']['total'],'Còn lại = thu − chi − lương');
  $bk=array_column($g['bookings'],null,'id');verify($bk[$t1]['deposit']===100000&&$bk[$t1]['deposit_source']==='default'&&$bk[$t2]['deposit']===0&&$bk[$t2]['deposit_source']==='team'&&$bk[$b1]['deposit_source']==='web','Cọc mặc định 100k, nhóm Team chỉ tính một lần ở lịch đã nhập số người');
  $bk=array_column($g['bookings'],null,'id');verify($bk[$t1]['team_people']===3&&$bk[$t2]['team_people']===0&&$bk[$b2]['deposit_sheet']===true&&$bk[$b1]['makeup_type']==='Nữ MK','Team gộp nhóm, cọc Sheet, loại make up');
