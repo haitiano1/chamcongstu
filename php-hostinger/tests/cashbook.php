@@ -68,11 +68,11 @@ try{$a->tx(function()use($a){
  // Lên lịch chụp (không có Nhập thu chi): chỉ nhập tiền make up; thiếu tiền make up của lịch hôm nay đã chụp thì khóa chấm ra ca 2.
  $today=local_day(now_ms());$tm=$add($today,30,'699','Khách MK hôm nay',['note'=>'Make up: Nữ','pay'=>'Tiền mặt']);$tn=$add($today,90,'399','Khách không MK',['pay'=>'Tiền mặt']);
  $a->run('DELETE FROM {{booking_creators}} WHERE user_id=?',[$staff['id']]);$a->run('INSERT INTO {{booking_creators}}(user_id,granted_by,granted_at) VALUES(?,?,0)',[$staff['id'],$admin['id']]);
- $a->user=$staff;verify(cashbook_makeup_enter($a)&&!cashbook_can_enter($a),'Lên lịch chụp: nhập make up, không vào trang Thu chi');
- $denied(fn()=>$call('/cashbook',[],'GET'),403,'Không mở trang Thu chi');$denied(fn()=>$call('/cashbook/booking',['id'=>$tm,'deposit'=>200000]),403,'Không sửa cọc');
+ $a->user=$staff;verify(cashbook_makeup_enter($a)&&!cashbook_can_enter($a),'Lên lịch chụp: nhập cọc / make up ở popup lịch, không vào trang Thu chi');
+ $denied(fn()=>$call('/cashbook',[],'GET'),403,'Không mở trang Thu chi');$r=$call('/cashbook/booking',['id'=>$tm,'deposit'=>200000])[1];verify($r['changed']&&$r['deposit']===200000&&$r['deposit_source']==='web','Lên lịch chụp sửa được cọc');$denied(fn()=>$call('/cashbook/entry',['kind'=>'out','day'=>$today,'category'=>'other','title'=>'Thử','amount'=>1000,'method'=>'cash']),403,'Không ghi khoản thu / chi');
  if(intdiv(now_ms()-day_time($today),60000)>=150){
   $miss=array_column(booking_checkout_missing($a,$today),'missing','id');verify(($miss[$tm]??[])===['makeup']&&!isset($miss[$tn]),'Thiếu tiền make up thì vào danh sách khóa '.json_encode($miss[$tm]??null));
-  $_GET['month']=substr($today,0,7);$rows=booking_routes($a,'/bookings',[],'GET')[1]['rows'];$_GET['month']=$month;$hit=array_values(array_filter($rows,fn($x)=>$x['id']===$tm));verify($hit&&!empty($hit[0]['makeup_due'])&&$hit[0]['money']['deposit_edit']===false,'Thẻ lịch nhắc chưa nhập MK, cọc chỉ xem');
+  $_GET['month']=substr($today,0,7);$rows=booking_routes($a,'/bookings',[],'GET')[1]['rows'];$_GET['month']=$month;$hit=array_values(array_filter($rows,fn($x)=>$x['id']===$tm));verify($hit&&!empty($hit[0]['makeup_due'])&&$hit[0]['money']['deposit']===200000,'Thẻ lịch nhắc chưa nhập MK, popup có cọc');
   $call('/cashbook/booking',['id'=>$tm,'makeup'=>150000]);verify(!isset(array_column(booking_checkout_missing($a,$today),'missing','id')[$tm]),'Nhập tiền make up xong thì hết khóa');
  }
  // Quản lý xem tổng; đổi role thì bỏ quyền riêng.
