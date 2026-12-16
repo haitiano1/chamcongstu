@@ -69,11 +69,14 @@ ${g.bookings.length?`<ul class="cb-list">${g.bookings.map(bookingLine).join('')}
  const mkCard=m=>{if(!m||(!m.count&&!m.paid_out&&!m.upcoming))return '';const row=(label,v,cls='')=>`<li class="${cls}"><span>${label}</span><b>${v}</b></li>`;
   return `<section class="card cb-mk"><h2>💄 Make up tháng · ${vnd(m.total)}</h2><p class="hint">${m.count} lịch đã chụp có make up (theo cột Makeup trên Sheet)${m.upcoming?`, ${m.upcoming} lịch sắp tới`:''}. Khách trả thẳng thợ make up nên <b>không tính vào Tổng thu</b>; số ở đây để cuối tháng đối chiếu. Nhập ở ✎ Cọc / MK từng lịch.</p>
 <ul class="cb-lines">${m.by_type.map(t=>row(`${esc(t.type)} · ${t.count} lịch${t.missing?` <span class="cb-warn">(${t.missing} chưa nhập tiền)</span>`:''}`,vnd(t.amount))).join('')}${row('Tổng tiền make up thu',vnd(m.total),'total')}${m.paid_out?row('Khoản chi Trả thợ make up đã ghi',vnd(m.paid_out)):''}</ul>
-${m.missing?`<p class="hint cb-warn">⚠ ${m.missing} lịch có make up chưa nhập tiền, chưa tính vào tổng.</p>`:''}</section>`;};
+${m.missing?`<p class="hint cb-warn">⚠ ${m.missing} lịch có make up chưa nhập tiền, chưa tính vào tổng:</p>${mkMissingList()}`:''}</section>`;};
+ // Liệt kê lịch có make up đã chụp mà chưa nhập tiền (chủ dự án hỏi 16/12/2026 "check ở đâu"), bấm ✎ Nhập là mở popup nhập luôn.
+ const mkMissing=()=>data.bookings.filter(b=>b.shot&&hasMakeup(b)&&!b.makeup).sort((a,b)=>a.day.localeCompare(b.day)||a.minutes-b.minutes);
+ const mkMissingList=()=>`<ul class="cb-lines cb-mk-missing">${mkMissing().map(b=>`<li><span>${weekday(b.day)} ${dmy(b.day)} · ${clock(b.minutes)} ${esc(b.customer_name||'Khách')} · ${esc(b.makeup_type)}</span><button type="button" class="text-button" data-cb-money="${b.id}">✎ Nhập</button></li>`).join('')}</ul>`;
  function render(){const days=byDay();
   if(!view){const mine=data.entries,missing=data.bookings.filter(b=>b.shot&&hasMakeup(b)&&!b.makeup).length;
    const bookingDays=days.filter(g=>g.bookings.length);
-   body.innerHTML=`${missing?`<div class="card cb-alert">💄 Còn <b>${missing} lịch</b> có make up đã chụp mà chưa nhập tiền make up trong tháng này.</div>`:''}
+   body.innerHTML=`${missing?`<div class="card cb-alert">💄 Còn <b>${missing} lịch</b> có make up đã chụp mà chưa nhập tiền make up trong tháng này:${mkMissingList()}</div>`:''}
 <section class="card"><h2>Cọc · tiền make up theo lịch</h2><p class="hint">Bấm ✎ Cọc / MK ở từng lịch để nhập. Lịch sắp tới cũng nhập cọc được.</p>${bookingDays.length?bookingDays.map(g=>dayBlock({...g,entries:[]},g.day===data.today)).join(''):'<p>Tháng này chưa có lịch.</p>'}</section>
 <section class="card"><h2>Khoản bạn đã ghi</h2>${mine.length?`<ul class="cb-list">${[...mine].reverse().map(e=>entryRow(e).replace('<div>',`<div><small>${weekday(e.day)} ${dmy(e.day)}</small>`)).join('')}</ul>`:'<p class="hint">Chưa ghi khoản nào trong tháng. Bấm ＋ Ghi thu / chi.</p>'}</section>`;
    bindRows();return;}

@@ -146,6 +146,9 @@
 .cb-nomk{margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:#f1f5f9;color:#475569;font-size:14px}
 .cb-default{color:#0f766e;font-weight:600}
 .cb-alert{background:#fff8ec;border-color:#f6dfb5;color:#7a4b08}
+.cb-mk-missing{margin-top:6px}
+.cb-mk-missing li{align-items:center;padding:6px 0}
+.cb-mk-missing li span{min-width:0}
 .cb-day{border:1px solid #e6ebf2;border-radius:10px;margin:8px 0;background:#fff}
 .cb-day>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 14px;cursor:pointer;list-style:none}
 .cb-day>summary::-webkit-details-marker{display:none}
