@@ -23,6 +23,15 @@ try{$a->tx(function()use($a){
  $r=booking_routes($a,'/bookings/team',['id'=>$t,'count'=>8,'amount'=>null],'POST')[1];verify($r['changed']&&$r['amount']===null&&$pkg()===[8*349000,0,false],'Về tự tính');
  booking_routes($a,'/bookings/team',['id'=>$t,'count'=>7,'amount'=>900000],'POST');$r=booking_routes($a,'/bookings/team',['id'=>$t,'count'=>0,'amount'=>900000],'POST')[1];
  verify($r['amount']===null&&$pkg()===[349000,349000,false],'Xóa số người thì bỏ luôn tiền sửa');
+ // Bỏ cọc mặc định (16/12/2026): lịch đến 16/12/2026 vẫn 100k mặc định, từ 17/12/2026 chưa nhập là chưa nhập cọc; nhập 200k / 0 linh hoạt.
+ $ins=function(string $d)use($a){$id=uuid_v4();$a->run("INSERT INTO {{shoot_bookings}}(id,source_sheet,source_tab,source_row,shoot_day,minutes,package_label,customer_name,customer_phone,main_alias,support_alias,note,status,created_at,updated_at) VALUES(?,'T','coc',2,?,600,'699','Khách cọc','','HUY','CƯỜNG','','active',?,?)",[$id,$d,now_ms(),now_ms()]);return $a->one('SELECT * FROM {{shoot_bookings}} WHERE id=?',[$id]);};
+ $old=$ins('2026-12-16');$new=$ins('2026-12-17');$m=booking_money($a,[$old,$new]);
+ verify($m[$old['id']]['deposit']===100000&&$m[$old['id']]['deposit_source']==='default','Lịch 16/12 giữ cọc mặc định 100k');
+ verify($m[$new['id']]['deposit']===0&&$m[$new['id']]['deposit_source']==='none','Lịch 17/12 chưa nhập cọc');
+ $r=cashbook_routes($a,'/cashbook/booking',['id'=>$new['id'],'deposit'=>200000],'POST')[1];verify($r['deposit']===200000&&$r['deposit_source']==='web','Nhập cọc 200k');
+ $r=cashbook_routes($a,'/cashbook/booking',['id'=>$new['id'],'deposit'=>0],'POST')[1];verify($r['deposit']===0&&$r['deposit_source']==='web','Không cọc = 0');
+ $r=cashbook_routes($a,'/cashbook/booking',['id'=>$new['id'],'deposit'=>null],'POST')[1];verify($r['deposit_source']==='none','Xóa trống về chưa nhập cọc');
+ verify(rule_setting_def('deposit_default')===null,'Bỏ mục Cọc mặc định ở Cài đặt quy định');
  throw new RuntimeException('ROLLBACK');
 });}catch(RuntimeException $e){if($e->getMessage()!=='ROLLBACK')throw $e;}
 echo "PASS $n team amount checks: editable Team total for cashbook and cash message\n";

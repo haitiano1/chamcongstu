@@ -869,7 +869,7 @@ function cashbook_can_enter(App $a): bool {return cashbook_can_view($a)||$a->use
 function cashbook_makeup_enter(App $a): bool {return cashbook_can_enter($a)||function_exists('booking_checkout_locked_user')&&booking_checkout_locked_user($a);}
 function cashbook_access(App $a): array {return ['view'=>cashbook_can_view($a),'enter'=>cashbook_can_enter($a)];}
 // Cọc / tiền make up của từng lịch. Cọc chưa nhập trên web mà Sheet có cột Cọc thì đọc số ở cột đó.
-// Cọc của lịch: nhập trên web (kể cả 0 = không cọc) > cột Cọc trên Sheet > cọc mặc định (Cài đặt quy định, chủ dự án chốt 14/12/2026: 100.000đ).
+// Cọc của lịch: nhập trên web (kể cả 0 = không cọc) > cột Cọc trên Sheet > chưa nhập (source none). Cọc mặc định 100.000đ chỉ còn cho lịch đến DEPOSIT_DEFAULT_UNTIL.
 // Nhóm Team cùng ngày cùng giờ chỉ một lịch nhận cọc mặc định: lịch đã nhập số người, không có thì mã nhỏ nhất. $rows cần id, shoot_day, minutes, package_label, deposit_label.
 function booking_money(App $a,array $rows): array {
  $ids=array_values(array_unique(array_column($rows,'id')));if(!$ids)return [];$saved=[];
@@ -880,7 +880,7 @@ function booking_money(App $a,array $rows): array {
  $out=[];foreach($rows as $r){$s=$saved[$r['id']]??null;$sheet=booking_tip_vnd($r['deposit_label']??'');$k=$teamKey($r);
   if($s&&$s['deposit']!==null){$dep=(int)$s['deposit'];$src='web';}
   elseif($sheet>0){$dep=$sheet;$src='sheet';}
-  elseif($k===null||($first[$k]??$r['id'])===$r['id']){$dep=rule_setting('deposit_default',substr((string)$r['shoot_day'],0,7));$src=$dep>0?'default':'none';}
+  elseif($k===null||($first[$k]??$r['id'])===$r['id']){$dep=(string)$r['shoot_day']<=DEPOSIT_DEFAULT_UNTIL?DEPOSIT_LEGACY_VND:0;$src=$dep>0?'default':'none';}
   else{$dep=0;$src='team';}
   $out[$r['id']]=['deposit'=>$dep,'makeup'=>$s&&$s['makeup']!==null?(int)$s['makeup']:0,'deposit_sheet'=>$src==='sheet','deposit_source'=>$src];}
  return $out;

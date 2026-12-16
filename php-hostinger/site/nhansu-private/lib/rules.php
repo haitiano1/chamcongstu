@@ -4,7 +4,7 @@ const SHIFTS = [['id'=>'day_first','name'=>'Ca 1','start'=>9,'end'=>14],['id'=>'
 const PROFILE_FIELDS=['phone','department','job_title','start_date','birth_date','address','bank_name','bank_account','bank_holder','notes'];
 const CLIENT_VERSION='2026-10-20-photo2';
 // Số bản đang chạy cho Cập nhật một chạm; tools/build-release.py tự ghi theo số trên app.js.
-const APP_RELEASE='1.4.5';
+const APP_RELEASE='1.4.6';
 // Role Makeup (chủ dự án yêu cầu 02/11/2026): chỉ xem Lịch chụp trên web; mọi API khác bị chặn ở App::authenticate().
 const USER_ROLES=['admin','manager','employee','makeup'];
 // Phiên đăng nhập: 30 ngày, tự gia hạn khi còn mở app (trước 10/12/2026 là 7 ngày cố định từ lúc đăng nhập).
@@ -44,6 +44,9 @@ function normalize_photo(mixed $value): string {if(!is_string($value)||!$value)f
 // tháng M dùng mốc gần nhất ≤ M, chưa có mốc thì dùng giá trị mặc định dưới đây (đúng con số đã chốt trước đó).
 // Tháng đã chốt lương giữ bản chốt nên không bị tính lại. Mọi thay đổi ghi rule_settings_log. Chỉ Admin sửa (Quản lý xem).
 // Mỗi dòng: [nhóm, nhãn, mặc định, đơn vị, nhỏ nhất, lớn nhất, ghi chú].
+// Cọc mặc định 100.000đ / lịch (14/12/2026) đã bỏ (chủ dự án yêu cầu 16/12/2026: cọc có thể 200k, nhập linh hoạt từng lịch):
+// lịch chụp đến hết DEPOSIT_DEFAULT_UNTIL giữ cọc mặc định cũ để số Thu chi đã xem không đổi; từ hôm sau chưa nhập là "chưa nhập cọc".
+const DEPOSIT_DEFAULT_UNTIL='2026-12-16';const DEPOSIT_LEGACY_VND=100000;
 const RULE_SETTINGS=[
  'kpi_tier_1'=>['kpi','Lỗi',20,'điểm',0,10000,'Lỗi thường mắc lần 1 trong tháng.'],
  'kpi_tier_2'=>['kpi','Cảnh cáo',100,'điểm',0,10000,'Lỗi thường mắc lần 2 trong tháng.'],
@@ -77,7 +80,6 @@ const RULE_SETTINGS=[
  'avail_weekend'=>['avail','Thứ 7, CN bắt buộc đi làm',1,'bật',0,1,'1 = bật (tự tính đã đăng ký, không bỏ được), 0 = tắt.'],
  'gps_accuracy'=>['att','Sai số GPS tối đa ở studio',100,'m',10,1000,'GPS sai số lớn hơn mức này (hoặc lớn hơn bán kính studio) thì chưa cho chấm công.'],
  'team_price'=>['book','Giá Team / người',349000,'đ',0,100000000,'Tính tiền khách Team (số người × giá) ở lịch chụp và tin tiền mặt. Mã gói trên Sheet vẫn là 349.'],
- 'deposit_default'=>['book','Cọc mặc định / lịch',100000,'đ',0,100000000,'Thu chi: lịch chưa nhập cọc (trên web hoặc cột Cọc trên Sheet) thì tính khách đã cọc số này. Khách cọc khác thì sửa ở ✎ Cọc.'],
  'booking_from'=>['book','Đặt lịch sớm nhất',420,'giờ',0,1439,'Giờ bắt đầu chụp sớm nhất được đặt lịch.'],
  'booking_to'=>['book','Chụp xong muộn nhất',1320,'giờ',0,1439,'Giờ khách chụp xong muộn nhất (giờ bắt đầu + độ dài gói).'],
  'advance_review_hours'=>['other','Hạn duyệt ứng lương',24,'tiếng',1,720,'Quản lý / Admin duyệt phiếu ứng lương trong số tiếng này.'],
