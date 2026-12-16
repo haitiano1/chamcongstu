@@ -71,7 +71,7 @@ ICONS = {
 
 # Thanh đầu trang máy tính: 9 chỗ như noel.css (vị trí ngang %, dọc %, cỡ px); chỗ 3 và 7 là chấm nhỏ. Điện thoại: 3 chỗ.
 DESK = [(31, 55, 34), (38, 40, 24), (44, 30, 12), (50, 60, 30), (56, 35, 20), (62, 55, 32), (67, 70, 11), (72, 50, 34), (78, 40, 24)]
-MOB = [(46, 55, 22), (55, 30, 14), (63, 55, 24)]
+MOB = [(61, 55, 20), (67, 28, 12), (72, 58, 20)]  # né tiêu đề trang dài (16/12/2026)
 # Mỗi giao diện: 9 icon thanh đầu trang, 3 icon điện thoại, 4 sticker thẻ lịch, icon avatar / lời chào, 2 hình rơi.
 THEMES = {
  'tet':       (['lantern', 'mai', 'sparkle', 'lixi', 'coin', 'branch', 'sparkle', 'banhchung', 'lantern'], ['mai', 'sparkle', 'lantern'], ['lixi', 'mai', 'lantern', 'dao'], 'mai', ['dao', 'mai']),

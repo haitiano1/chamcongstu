@@ -153,3 +153,48 @@ footer{display:none!important}
 @media(max-width:800px) and (prefers-reduced-motion:no-preference){.sidebar{transition:transform .22s cubic-bezier(.2,.8,.2,1)!important}}
 /* Ô có nhiều nút (VD Lịch sử chấm công: Chấm hộ, Xóa lượt, Sửa giờ) xuống dòng, không làm cả trang rộng ra trên điện thoại (09/12/2026) */
 @media (max-width:800px){.table-wrap table.stackable td{flex-wrap:wrap}.table-wrap table.stackable td>*{max-width:100%}}
+/* Rà soát giao diện điện thoại (chủ dự án báo 16/12/2026: trang Hỗ trợ bị thu nhỏ vì dải lọc rộng hơn màn hình, nhiều chỗ bị cắt chữ). */
+@media (max-width:800px){
+ /* Chặn mọi thứ tràn ngang làm trình duyệt điện thoại thu nhỏ cả trang. Không đặt overflow ở html: hidden làm hỏng cuộn trang, clip không chặn được. */
+ #app{overflow-x:clip;max-width:100vw}
+ /* Dải lọc / tab con: xuống dòng thay vì kéo ngang bị cắt (Hỗ trợ, Việc, Event log, Biên bản họp) */
+ .task-tabs,.log-status-tabs,#meeting-tabs{flex-wrap:wrap!important;overflow:visible!important;max-width:100%;min-width:0}
+ .task-tabs button,.log-status-tabs button,#meeting-tabs button{flex:1 1 auto!important;justify-content:center;text-align:center}
+ .task-toolbar>*{max-width:100%;min-width:0}
+ /* Bộ lọc Event log: mỗi ô chọn một dòng, không bị cắt chữ */
+ .log-filters>label{flex:1 1 100%!important;max-width:100%}
+ .log-filters select{width:100%}
+ /* Quản lý nhân viên: bộ lọc 2 cột, ô tìm cả dòng; danh sách thành thẻ gọn */
+ .employee-toolbar{grid-template-columns:1fr 1fr!important}
+ .employee-toolbar>:last-child{grid-column:1/-1}
+ .employee-toolbar select{width:100%;min-width:0}
+ .employee-table.stackable tr{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;padding:12px!important}
+ .employee-table.stackable td{display:block!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;text-align:left!important;font-size:12px!important;color:#5b6b82}
+ .employee-table.stackable td::before{display:none!important}
+ .employee-table.stackable td:nth-child(1){grid-column:1;grid-row:1}
+ .employee-table.stackable td:nth-child(2){grid-column:2;grid-row:1;color:#14233a}
+ .employee-table.stackable td:nth-child(7){grid-column:3;grid-row:1}
+ .employee-table.stackable td:nth-child(3){grid-column:2/4;grid-row:2;overflow-wrap:anywhere}
+ .employee-table.stackable td:nth-child(4){grid-column:2;grid-row:3}
+ .employee-table.stackable td:nth-child(5){grid-column:2;grid-row:4}
+ .employee-table.stackable td:nth-child(6){grid-column:3;grid-row:3/5;align-self:center}
+ .employee-table.stackable td:nth-child(4)::after{content:' · phòng ban';color:#94a3b8}
+ .employee-table.stackable td:nth-child(5)::after{content:' · chức vụ';color:#94a3b8}
+ .employee-table.stackable td[colspan]{grid-column:1/-1!important;grid-row:auto!important;text-align:center!important}
+ .employee-table.stackable td[colspan]::after{content:none}
+ /* Ô chọn tháng (Bảng lương, Lịch sử…) đủ rộng để không cắt chữ */
+ .section-head{flex-wrap:wrap;row-gap:8px}
+ .section-head input[type=month]{min-width:176px;flex:0 0 auto}
+ /* Thu chi: chọn tháng cả dòng, Xuất CSV xuống dòng dưới */
+ .cb-filter .advance-month{flex:1 1 100%}
+ .cb-filter .advance-month-pick{flex:1}
+ /* Việc hằng ngày: chip ảnh bắt buộc cùng cỡ chữ với dòng việc */
+ .daily-photo-chip,.daily-photo-chip select{font-size:13px!important}
+ /* Việc hằng ngày: tên việc dùng cả chiều ngang, nút Sửa / Ngừng / Xóa xuống dòng dưới tên */
+ .daily-item{grid-template-columns:22px minmax(0,1fr)!important;grid-template-areas:'mark title' '. meta' '. actions'!important}
+ .daily-item-actions{justify-content:flex-start}
+ .daily-item-actions button{min-height:34px;padding:4px 14px}
+ /* Nhập thưởng: ô chọn nhân viên / khoản không bị cắt tên */
+ .bonus-entry-form>label{flex:1 1 100%!important;min-width:0}
+ .bonus-entry-form select{min-width:0;width:100%}
+}

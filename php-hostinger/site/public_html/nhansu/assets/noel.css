@@ -9,7 +9,7 @@ html.noel .topbar{background:
  radial-gradient(circle,#ffffff2e 0 1.2px,transparent 1.8px) 0 0/46px 34px,radial-gradient(circle,#ffffff1f 0 1px,transparent 1.6px) 23px 17px/46px 34px,
  linear-gradient(180deg,var(--noel-red2),var(--noel-red))}
 @media(max-width:800px){html.noel .topbar{background:
- var(--noel-i-holly) 46% 55%/22px 22px no-repeat,var(--noel-i-star) 55% 30%/13px 13px no-repeat,var(--noel-i-tree) 63% 55%/24px 24px no-repeat,
+ var(--noel-i-holly) 61% 55%/20px 20px no-repeat,var(--noel-i-star) 67% 28%/12px 12px no-repeat,var(--noel-i-tree) 72% 58%/20px 20px no-repeat,
  radial-gradient(circle,#ffffff2e 0 1.2px,transparent 1.8px) 0 0/40px 30px,linear-gradient(180deg,var(--noel-red2),var(--noel-red))}}
 /* Dải đèn dưới thanh đầu trang */
 html.noel .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:9px;pointer-events:none;

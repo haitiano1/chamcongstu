@@ -875,6 +875,7 @@
 :where(html.t-autumn) .booking-team-step input{border:0!important;background:transparent;box-shadow:none}
 :where(html.t-autumn) .booking-team-total{color:#334155}
 :where(html.t-autumn) .booking-team-total b{color:#14233a}
+:where(html.t-autumn) .booking-team-total small{color:#b45309}
 :where(html.t-autumn) .booking-card-pay{color:#b54708}
 :where(html.t-autumn) .booking-pay-due{border:1px solid #fedf89;background:#fffaeb}
 :where(html.t-autumn) .booking-pay-due p{color:#93370d}
@@ -1274,4 +1275,8 @@
 :where(html.t-autumn) .table-wrap table.payroll-admin tr.pay-row.open td{background:none}
 :where(html.t-autumn) .table-wrap table.payroll-admin tr.pay-slip{background:#fbf8f5}
 :where(html.t-autumn) .table-wrap table.payroll-admin tr.pay-slip>td{border:0!important;background:none}
+}@media (max-width:800px){:where(html.t-autumn) .employee-table.stackable td{border:0!important;color:#5b6b82}
+:where(html.t-autumn) .employee-table.stackable td:nth-child(2){color:#14233a}
+:where(html.t-autumn) .employee-table.stackable td:nth-child(4)::after{color:#94a3b8}
+:where(html.t-autumn) .employee-table.stackable td:nth-child(5)::after{color:#94a3b8}
 }
