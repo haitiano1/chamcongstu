@@ -60,6 +60,13 @@ function booking_team_counts(App $a,array $ids): array {
  foreach($a->all('SELECT booking_id,price,count FROM {{booking_team_counts}} WHERE count>0 AND booking_id IN ('.implode(',',array_fill(0,count($ids),'?')).') ORDER BY price',$ids) as $r)$out[$r['booking_id']][(int)$r['price']]=(int)$r['count'];
  return $out;
 }
+// Tổng tiền Team nhập tay (chủ dự án yêu cầu 16/12/2026: team chụp đơn giản 7 người chỉ thu 1tr2, không set cứng số người × giá).
+// id => số tiền; không có dòng là tính theo số người × Giá Team. Chỉ ảnh hưởng tiền (Thu chi, tin tiền mặt), không đổi số khách / hoa hồng.
+function booking_team_amounts(App $a,array $ids): array {
+ $ids=array_values(array_unique($ids));if(!$ids)return [];$out=[];
+ foreach($a->all('SELECT booking_id,MAX(amount) amount FROM {{booking_team_counts}} WHERE count>0 AND amount IS NOT NULL AND booking_id IN ('.implode(',',array_fill(0,count($ids),'?')).') GROUP BY booking_id',$ids) as $r)$out[$r['booking_id']]=(int)$r['amount'];
+ return $out;
+}
 // Số khách và số suất hoa hồng của từng lịch (id => customers, units, unpriced). Dùng chung cho phiếu lương và thống kê Lịch chụp.
 function booking_customer_items(App $a,array $rows): array {
  $team=[];foreach($rows as $r)if(booking_package_price($r['package_label'])===BOOKING_TEAM_PRICE)$team[$r['id']]=$r['shoot_day'].'|'.$r['minutes'];
@@ -882,13 +889,13 @@ function cashbook_payment_key(string $label): string {$l=booking_payment_label($
 function cashbook_bookings(App $a,string $start,string $end,int $now): array {
  $rows=$a->all("SELECT id,shoot_day,minutes,customer_name,package_label,note,sheet_fields_json,deposit_label,surcharge_label,tip_label,payment_label FROM {{shoot_bookings}} WHERE status='active' AND shoot_day>=? AND shoot_day<=? ORDER BY shoot_day,minutes,id",[$start,$end]);
  $money=booking_money($a,$rows);$team=[];foreach($rows as $r)if(booking_package_price((string)$r['package_label'])===BOOKING_TEAM_PRICE)$team[$r['id']]=$r['shoot_day'].'|'.$r['minutes'];
- $counts=booking_team_counts($a,array_keys($team));$entered=[];foreach($counts as $id=>$c)$entered[$team[$id]]=true;
+ $counts=booking_team_counts($a,array_keys($team));$amounts=booking_team_amounts($a,array_keys($counts));$entered=[];foreach($counts as $id=>$c)$entered[$team[$id]]=true;
  $today=local_day($now);$nowMin=intdiv($now-day_time($today),60000);$out=[];
  foreach($rows as $r){$id=$r['id'];$label=trim((string)$r['package_label']);$price=$label!==''?booking_package_price($label):null;$people=null;
-  if($price===BOOKING_TEAM_PRICE){$people=isset($counts[$id])?array_sum($counts[$id]):(isset($entered[$team[$id]])?0:1);$package=$people*rule_setting('team_price',substr($r['shoot_day'],0,7));}
+  if($price===BOOKING_TEAM_PRICE){$people=isset($counts[$id])?array_sum($counts[$id]):(isset($entered[$team[$id]])?0:1);$package=$amounts[$id]??$people*rule_setting('team_price',substr($r['shoot_day'],0,7));}
   else $package=$price?$price*1000:0;
   $m=$money[$id];$sur=booking_tip_vnd($r['surcharge_label']);$tip=booking_tip_vnd($r['tip_label']);
-  $out[]=['id'=>$id,'day'=>$r['shoot_day'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'package_label'=>$label,'makeup_type'=>booking_makeup_label($r),'team_people'=>$people,
+  $out[]=['id'=>$id,'day'=>$r['shoot_day'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'package_label'=>$label,'makeup_type'=>booking_makeup_label($r),'team_people'=>$people,'team_custom'=>isset($amounts[$id]),
    'package'=>$package,'no_package'=>$label===''||!$price,'surcharge'=>$sur,'makeup'=>$m['makeup'],'tip'=>$tip,'deposit'=>$m['deposit'],'deposit_sheet'=>$m['deposit_sheet'],'deposit_source'=>$m['deposit_source'],
    // Cọc lớn hơn tiền tính được (VD chưa chọn gói) thì coi tiền lịch bằng cọc, để Đã nhận + Chưa thu luôn bằng Tổng thu.
    // Tiền make up khách trả thẳng thợ (chủ dự án chốt 14/12/2026): không cộng vào tiền lịch / Tổng thu, chỉ lưu để thống kê khung Make up tháng.

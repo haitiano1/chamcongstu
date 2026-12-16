@@ -712,13 +712,16 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   $now=now_ms();if($old['shoot_day']>local_day($now)||($old['shoot_day']===local_day($now)&&(int)$old['minutes']>intdiv($now-day_time($old['shoot_day']),60000)))fail('Chụp xong mới nhập số khách.');
   if($a->closure(substr($old['shoot_day'],0,7)))fail('Tháng này đã chốt lương, không sửa số khách được.',409);
   $n=$b['count']??(is_array($b['counts']??null)?array_sum(array_map('intval',$b['counts'])):null);if(!is_int($n)||$n<0||$n>200)fail('Số khách Team từ 0 đến 200.');
-  $counts=$n?[BOOKING_TEAM_PRICE=>$n]:[];$before=booking_team_counts($a,[$id])[$id]??[];if($before===$counts)return [200,['ok'=>true,'changed'=>false,'counts'=>$counts]];
-  $a->tx(function()use($a,$id,$counts,$before,$now){
+  // Tổng tiền Team (16/12/2026): null = số người × Giá Team; số khác thì Thu chi / tin tiền mặt dùng số này. Không gửi amount (bản cũ) thì giữ số đã nhập.
+  $oldAmount=booking_team_amounts($a,[$id])[$id]??null;$amount=array_key_exists('amount',$b)?$b['amount']:$oldAmount;
+  if($amount!==null&&(!is_int($amount)||$amount<0||$amount>1000000000))fail('Tổng tiền Team không hợp lệ (tối đa 1 tỷ).');if(!$n)$amount=null;
+  $counts=$n?[BOOKING_TEAM_PRICE=>$n]:[];$before=booking_team_counts($a,[$id])[$id]??[];if($before===$counts&&$amount===$oldAmount)return [200,['ok'=>true,'changed'=>false,'counts'=>$counts,'amount'=>$amount]];
+  $a->tx(function()use($a,$id,$counts,$before,$now,$amount,$oldAmount){
    $a->run('DELETE FROM {{booking_team_counts}} WHERE booking_id=?',[$id]);
-   foreach($counts as $price=>$n)$a->run('INSERT INTO {{booking_team_counts}}(booking_id,price,count,updated_by,updated_at) VALUES(?,?,?,?,?)',[$id,$price,$n,$a->user['id'],$now]);
-   $a->run('INSERT INTO {{booking_audit}}(booking_id,actor_id,action,before_json,after_json,time) VALUES(?,?,?,?,?,?)',[$id,$a->user['id'],'team_count',json_encode($before,JSON_THROW_ON_ERROR),json_encode($counts,JSON_THROW_ON_ERROR),$now]);
+   foreach($counts as $price=>$n)$a->run('INSERT INTO {{booking_team_counts}}(booking_id,price,count,amount,updated_by,updated_at) VALUES(?,?,?,?,?,?)',[$id,$price,$n,$amount,$a->user['id'],$now]);
+   $a->run('INSERT INTO {{booking_audit}}(booking_id,actor_id,action,before_json,after_json,time) VALUES(?,?,?,?,?,?)',[$id,$a->user['id'],'team_count',json_encode($before+($oldAmount!==null?['amount'=>$oldAmount]:[]),JSON_THROW_ON_ERROR),json_encode($counts+($amount!==null?['amount'=>$amount]:[]),JSON_THROW_ON_ERROR),$now]);
   });
-  return [200,['ok'=>true,'changed'=>true,'counts'=>$counts,'customers'=>array_sum($counts)]];
+  return [200,['ok'=>true,'changed'=>true,'counts'=>$counts,'customers'=>array_sum($counts),'amount'=>$amount]];
  }
  if($path==='/bookings'&&$method==='GET'){
   [$start,$end]=finance_range();$where="b.status IN ('active','cancelled') AND b.shoot_day>=? AND b.shoot_day<=?";$params=[$start,$end];
@@ -727,8 +730,8 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   // Mọi role xem đủ thông tin Sheet trong popup; chỉ Quản lý/Admin được xóa lịch.
   $rows=$a->all('SELECT b.* FROM {{shoot_bookings}} b WHERE '.$where.' ORDER BY b.shoot_day,b.minutes,b.id LIMIT 100 OFFSET '.(($page-1)*100),$params);
   $photos=$rows?array_flip(array_column($a->all('SELECT booking_id FROM {{booking_payment_photos}} WHERE booking_id IN ('.implode(',',array_fill(0,count($rows),'?')).')',array_column($rows,'id')),'booking_id')):[];
-  $states=booking_sheet_states($a,array_column($rows,'id'));$perms=booking_permissions($a);$cash=function_exists('cashbook_makeup_enter')&&cashbook_makeup_enter($a);$money=$cash?booking_money($a,$rows):[];$teams=booking_team_counts($a,array_column($rows,'id'));$nowMs=now_ms();$todayDay=local_day($nowMs);$nowMin=intdiv($nowMs-day_time($todayDay),60000);
-  foreach($rows as &$row){if($perms['can_create']&&$row['status']==='active')$row['edit']=booking_form($row);$row['makeup']=booking_makeup_label($row);$row['sheet_fields']=json_decode($row['sheet_fields_json']??'null',true);unset($row['sheet_fields_json']);$row['sheet_state']=$states[$row['id']]??null;$row['staff']=$a->all('SELECT s.user_id,s.staff_role,u.name FROM {{booking_staff}} s JOIN {{users}} u ON u.id=s.user_id WHERE s.booking_id=?',[$row['id']]);if(booking_package_price($row['package_label'])===BOOKING_TEAM_PRICE){$row['team_counts']=(object)($teams[$row['id']]??[]);$row['team_edit']=$row['status']==='active'&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']<=$nowMin))&&($perms['can_create']||($a->user['role']==='employee'&&in_array((int)$a->user['id'],array_map(fn($s)=>(int)$s['user_id'],$row['staff']),true)));}$row['shift']=booking_shift($row['minutes'])??($row['minutes']>=1140?'ot':'outside');
+  $states=booking_sheet_states($a,array_column($rows,'id'));$perms=booking_permissions($a);$cash=function_exists('cashbook_makeup_enter')&&cashbook_makeup_enter($a);$money=$cash?booking_money($a,$rows):[];$teams=booking_team_counts($a,array_column($rows,'id'));$teamAmounts=booking_team_amounts($a,array_keys($teams));$nowMs=now_ms();$todayDay=local_day($nowMs);$nowMin=intdiv($nowMs-day_time($todayDay),60000);
+  foreach($rows as &$row){if($perms['can_create']&&$row['status']==='active')$row['edit']=booking_form($row);$row['makeup']=booking_makeup_label($row);$row['sheet_fields']=json_decode($row['sheet_fields_json']??'null',true);unset($row['sheet_fields_json']);$row['sheet_state']=$states[$row['id']]??null;$row['staff']=$a->all('SELECT s.user_id,s.staff_role,u.name FROM {{booking_staff}} s JOIN {{users}} u ON u.id=s.user_id WHERE s.booking_id=?',[$row['id']]);if(booking_package_price($row['package_label'])===BOOKING_TEAM_PRICE){$row['team_counts']=(object)($teams[$row['id']]??[]);$row['team_amount']=$teamAmounts[$row['id']]??null;$row['team_edit']=$row['status']==='active'&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']<=$nowMin))&&($perms['can_create']||($a->user['role']==='employee'&&in_array((int)$a->user['id'],array_map(fn($s)=>(int)$s['user_id'],$row['staff']),true)));}$row['shift']=booking_shift($row['minutes'])??($row['minutes']>=1140?'ot':'outside');
    $row['payment_photo']=isset($photos[$row['id']]);
    // Thu chi (14/12/2026): người được nhập thu chi thấy / sửa cọc và tiền make up trong popup lịch.
    if($cash&&$row['status']==='active')$row['money']=$money[$row['id']];

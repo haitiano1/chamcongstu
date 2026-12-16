@@ -126,7 +126,9 @@
 .booking-team-step{display:flex;align-items:center;gap:2px;flex:none}
 .booking-team-step button{width:32px;height:32px;min-height:32px;padding:0;margin:0;border:1px solid #d6dee9;border-radius:8px;background:#f8fafc;color:#1f5fbf;font-size:18px;line-height:1;display:grid;place-items:center}
 .booking-team-step input{width:40px!important;min-height:32px;height:32px;padding:0!important;margin:0!important;text-align:center;font-size:16px;font-weight:700;border:0!important;background:transparent;box-shadow:none}
-.booking-team-total{margin:0;font-size:13px;color:#334155}.booking-team-total b{color:#14233a}
+.booking-team-total{margin:0;font-size:13px;color:#334155}.booking-team-total b{color:#14233a}.booking-team-total small{color:#b45309}
+.booking-team-money{display:flex;align-items:center;justify-content:space-between;gap:8px}.booking-team-money .text-button{flex:none;font-size:13px;padding:4px 8px}
+.booking-team-amount input{width:140px!important;min-height:36px;text-align:right;font-size:16px;font-weight:700}.booking-team-auto{justify-self:start;font-size:13px;padding:2px 0}
 @media(max-width:420px){.booking-team-rows{grid-template-columns:1fr}}
 /* Khách trả tiền bằng (17/11/2026) */
 .booking-card-pay{display:block;margin-top:3px;font-size:11px;font-weight:700;color:#b54708}

@@ -108,11 +108,12 @@ function task_cash_lines(App $a,string $day): array {
  if(!function_exists('booking_hm'))return [[],0,0];
  $rows=$a->all("SELECT id,minutes,customer_name,package_label,surcharge_label,tip_label FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active' AND payment_label='Tiền mặt' ORDER BY minutes,id",[$day]);
  $teamIds=[];foreach($a->all("SELECT id,minutes,package_label FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active'",[$day]) as $r)if(booking_package_price((string)$r['package_label'])===BOOKING_TEAM_PRICE)$teamIds[$r['id']]=(int)$r['minutes'];
- $people=[];foreach(booking_team_counts($a,array_keys($teamIds)) as $id=>$c)$people[$teamIds[$id]]=($people[$teamIds[$id]]??0)+array_sum($c);
+ $people=[];$fixed=[];$tc=booking_team_counts($a,array_keys($teamIds));foreach($tc as $id=>$c)$people[$teamIds[$id]]=($people[$teamIds[$id]]??0)+array_sum($c);
+ foreach(booking_team_amounts($a,array_keys($tc)) as $id=>$v)$fixed[$teamIds[$id]]=($fixed[$teamIds[$id]]??0)+$v;
  $vnd=fn(int $v)=>number_format($v,0,',','.').'đ';$lines=[];$total=0;$unknown=0;$done=[];
  foreach($rows as $r){
   $label=trim((string)$r['package_label']);$price=$label!==''?booking_package_price($label):null;$min=(int)$r['minutes'];
-  if($price===BOOKING_TEAM_PRICE){if(isset($done[$min]))continue;$n=1;if(isset($people[$min])){$n=$people[$min];$done[$min]=true;}$tp=rule_setting('team_price',substr($day,0,7));$money=$n*$tp;$pack="Team $n người × ".number_format($tp/1000,0,',','.').'k';}
+  if($price===BOOKING_TEAM_PRICE){if(isset($done[$min]))continue;$n=1;if(isset($people[$min])){$n=$people[$min];$done[$min]=true;}$tp=rule_setting('team_price',substr($day,0,7));$money=$n*$tp;$pack="Team $n người × ".number_format($tp/1000,0,',','.').'k';if(isset($people[$min],$fixed[$min])){$money=$fixed[$min];$pack="Team $n người (tiền chốt)";}}
   elseif($price){$money=$price*1000;$pack='Gói '.(preg_match('/\pL/u',$label)?$label:$price.'k');}
   else{$money=null;$pack='chưa chọn gói';$unknown++;}
   $sur=booking_tip_vnd($r['surcharge_label']??'');$tip=booking_tip_vnd($r['tip_label']??'');
