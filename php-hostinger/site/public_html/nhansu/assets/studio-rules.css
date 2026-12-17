@@ -3,6 +3,7 @@
 .rules-search input{width:100%;box-sizing:border-box}
 .rules-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px 0 4px;padding-bottom:2px}
 .rules-cats::-webkit-scrollbar{display:none}
+@media (min-width:801px),(pointer:fine){.rules-cats{flex-wrap:wrap;overflow:visible}}
 .rules-cats button{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid #dfe7f1;background:#fff;color:#52627a;border-radius:20px;padding:7px 12px;font-size:13px;min-height:36px}
 .rules-cats button span{font-size:11px;font-weight:600;color:#7a879b;background:#f1f5f9;border-radius:10px;padding:1px 7px}
 .rules-cats button.active{background:#1d64d8;border-color:#1d64d8;color:#fff;font-weight:600}.rules-cats button.active span{background:#ffffff2e;color:#fff}
