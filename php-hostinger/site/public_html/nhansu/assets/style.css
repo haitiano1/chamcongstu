@@ -119,6 +119,7 @@ body.login-screen{background:#edf2f9}.login-page{margin:0;max-width:none;min-hei
 .slip-override{display:inline-block;font-style:normal;font-size:11px;color:#9a5b00;background:#fff6e5;border-radius:6px;padding:1px 6px;margin-left:4px}
 .slip-add{width:100%;margin:10px 0 4px;border-style:dashed}
 .slip-sub{font-size:12px;font-weight:600;color:#5d6f88;margin:8px 0 4px}
+.ot-fold{grid-column:1/-1;margin:4px 0 6px}.ot-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e3eaf4;border-radius:10px;background:#fbfcfe;font-size:12px;font-weight:600;color:#5d6f88;user-select:none}.ot-fold>summary::-webkit-details-marker{display:none}.ot-fold>summary::after{content:'▾';margin-left:auto;transition:transform .15s}.ot-fold[open]>summary::after{transform:rotate(180deg)}.ot-fold>summary span{font-weight:500;color:#8a98ab}.ot-fold>summary:hover{background:#f3f7fc}.ot-fold[open]>summary{margin-bottom:6px}
 .ot-list,.ot-guests{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}
 .ot-list li{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:7px 10px;border:1px solid #e3eaf4;border-radius:10px;background:#f8fbff;font-size:13px}
 .ot-day{font-weight:600;color:#2459a8}.ot-time{font-variant-numeric:tabular-nums;color:#14233a}.ot-time small{color:#7c8ca2}.ot-dur{font-size:12px;color:#5d6f88;background:#eaf2fc;border-radius:999px;padding:2px 8px;white-space:nowrap}

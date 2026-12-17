@@ -425,6 +425,9 @@
 :where(html.t-children) .slip-icon.danger:hover{background:#fde8e6}
 :where(html.t-children) .slip-override{color:#9a5b00;background:#fff6e5}
 :where(html.t-children) .slip-sub{color:#5d6f88}
+:where(html.t-children) .ot-fold>summary{border:1px solid #e6f0f1;background:#fbfcfe;color:#5d6f88}
+:where(html.t-children) .ot-fold>summary span{color:#8a98ab}
+:where(html.t-children) .ot-fold>summary:hover{background:#f4fbfb}
 :where(html.t-children) .ot-list li{border:1px solid #e6f0f1;background:#f8fbff}
 :where(html.t-children) .ot-day{color:#24787b}
 :where(html.t-children) .ot-time{color:#14233a}

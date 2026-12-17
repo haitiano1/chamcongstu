@@ -22,10 +22,14 @@ function otSessions(p,admin,hours){const ses=p.ot_sessions||[];if(!ses.length)re
  return `<ul class="ot-list">${ses.map((o,i)=>`<li><span class="ot-day">${dm(o.in)}</span><span class="ot-time">${hm(o.in)} → ${hm(o.out)}${vnTime(o.in).slice(0,10)!==vnTime(o.out).slice(0,10)?' <small>(hôm sau)</small>':''}</span>${hours?`<span class="ot-dur">${dur(o)}</span>`:''}${admin&&o.in_id&&o.out_id?`<button type="button" class="slip-icon" data-ot-session="${i}" aria-label="Sửa giờ lượt OT ${dm(o.in)}" title="Sửa giờ">✎</button>`:''}</li>`).join('')}</ul>`;}
 function otGuests(p){const list=p.ot_booking_list||[];if(!list.length)return '';
  return `<ul class="ot-guests">${list.map(i=>`<li><b>${i.day.slice(8,10)}/${i.day.slice(5,7)} ${esc(i.time)}</b><span>${esc(i.customer_name||'Khách')}</span></li>`).join('')}</ul>`;}
+// Khay thu gọn (chủ dự án yêu cầu 17/12/2026): danh sách lượt OT và khách OT mặc định đóng, giữ trạng thái mở khi phiếu vẽ lại.
+const openFolds=new Set();
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.fold;if(k)e.target.open?openFolds.add(k):openFolds.delete(k);},true);
+const fold=(key,title,body)=>body?`<details class="ot-fold" data-fold="${esc(key)}"${openFolds.has(key)?' open':''}><summary>${title}</summary>${body}</details>`:'';
 function otLines(line,p,admin=false,hours=false,acts=()=>''){if(p.ot_booking_rate===undefined)return null;const n=p.ot_booking_customers??0,ses=p.ot_sessions||[];
  const empty=ses.length&&!n?`<div class="slip-note"><span class="out">Không có lịch chụp nào trùng giờ các lượt OT.${admin?' Giờ sai thì bấm ✎ ở lượt OT để sửa.':' Giờ sai thì báo Quản lý sửa.'}</span></div>`:'';
- return (ses.length?`<div class="slip-sub">Các lượt OT</div>${otSessions(p,admin,hours)}`:'')
-  +line('Khách chụp OT','Lịch có giờ chụp trùng lượt OT',`${num(n)} khách`,'',otGuests(p)+empty)
+ return fold(`${p.id}:ses`,`Các lượt OT <span>${ses.length} lượt</span>`,otSessions(p,admin,hours))
+  +line('Khách chụp OT','Lịch có giờ chụp trùng lượt OT',`${num(n)} khách`,'',fold(`${p.id}:guests`,`Xem danh sách <span>${num((p.ot_booking_list||[]).length)} lịch</span>`,otGuests(p))+empty)
   +(p.ot_booking_rate?line('Hoa hồng khách OT',`${num(n)} × ${money(p.ot_booking_rate)} (${money(p.ot_booking_base??0)} × 2)${admin?overrideTag(p,'ot'):staffTag(p,'ot')}`,money(p.ot_bonus??0)+acts('ot','Hoa hồng khách OT',p.ot_bonus??0),p.ot_bonus?'':'muted'):line('Hoa hồng khách OT','Chưa có mức hoa hồng trong hồ sơ',money(p.ot_bonus??0)+acts('ot','Hoa hồng khách OT',p.ot_bonus??0),'muted'));}
 // Khoản đã sửa tay: ghi chú "Đã sửa tay" kèm số tự tính để đối chiếu.
 function overrideTag(p,k){const o=p.bonus_overrides?.[k];if(!o)return '';return ` <em class="slip-override" title="${esc(o.by||'')}">Đã sửa tay · tự tính ${money(o.auto)}${o.note?' · '+esc(o.note):''}</em>`;}
