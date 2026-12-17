@@ -117,7 +117,7 @@ function meeting_routes(App $a,string $path,array $b,string $method): ?array {
  $row=meeting_row($a,$m[1]);$id=$row['id'];$action=$m[2];
  if($action==='remind'){
   if(!in_array($row['status'],['published','locked'],true))fail('Biên bản chưa gửi xác nhận.',409);
-  $n=meeting_queue($a,$id,'remind',null,600000);if($n)meeting_audit($a,$id,'reminded',null,['count'=>$n]);
+  $n=meeting_queue($a,$id,'remind',null,rule_setting('meeting_remind_min')*60000);if($n)meeting_audit($a,$id,'reminded',null,['count'=>$n]);
   return [200,['ok'=>true,'queued'=>$n]];
  }
  entry_version($b,$row);

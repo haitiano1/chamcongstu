@@ -1,8 +1,13 @@
 export const SHIFTS=[{id:'day_first',name:'Ca 1',start:9,end:14},{id:'day_second',name:'Ca 2',start:14,end:19}];
-export const CHECKOUT_GRACE_MINUTES=30;
+// Hạn chấm ra, giờ mở OT lấy từ Cài đặt quy định (/me rules, chủ dự án yêu cầu 09/12/2026); app.js gọi setShiftRules.
+export let CHECKOUT_GRACE_MINUTES=30;
 export const OT_SHIFT={id:'ot',name:'OT',start:19};
 // Mở chấm OT từ 18:50 (chủ dự án yêu cầu 09/11/2026); Ca 2 còn mở thì cùng lượt vào OT tự chấm ra Ca 2 (close).
-export const OT_OPEN_MINUTES=18*60+50,OT_OPEN_LABEL='18:50';
+export let OT_OPEN_MINUTES=18*60+50,OT_OPEN_LABEL='18:50';
+const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+export function setShiftRules(r={}){if(Number.isInteger(r.checkout_grace))CHECKOUT_GRACE_MINUTES=r.checkout_grace;if(Number.isInteger(r.ot_open)){OT_OPEN_MINUTES=r.ot_open;OT_OPEN_LABEL=hm(r.ot_open);}}
+// Hạn chấm ra của ca (VD Ca 1: 14:30).
+export const checkoutLabel=id=>{const s=SHIFTS.find(x=>x.id===id);return s?hm(s.end*60+CHECKOUT_GRACE_MINUTES):'';};
 export const ATTENDANCE_OPTIONS=[...SHIFTS,OT_SHIFT];
 const LEGACY=[{id:'morning',start:9,end:12},{id:'midday',start:12,end:15},{id:'afternoon',start:15,end:18}];
 export const localDay=t=>new Date(t+7*3600000).toISOString().slice(0,10);
@@ -21,7 +26,7 @@ export function attendanceDecision(events,id,now=Date.now(),{allowLateCheckout=f
  const window=bounds(day,id);if(!SHIFTS.some(s=>s.id===id)||!window)throw new Error('Ca làm không hợp lệ.');
  const own=events.filter(e=>e.shift===id&&e.work_date===day).sort((a,b)=>a.time-b.time||(a.id||0)-(b.id||0)),last=own.at(-1);
  if(last&&last.type==='out'){if(!allowResume)throw new Error('Bạn đã hoàn tất ca này hôm nay.');if(now<window.start||now>=window.end)throw new Error(id==='day_first'?'Đã hết giờ Ca 1 (14:00), không làm tiếp Ca 1 được. Hãy chấm vào Ca 2.':'Đã hết giờ Ca 2 (19:00), không làm tiếp Ca 2 được. Sau 19:00 hãy chấm OT.');return {type:'in',workDate:day};}
- if(last){if(!allowLateCheckout&&now>window.end+CHECKOUT_GRACE_MINUTES*60000)throw new Error(`Đã quá hạn checkout ${id==='day_first'?'14:30':'19:30'}. Hãy gửi yêu cầu bổ sung công để quản lý xác nhận.`);return {type:'out',workDate:day};}
+ if(last){if(!allowLateCheckout&&now>window.end+CHECKOUT_GRACE_MINUTES*60000)throw new Error(`Đã quá hạn checkout ${checkoutLabel(id)}. Hãy gửi yêu cầu bổ sung công để quản lý xác nhận.`);return {type:'out',workDate:day};}
  if(now<window.start||now>=window.end)throw new Error('Chỉ được chấm vào trong khung giờ của ca đã chọn.');
  return {type:'in',workDate:day};
 }

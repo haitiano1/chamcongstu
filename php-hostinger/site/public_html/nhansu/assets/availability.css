@@ -45,8 +45,10 @@
 .avail-red{color:#b42318}
 .avail-mini{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .avail-mini>div{display:grid;gap:3px;justify-items:center}.avail-mini small{font-size:11px;color:#7a879b}
-.avail-mini i{width:100%;max-width:34px;height:22px;border-radius:6px;background:#f1f4f8;font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center;color:#fff}
-.avail-mini i.on{background:#2f9e5b}.avail-mini i.cx{background:#d92d20}
+.avail-mini i,.avail-mini button{width:100%;max-width:34px;height:22px;border-radius:6px;background:#f1f4f8;font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center;color:#fff}
+.avail-mini i.on,.avail-mini button.on{background:#2f9e5b}.avail-mini i.cx,.avail-mini button.cx{background:#d92d20}
+.avail-mini button{border:0;padding:0;margin:0;min-height:0;height:30px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;box-shadow:none}.avail-mini button:not(.on):not(.cx){border:1px dashed #cbd5e1}
+.avail-manage-hint{margin:0 0 4px}
 .avail-cancel-box{background:#fff5f4;border:1px solid #f3c9c5;border-radius:14px;padding:12px 14px;margin-bottom:14px}
 .avail-cancel-box h3{margin:0 0 8px;font-size:15px;color:#b42318}
 .avail-cancel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f3d6d3}.avail-cancel:first-of-type{border-top:0}

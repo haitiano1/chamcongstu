@@ -33,7 +33,9 @@ export function bindLocationPicker({api,getPosition,toast,studio}){
  radius.addEventListener('input',()=>{if(circle){circle.setRadius(Number(radius.value)||100);map.fitBounds(circle.getBounds(),{padding:[24,24],maxZoom:19});}});
  for(const input of [lat,lon])input.addEventListener('change',()=>{if(lat.value!==''&&lon.value!=='')updatePin(Number(lat.value),Number(lon.value));});
  const observer=new ResizeObserver(()=>{if(map&&container.clientWidth)map.invalidateSize();});observer.observe(container);
- const toggle=()=>{if(!admin.hidden&&!started){started=true;initMap();loadProvinces();}else if(!admin.hidden&&map)map.invalidateSize();};
- const visibility=new MutationObserver(toggle);visibility.observe(admin,{attributes:true,attributeFilter:['hidden']});toggle();
+ // Khung Vị trí chấm công thu gọn (chủ dự án yêu cầu 09/12/2026): chỉ dựng bản đồ khi mở khung.
+ const fold=admin.querySelector('.admin-fold'),shown=()=>!admin.hidden&&(!fold||fold.open);
+ const toggle=()=>{if(shown()&&!started){started=true;initMap();loadProvinces();}else if(shown()&&map)map.invalidateSize();};
+ const visibility=new MutationObserver(toggle);visibility.observe(admin,{attributes:true,attributeFilter:['hidden']});fold?.addEventListener('toggle',toggle);toggle();
  dispose=()=>{destroyed=true;observer.disconnect();visibility.disconnect();if(map){map.stop();map.remove();}};
 }

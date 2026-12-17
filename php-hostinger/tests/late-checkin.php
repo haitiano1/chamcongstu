@@ -22,7 +22,7 @@ try{$a->tx(function()use($a){
  // Ngày 1: khách 9:00, vào 9:56 → muộn 56 phút, lần 1, miễn: không ghi Event log, Telegram báo cả 3 người. Ca 2 vào đúng 14:30 không muộn.
  $first=$checkin($e,'2026-11-02','day_first','09:00','09:56');$checkin($e,'2026-11-02','day_second','14:00','14:30');
  late_telegram_tick($a,$at('2026-11-02','09:57'),$tg);
- $rule=$a->one("SELECT * FROM {{studio_rules}} WHERE code='DM-01'");verify($rule&&$rule['status']==='active'&&str_contains($rule['content'],'Lần 2: Lỗi, trừ 20 điểm KPI'),'Cài sẵn luật DM-01 trong Luật Studio');
+ $rule=$a->one("SELECT * FROM {{studio_rules}} WHERE code='DM-01'");verify($rule&&$rule['status']==='active'&&str_contains($rule['content'],'Lần 2: Cảnh cáo, trừ 100 điểm KPI'),'Cài sẵn luật DM-01 trong Luật Studio');
  verify(!$logs(),'Lần 1 trong tháng không ghi Event log');
  $row=$a->one('SELECT * FROM {{late_checkins}} WHERE user_id=?',[$e['id']]);verify($row&&$row['late_minutes']===56&&$row['ordinal']===1&&$row['points']===0&&$row['shift']==='day_first','Ghi nhận lượt muộn 56 phút, lần 1: '.json_encode($row));
  verify((int)$a->scalar('SELECT COUNT(*) FROM {{late_checkins}} WHERE user_id=?',[$e['id']])===1,'Vào 14:30 với khách 14:00 chưa tính muộn');
@@ -75,6 +75,10 @@ try{$a->tx(function()use($a){
  verify(!$sent&&$a->one("SELECT event_log_id FROM {{late_checkins}} WHERE user_id=? AND day='2026-11-10'",[$e['id']])['event_log_id']!==null,'Không có Telegram vẫn tự ghi Event log');
  // Luật DM-01 đã bị Admin xóa thì không tạo lại.
  $a->run("UPDATE {{studio_rules}} SET status='deleted' WHERE code='DM-01'");late_rule_seed($a);verify($a->scalar("SELECT status FROM {{studio_rules}} WHERE code='DM-01'")==='deleted','Không tạo lại luật đã xóa');
+ // Tính theo phút (chủ dự án yêu cầu 09/12/2026): khách 10:00, checkin 10:30:59 chưa muộn, 10:31:00 là muộn.
+ $x=$checkin($other,'2026-11-20','day_first','10:00','10:30');$a->run('UPDATE {{events}} SET time=time+59000 WHERE id=?',[$x]);
+ $checkin($other,'2026-11-20','day_second','14:00','14:31');
+ $marks=late_checkins($a,(int)$other['id'],'2026-11');verify(!isset($marks['2026-11-20_day_first'])&&($marks['2026-11-20_day_second']['late_minutes']??null)===31,'10:30:59 chưa muộn, 14:31 muộn 31 phút: '.json_encode(array_keys($marks)));
  throw new RuntimeException('ROLLBACK');
 });}catch(RuntimeException $e){if($e->getMessage()!=='ROLLBACK')throw $e;}
 echo "PASS $n late checks: grace 30 min, monthly count, auto Event log from 2nd, void/delete excused, Telegram, marks, reconciliation\n";

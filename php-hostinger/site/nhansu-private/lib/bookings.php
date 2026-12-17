@@ -13,17 +13,17 @@ function alias_key(string $name): string {
 function booking_shift(int $minutes): ?string {return $minutes>=540&&$minutes<840?'day_first':($minutes>=840&&$minutes<1140?'day_second':null);}
 function expected_shift(App $a,int $id,string $day,string $shift,bool $snapshot=true): ?array {
  if(!in_array($shift,['day_first','day_second'],true))return null;
- if($snapshot&&($saved=$a->one('SELECT * FROM {{booking_shift_snapshots}} WHERE user_id=? AND day=? AND shift=?',[$id,$day,$shift])))return $saved['source']==='booking'?['expected_at'=>$saved['expected_at'],'late_after'=>$saved['expected_at']+1800000,'source'=>'booking','frozen'=>true,'booking_ids'=>json_decode($saved['booking_ids_json'],true)]:null;
+ if($snapshot&&($saved=$a->one('SELECT * FROM {{booking_shift_snapshots}} WHERE user_id=? AND day=? AND shift=?',[$id,$day,$shift])))return $saved['source']==='booking'?['expected_at'=>$saved['expected_at'],'late_after'=>$saved['expected_at']+late_grace_ms(substr($day,0,7)),'source'=>'booking','frozen'=>true,'booking_ids'=>json_decode($saved['booking_ids_json'],true)]:null;
  $range=$shift==='day_first'?[540,840]:[840,1140];
  $rows=$a->all("SELECT b.id,b.minutes FROM {{shoot_bookings}} b JOIN {{booking_staff}} s ON s.booking_id=b.id WHERE s.user_id=? AND b.shoot_day=? AND b.status='active' AND b.minutes>=? AND b.minutes<? ORDER BY b.minutes,b.id",[$id,$day,...$range]);
- if($rows)return ['expected_at'=>day_time($day)+$rows[0]['minutes']*60000,'late_after'=>day_time($day)+$rows[0]['minutes']*60000+1800000,'source'=>'booking','frozen'=>false,'booking_ids'=>array_values(array_unique(array_column($rows,'id')))];
+ if($rows)return ['expected_at'=>day_time($day)+$rows[0]['minutes']*60000,'late_after'=>day_time($day)+$rows[0]['minutes']*60000+late_grace_ms(substr($day,0,7)),'source'=>'booking','frozen'=>false,'booking_ids'=>array_values(array_unique(array_column($rows,'id')))];
  return null;
 }
 // Derive one roster entry per person/day/regular shift from live booking assignments.
 // No writes to manual shift_assignments; Sheet edits/cancellations cannot leave stale copies.
 function booking_roster(App $a,string $start,string $end): array {
  $own=$a->user['role']==='employee';$rows=$a->all("SELECT b.id,b.shoot_day,b.minutes,s.user_id,u.name,u.role,u.status,u.archived,u.employee_code FROM {{shoot_bookings}} b JOIN {{booking_staff}} s ON s.booking_id=b.id JOIN {{users}} u ON u.id=s.user_id WHERE b.status='active' AND b.shoot_day>=? AND b.shoot_day<=? AND b.minutes>=540 AND b.minutes<1140 AND u.archived=0 AND u.status!='inactive'".($own?' AND s.user_id=?':'').' ORDER BY b.shoot_day,b.minutes,b.id',[$start,$end,...($own?[$a->user['id']]:[])]);
- $out=[];foreach($rows as $r){$shift=booking_shift($r['minutes']);$k=$r['user_id'].'_'.$r['shoot_day'].'_'.$shift;if(!isset($out[$k]))$out[$k]=['id'=>'booking_'.$k,'user_id'=>$r['user_id'],'day'=>$r['shoot_day'],'shift'=>$shift,'name'=>$r['name'],'role'=>$r['role'],'status'=>$r['status'],'archived'=>$r['archived'],'employee_code'=>$r['employee_code'],'source'=>'booking','from_bookings'=>true,'first_minutes'=>$r['minutes'],'expected_at'=>day_time($r['shoot_day'])+$r['minutes']*60000,'late_after'=>day_time($r['shoot_day'])+$r['minutes']*60000+1800000,'booking_ids'=>[]];$out[$k]['booking_ids'][$r['id']]=true;}
+ $out=[];foreach($rows as $r){$shift=booking_shift($r['minutes']);$k=$r['user_id'].'_'.$r['shoot_day'].'_'.$shift;if(!isset($out[$k]))$out[$k]=['id'=>'booking_'.$k,'user_id'=>$r['user_id'],'day'=>$r['shoot_day'],'shift'=>$shift,'name'=>$r['name'],'role'=>$r['role'],'status'=>$r['status'],'archived'=>$r['archived'],'employee_code'=>$r['employee_code'],'source'=>'booking','from_bookings'=>true,'first_minutes'=>$r['minutes'],'expected_at'=>day_time($r['shoot_day'])+$r['minutes']*60000,'late_after'=>day_time($r['shoot_day'])+$r['minutes']*60000+late_grace_ms(substr($r['shoot_day'],0,7)),'booking_ids'=>[]];$out[$k]['booking_ids'][$r['id']]=true;}
  foreach($out as &$r){$r['booking_ids']=array_keys($r['booking_ids']);$r['booking_count']=count($r['booking_ids']);}unset($r);return $out;
 }
 // Ca studio có khách (bất kỳ lịch đang hoạt động, không xét thợ) trong tháng: 'YYYY-MM-DD:shift' => true.
@@ -55,10 +55,10 @@ function booking_tip_log(App $a,array $row,string $oldLabel,string $label,string
  $old=booking_tip_vnd($oldLabel);$new=booking_tip_vnd($label);if($old===$new)return;
  $a->run('INSERT INTO {{booking_tip_log}}(booking_id,shoot_day,minutes,customer_name,old_amount,amount,label,source,actor_id,time) VALUES(?,?,?,?,?,?,?,?,?,?)',[$row['id'],$row['shoot_day'],(int)$row['minutes'],$row['customer_name'],$old,$new,mb_substr($label,0,50),$source,$actor,now_ms()]);
 }
-// Tip của tháng: các lịch đang hoạt động có Tip; chia đều cho mọi Nhân viên đang làm, làm tròn tới đồng.
+// Tip của tháng: các lịch đang hoạt động có Tip; chia đều cho Nhân viên đang làm thuộc nhóm thưởng có khoản Tips (Đợt 4), làm tròn tới đồng.
 function tip_month(App $a,string $month): array {
  $items=[];$total=0;foreach($a->all("SELECT id,shoot_day,minutes,customer_name,package_label,tip_label FROM {{shoot_bookings}} WHERE status='active' AND shoot_day>=? AND shoot_day<=? AND tip_label<>'' ORDER BY shoot_day,minutes,id",[$month.'-01',$month.'-31']) as $r){$v=booking_tip_vnd($r['tip_label']);if($v<=0)continue;$total+=$v;$items[]=$r+['amount'=>$v];}
- $people=finance_people($a);$split=count($people);
+ $profiles=payroll_profiles($a);$people=array_values(array_filter(finance_people($a),fn($p)=>payroll_group_has($profiles[(int)$p['id']]??'photo','tips')));$split=count($people);
  return ['total'=>$total,'split'=>$split,'share'=>$split?(int)round($total/$split):0,'people'=>array_map(fn($p)=>['id'=>(int)$p['id'],'name'=>$p['name']],$people),'items'=>$items];
 }
 // Phần Tip tự chia của một nhân viên trong tháng; null = tháng trước khi áp dụng hoặc người không thuộc danh sách chia.
@@ -79,11 +79,11 @@ function outdoor_month(App $a,string $month,int $now): array {
  $start=$month.'-01';$end=gmdate('Y-m-t',strtotime($start.'T00:00:00Z'));$today=local_day($now);$minute=intdiv($now-day_time($today),60000);$rows=[];
  foreach($a->all("SELECT id,shoot_day,minutes,customer_name,package_label,note,sheet_fields_json FROM {{shoot_bookings}} WHERE status='active' AND shoot_day>=? AND shoot_day<=? ORDER BY shoot_day,minutes,id",[$start,$end]) as $r)
   if(booking_is_outdoor($r)&&!($r['shoot_day']>$today||($r['shoot_day']===$today&&(int)$r['minutes']>$minute)))$rows[]=$r;
- $profiles=payroll_profiles($a);$people=array_values(array_filter(array_map(fn($p)=>(int)$p['id'],finance_people($a)),fn($id)=>($profiles[$id]??'photo')==='photo'));$present=$rows?attendance_presence($a,$people,$start,$end,$now):[];$out=[];
+ $profiles=payroll_profiles($a);$people=array_values(array_filter(array_map(fn($p)=>(int)$p['id'],finance_people($a)),fn($id)=>payroll_group_has($profiles[$id]??'photo','outdoor')));$present=$rows?attendance_presence($a,$people,$start,$end,$now):[];$out=[];
  foreach($people as $id)$out[$id]=['count'=>0,'amount'=>0,'days'=>[],'missed'=>[]];
  foreach($rows as $r){$from=day_time($r['shoot_day'])+(int)$r['minutes']*60000;$to=$from+booking_length($r['package_label'],$r['note'])*60000;$key=$r['shoot_day'].' '.booking_hm((int)$r['minutes']);
   foreach($people as $id){$here=false;foreach($present[$id]??[] as [$in,$exit])if($in<$to&&$exit>$from){$here=true;break;}
-   if($here){$out[$id]['count']++;$out[$id]['amount']+=OUTDOOR_BONUS_VND;$out[$id]['days'][]=$key;}else $out[$id]['missed'][]=$key;}}
+   if($here){$out[$id]['count']++;$out[$id]['amount']+=rule_setting('outdoor_bonus',$month);$out[$id]['days'][]=$key;}else $out[$id]['missed'][]=$key;}}
  return $out;
 }
 function expected_shifts(App $a,int $id,string $day): array {$out=[];foreach(['day_first','day_second'] as $shift)if($e=expected_shift($a,$id,$day,$shift))$out[$shift]=$e;return $out;}
@@ -98,7 +98,7 @@ function freeze_existing_booking_day(App $a,string $day): void {
 // Sheet bỏ trống cả 2 cột thợ: mặc định Huy (chính) - Cường (phụ) như lịch thêm trên web (chủ dự án chốt 30/10/2026).
 function relink_booking(App $a,array $row,?array $defaults=null): void {
  $a->run('DELETE FROM {{booking_staff}} WHERE booking_id=?',[$row['id']]);
- if(trim($row['main_alias'])===''&&trim($row['support_alias'])==='')$row=($defaults??booking_default_staff($a))+$row;
+ if(trim($row['main_alias'])===''&&trim($row['support_alias'])==='')$row=($defaults??booking_default_staff($a,$row['shoot_day']??null))+$row;
  foreach(['main_alias'=>'main','support_alias'=>'support'] as $field=>$role)if($row[$field]!==''){
   $person=$a->one("SELECT u.id FROM {{booking_aliases}} m JOIN {{users}} u ON u.id=m.user_id WHERE m.alias_key=? AND u.archived=0 AND u.status!='inactive'",[alias_key($row[$field])]);
   if($person)$a->run('INSERT IGNORE INTO {{booking_staff}} VALUES(?,?,?)',[$row['id'],$person['id'],$role]);
@@ -107,13 +107,16 @@ function relink_booking(App $a,array $row,?array $defaults=null): void {
 // Thêm lịch trên web (chủ dự án chốt 29/10/2026): mỗi khung giờ 1 khách. Mặc định 399/699 · 1 tiếng (khách tới mới chọn, ô Gói để trống);
 // Couple 999, 1499, 2999 phải chọn, chừa 2 tiếng (chụp + make up); Team 349k/người không có số tiếng cố định: chọn giữ chỗ 1–4 tiếng, ghi "Giữ N tiếng".
 // Admin, Quản lý và nhân viên được Admin cấp quyền. Lịch mới vào hàng chờ; Apps Script lấy về mỗi phút, chèn dòng vào tab "Tháng N" rồi báo lại.
-const BOOKING_WEB_PACKAGES=[399=>60,699=>60,999=>120,1499=>120,2999=>120];
+// Đợt 4 (09/12/2026): danh sách gói, số tiếng sửa ở Cài đặt quy định (booking_packages() trong rules.php).
 const BOOKING_TEAM_PRICE=349;
 // Body 999k (chủ dự án yêu cầu 05/11/2026): cùng giá Couple 999 nên không phân biệt được bằng số tiền. Web gửi mã 'body', ô Gói ghi "Body 999";
 // số tiếng và hệ số hoa hồng vẫn tính theo giá 999 như Couple.
 const BOOKING_BODY='body',BOOKING_BODY_LABEL='Body 999';
 function booking_package_code(string $label): int|string|null {$price=booking_package_price($label);return $price===999&&str_contains(mb_strtolower($label,'UTF-8'),'body')?BOOKING_BODY:$price;}
-function booking_package_ok(mixed $code): bool {return $code===BOOKING_BODY||is_int($code)&&(isset(BOOKING_WEB_PACKAGES[$code])||$code===BOOKING_TEAM_PRICE);}
+// Gói có trong danh sách Cài đặt quy định (cả gói đã ẩn, để sửa lịch cũ không bị chặn). Mã số gửi dạng số, Body dạng 'body'.
+function booking_package_ok(mixed $code): bool {return ($code===BOOKING_BODY||is_int($code))&&booking_package_find($code)!==null;}
+// Gói hiện riêng ở form Thêm/Sửa lịch: Team và gói có số tiếng khác mặc định (gói 1 tiếng khách tới mới chọn, nằm chung ô mặc định).
+function booking_package_listed(array $p): bool {return $p['team']||$p['minutes']!==BOOKING_DEFAULT_MINUTES;}
 function booking_package_cell(int|string|null $code): string {return $code===BOOKING_BODY?BOOKING_BODY_LABEL:(string)$code;}
 const BOOKING_OPEN_MINUTES=540,BOOKING_CLOSE_MINUTES=1140;
 // Lịch thêm trên web mặc định thợ chính Huy, thợ phụ Cường (chủ dự án chốt 29/10/2026); đổi thợ thì sửa trên Sheet.
@@ -132,13 +135,44 @@ function booking_payment_label(string $raw): string {
  if(in_array($v,['chuyen khoan','ck','chuyenkhoan','bank','banking','transfer','stk'],true))return BOOKING_PAYMENT['transfer'];
  return $raw;
 }
+// Tiền mặt (chủ dự án yêu cầu 02/12/2026): bản đầu bắt chụp ảnh phong bì cho từng lịch Tiền mặt; chủ dự án bỏ, thay bằng Việc hằng ngày
+// "chỉ giao khi hôm nay có khách trả tiền mặt" (task_templates.cash_only, cài sẵn cho Cường) chụp 1 lần cuối ngày. Bảng booking_payment_photos giữ ảnh cũ.
+const BOOKING_CASH_FROM='2026-12-02';
+// Có lịch đang hoạt động trong ngày ghi Tiền mặt (Việc hằng ngày loại tiền mặt mới được giao).
+function booking_cash_day(App $a,string $day): bool {return (bool)$a->one("SELECT id FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active' AND payment_label=?",[$day,BOOKING_PAYMENT['cash']]);}
+// Khóa chấm ra (chủ dự án yêu cầu 02/12/2026): nhân viên được tick Lên lịch chụp không chấm ra Ca 2 (vào OT thì khóa lúc kết thúc OT, như việc hằng ngày)
+// khi lịch đang hoạt động hôm nay đã chụp xong (giờ + độ dài gói) mà còn chưa chọn gói hoặc chưa ghi Tiền mặt/Chuyển khoản.
+// Vào OT vẫn chấm bình thường. Admin/Quản lý và nhân viên không có quyền Lên lịch chụp không bị khóa.
+function booking_checkout_locked_user(App $a): bool {return $a->user['role']==='employee'&&(bool)$a->one('SELECT user_id FROM {{booking_creators}} WHERE user_id=?',[$a->user['id']]);}
+// Từ BOOKING_MAKEUP_FROM (chủ dự án yêu cầu 14/12/2026): lịch có make up theo Sheet mà chưa nhập tiền make up (booking_money) cũng khóa chấm ra như thiếu gói / thanh toán.
+const BOOKING_MAKEUP_FROM='2026-12-14';
+function booking_checkout_missing(App $a,string $day): array {
+ if($day<BOOKING_CASH_FROM)return [];$nowMs=now_ms();if($day>local_day($nowMs))return [];$nowMin=$day<local_day($nowMs)?PHP_INT_MAX:intdiv($nowMs-day_time($day),60000);$out=[];
+ foreach($a->all("SELECT b.id,b.shoot_day,b.minutes,b.customer_name,b.package_label,b.payment_label,b.note,b.sheet_fields_json,m.makeup mk FROM {{shoot_bookings}} b LEFT JOIN {{booking_money}} m ON m.booking_id=b.id WHERE b.shoot_day=? AND b.status='active' ORDER BY b.minutes,b.id",[$day]) as $r){
+  if((int)$r['minutes']+booking_length($r['package_label'],$r['note'])>$nowMin)continue;$miss=[];
+  if(trim($r['package_label'])==='')$miss[]='package';if(trim($r['payment_label'])==='')$miss[]='payment';
+  if($day>=BOOKING_MAKEUP_FROM&&!(int)($r['mk']??0)&&booking_makeup_label($r)!=='Ko MK')$miss[]='makeup';
+  if($miss)$out[]=['id'=>$r['id'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'missing'=>$miss];}
+ return $out;
+}
+function booking_missing_text(array $r): string {return booking_hm($r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:'').' ('.implode(', ',array_map(fn($m)=>['package'=>'chưa chọn gói','payment'=>'chưa ghi thanh toán','makeup'=>'chưa nhập tiền make up'][$m],$r['missing'])).')';}
+function booking_payment_block_checkout(App $a,array $b): void {
+ $shift=$b['shift']??'';if(($b['type']??'')!=='out'||!in_array($shift,['day_second','ot'],true)||!booking_checkout_locked_user($a))return;$day=local_day(now_ms());
+ if($shift==='ot'){$open=array_values(array_filter(pairs($a->events($a->user['id']))['pending'],fn($e)=>$e['shift']==='ot'));if(!$open||$open[0]['work_date']!==$day)return;}
+ $left=booking_checkout_missing($a,$day);
+ if($left)fail('Lịch đã chụp xong còn thiếu, cần ghi trước khi chấm ra '.($shift==='ot'?'OT':'ca 2').': '.implode('; ',array_map('booking_missing_text',$left)).'. Vào Lịch chụp, mở lịch để chọn gói / ghi thanh toán / nhập tiền make up (✎ MK).',409);
+}
 // Một lựa chọn hoặc để trống; app cũ còn trong bộ nhớ đệm gửi mảng thì nhận mảng tối đa 1 phần tử.
 function booking_pick(mixed $value,array $options,string $label): string {
  if(is_array($value)&&array_is_list($value)&&count($value)<=1)$value=$value[0]??'';
  if($value===null||$value==='')return '';if(!is_string($value)||!isset($options[$value]))fail('Lựa chọn '.$label.' không hợp lệ.');return $options[$value];
 }
-function booking_default_staff(App $a): array {
- $out=['main_alias'=>'','support_alias'=>''];if(!function_exists('task_fold'))return $out;
+function booking_default_staff(App $a,?string $day=null): array {
+ $out=['main_alias'=>'','support_alias'=>''];
+ // Mốc thợ mặc định ở Cài đặt quy định (Đợt 4): mốc gần nhất có ngày bắt đầu ≤ ngày chụp.
+ $day??=local_day(now_ms());$mark=null;foreach(booking_default_marks() as $m)if($m['from']<=$day)$mark=$m;
+ if($mark){foreach(['main_alias'=>$mark['main'],'support_alias'=>$mark['support']] as $f=>$id)if($id)$out[$f]=(string)($a->scalar("SELECT m.alias_label FROM {{booking_aliases}} m JOIN {{users}} u ON u.id=m.user_id WHERE m.user_id=? AND u.archived=0 AND u.status!='inactive' ORDER BY m.alias_label LIMIT 1",[$id])?:'');return $out;}
+ if(!function_exists('task_fold'))return $out;
  $rows=$a->all("SELECT m.alias_label,u.name FROM {{booking_aliases}} m JOIN {{users}} u ON u.id=m.user_id WHERE u.archived=0 AND u.status!='inactive' ORDER BY m.alias_label");
  foreach(BOOKING_DEFAULT_STAFF as $field=>$key){
   foreach($rows as $r)if(task_fold($r['alias_label'])===$key){$out[$field]=$r['alias_label'];break;}
@@ -148,8 +182,8 @@ function booking_default_staff(App $a): array {
 }
 // Gói có số tiếng cố định thì theo gói; Team, ô Gói trống (399/699 chưa chọn) hoặc gói khác: Ghi chú có "Giữ N tiếng" thì N tiếng, không thì 1 tiếng.
 function booking_length(string $label,string $note=''): int {
- $known=BOOKING_WEB_PACKAGES[booking_package_price($label)??0]??null;if($known!==null)return $known;
- return preg_match('/gi(?:u|ữ) (?:ch(?:o|ỗ) )?([1-8]) ?(?:tieng|tiếng|h)\b/u',function_exists('task_fold')?task_fold($note):mb_strtolower($note,'UTF-8'),$m)?(int)$m[1]*60:60;
+ $p=trim($label)===''?null:booking_package_find(booking_package_code($label));if($p&&!$p['team']&&$p['minutes']>0)return $p['minutes'];
+ return preg_match('/gi(?:u|ữ) (?:ch(?:o|ỗ) )?([1-8]) ?(?:tieng|tiếng|h)\b/u',function_exists('task_fold')?task_fold($note):mb_strtolower($note,'UTF-8'),$m)?(int)$m[1]*60:BOOKING_DEFAULT_MINUTES;
 }
 // Bỏ dấu, chữ thường để so tiêu đề cột / lựa chọn (task_fold có trong tasks.php; file đó chưa nạp thì dùng Normalizer).
 function booking_fold(string $s): string {
@@ -159,7 +193,7 @@ function booking_fold(string $s): string {
 // Giá trị form Thêm/Sửa lịch rút từ một lịch: gói, giữ chỗ Team, Make up, Đặc biệt (cột Sheet, không có thì đoạn "Make up: …" trong Ghi chú)
 // và phần ghi chú còn lại. Gói khác Couple/Body/1499/2999/Team (trống, 399, 699…) là mặc định; không đổi thì giữ nguyên chữ trên Sheet.
 function booking_form(array $row): array {
- $price=booking_package_code($row['package_label']);$package=in_array($price,[999,BOOKING_BODY,1499,2999,BOOKING_TEAM_PRICE],true)?$price:null;
+ $price=booking_package_code($row['package_label']);$pk=booking_package_find($price);$package=$pk&&booking_package_listed($pk)?$price:null;
  $code=function(?string $value,array $options){if($value===null)return '';foreach($options as $k=>$label)if(booking_fold($label)===booking_fold($value))return $k;return '';};
  $cells=[];foreach(json_decode($row['sheet_fields_json']??'null',true)?:[] as $f){$l=booking_fold((string)($f['label']??''));if(preg_match('/^(make ?up|trang diem)\b/',$l))$cells['makeup']??=(string)$f['value'];elseif($l==='dac biet')$cells['special']??=(string)$f['value'];}
  $makeup=$cells['makeup']??null;$special=$cells['special']??null;$hold=null;$plain=[];
@@ -168,7 +202,7 @@ function booking_form(array $row): array {
   if(preg_match('/^dac biet\s*:/',$f)){$special??=trim(substr($part,strpos($part,':')+1));continue;}
   if($package===BOOKING_TEAM_PRICE&&$hold===null&&preg_match('/^giu (?:cho )?([1-8]) ?(?:tieng|h)$/',$f,$m)){$hold=min(240,(int)$m[1]*60);continue;}
   $plain[]=$part;}
- return ['day'=>$row['shoot_day'],'time'=>booking_hm((int)$row['minutes']),'package'=>$package,'hold'=>$package===BOOKING_TEAM_PRICE?($hold??60):null,'customer_name'=>$row['customer_name'],'customer_phone'=>$row['customer_phone'],'makeup'=>$code($makeup,BOOKING_MAKEUP),'special'=>$code($special,BOOKING_SPECIAL),'note'=>implode(' · ',$plain),'surcharge'=>$row['surcharge_label']??'','tip'=>$row['tip_label']??'','payment'=>(string)(array_search($row['payment_label']??'',BOOKING_PAYMENT,true)?:'')];
+ return ['day'=>$row['shoot_day'],'time'=>booking_hm((int)$row['minutes']),'package'=>$package,'hold'=>$package===BOOKING_TEAM_PRICE?($hold??60):null,'customer_name'=>$row['customer_name'],'customer_phone'=>$row['customer_phone'],'makeup'=>$code($makeup,rule_list('booking_makeup',true)),'special'=>$code($special,rule_list('booking_special',true)),'note'=>implode(' · ',$plain),'surcharge'=>$row['surcharge_label']??'','tip'=>$row['tip_label']??'','payment'=>(string)(array_search($row['payment_label']??'',BOOKING_PAYMENT,true)?:'')];
 }
 // Thẻ lịch hiện đúng lựa chọn Make up (chủ dự án yêu cầu 01/11/2026): Ko MK / Nam MK / Nữ MK / Làm tóc. Lấy ô Makeup trên Sheet;
 // Sheet không có cột Makeup thì đọc "Make up: …" trong Ghi chú (lịch thêm trên web chưa đồng bộ cũng ghi như vậy). Trống hoặc "Không" là Ko MK;
@@ -193,12 +227,12 @@ function booking_input(array $b,?string $keepDay=null): array {
  $range=booking_web_range();$day=valid_day($b['day']??null);$vn=fn($d)=>implode('/',array_reverse(explode('-',$d)));if($day!==$keepDay&&($day<$range['min']||$day>$range['max']))fail('Chỉ chọn ngày chụp từ '.$vn($range['min']).' đến '.$vn($range['max']).'.');
  $time=$b['time']??'';if(!is_string($time)||!preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/D',$time,$m))fail('Giờ chụp phải dạng HH:mm.');$start=(int)$m[1]*60+(int)$m[2];
  // Không chọn gói = 399/699 (khách tới mới chọn), 1 tiếng. Team: giữ chỗ 1–4 tiếng, mặc định 2.
- $price=$b['package']??null;if($price!==null&&!booking_package_ok($price))fail('Gói không hợp lệ: để mặc định 399/699 hoặc chọn Couple 999, Body 999, 1499, 2999, Team 349.');
+ $price=$b['package']??null;if($price!==null&&!booking_package_ok($price))fail('Gói không hợp lệ: để mặc định hoặc chọn gói trong danh sách.');
  $team=$price===BOOKING_TEAM_PRICE;$hold=$team?($b['hold']??120):null;if($team&&!in_array($hold,[60,120,180,240],true))fail('Gói Team: giữ chỗ 1–4 tiếng.');
  // Cọc ghi luôn trong tên khách (chủ dự án chốt 29/10/2026), không có ô riêng.
  $name=input_text($b['customer_name']??null,'Tên khách',1,150);$phone=input_text($b['customer_phone']??'','Số điện thoại',0,50);$plain=input_text($b['note']??'','Ghi chú',0,1900);
  if($phone!==''&&!preg_match('/^[0-9 +().-]{8,20}$/D',$phone))fail('Số điện thoại không hợp lệ.');
- $makeup=booking_pick($b['makeup']??'',BOOKING_MAKEUP,'Make up');$special=booking_pick($b['special']??'',BOOKING_SPECIAL,'Đặc biệt');
+ $makeup=booking_pick($b['makeup']??'',rule_list('booking_makeup',true),'Make up');$special=booking_pick($b['special']??'',rule_list('booking_special',true),'Đặc biệt');
  // Ghi chú trên Sheet: "Giữ N tiếng" (gói Team) + ghi chú; Make up / Đặc biệt ghi cột Makeup / Đặc Biệt, Sheet không có cột đó thì script ghép vào đầu Ghi chú như trên web.
  $sheetNote=implode(' · ',array_filter([$team?'Giữ '.intdiv($hold,60).' tiếng':'',$plain]));
  return ['day'=>$day,'start'=>$start,'price'=>$price,'team'=>$team,'hold'=>$hold,'customer_name'=>$name,'customer_phone'=>$phone,'plain'=>$plain,'makeup'=>$makeup,'special'=>$special,'sheet_note'=>$sheetNote,
@@ -207,7 +241,7 @@ function booking_input(array $b,?string $keepDay=null): array {
 // Vướng lịch (chủ dự án yêu cầu 05/11/2026): không chặn hẳn. Lần đầu trả 409 kèm các lịch vướng để web hiện popup; bấm Vẫn đặt lịch thì gửi lại allow_overlap.
 // Mọi POST đã khóa write_lock trong giao dịch nên hai người thêm/sửa cùng lúc vẫn thấy lịch của nhau.
 function booking_check_slot(App $a,array $b,string $day,int $start,int $end,?string $exclude=null): ?array {
- if($start<420||$end>1320)fail('Giờ chụp cần trong khoảng 07:00–22:00.');
+ $from=rule_setting('booking_from');$to=rule_setting('booking_to');if($start<$from||$end>$to)fail('Giờ chụp cần trong khoảng '.hm_label($from).'–'.hm_label($to).'.');
  if(($b['allow_overlap']??false)===true)return null;
  $hit=array_values(array_filter(booking_busy($a,$day),fn($x)=>$x['id']!==$exclude&&$start<$x['end']&&$x['start']<$end));if(!$hit)return null;$x=$hit[0];
  return [409,['error'=>'Khung '.booking_hm($start).'–'.booking_hm($end).' trùng lịch '.booking_hm($x['start']).'–'.booking_hm($x['end']).($x['customer_name']!==''?' của '.$x['customer_name']:'').'. Chọn giờ khác.','conflicts'=>$hit]];
@@ -251,6 +285,8 @@ function booking_queue_skip(App $a,string $booking,bool $unsentOnly=false): int 
  return $a->run("UPDATE {{booking_sheet_queue}} SET status='skipped',done_at=? WHERE booking_id=? AND status IN ('pending','failed')".($unsentOnly?" AND action='create' AND sent_at IS NULL":''),[now_ms(),$booking])->rowCount();
 }
 // Apps Script hỏi việc cần ghi: lịch mới (create), lịch sửa (update: chỉ các ô trong changed), lịch hủy (cancel) và lịch xóa trên web (delete: xóa dòng).
+// Số tiếng từng gói gửi Apps Script mỗi lần poll (Đợt 4): script dùng để tô đỏ dòng trùng giờ trên Sheet. Khóa giống agPackageKey_ (Body: 999b).
+function booking_package_minutes(): array {$out=['default'=>BOOKING_DEFAULT_MINUTES];foreach(booking_packages() as $p)if(!$p['team']&&$p['minutes']>0)$out[$p['key']===BOOKING_BODY?$p['price'].'b':$p['key']]=$p['minutes'];return $out;}
 function booking_queue_poll(App $a): array {
  $out=[];
  foreach($a->all("SELECT * FROM {{booking_sheet_queue}} WHERE status='pending' ORDER BY created_at,id LIMIT 20") as $q){
@@ -348,7 +384,7 @@ function sheet_receiver(App $a,string $path,array $b,string $method): ?array {
  $sheet=$a->meta('sheet_sync_id');if(!$sheet||($b['sheet_id']??null)!==$sheet)fail('Sheet không khớp kết nối đã cấu hình.',403);
  if($a->one('SELECT nonce FROM {{sheet_sync_nonces}} WHERE nonce=?',[$nonce]))fail('Yêu cầu đã được nhận, không xử lý trùng.',409);
  $a->run('DELETE FROM {{sheet_sync_nonces}} WHERE created_at<?',[now_ms()-600000]);$a->run('INSERT INTO {{sheet_sync_nonces}} VALUES(?,?)',[$nonce,now_ms()]);
- if(($b['poll']??null)===true){$hidden=array_key_exists('live',$b)?booking_hide_missing($a,$sheet,$b['live']):0;return [200,booking_queue_poll($a)+['hidden'=>$hidden]];}
+ if(($b['poll']??null)===true){$hidden=array_key_exists('live',$b)?booking_hide_missing($a,$sheet,$b['live']):0;return [200,booking_queue_poll($a)+['hidden'=>$hidden,'package_minutes'=>booking_package_minutes()]];}
  if(array_key_exists('ack',$b))return [200,booking_queue_ack($a,is_array($b['ack'])?$b['ack']:[],$sheet)];
  return [200,import_bookings($a,$b,$sheet,null)];
 }
@@ -360,11 +396,11 @@ function attendance_issues(App $a,string $month,?int $person=null): array {
    foreach(['day_first','day_second'] as $shift){$e=expected_shift($a,$p['id'],$day,$shift);if(!$e||$e['source']==='default')continue;$expected=$e['expected_at'];$w=bounds($day,$shift);
     $own=array_values(array_filter($events,fn($x)=>$x['work_date']===$day&&$x['shift']===$shift));$ins=array_values(array_filter($own,fn($x)=>$x['type']==='in'));$outs=array_values(array_filter($own,fn($x)=>$x['type']==='out'));
     $types=[];$late=$lates[$day.'_'.$shift]??null;if($late)$types[]=['kind'=>'late','late_minutes'=>$late['late_minutes'],'over_30'=>true];
-    if($now>$w['end']+1800000&&(!$ins||!$outs))$types[]=['kind'=>!$ins&&!$outs?'missing_both':'missing_punch','late_minutes'=>0,'over_30'=>false];
+    if($now>$w['end']+checkout_grace_ms(substr($day,0,7))&&(!$ins||!$outs))$types[]=['kind'=>!$ins&&!$outs?'missing_both':'missing_punch','late_minutes'=>0,'over_30'=>false];
     foreach($types as $type){$key=$p['id'].'_'.$day.'_'.$shift.'_'.$type['kind'];$existing=$a->one('SELECT r.id,r.status FROM {{attendance_issue_links}} l JOIN {{event_log}} r ON r.id=l.event_log_id WHERE l.source_key=?',[$key]);$ordinal=null;
      if($type['kind']==='late')$ordinal=$late['ordinal'];
-     $deduction=$type['kind']==='late'?($ordinal===null?0:late_points($ordinal)):20;
-     $issues[]=$p+['source_key'=>$key,'day'=>$day,'shift'=>$shift,'expected_at'=>$expected,'late_after'=>$expected+1800000,'expected_source'=>$e['source'],'frozen'=>$e['frozen'],'actual_in'=>$ins[0]['time']??null,'actual_out'=>$outs[0]['time']??null,'late_ordinal'=>$ordinal,'suggested_deduction'=>$deduction,'event_log_id'=>$existing['id']??null,'event_log_status'=>$existing['status']??null]+$type;
+     $deduction=$type['kind']==='late'?($ordinal===null?rule_setting('kpi_tier_1',substr($day,0,7)):late_points($ordinal,substr($day,0,7))):rule_setting('kpi_tier_1',substr($day,0,7));
+     $issues[]=$p+['source_key'=>$key,'day'=>$day,'shift'=>$shift,'expected_at'=>$expected,'late_after'=>$expected+late_grace_ms(substr($day,0,7)),'expected_source'=>$e['source'],'frozen'=>$e['frozen'],'actual_in'=>$ins[0]['time']??null,'actual_out'=>$outs[0]['time']??null,'late_ordinal'=>$ordinal,'suggested_deduction'=>$deduction,'event_log_id'=>$existing['id']??null,'event_log_status'=>$existing['status']??null]+$type;
     }
    }
   }
@@ -372,8 +408,9 @@ function attendance_issues(App $a,string $month,?int $person=null): array {
  usort($issues,fn($x,$y)=>[$y['day'],$y['expected_at'],$x['id']]<=>[$x['day'],$x['expected_at'],$y['id']]);return $issues;
 }
 // Đi muộn (chủ dự án chốt 01/11/2026). Mốc đến = khách đầu tiên được giao trong ca (giữ lúc checkin); checkin quá 30 phút sau mốc là
-// đi muộn. Đếm theo tháng: lần 1 miễn, lần 2 trừ 20, lần 3 trừ 100, từ lần 4 trừ 300 điểm KPI. Lần có Event log bị hủy/xóa không đếm.
-// Cron xử lý mỗi lượt một lần (bảng late_checkins): từ lần 2 tự ghi Event log trừ điểm; mọi lần đều báo Telegram cho người đi muộn và Admin/Quản lý.
+// đi muộn. Đếm theo tháng. Từ 12/2026 (chủ dự án yêu cầu 01/12/2026, bỏ mức Nhắc nhở): lần 1 Lỗi 20, lần 2 Cảnh cáo 100, từ lần 3 Kỷ luật 300;
+// trước đó lần 1 miễn, lần 2 trừ 20, lần 3 trừ 100, từ lần 4 trừ 300 (LATE_STRICT_FROM). Lần có Event log bị hủy/xóa không đếm.
+// Cron xử lý mỗi lượt một lần (bảng late_checkins): lượt có điểm thì tự ghi Event log trừ điểm; mọi lần đều báo Telegram cho người đi muộn và Admin/Quản lý.
 const LATE_GRACE_MS=1800000;
 // Đóng điểm danh (chủ dự án yêu cầu 08/11/2026): chấm vào lần đầu của ca quá 1 tiếng sau khách đầu tiên được giao (VD khách 10:00, 11:01 mới chấm)
 // thì không cho chấm công bình thường, ca đó không tính công. Nhân viên vẫn bấm "Ghi có mặt" (ảnh + GPS như thường, events.no_credit=1)
@@ -382,17 +419,19 @@ const CHECKIN_CLOSE_MS=3600000;
 function checkin_closed(App $a,array $user,string $shift,int $now): ?array {
  if($user['role']!=='employee'||!in_array($shift,['day_first','day_second'],true))return null;$day=local_day($now);
  if($a->one('SELECT id FROM {{events}} WHERE user_id=? AND work_date=? AND shift=? LIMIT 1',[$user['id'],$day,$shift]))return null;
- $e=expected_shift($a,(int)$user['id'],$day,$shift);if(!$e||$now<=$e['expected_at']+CHECKIN_CLOSE_MS)return null;
- return ['expected_at'=>(int)$e['expected_at'],'closed_at'=>(int)$e['expected_at']+CHECKIN_CLOSE_MS];
+ $e=expected_shift($a,(int)$user['id'],$day,$shift);if(!$e||$now<=$e['expected_at']+checkin_close_ms(substr($day,0,7)))return null;
+ return ['expected_at'=>(int)$e['expected_at'],'closed_at'=>(int)$e['expected_at']+checkin_close_ms(substr($day,0,7))];
 }
 function checkin_closed_message(string $shift,array $c): string {return 'Đã đóng điểm danh '.($shift==='day_first'?'Ca 1':'Ca 2').': khách đầu tiên '.late_hm($c['expected_at']).', điểm danh đóng lúc '.late_hm($c['closed_at']).'. Ca này không tính công; bấm Ghi có mặt để vẫn tính hoa hồng khách bạn chụp.';}
 const LATE_RULE_CODE='DM-01';
 const LATE_AUTO_LABEL='Tự động ghi khi checkin muộn';
-function late_points(int $ordinal): int {return $ordinal<=1?0:($ordinal===2?20:($ordinal===3?100:300));}
-function late_level(int $ordinal): string {return $ordinal<=1?'nhắc nhở, miễn trừ điểm':($ordinal===2?'Lỗi, trừ 20 điểm KPI':($ordinal===3?'Cảnh cáo, trừ 100 điểm KPI':'Kỷ luật, trừ 300 điểm KPI'));}
-function late_rule_lines(): array {return ['Lần 1: nhắc nhở, miễn trừ điểm','Lần 2: Lỗi, trừ 20 điểm KPI','Lần 3: Cảnh cáo, trừ 100 điểm KPI','Từ lần 4 trở đi: Kỷ luật, trừ 300 điểm KPI mỗi lần'];}
+const LATE_STRICT_FROM='2026-12';
+// Từ 12/2026 điểm từng lần lấy ở Cài đặt quy định (late_1/2/3, chủ dự án yêu cầu 09/12/2026); tháng trước giữ thang cũ.
+function late_points(int $ordinal,?string $month=null): int {$month=$month?:substr(local_day(now_ms()),0,7);if($month<LATE_STRICT_FROM)return $ordinal<=1?0:($ordinal===2?20:($ordinal===3?100:300));return rule_setting('late_'.min(3,max(1,$ordinal)),$month);}
+function late_level(int $ordinal,?string $month=null): string {$month=$month?:substr(local_day(now_ms()),0,7);if($month<LATE_STRICT_FROM)return $ordinal<=1?'nhắc nhở, miễn trừ điểm':($ordinal===2?'Lỗi, trừ 20 điểm KPI':($ordinal===3?'Cảnh cáo, trừ 100 điểm KPI':'Kỷ luật, trừ 300 điểm KPI'));$p=late_points($ordinal,$month);return ($ordinal<=1?'Lỗi':($ordinal===2?'Cảnh cáo':'Kỷ luật')).($p?', trừ '.$p.' điểm KPI':', không trừ điểm');}
+function late_rule_lines(?string $month=null): array {$month=$month?:substr(local_day(now_ms()),0,7);if($month<LATE_STRICT_FROM)return ['Lần 1: nhắc nhở, miễn trừ điểm','Lần 2: Lỗi, trừ 20 điểm KPI','Lần 3: Cảnh cáo, trừ 100 điểm KPI','Từ lần 4 trở đi: Kỷ luật, trừ 300 điểm KPI mỗi lần'];return ['Lần 1: '.late_level(1,$month),'Lần 2: '.late_level(2,$month),'Từ lần 3 trở đi: '.late_level(3,$month).' mỗi lần'];}
 function late_rule_text(): string {
- return "Mốc đến của mỗi ca là giờ khách đầu tiên được giao cho bạn trong ca đó, không phải 9:00 / 14:00. Checkin quá 30 phút sau mốc là đi muộn. VD khách đầu tiên 9:00: checkin đến 9:30 vẫn đúng giờ, sau 9:30 là muộn. Ca không có khách được giao thì không tính muộn.\n\n"
+ return "Mốc đến của mỗi ca là giờ khách đầu tiên được giao cho bạn trong ca đó, không phải 9:00 / 14:00. Checkin quá ".($g=rule_setting('late_grace_min'))." phút sau mốc là đi muộn. VD khách đầu tiên 9:00: checkin đến ".hm_label(540+$g)." vẫn đúng giờ, từ ".hm_label(541+$g)." là muộn. Ca không có khách được giao thì không tính muộn.\n\n"
   ."Số lần đi muộn đếm theo từng tháng, sang tháng mới đếm lại từ đầu:\n- ".implode("\n- ",late_rule_lines())."\n\n"
   ."Từ lần 2, hệ thống tự ghi Event log và trừ điểm. Mỗi lần đi muộn, Telegram báo cho người đi muộn, Quản lý và Admin. Có lý do chính đáng (VD khách báo dời giờ) thì Quản lý/Admin hủy hoặc xóa Event log của lần đó; lần đó không tính vào số lần.";
 }
@@ -408,11 +447,12 @@ function late_checkins(App $a,int $user,string $month,?array $events=null): arra
  $out=[];$count=0;
  foreach($first as $k=>$in){
   $expected=array_key_exists($k,$snap)?$snap[$k]:(expected_shift($a,$user,$in['work_date'],$in['shift'],false)['expected_at']??null);
-  if($expected===null||(int)$in['time']<=$expected+LATE_GRACE_MS)continue;
+  // Tính theo phút (chủ dự án yêu cầu 09/12/2026): khách 10:00 thì checkin trong phút 10:30 vẫn đúng giờ, từ 10:31 mới muộn.
+  if($expected===null||(int)$in['time']<$expected+late_grace_ms(substr((string)$in['work_date'],0,7))+60000)continue;
   $key=$user.'_'.$k.'_late';$log=$a->one('SELECT r.id,r.status FROM {{attendance_issue_links}} l JOIN {{event_log}} r ON r.id=l.event_log_id WHERE l.source_key=?',[$key]);
   if(!$log&&!empty($done[$k]['event_log_id']))$log=$a->one('SELECT id,status FROM {{event_log}} WHERE id=?',[$done[$k]['event_log_id']]);
   $excused=$log!==null&&in_array($log['status'],['void','deleted'],true);$ordinal=$excused?null:++$count;
-  $out[$k]=['user_id'=>$user,'day'=>$in['work_date'],'shift'=>$in['shift'],'event_id'=>(int)$in['id'],'expected_at'=>$expected,'checkin_at'=>(int)$in['time'],'late_minutes'=>intdiv((int)$in['time']-$expected,60000),'ordinal'=>$ordinal,'points'=>$ordinal?late_points($ordinal):0,'excused'=>$excused,'source_key'=>$key,'event_log_id'=>$log['id']??null,'event_log_status'=>$log['status']??null,'processed'=>isset($done[$k])];
+  $out[$k]=['user_id'=>$user,'day'=>$in['work_date'],'shift'=>$in['shift'],'event_id'=>(int)$in['id'],'expected_at'=>$expected,'checkin_at'=>(int)$in['time'],'late_minutes'=>intdiv((int)$in['time']-$expected,60000),'ordinal'=>$ordinal,'points'=>$ordinal?late_points($ordinal,substr($in['work_date'],0,7)):0,'excused'=>$excused,'source_key'=>$key,'event_log_id'=>$log['id']??null,'event_log_status'=>$log['status']??null,'processed'=>isset($done[$k])];
  }
  return $out;
 }
@@ -420,11 +460,14 @@ function late_checkins(App $a,int $user,string $month,?array $events=null): arra
 function with_late_marks(App $a,array $events,?string $month=null): array {
  $groups=[];foreach($events as $e)if($e['type']==='in'&&in_array($e['shift'],['day_first','day_second'],true)&&$e['work_date']&&($month===null||str_starts_with($e['work_date'],$month.'-')))$groups[(int)$e['user_id']][substr($e['work_date'],0,7)]=true;
  $marks=[];foreach($groups as $user=>$months){$own=array_values(array_filter($events,fn($e)=>(int)$e['user_id']===$user));foreach(array_keys($months) as $m)foreach(late_checkins($a,$user,$m,$own) as $l)$marks[$l['event_id']]=$l;}
- foreach($events as &$e)if(isset($marks[$e['id']])){$l=$marks[$e['id']];$e['late']=['minutes'=>$l['late_minutes'],'expected_at'=>$l['expected_at'],'deadline'=>$l['expected_at']+LATE_GRACE_MS,'ordinal'=>$l['ordinal'],'points'=>$l['points'],'level'=>$l['ordinal']?late_level($l['ordinal']):'','excused'=>$l['excused'],'logged'=>$l['event_log_id']!==null&&!$l['excused']];}unset($e);
+ foreach($events as &$e)if(isset($marks[$e['id']])){$l=$marks[$e['id']];$e['late']=['minutes'=>$l['late_minutes'],'expected_at'=>$l['expected_at'],'deadline'=>$l['expected_at']+late_grace_ms(substr($l['day'],0,7)),'ordinal'=>$l['ordinal'],'points'=>$l['points'],'level'=>$l['ordinal']?late_level($l['ordinal'],substr($l['day'],0,7)):'','excused'=>$l['excused'],'logged'=>$l['event_log_id']!==null&&!$l['excused']];}unset($e);
  return $events;
 }
 // Luật Studio DM-01 cài sẵn một lần; Admin sửa/xóa sau đó thì không tạo lại.
 function late_rule_seed(App $a): void {
+ // 12/2026 bỏ mức Nhắc nhở: sửa đoạn mức phạt trong nội dung DM-01 đã cài (chỉ khi còn đúng chữ cũ), một lần.
+ if($a->meta('late_rule_seeded')==='1'&&$a->meta('late_rule_strict')!=='1'){$a->meta('late_rule_strict','1');$old="- Lần 1: nhắc nhở, miễn trừ điểm\n- Lần 2: Lỗi, trừ 20 điểm KPI\n- Lần 3: Cảnh cáo, trừ 100 điểm KPI\n- Từ lần 4 trở đi: Kỷ luật, trừ 300 điểm KPI mỗi lần";
+  $r=$a->one('SELECT id,content FROM {{studio_rules}} WHERE code=?',[LATE_RULE_CODE]);if($r&&str_contains((string)$r['content'],$old))$a->run('UPDATE {{studio_rules}} SET content=?,updated_at=? WHERE id=?',[str_replace($old,'- '.implode("\n- ",late_rule_lines()),(string)$r['content']),now_ms(),$r['id']]);}
  if($a->meta('late_rule_seeded')==='1')return;
  $a->tx(function()use($a){if($a->meta('late_rule_seeded')==='1')return;$admin=$a->scalar("SELECT id FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");if(!$admin)return;
   if(!$a->one('SELECT id FROM {{studio_rules}} WHERE code=?',[LATE_RULE_CODE])){$id=uuid_v4();$now=now_ms();$rule=['code'=>LATE_RULE_CODE,'name'=>'Đi muộn quá 30 phút','category'=>'Chuyên cần','content'=>late_rule_text(),'points'=>20];
@@ -436,12 +479,12 @@ function late_summary(array $l): string {return 'Đi muộn '.$l['late_minutes']
 function late_auto_log(App $a,array $l): ?string {
  $admin=$a->scalar("SELECT id FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");if(!$admin)return null;
  $rule=$a->one("SELECT id,code,name FROM {{studio_rules}} WHERE code=? AND status='active'",[LATE_RULE_CODE]);$id=uuid_v4();$now=now_ms();
- $a->run("INSERT INTO {{event_log}}(id,user_id,event_date,category,description,source_label,rule_id,rule_code,rule_name,points,status,created_by,created_at,updated_by,updated_at,resolution) VALUES(?,?,?,'late',?,?,?,?,?,?,'confirmed',?,?,?,?,'')",[$id,$l['user_id'],$l['day'],late_summary($l).' · Lần '.$l['ordinal'].' trong tháng: '.late_level($l['ordinal']).'.',LATE_AUTO_LABEL,$rule['id']??null,$rule['code']??'',$rule['name']??'',-$l['points'],$admin,$now,$admin,$now]);
+ $a->run("INSERT INTO {{event_log}}(id,user_id,event_date,category,description,source_label,rule_id,rule_code,rule_name,points,status,created_by,created_at,updated_by,updated_at,resolution) VALUES(?,?,?,'late',?,?,?,?,?,?,'confirmed',?,?,?,?,'')",[$id,$l['user_id'],$l['day'],late_summary($l).' · Lần '.$l['ordinal'].' trong tháng: '.late_level($l['ordinal'],substr($l['day'],0,7)).'.',LATE_AUTO_LABEL,$rule['id']??null,$rule['code']??'',$rule['name']??'',-$l['points'],$admin,$now,$admin,$now]);
  $a->run('INSERT IGNORE INTO {{attendance_issue_links}} VALUES(?,?)',[$l['source_key'],$id]);
  $a->run('INSERT INTO {{event_log_audit}}(event_log_id,actor_id,action,note,time) VALUES(?,?,?,?,?)',[$id,$admin,'created','Hệ thống tự ghi: đi muộn lần '.$l['ordinal'].' trong tháng, trừ '.$l['points'].' điểm KPI theo nội quy '.LATE_RULE_CODE.'.',$now]);
  return $id;
 }
-// Ghi nhận các lượt đi muộn hôm nay, mỗi lượt một lần; từ lần 2 trong tháng tự ghi Event log (trạng thái Đã xác nhận nên trừ KPI ngay).
+// Ghi nhận các lượt đi muộn hôm nay, mỗi lượt một lần; lượt có điểm (từ 12/2026: mọi lần) tự ghi Event log (trạng thái Đã xác nhận nên trừ KPI ngay).
 function late_checkins_record(App $a,int $now): void {
  $day=local_day($now);$month=substr($day,0,7);
  foreach($a->all("SELECT DISTINCT e.user_id FROM {{events}} e JOIN {{users}} u ON u.id=e.user_id WHERE e.work_date=? AND e.type='in' AND e.shift IN ('day_first','day_second') AND u.archived=0 AND u.role='employee'",[$day]) as $u)
@@ -454,11 +497,11 @@ function late_checkins_record(App $a,int $now): void {
 function late_telegram_text(array $l,string $name,bool $self): string {
  $shift=$l['shift']==='day_first'?SHIFTS[0]:SHIFTS[1];$who=$self?'Bạn':$name;$ordinal=(int)$l['ordinal'];$points=(int)$l['points'];
  $lines=['⏰ Anh Gấu Studio · Đi muộn',$who.' checkin muộn '.$l['late_minutes'].' phút',$shift['name'].' ('.$shift['start'].':00–'.$shift['end'].':00) · '.late_day_label($l['day']),
-  'Khách đầu tiên '.late_hm((int)$l['expected_at']).' · checkin sau '.late_hm((int)$l['expected_at']+LATE_GRACE_MS).' là muộn · '.($self?'bạn':$name).' checkin lúc '.late_hm((int)$l['checkin_at']),'',
-  'Đây là lần đi muộn thứ '.$ordinal.' trong tháng '.substr($l['day'],5,2).'/'.substr($l['day'],0,4).': '.late_level($ordinal).'.'];
+  'Khách đầu tiên '.late_hm((int)$l['expected_at']).' · checkin sau '.late_hm((int)$l['expected_at']+late_grace_ms(substr($l['day'],0,7))).' là muộn · '.($self?'bạn':$name).' checkin lúc '.late_hm((int)$l['checkin_at']),'',
+  'Đây là lần đi muộn thứ '.$ordinal.' trong tháng '.substr($l['day'],5,2).'/'.substr($l['day'],0,4).': '.late_level($ordinal,substr($l['day'],0,7)).'.'];
  if($points>0)$lines[]=$l['event_log_id']?'Đã ghi vào Event log, trừ '.$points.' điểm KPI.':'Chưa ghi được Event log, Quản lý/Admin kiểm tra ở Đối soát chấm công.';
- $lines[]='Lần tới (lần '.($ordinal+1).'): '.late_level($ordinal+1).'.';
- $lines[]='';$lines[]='Nội quy đi muộn ('.LATE_RULE_CODE.'): checkin quá 30 phút sau khách đầu tiên của ca. Đếm theo tháng, sang tháng mới đếm lại:';foreach(late_rule_lines() as $x)$lines[]='• '.$x;
+ $lines[]='Lần tới (lần '.($ordinal+1).'): '.late_level($ordinal+1,substr($l['day'],0,7)).'.';
+ $lines[]='';$lines[]='Nội quy đi muộn ('.LATE_RULE_CODE.'): checkin quá '.rule_setting('late_grace_min',substr($l['day'],0,7)).' phút sau khách đầu tiên của ca. Đếm theo tháng, sang tháng mới đếm lại:';foreach(late_rule_lines(substr($l['day'],0,7)) as $x)$lines[]='• '.$x;
  return implode("\n",$lines);
 }
 // Cron mỗi phút: ghi nhận đi muộn rồi báo Telegram cho người đi muộn và Admin/Quản lý (mỗi người nhận một lần, telegram_deliveries kind 'late').
@@ -526,7 +569,14 @@ function booking_default_staff_once(App $a): void {
   foreach(array_unique(array_column($rows,'shoot_day')) as $day)freeze_existing_booking_day($a,$day);foreach($rows as $row)relink_booking($a,$row,$defaults);$a->meta('booking_default_staff','1');});
 }
 function booking_routes(App $a,string $path,array $b,string $method): ?array {
+ if($r=outdoor_routes($a,$path,$b,$method))return $r;
  if(str_starts_with($path,'/bookings'))booking_default_staff_once($a);
+ // Ảnh tiền mặt của lịch: Admin/Quản lý và người sửa được lịch (Lên lịch chụp) xem.
+ if(preg_match('~^/bookings/([a-f0-9-]{36})/cash-photo$~D',$path,$m)&&$method==='GET'){
+  if(!booking_permissions($a)['can_create'])fail('Bạn không có quyền xem ảnh này.',403);
+  $photo=$a->scalar('SELECT photo_jpeg FROM {{booking_payment_photos}} WHERE booking_id=?',[entry_uuid($m[1])]);if(!$photo)fail('Lịch này chưa có ảnh tiền mặt.',404);
+  header('Content-Type: image/jpeg');header('Content-Disposition: inline');header('Cache-Control: private, max-age=300');echo $photo;exit;
+ }
  if($path==='/attendance-issues'&&$method==='GET'){$a->requireManager();late_rule_seed($a);$month=valid_month($_GET['month']??substr(local_day(now_ms()),0,7));$person=empty($_GET['user_id'])?null:filter_var($_GET['user_id'],FILTER_VALIDATE_INT);if($person===false)fail('Nhân viên không hợp lệ.');$rows=attendance_issues($a,$month,$person);if(!empty($_GET['date'])){$day=valid_day($_GET['date']);$rows=array_values(array_filter($rows,fn($r)=>$r['day']===$day));}return [200,['rows'=>$rows,'month'=>$month,'can_record_log'=>log_permissions($a)['can_manage']]];}
  if($path==='/attendance-issues/log'&&$method==='POST'){
   if(!log_permissions($a)['can_manage'])fail('Bạn chưa được Admin cấp quyền chỉnh sửa Event log.',403);
@@ -550,12 +600,12 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
  }
  if($path==='/bookings/slots'&&$method==='GET'){
   if(!booking_permissions($a)['can_create'])fail('Bạn chưa được Admin cấp quyền thêm lịch.',403);$day=valid_day($_GET['day']??null);
-  return [200,['day'=>$day,'busy'=>booking_busy($a,$day),'packages'=>array_map(fn($price,$minutes)=>['price'=>$price,'minutes'=>$minutes],array_keys(BOOKING_WEB_PACKAGES),BOOKING_WEB_PACKAGES),'open'=>BOOKING_OPEN_MINUTES,'close'=>BOOKING_CLOSE_MINUTES,'range'=>booking_web_range(),'tab'=>booking_sheet_tab($day),'staff'=>booking_default_staff($a),'makeup'=>BOOKING_MAKEUP,'special'=>BOOKING_SPECIAL,'sheet_connected'=>is_file($a->storage.'/sheet-sync-key')]];
+  return [200,['day'=>$day,'busy'=>booking_busy($a,$day),'packages'=>booking_packages(),'open'=>BOOKING_OPEN_MINUTES,'close'=>BOOKING_CLOSE_MINUTES,'range'=>booking_web_range(),'tab'=>booking_sheet_tab($day),'staff'=>booking_default_staff($a,$day),'makeup'=>BOOKING_MAKEUP,'special'=>BOOKING_SPECIAL,'sheet_connected'=>is_file($a->storage.'/sheet-sync-key')]];
  }
  if($path==='/bookings/create'&&$method==='POST'){
   if(!booking_permissions($a)['can_create'])fail('Bạn chưa được Admin cấp quyền thêm lịch.',403);
   $in=booking_input($b);if($stop=booking_check_slot($a,$b,$in['day'],$in['start'],$in['start']+($in['team']?$in['hold']:booking_length(booking_package_cell($in['price'])))))return $stop;
-  $row=['id'=>uuid_v4(),'source_sheet'=>$a->meta('sheet_sync_id')?:'web','source_tab'=>booking_sheet_tab($in['day']),'source_row'=>0,'shoot_day'=>$in['day'],'minutes'=>$in['start'],'package_label'=>booking_package_cell($in['price']),'customer_name'=>$in['customer_name'],'customer_phone'=>$in['customer_phone'],'deposit_label'=>'']+booking_default_staff($a)+['note'=>$in['note'],'received_label'=>'','status'=>'active'];
+  $row=['id'=>uuid_v4(),'source_sheet'=>$a->meta('sheet_sync_id')?:'web','source_tab'=>booking_sheet_tab($in['day']),'source_row'=>0,'shoot_day'=>$in['day'],'minutes'=>$in['start'],'package_label'=>booking_package_cell($in['price']),'customer_name'=>$in['customer_name'],'customer_phone'=>$in['customer_phone'],'deposit_label'=>'']+booking_default_staff($a,$in['day'])+['note'=>$in['note'],'received_label'=>'','status'=>'active'];
   freeze_existing_booking_day($a,$in['day']);$cols=array_keys($row);
   $a->run('INSERT INTO {{shoot_bookings}} ('.implode(',',$cols).',created_at,updated_at) VALUES('.implode(',',array_fill(0,count($cols)+2,'?')).')',[...array_values($row),now_ms(),now_ms()]);
   relink_booking($a,$row);booking_enqueue($a,$row['id'],'create',$row['source_tab'],['makeup'=>$in['makeup'],'special'=>$in['special'],'note'=>$in['sheet_note']]);
@@ -573,7 +623,7 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   $money=[];foreach(['surcharge'=>'Phụ thu','tip'=>'Tip'] as $k=>$label){$money[$k]=array_key_exists($k,$b)?input_text($b[$k],$label,0,50):($old[$k.'_label']??'');if($money[$k]!==''&&!preg_match('/^[0-9][0-9., ]*(k|K|đ|d|vnđ|VNĐ)?$/uD',$money[$k]))fail($label.' ghi số tiền, VD 100000 hoặc 100k.');}
   $payment=array_key_exists('payment',$b)?($b['payment']===''?'':(is_string($b['payment'])&&isset(BOOKING_PAYMENT[$b['payment']])?BOOKING_PAYMENT[$b['payment']]:fail('Khách trả tiền bằng: chọn Tiền mặt hoặc Chuyển khoản.'))):($old['payment_label']??'');
   $changed=array_keys(array_filter(['day'=>$in['day']!==$old['shoot_day'],'time'=>$in['start']!==(int)$old['minutes'],'customer_name'=>$in['customer_name']!==$old['customer_name'],'customer_phone'=>$in['customer_phone']!==$old['customer_phone'],
-   'package_label'=>$in['price']!==$was['package'],'makeup'=>$in['makeup']!==(BOOKING_MAKEUP[$was['makeup']]??''),'special'=>$in['special']!==(BOOKING_SPECIAL[$was['special']]??''),
+   'package_label'=>$in['price']!==$was['package'],'makeup'=>$in['makeup']!==(rule_list('booking_makeup',true)[$was['makeup']]??''),'special'=>$in['special']!==(rule_list('booking_special',true)[$was['special']]??''),
    // Ghi chú trên Sheet gồm "Giữ N tiếng" của gói Team: đổi giữ chỗ hoặc đổi sang/khỏi gói Team cũng là sửa Ghi chú.
    'note'=>$in['plain']!==$was['note']||$in['price']!==$was['package']&&in_array(BOOKING_TEAM_PRICE,[$in['price'],$was['package']],true)||$in['team']&&$in['hold']!==$was['hold'],
    'surcharge'=>$money['surcharge']!==($old['surcharge_label']??''),'tip'=>$money['tip']!==($old['tip_label']??''),'payment'=>$payment!==($old['payment_label']??'')]));
@@ -597,7 +647,7 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   if(!booking_permissions($a)['can_create'])fail('Bạn chưa được Admin cấp quyền sửa lịch.',403);
   $id=entry_uuid($b['id']??null);$old=$a->one('SELECT * FROM {{shoot_bookings}} WHERE id=?',[$id]);
   if(!$old||$old['status']==='deleted')fail('Không tìm thấy lịch.',404);if($old['status']!=='active')fail('Lịch đã hủy, không sửa được.',409);
-  $price=$b['package']??null;if(!booking_package_ok($price))fail('Chọn gói khách chụp: 399, 699, Couple 999, Body 999, 1499, 2999 hoặc Team 349.');
+  $price=$b['package']??null;if(!booking_package_ok($price))fail('Chọn gói khách chụp trong danh sách.');
   if(booking_package_code($old['package_label'])===$price)return [200,['ok'=>true,'changed'=>[]]];
   $label=booking_package_cell($price);$a->run('UPDATE {{shoot_bookings}} SET package_label=?,sheet_fields_json=?,updated_at=? WHERE id=?',[$label,booking_patch_fields($old['sheet_fields_json'],['package_label'=>$label]),now_ms(),$id]);
   // Make up, Đặc biệt, Ghi chú không đổi: gửi lại đúng nội dung của việc ghi Sheet còn chờ (thêm/sửa lịch trước đó) để khi gộp việc không bị mất.
@@ -653,23 +703,25 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   $items=booking_customer_items($a,$shot);
   return [200,['month'=>$month,'active'=>count($active),'today'=>count(array_filter($active,fn($r)=>$r['shoot_day']===$today)),'upcoming'=>count($active)-count($shot),'shot'=>array_sum(array_column($items,'customers')),'cancelled'=>count($rows)-count($active),'unassigned'=>count(array_filter($active,fn($r)=>(bool)$r['unassigned'])),'unpaid'=>booking_permissions($a)['can_create']?count(array_filter($shot,fn($r)=>$r['payment_label']===''&&$r['shoot_day']>=BOOKING_PAYMENT_FROM)):null,'day'=>$today,'scope'=>$person!==null?'my_bookings':'all_synced_bookings']];
  }
- // Lịch Team: chụp xong thợ (người được gán vào lịch), Admin, Quản lý, người được cấp Lên lịch chụp nhập số khách theo từng gói.
+ // Lịch Team: chụp xong thợ (người được gán vào lịch), Admin, Quản lý, người được cấp Lên lịch chụp nhập số người (Team 349k/người, từ 04/12/2026).
  if($path==='/bookings/team'&&$method==='POST'){
   $id=entry_uuid($b['id']??null);$old=$a->one('SELECT * FROM {{shoot_bookings}} WHERE id=?',[$id]);
   if(!$old||$old['status']==='deleted'||$old['status']==='missing')fail('Không tìm thấy lịch.',404);if($old['status']!=='active')fail('Lịch đã hủy.',409);
   if(!booking_team_editable($a,$old))fail('Chỉ thợ của lịch này, Quản lý hoặc Admin được nhập số khách.',403);
-  if(booking_package_price($old['package_label'])!==BOOKING_TEAM_PRICE)fail('Chỉ lịch Team mới nhập số khách theo gói.');
+  if(booking_package_price($old['package_label'])!==BOOKING_TEAM_PRICE)fail('Chỉ lịch Team mới nhập số khách.');
   $now=now_ms();if($old['shoot_day']>local_day($now)||($old['shoot_day']===local_day($now)&&(int)$old['minutes']>intdiv($now-day_time($old['shoot_day']),60000)))fail('Chụp xong mới nhập số khách.');
   if($a->closure(substr($old['shoot_day'],0,7)))fail('Tháng này đã chốt lương, không sửa số khách được.',409);
-  $in=$b['counts']??null;if(!is_array($in))fail('Nhập số khách theo gói.');$counts=[];
-  foreach($in as $price=>$n){$price=(int)$price;if(!isset(BOOKING_PACKAGE_UNITS[$price]))fail('Gói không hợp lệ.');if(!is_int($n)||$n<0||$n>200)fail('Số khách mỗi gói từ 0 đến 200.');if($n)$counts[$price]=$n;}
-  ksort($counts);$before=booking_team_counts($a,[$id])[$id]??[];if($before===$counts)return [200,['ok'=>true,'changed'=>false,'counts'=>$counts]];
-  $a->tx(function()use($a,$id,$counts,$before,$now){
+  $n=$b['count']??(is_array($b['counts']??null)?array_sum(array_map('intval',$b['counts'])):null);if(!is_int($n)||$n<0||$n>200)fail('Số khách Team từ 0 đến 200.');
+  // Tổng tiền Team (16/12/2026): null = số người × Giá Team; số khác thì Thu chi / tin tiền mặt dùng số này. Không gửi amount (bản cũ) thì giữ số đã nhập.
+  $oldAmount=booking_team_amounts($a,[$id])[$id]??null;$amount=array_key_exists('amount',$b)?$b['amount']:$oldAmount;
+  if($amount!==null&&(!is_int($amount)||$amount<0||$amount>1000000000))fail('Tổng tiền Team không hợp lệ (tối đa 1 tỷ).');if(!$n)$amount=null;
+  $counts=$n?[BOOKING_TEAM_PRICE=>$n]:[];$before=booking_team_counts($a,[$id])[$id]??[];if($before===$counts&&$amount===$oldAmount)return [200,['ok'=>true,'changed'=>false,'counts'=>$counts,'amount'=>$amount]];
+  $a->tx(function()use($a,$id,$counts,$before,$now,$amount,$oldAmount){
    $a->run('DELETE FROM {{booking_team_counts}} WHERE booking_id=?',[$id]);
-   foreach($counts as $price=>$n)$a->run('INSERT INTO {{booking_team_counts}}(booking_id,price,count,updated_by,updated_at) VALUES(?,?,?,?,?)',[$id,$price,$n,$a->user['id'],$now]);
-   $a->run('INSERT INTO {{booking_audit}}(booking_id,actor_id,action,before_json,after_json,time) VALUES(?,?,?,?,?,?)',[$id,$a->user['id'],'team_count',json_encode($before,JSON_THROW_ON_ERROR),json_encode($counts,JSON_THROW_ON_ERROR),$now]);
+   foreach($counts as $price=>$n)$a->run('INSERT INTO {{booking_team_counts}}(booking_id,price,count,amount,updated_by,updated_at) VALUES(?,?,?,?,?,?)',[$id,$price,$n,$amount,$a->user['id'],$now]);
+   $a->run('INSERT INTO {{booking_audit}}(booking_id,actor_id,action,before_json,after_json,time) VALUES(?,?,?,?,?,?)',[$id,$a->user['id'],'team_count',json_encode($before+($oldAmount!==null?['amount'=>$oldAmount]:[]),JSON_THROW_ON_ERROR),json_encode($counts+($amount!==null?['amount'=>$amount]:[]),JSON_THROW_ON_ERROR),$now]);
   });
-  return [200,['ok'=>true,'changed'=>true,'counts'=>$counts,'customers'=>array_sum($counts)]];
+  return [200,['ok'=>true,'changed'=>true,'counts'=>$counts,'customers'=>array_sum($counts),'amount'=>$amount]];
  }
  if($path==='/bookings'&&$method==='GET'){
   [$start,$end]=finance_range();$where="b.status IN ('active','cancelled') AND b.shoot_day>=? AND b.shoot_day<=?";$params=[$start,$end];
@@ -677,8 +729,13 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   $page=finance_page();$total=(int)$a->scalar('SELECT COUNT(*) FROM {{shoot_bookings}} b WHERE '.$where,$params);
   // Mọi role xem đủ thông tin Sheet trong popup; chỉ Quản lý/Admin được xóa lịch.
   $rows=$a->all('SELECT b.* FROM {{shoot_bookings}} b WHERE '.$where.' ORDER BY b.shoot_day,b.minutes,b.id LIMIT 100 OFFSET '.(($page-1)*100),$params);
-  $states=booking_sheet_states($a,array_column($rows,'id'));$perms=booking_permissions($a);$teams=booking_team_counts($a,array_column($rows,'id'));$nowMs=now_ms();$todayDay=local_day($nowMs);$nowMin=intdiv($nowMs-day_time($todayDay),60000);
-  foreach($rows as &$row){if($perms['can_create']&&$row['status']==='active')$row['edit']=booking_form($row);$row['makeup']=booking_makeup_label($row);$row['sheet_fields']=json_decode($row['sheet_fields_json']??'null',true);unset($row['sheet_fields_json']);$row['sheet_state']=$states[$row['id']]??null;$row['staff']=$a->all('SELECT s.user_id,s.staff_role,u.name FROM {{booking_staff}} s JOIN {{users}} u ON u.id=s.user_id WHERE s.booking_id=?',[$row['id']]);if(booking_package_price($row['package_label'])===BOOKING_TEAM_PRICE){$row['team_counts']=(object)($teams[$row['id']]??[]);$row['team_edit']=$row['status']==='active'&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']<=$nowMin))&&($perms['can_create']||($a->user['role']==='employee'&&in_array((int)$a->user['id'],array_map(fn($s)=>(int)$s['user_id'],$row['staff']),true)));}$row['shift']=booking_shift($row['minutes'])??($row['minutes']>=1140?'ot':'outside');
+  $photos=$rows?array_flip(array_column($a->all('SELECT booking_id FROM {{booking_payment_photos}} WHERE booking_id IN ('.implode(',',array_fill(0,count($rows),'?')).')',array_column($rows,'id')),'booking_id')):[];
+  $states=booking_sheet_states($a,array_column($rows,'id'));$perms=booking_permissions($a);$cash=function_exists('cashbook_makeup_enter')&&cashbook_makeup_enter($a);$money=$cash?booking_money($a,$rows):[];$teams=booking_team_counts($a,array_column($rows,'id'));$teamAmounts=booking_team_amounts($a,array_keys($teams));$nowMs=now_ms();$todayDay=local_day($nowMs);$nowMin=intdiv($nowMs-day_time($todayDay),60000);
+  foreach($rows as &$row){if($perms['can_create']&&$row['status']==='active')$row['edit']=booking_form($row);$row['makeup']=booking_makeup_label($row);$row['sheet_fields']=json_decode($row['sheet_fields_json']??'null',true);unset($row['sheet_fields_json']);$row['sheet_state']=$states[$row['id']]??null;$row['staff']=$a->all('SELECT s.user_id,s.staff_role,u.name FROM {{booking_staff}} s JOIN {{users}} u ON u.id=s.user_id WHERE s.booking_id=?',[$row['id']]);if(booking_package_price($row['package_label'])===BOOKING_TEAM_PRICE){$row['team_counts']=(object)($teams[$row['id']]??[]);$row['team_amount']=$teamAmounts[$row['id']]??null;$row['team_edit']=$row['status']==='active'&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']<=$nowMin))&&($perms['can_create']||($a->user['role']==='employee'&&in_array((int)$a->user['id'],array_map(fn($s)=>(int)$s['user_id'],$row['staff']),true)));}$row['shift']=booking_shift($row['minutes'])??($row['minutes']>=1140?'ot':'outside');
+   $row['payment_photo']=isset($photos[$row['id']]);
+   // Thu chi (14/12/2026): người được nhập thu chi thấy / sửa cọc và tiền make up trong popup lịch.
+   if($cash&&$row['status']==='active')$row['money']=$money[$row['id']];
+   if($perms['can_create']&&$row['status']==='active'&&$row['makeup']!=='Ko MK'&&$row['shoot_day']>=BOOKING_MAKEUP_FROM&&!($money[$row['id']]['makeup']??0)&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']+booking_length($row['package_label'],$row['note'])<=$nowMin)))$row['makeup_due']=true;
    if($perms['can_create']&&$row['status']==='active'&&$row['payment_label']===''&&$row['shoot_day']>=BOOKING_PAYMENT_FROM&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']+booking_length($row['package_label'],$row['note'])<=$nowMin)))$row['payment_due']=true;}
   // Lịch của tôi: kèm ca đã Đăng ký ca và ca nghỉ gấp của chính mình trong tháng để hiện trên từng ngày (chủ dự án yêu cầu 31/10/2026; chỉ để xem).
   $mine=$person!==null&&$page===1?['registered'=>array_map(fn($s)=>['day'=>$s['day'],'shift'=>$s['shift']],avail_shifts($a,$start,$end,[$person])),'urgent_cancels'=>$a->all('SELECT day,shift FROM {{shift_cancellations}} WHERE user_id=? AND day>=? AND day<=?',[$person,$start,$end])]:[];
@@ -694,7 +751,7 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
 // VD Ca 1 làm cả ngày tự chấm ra 14:00). Ca có khách thêm vào sau thì tự thành ca thường (xét lại lịch lúc chấm ra). Chỉ role Nhân viên tự chấm;
 // chấm hộ / duyệt bổ sung công không áp. Cron empty_shift_telegram_tick báo Admin/Quản lý: xin off, về trước, công việc đã làm.
 const EMPTY_SHIFT_FROM='2026-11-18';const EMPTY_SHIFT_MIN_MS=7200000;const EMPTY_NOTE_MIN=10;
-function empty_shift_weekend(string $day): bool {return (int)gmdate('N',strtotime($day.'T00:00:00Z'))>=6;}
+function empty_shift_weekend(string $day): bool {return (int)gmdate('N',strtotime($day.'T00:00:00Z'))>=6&&rule_setting('avail_weekend',substr($day,0,7))===1;}
 function studio_shift_empty(App $a,string $day,string $shift): bool {
  foreach(SHIFTS as $s)if($s['id']===$shift)return !$a->scalar("SELECT 1 FROM {{shoot_bookings}} WHERE status='active' AND shoot_day=? AND minutes>=? AND minutes<? LIMIT 1",[$day,$s['start']*60,$s['end']*60]);
  return false;
@@ -707,10 +764,12 @@ function empty_shift_save(App $a,int $user,string $day,string $shift,array $set,
 }
 function empty_shift_applies(array $user,string $day): bool {return $user['role']==='employee'&&$day>=EMPTY_SHIFT_FROM;}
 // Hạn được chấm ra: 2 tiếng sau lượt vào đầu tiên của ca, không quá giờ hết ca (14:00 / 19:00).
-function empty_shift_until(string $day,string $shift,int $firstIn): int {return min($firstIn+EMPTY_SHIFT_MIN_MS,bounds($day,$shift)['end']);}
+// Thời gian ở lại tối thiểu của ca không khách (Cài đặt quy định empty_min_minutes): "2 tiếng", "90 phút".
+function empty_min_label(?string $month=null): string {$m=rule_setting('empty_min_minutes',$month);return $m%60===0?($m/60).' tiếng':$m.' phút';}
+function empty_shift_until(string $day,string $shift,int $firstIn): int {return min($firstIn+rule_setting('empty_min_minutes',substr($day,0,7))*60000,bounds($day,$shift)['end']);}
 // Trạng thái hôm nay cho /me: app hỏi trước khi chụp ảnh (máy chủ kiểm tra lại khi chấm).
 function empty_shift_status(App $a,array $user,string $day): array {
- $out=['active'=>empty_shift_applies($user,$day),'weekend'=>empty_shift_weekend($day),'minHours'=>EMPTY_SHIFT_MIN_MS/3600000,'noteMin'=>EMPTY_NOTE_MIN,'shifts'=>[]];if(!$out['active'])return $out;
+ $out=['active'=>empty_shift_applies($user,$day),'weekend'=>empty_shift_weekend($day),'minHours'=>rule_setting('empty_min_minutes',substr($day,0,7))/60,'noteMin'=>rule_setting('empty_note_min',substr($day,0,7)),'shifts'=>[]];if(!$out['active'])return $out;
  foreach(SHIFTS as $s){$first=$a->scalar("SELECT MIN(time) FROM {{events}} WHERE user_id=? AND work_date=? AND shift=? AND type='in'",[$user['id'],$day,$s['id']]);$r=empty_shift_row($a,(int)$user['id'],$day,$s['id']);
   $out['shifts'][$s['id']]=['empty'=>studio_shift_empty($a,$day,$s['id']),'first_in'=>$first!==null&&$first!==false?(int)$first:null,'until'=>$first?empty_shift_until($day,$s['id'],(int)$first):null,'choice'=>$r['choice']??null,'note'=>$r['note']??null];}
  return $out;
@@ -721,7 +780,7 @@ function empty_shift_guard(App $a,array $b,string $shift,int $now): ?array {
  if($type==='in'){if(!in_array($shift,['day_first','day_second'],true)||($b['resume']??false)===true||($b['presence_only']??false)===true)return null;$day=local_day($now);if(!empty_shift_applies($user,$day))return null;
   if($a->one('SELECT id FROM {{events}} WHERE user_id=? AND work_date=? AND shift=? LIMIT 1',[$user['id'],$day,$shift]))return null;
   if(!studio_shift_empty($a,$day,$shift)){$a->run("DELETE FROM {{empty_shifts}} WHERE user_id=? AND work_date=? AND shift=? AND choice='off'",[$user['id'],$day,$shift]);return null;}
-  if(($b['empty_choice']??null)!=='stay'){$weekend=empty_shift_weekend($day);return [409,['error'=>'Cả studio không có khách '.($shift==='day_first'?'Ca 1':'Ca 2').' hôm nay. '.($weekend?'Thứ 7, Chủ nhật bắt buộc đi làm: chọn Ở lại làm cho studio (tối thiểu 2 tiếng).':'Chọn Xin off ca này hoặc Ở lại làm cho studio (tối thiểu 2 tiếng).'),'empty_shift'=>['shift'=>$shift,'weekend'=>$weekend]]];}
+  if(($b['empty_choice']??null)!=='stay'){$weekend=empty_shift_weekend($day);return [409,['error'=>'Cả studio không có khách '.($shift==='day_first'?'Ca 1':'Ca 2').' hôm nay. '.($weekend?'Thứ 7, Chủ nhật bắt buộc đi làm: chọn Ở lại làm cho studio (tối thiểu '.empty_min_label().').':'Chọn Xin off ca này hoặc Ở lại làm cho studio (tối thiểu '.empty_min_label().').'),'empty_shift'=>['shift'=>$shift,'weekend'=>$weekend]]];}
   empty_shift_save($a,(int)$user['id'],$day,$shift,['choice'=>'stay'],false);return null;}
  if($type!=='out'||!in_array($shift,['day_first','day_second','ot'],true))return null;
  $events=$a->events((int)$user['id']);$day=local_day($now);
@@ -731,14 +790,14 @@ function empty_shift_guard(App $a,array $b,string $shift,int $now): ?array {
  if($shift!=='ot'&&studio_shift_empty($a,$day,$shift)){$ins=array_filter($own($shift),fn($e)=>$e['type']==='in');
   if($ins){$until=empty_shift_until($day,$shift,min(array_column($ins,'time')));
    if($now<$until){if(($b['empty_leave']??false)===true&&!$weekend){empty_shift_save($a,(int)$user['id'],$day,$shift,['choice'=>'early'],true);$leave=true;}
-    else return [409,['error'=>'Ca không có khách: ở lại làm tối thiểu 2 tiếng, được chấm ra từ '.late_hm($until).'.'.($weekend?' Thứ 7, Chủ nhật bắt buộc đi làm.':' Muốn về ngay thì chọn Về luôn, không tính ca này.'),'empty_checkout'=>['until'=>$until,'can_leave'=>!$weekend]]];}}}
+    else return [409,['error'=>'Ca không có khách: ở lại làm tối thiểu '.empty_min_label().', được chấm ra từ '.late_hm($until).'.'.($weekend?' Thứ 7, Chủ nhật bắt buộc đi làm.':' Muốn về ngay thì chọn Về luôn, không tính ca này.'),'empty_checkout'=>['until'=>$until,'can_leave'=>!$weekend]]];}}}
  // Ghi công việc đã làm: ca đang chấm ra (nếu không khách) và ca không khách khác của hôm đó đã kết thúc mà chưa ghi (VD Ca 1 tự chấm ra lúc 14:00).
  $need=[];foreach(SHIFTS as $s){$id=$s['id'];if($leave&&$id===$shift)continue;$list=$own($id);if(!array_filter($list,fn($e)=>$e['type']==='in'&&in_array($e['source'],['self','auto'],true)))continue;
   if($id!==$shift&&end($list)['type']!=='out')continue;if(!studio_shift_empty($a,$day,$id))continue;$r=empty_shift_row($a,(int)$user['id'],$day,$id);if(($r['choice']??'')==='early'||trim((string)($r['note']??''))!=='')continue;$need[]=$id;}
  if(!$need)return null;
  $note=is_string($b['work_note']??null)?trim(preg_replace('/\s+/u',' ',$b['work_note'])):'';
- if(text_length($note)<EMPTY_NOTE_MIN)return [409,['error'=>'Ca không có khách: ghi rõ công việc đã làm (ít nhất '.EMPTY_NOTE_MIN.' ký tự) rồi mới chấm ra.','empty_note'=>['shifts'=>$need]]];
- $note=input_text($note,'Công việc đã làm',EMPTY_NOTE_MIN,1000);
+ if(text_length($note)<rule_setting('empty_note_min'))return [409,['error'=>'Ca không có khách: ghi rõ công việc đã làm (ít nhất '.rule_setting('empty_note_min').' ký tự) rồi mới chấm ra.','empty_note'=>['shifts'=>$need]]];
+ $note=input_text($note,'Công việc đã làm',rule_setting('empty_note_min'),1000);
  foreach($need as $id)empty_shift_save($a,(int)$user['id'],$day,$id,['note'=>$note,'note_at'=>$now],true);
  return null;
 }
@@ -767,9 +826,106 @@ function empty_shift_telegram_tick(App $a,?Telegram $tg=null): void {
   $sname=$r['shift']==='day_first'?'Ca 1':'Ca 2';$label=late_day_label($r['work_date']);
   $ev=$a->all('SELECT type,time FROM {{events}} WHERE user_id=? AND work_date=? AND shift=? ORDER BY time,id',[$r['user_id'],$r['work_date'],$r['shift']]);$in=$ev?late_hm((int)$ev[0]['time']):'';$out=$ev&&end($ev)['type']==='out'?late_hm((int)end($ev)['time']):'';
   $text=$r['choice']==='off'?"🏖 Anh Gấu Studio · Xin off ca không khách\n".$r['name'].' xin off '.$sname.' · '.$label."\nCả studio không có khách ca này. Không chấm công, không tính tiền ca."
-   :($r['choice']==='early'?"🚪 Anh Gấu Studio · Về trước 2 tiếng\n".$r['name'].' ở lại '.$sname.' không khách '.$in.($out?'–'.$out:'').' · '.$label."\nChưa đủ 2 tiếng nên ca này không tính."
+   :($r['choice']==='early'?"🚪 Anh Gấu Studio · Về trước ".empty_min_label()."\n".$r['name'].' ở lại '.$sname.' không khách '.$in.($out?'–'.$out:'').' · '.$label."\nChưa đủ ".empty_min_label()." nên ca này không tính."
    :"🛠 Anh Gấu Studio · Ca không khách đã làm\n".$r['name'].' ở lại '.$sname.' không khách '.$in.($out?'–'.$out:'').' · '.$label."\nCông việc đã làm: ".trim((string)$r['note']));
   if($r['choice']==='stay'&&trim((string)$r['note'])==='')continue;
   foreach($managers as $m){if((int)$m['id']===(int)$r['user_id'])continue;try{$tg->call('sendMessage',['chat_id'=>$m['chat_id'],'text'=>$text,'disable_web_page_preview'=>true]+$tg->button('Mở Chấm công',$a->config['app_url'].'/#attendance'));}catch(Throwable $x){$a->meta('telegram_error',$x->getMessage());}}
+ }
+}
+
+// ===== Chấm công ngoại cảnh (chủ dự án yêu cầu 09/12/2026, chọn phương án a) =====
+// Lịch có chữ "ngoại cảnh" thường ở ngoài studio, có khi ngoài giờ ca (VD 6h sáng): chấm công thường bị chặn vì giờ ca và bán kính GPS studio.
+// Nút Chấm công ngoại cảnh: nhân viên thuộc nhóm thưởng có khoản Ngoại cảnh (hoặc là thợ của lịch) chấm vào / ra quanh giờ chụp
+// (outdoor_early_min trước giờ chụp tới cùng số phút sau khi chụp xong), vẫn chụp mặt + GPS nhưng không xét bán kính studio (lưu vị trí, khoảng cách).
+// Chỉ ghi có mặt (bảng outdoor_checkins, không phải events): KHÔNG tính công ca, không tính ngày đi làm, không phải OT; chỉ dùng cho
+// có mặt trong giờ chụp (attendance_presence) → tự tính Ngoại cảnh + hoa hồng khách. Telegram báo Admin/Quản lý kèm ảnh + bản đồ.
+function outdoor_eligible(App $a,int $user,array $booking): bool {
+ if($booking['status']!=='active'||!booking_is_outdoor($booking))return false;
+ return payroll_group_has(payroll_profile($a,$user),'outdoor')||(bool)$a->one('SELECT booking_id FROM {{booking_staff}} WHERE booking_id=? AND user_id=?',[$booking['id'],$user]);
+}
+function outdoor_span(array $b): array {$from=day_time($b['shoot_day'])+(int)$b['minutes']*60000;return [$from,$from+booking_length($b['package_label'],$b['note'])*60000];}
+function outdoor_open(App $a,int $user): ?array {return $a->one("SELECT id,booking_id,shoot_day,in_time FROM {{outdoor_checkins}} WHERE user_id=? AND status='active' AND out_time IS NULL ORDER BY in_time DESC LIMIT 1",[$user]);}
+// Vị trí: kiểm tra như chấm công thường (vị trí mới, sai số) nhưng không chặn theo bán kính studio; trả [lat,lng,sai số,khoảng cách tới studio].
+function outdoor_position(App $a,mixed $p,int $now): array {
+ foreach(['latitude','longitude','accuracy','timestamp'] as $f)if(!is_array($p)||!isset($p[$f])||!is_numeric($p[$f])||!is_finite((float)$p[$f]))fail('Chưa lấy được vị trí. Bật vị trí chính xác rồi thử lại.');
+ if(abs($p['latitude'])>90||abs($p['longitude'])>180||$p['accuracy']<0)fail('Dữ liệu vị trí không hợp lệ.');
+ if($now-$p['timestamp']>60000||$p['timestamp']>$now+10000)fail('Vị trí đã cũ. Vui lòng lấy lại vị trí.');
+ $max=rule_setting('outdoor_accuracy');if($p['accuracy']>$max)fail('GPS chưa đủ chính xác: sai số khoảng '.ceil($p['accuracy']).' m, mức cho phép '.$max.' m. Ra chỗ thoáng rồi thử lại.');
+ $s=$a->one('SELECT latitude,longitude FROM {{settings}} WHERE id=1');$d=null;
+ if($s&&$s['latitude']!==null){$lat=deg2rad($p['latitude']-$s['latitude']);$lon=deg2rad($p['longitude']-$s['longitude']);$h=sin($lat/2)**2+cos(deg2rad($s['latitude']))*cos(deg2rad($p['latitude']))*sin($lon/2)**2;$d=(int)round(6371000*2*atan2(sqrt($h),sqrt(max(0,1-$h))));}
+ return [(float)$p['latitude'],(float)$p['longitude'],(float)$p['accuracy'],$d];
+}
+// Lịch ngoại cảnh của người này đang trong khung chấm (hôm qua tới hôm nay), kèm trạng thái; trả trong /me (outdoor).
+function outdoor_today(App $a,int $user,?int $now=null): array {
+ $now??=now_ms();$today=local_day($now);$yesterday=gmdate('Y-m-d',strtotime($today.'T00:00:00Z')-86400);$early=rule_setting('outdoor_early_min')*60000;$open=outdoor_open($a,$user);$out=[];
+ foreach($a->all("SELECT * FROM {{shoot_bookings}} WHERE status='active' AND shoot_day>=? AND shoot_day<=? ORDER BY shoot_day,minutes",[$yesterday,$today]) as $b){
+  $mine=$open&&$open['booking_id']===$b['id'];[$from,$to]=outdoor_span($b);
+  if(!$mine&&($now<$from-$early||$now>$to+$early))continue;if(!outdoor_eligible($a,$user,$b))continue;
+  $last=$a->one("SELECT in_time,out_time FROM {{outdoor_checkins}} WHERE user_id=? AND booking_id=? AND status='active' ORDER BY in_time DESC LIMIT 1",[$user,$b['id']]);
+  $out[]=['id'=>$b['id'],'day'=>$b['shoot_day'],'time'=>booking_hm((int)$b['minutes']),'end'=>booking_hm(intdiv($to-day_time($b['shoot_day']),60000)%1440),'customer_name'=>$b['customer_name'],'package_label'=>$b['package_label'],
+   'state'=>$mine?'open':($last?'done':'ready'),'in_time'=>$mine?(int)$open['in_time']:($last?(int)$last['in_time']:null),'out_time'=>$mine?null:($last?(int)$last['out_time']:null),'blocked'=>$open&&!$mine];}
+ return $out;
+}
+function outdoor_routes(App $a,string $path,array $b,string $method): ?array {
+ if(!str_starts_with($path,'/attendance/outdoor'))return null;$now=now_ms();
+ if($path==='/attendance/outdoor'&&$method==='POST'){
+  if($a->user['role']!=='employee')fail('Chấm công ngoại cảnh dành cho tài khoản Nhân viên.',403);$uid=(int)$a->user['id'];
+  $id=entry_uuid($b['booking_id']??null);$bk=$a->one('SELECT * FROM {{shoot_bookings}} WHERE id=?',[$id]);if(!$bk)fail('Không tìm thấy lịch.',404);
+  $photo=normalize_photo($b['photo']??null);[$lat,$lng,$acc,$dist]=outdoor_position($a,$b['position']??null,$now);
+  $open=outdoor_open($a,$uid);
+  if($open){if($open['booking_id']!==$id)fail('Bạn đang chấm ngoại cảnh cho lịch khác. Chấm ra lịch đó trước.',409);
+   if($now-(int)$open['in_time']<30000)fail('Vui lòng đợi 30 giây trước lần chấm tiếp theo.',409);
+   $a->run('UPDATE {{outdoor_checkins}} SET out_time=?,out_photo=?,out_lat=?,out_lng=?,out_accuracy=?,out_distance=? WHERE id=?',[$now,base64_decode(substr($photo,strpos($photo,',')+1)),$lat,$lng,$acc,$dist,$open['id']]);
+   return [200,['ok'=>true,'type'=>'out','time'=>$now,'id'=>(int)$open['id']]];}
+  if(!outdoor_eligible($a,$uid,$bk))fail('Lịch này không phải lịch ngoại cảnh của bạn.',403);
+  [$from,$to]=outdoor_span($bk);$early=rule_setting('outdoor_early_min')*60000;
+  if($now<$from-$early)fail('Chỉ chấm vào ngoại cảnh từ '.late_hm($from-$early).'.',409);if($now>$to+$early)fail('Đã quá giờ chấm ngoại cảnh của lịch này ('.late_hm($to+$early).'). Gửi Quản lý chấm hộ.',409);
+  $a->run('INSERT INTO {{outdoor_checkins}}(user_id,booking_id,shoot_day,in_time,in_photo,in_lat,in_lng,in_accuracy,in_distance) VALUES(?,?,?,?,?,?,?,?,?)',[$uid,$id,$bk['shoot_day'],$now,base64_decode(substr($photo,strpos($photo,',')+1)),$lat,$lng,$acc,$dist]);
+  return [201,['ok'=>true,'type'=>'in','time'=>$now,'id'=>(int)$a->scalar('SELECT LAST_INSERT_ID()')]];
+ }
+ if(preg_match('~^/attendance/outdoor/(\d+)/photo/(in|out)$~D',$path,$m)&&$method==='GET'){
+  $row=$a->one('SELECT user_id,'.$m[2].'_photo p FROM {{outdoor_checkins}} WHERE id=?',[(int)$m[1]]);if(!$row||!$row['p'])fail('Không có ảnh.',404);
+  if($a->user['role']==='employee'&&(int)$row['user_id']!==(int)$a->user['id'])fail('Bạn không có quyền xem ảnh này.',403);if($a->user['role']==='makeup')fail('Không có quyền.',403);
+  header('Content-Type: image/jpeg');header('Content-Disposition: inline');echo $row['p'];exit;
+ }
+ // Danh sách theo tháng: Admin/Quản lý xem mọi người, nhân viên xem của mình.
+ if($path==='/attendance/outdoor'&&$method==='GET'){
+  $month=valid_month($_GET['month']??substr(local_day($now),0,7));$staff=$a->user['role']==='employee';if($a->user['role']==='makeup')fail('Không có quyền.',403);
+  $rows=$a->all("SELECT o.id,o.user_id,u.name,o.booking_id,o.shoot_day,o.in_time,o.out_time,o.in_lat,o.in_lng,o.in_accuracy,o.in_distance,o.out_lat,o.out_lng,o.out_distance,(o.in_photo IS NOT NULL) has_in,(o.out_photo IS NOT NULL) has_out,b.minutes,b.customer_name,b.package_label FROM {{outdoor_checkins}} o JOIN {{users}} u ON u.id=o.user_id LEFT JOIN {{shoot_bookings}} b ON b.id=o.booking_id WHERE o.status='active' AND o.shoot_day>=? AND o.shoot_day<=?".($staff?' AND o.user_id=?':'').' ORDER BY o.in_time DESC',[$month.'-01',$month.'-31',...($staff?[(int)$a->user['id']]:[])]);
+  return [200,['month'=>$month,'rows'=>$rows,'can_delete'=>!$staff,'closed'=>(bool)$a->closure($month)]];
+ }
+ // Xóa lượt chấm nhầm: Admin/Quản lý, tháng chưa chốt, xóa mềm.
+ if(preg_match('~^/attendance/outdoor/(\d+)/delete$~D',$path,$m)&&$method==='POST'){
+  if(!in_array($a->user['role'],['admin','manager'],true))fail('Chỉ Admin hoặc Quản lý được xóa.',403);
+  $row=$a->one("SELECT * FROM {{outdoor_checkins}} WHERE id=? AND status='active'",[(int)$m[1]]);if(!$row)fail('Không tìm thấy lượt chấm.',404);
+  if($a->closure(substr($row['shoot_day'],0,7)))fail('Tháng đã chốt lương, không xóa được.',409);
+  $note=input_text($b['note']??'','Lý do',0,500);$a->run("UPDATE {{outdoor_checkins}} SET status='deleted',deleted_by=?,deleted_at=?,delete_note=? WHERE id=?",[$a->user['id'],$now,$note,$row['id']]);
+  $a->audit((int)$row['user_id'],'delete_outdoor:'.$row['shoot_day'].':'.$row['id']);return [200,['ok'=>true]];
+ }
+ return null;
+}
+// Khoảng có mặt từ chấm công ngoại cảnh: [vào, ra]; chưa chấm ra thì tính tới lúc khách chụp xong (không quá hiện tại).
+function outdoor_presence(App $a,array $users,string $from,string $to,int $now): array {
+ if(!$users)return [];$out=[];
+ foreach($a->all("SELECT o.user_id,o.in_time,o.out_time,b.shoot_day,b.minutes,b.package_label,b.note FROM {{outdoor_checkins}} o LEFT JOIN {{shoot_bookings}} b ON b.id=o.booking_id WHERE o.status='active' AND o.user_id IN (".implode(',',array_fill(0,count($users),'?')).') AND o.shoot_day>=? AND o.shoot_day<=?',[...$users,gmdate('Y-m-d',strtotime($from.'T00:00:00Z')-86400),$to]) as $r){
+  $end=$r['out_time']!==null?(int)$r['out_time']:max((int)$r['in_time'],min($now,$r['shoot_day']?outdoor_span($r)[1]:(int)$r['in_time']));
+  $out[(int)$r['user_id']][]=[(int)$r['in_time'],$end,'outdoor',null,null];}
+ return $out;
+}
+// Cron: báo Admin/Quản lý mỗi lượt chấm vào / ra ngoại cảnh (kèm ảnh, vị trí). Chỉ xét lượt trong 6 tiếng gần nhất; đánh dấu trước khi gửi để không lặp.
+function outdoor_telegram_tick(App $a,?int $clock=null,?Telegram $tg=null): void {
+ if(!class_exists('Telegram'))return;$tg??=new Telegram($a);if(!$tg->configured())return;$now=$clock??now_ms();
+ $managers=$a->all("SELECT u.id,l.chat_id FROM {{users}} u JOIN {{telegram_links}} l ON l.user_id=u.id WHERE u.role IN ('admin','manager') AND u.archived=0 AND u.status!='inactive' ORDER BY u.id");
+ foreach($a->all("SELECT o.*,u.name,b.minutes,b.customer_name,b.package_label,b.note FROM {{outdoor_checkins}} o JOIN {{users}} u ON u.id=o.user_id LEFT JOIN {{shoot_bookings}} b ON b.id=o.booking_id WHERE o.status='active' AND ((o.notified_in=0 AND o.in_time>?) OR (o.notified_out=0 AND o.out_time IS NOT NULL AND o.out_time>?)) ORDER BY o.id LIMIT 10",[$now-6*3600000,$now-6*3600000]) as $o){
+  $side=!$o['notified_in']?'in':'out';$a->run('UPDATE {{outdoor_checkins}} SET notified_'.$side.'=1 WHERE id=?',[$o['id']]);if(!$managers)continue;
+  $lat=$o[$side.'_lat'];$lng=$o[$side.'_lng'];$dist=$o[$side.'_distance'];
+  $text="📍 Anh Gấu Studio · Ngoại cảnh\n".$o['name'].($side==='in'?' chấm vào':' chấm ra').' lúc '.late_hm((int)$o[$side.'_time']).' · '.late_day_label($o['shoot_day'])
+   ."\nLịch ".($o['minutes']!==null?booking_line($o):'(đã xóa)')
+   .($dist!==null?"\nCách studio ".($dist>=1000?number_format($dist/1000,1,',','.').' km':$dist.' m'):'')
+   .($lat!==null?"\nVị trí: https://maps.google.com/?q=".$lat.','.$lng:'')
+   ."\nChỉ ghi có mặt để tính Ngoại cảnh + hoa hồng khách, không tính công ca.";
+  foreach($managers as $m){if((int)$m['id']===(int)$o['user_id'])continue;
+   try{$jpeg=$a->scalar('SELECT '.$side.'_photo FROM {{outdoor_checkins}} WHERE id=?',[$o['id']]);if(!$jpeg||!$tg->photo($m['chat_id'],$jpeg,$text))$tg->call('sendMessage',['chat_id'=>$m['chat_id'],'text'=>$text,'disable_web_page_preview'=>true]);}
+   catch(Throwable $x){$a->meta('telegram_error',$x->getMessage());}}
  }
 }

@@ -61,6 +61,20 @@ try{$a->tx(function()use($a){
  $btn=$sent[0]['reply_markup']['inline_keyboard'][0][0]['url']??null;verify($btn===null||str_ends_with($btn,'/#support:'.$id4),'Nút Telegram mở đúng yêu cầu');
  // Số trên nút Việc: /tasks/summary trả thêm support.
  $as($manager);verify(($call('/tasks/summary',[],'GET')[1]['support']??null)===support_pending($a),'tasks/summary có số Hỗ trợ');
+ // Treo yêu cầu: Chờ xử lý → Đang treo (không tính chờ) → Duyệt / Xong; Đang treo không treo lại; nhân viên không treo.
+ $as($staff);$id5=uuid_v4();$call('/tasks/support',['id'=>$id5,'category'=>'other','title'=>'Treo thử','body'=>'Yêu cầu để thử treo.']);
+ $as($manager);$before=support_pending($a);$call("/tasks/support/$id5/status",['status'=>'hold','note'=>'','version'=>1]);
+ verify(support_pending($a)===$before-1,'Đang treo không tính chờ xử lý');
+ $fail(fn()=>$call("/tasks/support/$id5/status",['status'=>'hold','note'=>'','version'=>2]),'Đang treo không treo lại');
+ $call("/tasks/support/$id5/status",['status'=>'approved','note'=>'','version'=>2]);$call("/tasks/support/$id5/status",['status'=>'hold','note'=>'Cuối tháng xem','version'=>3]);
+ $call("/tasks/support/$id5/status",['status'=>'done','note'=>'','version'=>4]);
+ verify(array_column($call('/tasks/support/'.$id5,[],'GET')[1]['messages'],'status')===['hold','approved','hold','done'],'Treo → Duyệt → Treo → Xong');
+ // Câu trả lời nhanh: mặc định 3 câu, Quản lý sửa được, nhân viên không thấy / không sửa.
+ $a->run("DELETE FROM {{meta}} WHERE `key`='support_quick_replies'");
+ verify($call('/tasks/support',[],'GET')[1]['quick']===SUPPORT_QUICK_DEFAULT,'Mặc định 3 câu trả lời nhanh');
+ $q=$call('/tasks/support/quick',['replies'=>['Đã nhận',' Không duyệt ','Đã nhận']])[1]['quick'];verify($q===['Đã nhận','Không duyệt']&&$call('/tasks/support',[],'GET')[1]['quick']===$q,'Lưu câu trả lời nhanh, bỏ trùng');
+ $call('/tasks/support/quick',['replies'=>[]]);verify($call('/tasks/support',[],'GET')[1]['quick']===[],'Xóa hết câu trả lời nhanh');
+ $as($staff);verify($call('/tasks/support',[],'GET')[1]['quick']===[],'Nhân viên không nhận câu trả lời nhanh');$fail(fn()=>$call('/tasks/support/quick',['replies'=>['x']]),'Nhân viên không sửa câu trả lời nhanh');
  throw new RuntimeException('ROLLBACK');
 });}catch(RuntimeException $e){if($e->getMessage()!=='ROLLBACK')throw $e;}
-echo "PASS $n support checks: create, privacy, reply, approve/reject/done, withdraw, photos, counts\n";
+echo "PASS $n support checks: create, privacy, reply, approve/reject/done, withdraw, hold, quick replies, photos, counts\n";
