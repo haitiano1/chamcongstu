@@ -678,7 +678,46 @@
 :where(html.t-valentine) .cb-amount small{color:#0f766e!important}
 :where(html.t-valentine) .booking-money{border:1px solid #ede5e7;background:#fafbfd}
 :where(html.t-valentine) .booking-money b{color:#b45309}
-/* studio-journal.css */
+:where(html.t-valentine) .cb-pkg{color:#c0262d}
+:where(html.t-valentine) .cb-pkg.none{color:#b45309}
+:where(html.t-valentine) .cb-pkg-table th{color:#64748b;border-bottom:1px solid #ece2e4}
+:where(html.t-valentine) .cb-pkg-table td{border-bottom:1px dashed #f0e8ea}
+:where(html.t-valentine) .cb-pkg-table tfoot td{border-bottom:0;border-top:1px solid #cfd8e3}
+:where(html.t-valentine) .cb-pkg-table small{color:#64748b}
+:where(html.t-valentine) .cb-bar{background:#f6f2f3}
+:where(html.t-valentine) .cb-bar i{background:#e0858a}
+:where(html.t-valentine) .cb-cal{border:1px solid #f1e6e8;background:#fff}
+:where(html.t-valentine) .cb-cal-wd{color:#6a7b94;background:#fcf8f8;border-bottom:1px solid #f1e6e8}
+:where(html.t-valentine) .cb-cal-day{border-right:1px solid #f5eff0;border-bottom:1px solid #f5eff0}
+:where(html.t-valentine) .cb-cal-day:nth-child(7n){border-right:0}
+:where(html.t-valentine) .cb-cal-day.outside{background:#fafbfd}
+:where(html.t-valentine) .cb-cal-day.today{background:#fcf7f8}
+:where(html.t-valentine) .cb-cal-head>b{color:#4e6480}
+:where(html.t-valentine) .cb-cal-day.today .cb-cal-head>b{background:var(--ui-blue,#9b314b);color:#fff}
+:where(html.t-valentine) .cb-cal-head small{color:#8798b0}
+:where(html.t-valentine) .cb-cal-sum .cb-in{color:#17733f}
+:where(html.t-valentine) .cb-cal-sum .cb-out{color:#b42318}
+:where(html.t-valentine) .cb-cal-card{border:0;border-left:3px solid var(--cb-accent);background:var(--cb-bg);color:var(--cb-ink)}
+:where(html.t-valentine) .cb-cal-card:hover{box-shadow:0 3px 10px #20344f1a}
+:where(html.t-valentine) .cb-cal-money b{color:#0f172a}
+:where(html.t-valentine) .cb-chip{background:#fff}
+:where(html.t-valentine) .cb-chip.cash{color:#17733f;background:#e7f6ec}
+:where(html.t-valentine) .cb-chip.transfer{color:#912e47;background:#f8edef}
+:where(html.t-valentine) .cb-chip.other{color:#475569}
+:where(html.t-valentine) .cb-chip.due{color:#b45309;background:#fff1dc}
+:where(html.t-valentine) .cb-chip.soon{color:#6b7280;background:#ffffffb0}
+:where(html.t-valentine) .cb-cal-entry{background:#fbf9f9;border:1px solid #f3ebed}
+:where(html.t-valentine) .cb-cal-entry>button:first-child{color:#334155}
+:where(html.t-valentine) .cb-cal-entry.cb-in b{color:#17733f}
+:where(html.t-valentine) .cb-cal-entry.cb-out b{color:#b42318}
+:where(html.t-valentine) .cb-cal-cash{color:#64748b}
+:where(html.t-valentine) .cb-today{color:#fff;background:var(--ui-blue,#9b314b)}
+:where(html.t-valentine) .cb-booking{border-left:3px solid var(--cb-accent,#cbd5e1)}
+@media (max-width:800px){:where(html.t-valentine) .cb-day.today{border-color:#e9c8d0}
+:where(html.t-valentine) .cb-day[open]>summary{border-bottom:1px solid #f5f0f1;background:#fafcff}
+:where(html.t-valentine) .cb-list li.cb-booking{background:var(--cb-bg,#fff);border-top:0}
+:where(html.t-valentine) .cb-list li.cb-booking.missing{box-shadow:inset 0 0 0 1px #f6dfb5}
+}/* studio-journal.css */
 :where(html.t-valentine) .booking-page,:where(html.t-valentine) .event-log-page{--ui-border:#f1e1e4;--ui-blue:#973049;color:var(--ui-ink)}
 :where(html.t-valentine) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
 :where(html.t-valentine) .booking-sidebar.card{border:1px solid var(--ui-border)}
@@ -886,6 +925,8 @@
 :where(html.t-valentine) .booking-payment.attention{outline:2px solid #f79009;background:#fffaeb}
 :where(html.t-valentine) .booking-side-summary .booking-stat.unpaid strong{color:#b54708}
 :where(html.t-valentine) .booking-cash-view img{border:1px solid #eaecf0}
+:where(html.t-valentine) .booking-card .booking-card-pkg{color:#c0262d}
+:where(html.t-valentine) .booking-card.cancelled .booking-card-pkg{color:inherit}
 /* tasks.css */
 :where(html.t-valentine) .task-count{background:#d92d20;color:#fff}
 :where(html.t-valentine) .task-tabs{background:#f7f3f3}

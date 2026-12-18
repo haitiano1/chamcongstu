@@ -894,8 +894,10 @@ function cashbook_bookings(App $a,string $start,string $end,int $now): array {
  foreach($rows as $r){$id=$r['id'];$label=trim((string)$r['package_label']);$price=$label!==''?booking_package_price($label):null;$people=null;
   if($price===BOOKING_TEAM_PRICE){$people=isset($counts[$id])?array_sum($counts[$id]):(isset($entered[$team[$id]])?0:1);$package=$amounts[$id]??$people*rule_setting('team_price',substr($r['shoot_day'],0,7));}
   else $package=$price?$price*1000:0;
+  // Mã + tên gói cho bảng thống kê gói chụp tháng (chủ dự án yêu cầu 18/12/2026); gói không nhận ra thì mã rỗng, giữ chữ trên Sheet.
+  $pkey=$label!==''&&$price?(string)booking_package_code($label):'';
   $m=$money[$id];$sur=booking_tip_vnd($r['surcharge_label']);$tip=booking_tip_vnd($r['tip_label']);
-  $out[]=['id'=>$id,'day'=>$r['shoot_day'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'package_label'=>$label,'makeup_type'=>booking_makeup_label($r),'team_people'=>$people,'team_custom'=>isset($amounts[$id]),
+  $out[]=['id'=>$id,'day'=>$r['shoot_day'],'minutes'=>(int)$r['minutes'],'customer_name'=>$r['customer_name'],'package_label'=>$label,'package_key'=>$pkey,'package_name'=>$pkey!==''?(booking_package_find($pkey)['name']??$label):$label,'makeup_type'=>booking_makeup_label($r),'team_people'=>$people,'team_custom'=>isset($amounts[$id]),
    'package'=>$package,'no_package'=>$label===''||!$price,'surcharge'=>$sur,'makeup'=>$m['makeup'],'tip'=>$tip,'deposit'=>$m['deposit'],'deposit_sheet'=>$m['deposit_sheet'],'deposit_source'=>$m['deposit_source'],
    // Cọc lớn hơn tiền tính được (VD chưa chọn gói) thì coi tiền lịch bằng cọc, để Đã nhận + Chưa thu luôn bằng Tổng thu.
    // Tiền make up khách trả thẳng thợ (chủ dự án chốt 14/12/2026): không cộng vào tiền lịch / Tổng thu, chỉ lưu để thống kê khung Make up tháng.
@@ -914,7 +916,7 @@ function cashbook_month(App $a,string $month): array {
  $bookings=cashbook_bookings($a,$start,$end,$now);$entries=cashbook_entries($a,$start,$end,$view?null:(int)$a->user['id']);
  $base=['month'=>$month,'today'=>local_day($now),'view'=>$view,'enter'=>true,'me'=>(int)$a->user['id'],'lists'=>$lists,'methods'=>CASHBOOK_METHODS,'entries'=>$entries];
  // Người được cấp quyền nhập: chỉ thấy lịch để nhập cọc / tiền make up, không có số tiền gói, phụ thu, Tip hay tổng.
- if(!$view)return $base+['bookings'=>array_map(fn($b)=>array_intersect_key($b,array_flip(['id','day','minutes','customer_name','package_label','makeup_type','deposit','deposit_sheet','deposit_source','makeup','shot'])),$bookings)];
+ if(!$view)return $base+['bookings'=>array_map(fn($b)=>array_intersect_key($b,array_flip(['id','day','minutes','customer_name','package_label','package_key','package_name','makeup_type','deposit','deposit_sheet','deposit_source','makeup','shot'])),$bookings)];
  $kinds=['package'=>0,'surcharge'=>0,'tip'=>0,'other_in'=>0];$recv=['cash'=>0,'transfer'=>0,'other'=>0,'deposit'=>0];$unpaid=0;$unpaidRows=[];$noPackage=0;$up=['count'=>0,'expected'=>0,'deposit'=>0];$shot=0;
  foreach($bookings as $b){
   if(!$b['shot']){$up['count']++;$up['expected']+=$b['total'];$up['deposit']+=$b['deposit'];continue;}
@@ -938,7 +940,7 @@ function cashbook_month(App $a,string $month): array {
   $mk['by_type'][$t]??=['type'=>$t,'count'=>0,'amount'=>0,'missing'=>0];$mk['by_type'][$t]['count']++;$mk['by_type'][$t]['amount']+=$b['makeup'];if(!$b['makeup'])$mk['by_type'][$t]['missing']++;}
  $mk['by_type']=array_values($mk['by_type']);usort($mk['by_type'],fn($x,$y)=>$y['count']<=>$x['count']);
  foreach($entries as $e)if($e['kind']==='out'&&$e['category']==='makeup')$mk['paid_out']+=$e['amount'];
- return $base+['bookings'=>$bookings,'counted'=>$counted,'summary'=>['makeup'=>$mk,'in'=>$in,'kinds'=>$kinds,'received'=>$recv,'received_total'=>array_sum($recv),'unpaid'=>$unpaid,'unpaid_rows'=>$unpaidRows,'no_package'=>$noPackage,'shot'=>$shot,'upcoming'=>$up,'out'=>$out,'salary'=>$salary,'net'=>$in-$out['total']-$salary['total']]];
+ return $base+['bookings'=>$bookings,'package_order'=>array_column(booking_packages(),'key'),'counted'=>$counted,'summary'=>['makeup'=>$mk,'in'=>$in,'kinds'=>$kinds,'received'=>$recv,'received_total'=>array_sum($recv),'unpaid'=>$unpaid,'unpaid_rows'=>$unpaidRows,'no_package'=>$noPackage,'shot'=>$shot,'upcoming'=>$up,'out'=>$out,'salary'=>$salary,'net'=>$in-$out['total']-$salary['total']]];
 }
 function cashbook_amount(mixed $v,string $label,int $min=0): int {if(!is_int($v)||$v<$min||$v>CASHBOOK_MAX_VND)fail($label.' không hợp lệ (tối đa 1 tỷ).');return $v;}
 function cashbook_entry_audit(App $a,string $id,string $action,?array $before,?array $after,string $note=''): void {

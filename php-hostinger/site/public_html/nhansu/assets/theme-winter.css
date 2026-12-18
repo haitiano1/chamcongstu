@@ -678,7 +678,46 @@
 :where(html.t-winter) .cb-amount small{color:#0f766e!important}
 :where(html.t-winter) .booking-money{border:1px solid #e5e8ed;background:#fafbfd}
 :where(html.t-winter) .booking-money b{color:#b45309}
-/* studio-journal.css */
+:where(html.t-winter) .cb-pkg{color:#c0262d}
+:where(html.t-winter) .cb-pkg.none{color:#b45309}
+:where(html.t-winter) .cb-pkg-table th{color:#64748b;border-bottom:1px solid #e2e5ec}
+:where(html.t-winter) .cb-pkg-table td{border-bottom:1px dashed #e8ebf0}
+:where(html.t-winter) .cb-pkg-table tfoot td{border-bottom:0;border-top:1px solid #cfd8e3}
+:where(html.t-winter) .cb-pkg-table small{color:#64748b}
+:where(html.t-winter) .cb-bar{background:#f2f3f6}
+:where(html.t-winter) .cb-bar i{background:#e0858a}
+:where(html.t-winter) .cb-cal{border:1px solid #e6eaf1;background:#fff}
+:where(html.t-winter) .cb-cal-wd{color:#6a7b94;background:#f8f9fc;border-bottom:1px solid #e6eaf1}
+:where(html.t-winter) .cb-cal-day{border-right:1px solid #eff1f5;border-bottom:1px solid #eff1f5}
+:where(html.t-winter) .cb-cal-day:nth-child(7n){border-right:0}
+:where(html.t-winter) .cb-cal-day.outside{background:#fafbfd}
+:where(html.t-winter) .cb-cal-day.today{background:#f7f9fc}
+:where(html.t-winter) .cb-cal-head>b{color:#4e6480}
+:where(html.t-winter) .cb-cal-day.today .cb-cal-head>b{background:var(--ui-blue,#4b5980);color:#fff}
+:where(html.t-winter) .cb-cal-head small{color:#8798b0}
+:where(html.t-winter) .cb-cal-sum .cb-in{color:#17733f}
+:where(html.t-winter) .cb-cal-sum .cb-out{color:#b42318}
+:where(html.t-winter) .cb-cal-card{border:0;border-left:3px solid var(--cb-accent);background:var(--cb-bg);color:var(--cb-ink)}
+:where(html.t-winter) .cb-cal-card:hover{box-shadow:0 3px 10px #20344f1a}
+:where(html.t-winter) .cb-cal-money b{color:#0f172a}
+:where(html.t-winter) .cb-chip{background:#fff}
+:where(html.t-winter) .cb-chip.cash{color:#17733f;background:#e7f6ec}
+:where(html.t-winter) .cb-chip.transfer{color:#475478;background:#edf1f8}
+:where(html.t-winter) .cb-chip.other{color:#475569}
+:where(html.t-winter) .cb-chip.due{color:#b45309;background:#fff1dc}
+:where(html.t-winter) .cb-chip.soon{color:#6b7280;background:#ffffffb0}
+:where(html.t-winter) .cb-cal-entry{background:#f9fafb;border:1px solid #ebeef3}
+:where(html.t-winter) .cb-cal-entry>button:first-child{color:#334155}
+:where(html.t-winter) .cb-cal-entry.cb-in b{color:#17733f}
+:where(html.t-winter) .cb-cal-entry.cb-out b{color:#b42318}
+:where(html.t-winter) .cb-cal-cash{color:#64748b}
+:where(html.t-winter) .cb-today{color:#fff;background:var(--ui-blue,#4b5980)}
+:where(html.t-winter) .cb-booking{border-left:3px solid var(--cb-accent,#cbd5e1)}
+@media (max-width:800px){:where(html.t-winter) .cb-day.today{border-color:#d0d5e1}
+:where(html.t-winter) .cb-day[open]>summary{border-bottom:1px solid #f0f2f5;background:#fafcff}
+:where(html.t-winter) .cb-list li.cb-booking{background:var(--cb-bg,#fff);border-top:0}
+:where(html.t-winter) .cb-list li.cb-booking.missing{box-shadow:inset 0 0 0 1px #f6dfb5}
+}/* studio-journal.css */
 :where(html.t-winter) .booking-page,:where(html.t-winter) .event-log-page{--ui-border:#e1e6f1;--ui-blue:#49577d;color:var(--ui-ink)}
 :where(html.t-winter) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
 :where(html.t-winter) .booking-sidebar.card{border:1px solid var(--ui-border)}
@@ -886,6 +925,8 @@
 :where(html.t-winter) .booking-payment.attention{outline:2px solid #f79009;background:#fffaeb}
 :where(html.t-winter) .booking-side-summary .booking-stat.unpaid strong{color:#b54708}
 :where(html.t-winter) .booking-cash-view img{border:1px solid #eaecf0}
+:where(html.t-winter) .booking-card .booking-card-pkg{color:#c0262d}
+:where(html.t-winter) .booking-card.cancelled .booking-card-pkg{color:inherit}
 /* tasks.css */
 :where(html.t-winter) .task-count{background:#d92d20;color:#fff}
 :where(html.t-winter) .task-tabs{background:#f3f4f7}

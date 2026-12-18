@@ -188,3 +188,77 @@
  .cb-list li strong{margin-right:auto}
  .cb-day-sum{margin-left:0;flex-basis:100%}
 }
+/* Thu chi: gói chụp in đậm đỏ, thống kê gói tháng, Theo ngày dạng lịch tháng trên máy tính / khay thu gọn trên điện thoại (18/12/2026) */
+.cb-pkg{color:#c0262d;font-weight:800}
+.cb-pkg.none{color:#b45309;font-weight:700}
+.cb-pkg-table{width:100%;border-collapse:collapse;font-size:14px}
+.cb-pkg-table th{text-align:left;font-size:12px;font-weight:600;color:#64748b;padding:8px 10px;border-bottom:1px solid #dfe6ef;white-space:nowrap}
+.cb-pkg-table td{padding:10px;border-bottom:1px dashed #e6ebf2;vertical-align:middle}
+.cb-pkg-table tfoot td{border-bottom:0;border-top:1px solid #cfd8e3;font-weight:700}
+.cb-pkg-table small{color:#64748b;font-weight:400}
+.cb-pkg-table .cb-count{font-size:17px}
+.cb-pkg-table .cb-money-cell{text-align:right;white-space:nowrap;font-weight:700}
+.cb-pkg-table th:last-child{text-align:right}
+.cb-bar{display:block;height:5px;border-radius:3px;background:#f1f3f7;margin-top:6px;max-width:220px}
+.cb-bar i{display:block;height:100%;border-radius:3px;background:#e0858a}
+.cb-split-m{display:none}
+.cb-days-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cb-days-head h2{margin:0}
+.cb-fold-all{display:none}
+.cb-only-list{display:none}
+.cb-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #e3eaf4;border-radius:12px;overflow:hidden;background:#fff;margin-top:10px}
+.cb-cal-wd{padding:10px 4px;text-align:center;font-size:11px;font-weight:600;color:#6a7b94;background:#f7f9fc;border-bottom:1px solid #e3eaf4}
+.cb-cal-day{min-width:0;min-height:110px;padding:7px 6px;border-right:1px solid #edf1f7;border-bottom:1px solid #edf1f7;display:flex;flex-direction:column;gap:5px}
+.cb-cal-day:nth-child(7n){border-right:0}
+.cb-cal-day.outside{background:#fafbfd}
+.cb-cal-day.today{background:#f4f8ff}
+.cb-cal-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+.cb-cal-head>b{font-size:13px;color:#4e6480}
+.cb-cal-day.today .cb-cal-head>b{background:var(--ui-blue,#2f6fd6);color:#fff;border-radius:50%;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:12px}
+.cb-cal-head small{font-size:10px;color:#8798b0;text-align:right}
+.cb-cal-sum{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px}
+.cb-cal-sum em{font-style:normal;font-weight:700}
+.cb-cal-sum .cb-in{color:#17733f}.cb-cal-sum .cb-out{color:#b42318}
+.cb-cal-card{display:grid;gap:2px;width:100%;text-align:left;border:0;border-left:3px solid var(--cb-accent);background:var(--cb-bg);color:var(--cb-ink);border-radius:6px;padding:6px 6px;font-size:11px;line-height:1.4;cursor:pointer;overflow-wrap:anywhere;min-height:0}
+.cb-cal-card:hover{box-shadow:0 3px 10px #20344f1a}
+.cb-cal-card .cb-time{font-size:12.5px;font-weight:800}
+.cb-cal-card .cb-pkg{font-size:11.5px}
+.cb-cal-card small{font-size:10px;opacity:.9}
+.cb-cal-money{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.cb-cal-money b{font-size:12px;color:#0f172a}
+.cb-chip{font-style:normal;font-size:9.5px;font-weight:700;border-radius:4px;padding:1px 5px;background:#fff;white-space:nowrap}
+.cb-chip.cash{color:#17733f;background:#e7f6ec}
+.cb-chip.transfer{color:#1d4ed8;background:#e8effd}
+.cb-chip.other{color:#475569}
+.cb-chip.due{color:#b45309;background:#fff1dc}
+.cb-chip.soon{color:#6b7280;background:#ffffffb0}
+.cb-cal-entry{display:flex;align-items:center;gap:2px;border-radius:6px;background:#f8fafc;border:1px solid #e9eef5}
+.cb-cal-entry>button:first-child{flex:1;min-width:0;display:flex;justify-content:space-between;gap:4px;text-align:left;font-size:10.5px;padding:5px 6px;text-decoration:none;color:#334155}
+.cb-cal-entry>button:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-cal-entry.cb-in b{color:#17733f}.cb-cal-entry.cb-out b{color:#b42318}
+.cb-cal-entry>button:last-child{padding:4px;font-size:11px;text-decoration:none}
+.cb-cal-cash{margin:auto 0 0;font-size:10px;color:#64748b;line-height:1.4}
+.cb-time{font-weight:800}
+.cb-today{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--ui-blue,#2f6fd6);border-radius:10px;padding:1px 8px;margin-left:4px}
+.cb-booking{border-left:3px solid var(--cb-accent,#cbd5e1);padding-left:10px!important;margin-left:-2px}
+.cb-who{font-size:14px}
+@media (min-width:801px){.cb-days-list{display:none}}
+@media (max-width:800px){
+ .cb-cal,.cb-only-cal{display:none}
+ .cb-only-list{display:block}
+ .cb-fold-all{display:inline-block;padding:6px 4px}
+ .cb-col-split{display:none}
+ .cb-split-m{display:block;margin-top:2px}
+ .cb-pkg-table{font-size:13px}
+ .cb-pkg-table td,.cb-pkg-table th{padding:8px 6px}
+ .cb-day>summary{padding:12px}
+ .cb-day-date b{font-size:15px}
+ .cb-day.today{border-color:#bcd3f5}
+ .cb-day[open]>summary{border-bottom:1px solid #eef2f7;background:#fafcff;border-radius:10px 10px 0 0}
+ .cb-day-sum{font-size:15px}
+ .cb-list li.cb-booking{background:var(--cb-bg,#fff);border-radius:8px;border-top:0;margin:8px 0;padding:10px 10px 10px 12px!important}
+ .cb-list li.cb-booking.missing{box-shadow:inset 0 0 0 1px #f6dfb5}
+ .cb-booking .cb-amount{flex-direction:row;align-items:baseline;gap:8px}
+ .cb-booking .cb-amount strong{font-size:16px}
+}
+.cb-pkg-wrap{overflow-x:auto}
