@@ -685,7 +685,7 @@
 :where(html.t-newyear) .cb-pkg-table tfoot td{border-bottom:0;border-top:1px solid #cfd8e3}
 :where(html.t-newyear) .cb-pkg-table small{color:#64748b}
 :where(html.t-newyear) .cb-bar{background:#f4f2f6}
-:where(html.t-newyear) .cb-bar i{background:#e0858a}
+:where(html.t-newyear) .cb-bar i{background:var(--pk,#e0858a)}
 :where(html.t-newyear) .cb-cal{border:1px solid #eae6f1;background:#fff}
 :where(html.t-newyear) .cb-cal-wd{color:#6a7b94;background:#f9f8fc;border-bottom:1px solid #eae6f1}
 :where(html.t-newyear) .cb-cal-day{border:0;border-right:1px solid #f1eff5;border-bottom:1px solid #f1eff5;background:#fff;color:inherit}
@@ -702,16 +702,13 @@
 :where(html.t-newyear) .cb-list li.cb-booking{background:var(--cb-bg,#fff);border-top:0}
 :where(html.t-newyear) .cb-list li.cb-booking.missing{box-shadow:inset 0 0 0 1px #f6dfb5}
 }:where(html.t-newyear) button.cb-cal-day.has:hover{background:#f9f8fc}
-:where(html.t-newyear) .cb-cal-pkgs i{color:#0f172a}
-:where(html.t-newyear) .cb-cal-pkgs small{color:#64748b}
-:where(html.t-newyear) .cb-cal-total{border-top:1px dashed #e8e5ed}
-:where(html.t-newyear) .cb-cal-total>small{color:#8798b0}
-:where(html.t-newyear) .cb-cal-total em{color:#334155}
-:where(html.t-newyear) .cb-cal-total em.cb-in{color:#17733f}
-:where(html.t-newyear) .cb-cal-total .cb-out{color:#b42318}
-:where(html.t-newyear) .cb-cal-out{color:#64748b}
-:where(html.t-newyear) .cb-cal-day.future .cb-cal-total em{color:#64748b}
 :where(html.t-newyear) .cb-day-dialog .cb-day{border:0}
+:where(html.t-newyear) .cb-cal-amt{color:#94a3b8}
+:where(html.t-newyear) .cb-cal-amt.done{color:#17733f}
+:where(html.t-newyear) .cb-tag{background:var(--pkb);color:var(--pk)}
+:where(html.t-newyear) .cb-tag b{background:#fff;color:var(--pk)}
+:where(html.t-newyear) .cb-tag.none{background:#fff;border:1px dashed #c3cad5}
+:where(html.t-newyear) .cb-cal-foot .cb-out{color:#b42318}
 /* studio-journal.css */
 :where(html.t-newyear) .booking-page,:where(html.t-newyear) .event-log-page{--ui-border:#e7e1f1;--ui-blue:#583b8b;color:var(--ui-ink)}
 :where(html.t-newyear) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

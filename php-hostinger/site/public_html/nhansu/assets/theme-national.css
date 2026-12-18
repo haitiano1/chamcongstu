@@ -685,7 +685,7 @@
 :where(html.t-national) .cb-pkg-table tfoot td{border-bottom:0;border-top:1px solid #cfd8e3}
 :where(html.t-national) .cb-pkg-table small{color:#64748b}
 :where(html.t-national) .cb-bar{background:#f6f3f2}
-:where(html.t-national) .cb-bar i{background:#e0858a}
+:where(html.t-national) .cb-bar i{background:var(--pk,#e0858a)}
 :where(html.t-national) .cb-cal{border:1px solid #f1e7e6;background:#fff}
 :where(html.t-national) .cb-cal-wd{color:#6a7b94;background:#fcf8f8;border-bottom:1px solid #f1e7e6}
 :where(html.t-national) .cb-cal-day{border:0;border-right:1px solid #f5f0ef;border-bottom:1px solid #f5f0ef;background:#fff;color:inherit}
@@ -702,16 +702,13 @@
 :where(html.t-national) .cb-list li.cb-booking{background:var(--cb-bg,#fff);border-top:0}
 :where(html.t-national) .cb-list li.cb-booking.missing{box-shadow:inset 0 0 0 1px #f6dfb5}
 }:where(html.t-national) button.cb-cal-day.has:hover{background:#fcf8f8}
-:where(html.t-national) .cb-cal-pkgs i{color:#0f172a}
-:where(html.t-national) .cb-cal-pkgs small{color:#64748b}
-:where(html.t-national) .cb-cal-total{border-top:1px dashed #ede6e5}
-:where(html.t-national) .cb-cal-total>small{color:#8798b0}
-:where(html.t-national) .cb-cal-total em{color:#334155}
-:where(html.t-national) .cb-cal-total em.cb-in{color:#17733f}
-:where(html.t-national) .cb-cal-total .cb-out{color:#b42318}
-:where(html.t-national) .cb-cal-out{color:#64748b}
-:where(html.t-national) .cb-cal-day.future .cb-cal-total em{color:#64748b}
 :where(html.t-national) .cb-day-dialog .cb-day{border:0}
+:where(html.t-national) .cb-cal-amt{color:#94a3b8}
+:where(html.t-national) .cb-cal-amt.done{color:#17733f}
+:where(html.t-national) .cb-tag{background:var(--pkb);color:var(--pk)}
+:where(html.t-national) .cb-tag b{background:#fff;color:var(--pk)}
+:where(html.t-national) .cb-tag.none{background:#fff;border:1px dashed #c3cad5}
+:where(html.t-national) .cb-cal-foot .cb-out{color:#b42318}
 /* studio-journal.css */
 :where(html.t-national) .booking-page,:where(html.t-national) .event-log-page{--ui-border:#f1e3e1;--ui-blue:#9a2d30;color:var(--ui-ink)}
 :where(html.t-national) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

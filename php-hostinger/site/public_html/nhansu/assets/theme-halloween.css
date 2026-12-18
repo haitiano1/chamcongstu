@@ -685,7 +685,7 @@
 :where(html.t-halloween) .cb-pkg-table tfoot td{border-bottom:0;border-top:1px solid #cfd8e3}
 :where(html.t-halloween) .cb-pkg-table small{color:#64748b}
 :where(html.t-halloween) .cb-bar{background:#f6f4f2}
-:where(html.t-halloween) .cb-bar i{background:#e0858a}
+:where(html.t-halloween) .cb-bar i{background:var(--pk,#e0858a)}
 :where(html.t-halloween) .cb-cal{border:1px solid #f1ece6;background:#fff}
 :where(html.t-halloween) .cb-cal-wd{color:#6a7b94;background:#fcfaf8;border-bottom:1px solid #f1ece6}
 :where(html.t-halloween) .cb-cal-day{border:0;border-right:1px solid #f5f2ef;border-bottom:1px solid #f5f2ef;background:#fff;color:inherit}
@@ -702,16 +702,13 @@
 :where(html.t-halloween) .cb-list li.cb-booking{background:var(--cb-bg,#fff);border-top:0}
 :where(html.t-halloween) .cb-list li.cb-booking.missing{box-shadow:inset 0 0 0 1px #f6dfb5}
 }:where(html.t-halloween) button.cb-cal-day.has:hover{background:#fcfaf8}
-:where(html.t-halloween) .cb-cal-pkgs i{color:#0f172a}
-:where(html.t-halloween) .cb-cal-pkgs small{color:#64748b}
-:where(html.t-halloween) .cb-cal-total{border-top:1px dashed #ede9e5}
-:where(html.t-halloween) .cb-cal-total>small{color:#8798b0}
-:where(html.t-halloween) .cb-cal-total em{color:#334155}
-:where(html.t-halloween) .cb-cal-total em.cb-in{color:#17733f}
-:where(html.t-halloween) .cb-cal-total .cb-out{color:#b42318}
-:where(html.t-halloween) .cb-cal-out{color:#64748b}
-:where(html.t-halloween) .cb-cal-day.future .cb-cal-total em{color:#64748b}
 :where(html.t-halloween) .cb-day-dialog .cb-day{border:0}
+:where(html.t-halloween) .cb-cal-amt{color:#94a3b8}
+:where(html.t-halloween) .cb-cal-amt.done{color:#17733f}
+:where(html.t-halloween) .cb-tag{background:var(--pkb);color:var(--pk)}
+:where(html.t-halloween) .cb-tag b{background:#fff;color:var(--pk)}
+:where(html.t-halloween) .cb-tag.none{background:#fff;border:1px dashed #c3cad5}
+:where(html.t-halloween) .cb-cal-foot .cb-out{color:#b42318}
 /* studio-journal.css */
 :where(html.t-halloween) .booking-page,:where(html.t-halloween) .event-log-page{--ui-border:#f1e9e1;--ui-blue:#a05726;color:var(--ui-ink)}
 :where(html.t-halloween) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

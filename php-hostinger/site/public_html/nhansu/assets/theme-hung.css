@@ -685,7 +685,7 @@
 :where(html.t-hung) .cb-pkg-table tfoot td{border-bottom:0;border-top:1px solid #cfd8e3}
 :where(html.t-hung) .cb-pkg-table small{color:#64748b}
 :where(html.t-hung) .cb-bar{background:#f6f4f2}
-:where(html.t-hung) .cb-bar i{background:#e0858a}
+:where(html.t-hung) .cb-bar i{background:var(--pk,#e0858a)}
 :where(html.t-hung) .cb-cal{border:1px solid #f1ebe6;background:#fff}
 :where(html.t-hung) .cb-cal-wd{color:#6a7b94;background:#fcf9f8;border-bottom:1px solid #f1ebe6}
 :where(html.t-hung) .cb-cal-day{border:0;border-right:1px solid #f5f2ef;border-bottom:1px solid #f5f2ef;background:#fff;color:inherit}
@@ -702,16 +702,13 @@
 :where(html.t-hung) .cb-list li.cb-booking{background:var(--cb-bg,#fff);border-top:0}
 :where(html.t-hung) .cb-list li.cb-booking.missing{box-shadow:inset 0 0 0 1px #f6dfb5}
 }:where(html.t-hung) button.cb-cal-day.has:hover{background:#fcf9f8}
-:where(html.t-hung) .cb-cal-pkgs i{color:#0f172a}
-:where(html.t-hung) .cb-cal-pkgs small{color:#64748b}
-:where(html.t-hung) .cb-cal-total{border-top:1px dashed #ede9e5}
-:where(html.t-hung) .cb-cal-total>small{color:#8798b0}
-:where(html.t-hung) .cb-cal-total em{color:#334155}
-:where(html.t-hung) .cb-cal-total em.cb-in{color:#17733f}
-:where(html.t-hung) .cb-cal-total .cb-out{color:#b42318}
-:where(html.t-hung) .cb-cal-out{color:#64748b}
-:where(html.t-hung) .cb-cal-day.future .cb-cal-total em{color:#64748b}
 :where(html.t-hung) .cb-day-dialog .cb-day{border:0}
+:where(html.t-hung) .cb-cal-amt{color:#94a3b8}
+:where(html.t-hung) .cb-cal-amt.done{color:#17733f}
+:where(html.t-hung) .cb-tag{background:var(--pkb);color:var(--pk)}
+:where(html.t-hung) .cb-tag b{background:#fff;color:var(--pk)}
+:where(html.t-hung) .cb-tag.none{background:#fff;border:1px dashed #c3cad5}
+:where(html.t-hung) .cb-cal-foot .cb-out{color:#b42318}
 /* studio-journal.css */
 :where(html.t-hung) .booking-page,:where(html.t-hung) .event-log-page{--ui-border:#f1e8e1;--ui-blue:#905736;color:var(--ui-ink)}
 :where(html.t-hung) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
