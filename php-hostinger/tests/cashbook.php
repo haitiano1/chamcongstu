@@ -71,9 +71,11 @@ try{$a->tx(function()use($a){
  $a->user=$staff;verify(cashbook_makeup_enter($a)&&!cashbook_can_enter($a),'Lên lịch chụp: nhập cọc / make up ở popup lịch, không vào trang Thu chi');
  $denied(fn()=>$call('/cashbook',[],'GET'),403,'Không mở trang Thu chi');$r=$call('/cashbook/booking',['id'=>$tm,'deposit'=>200000])[1];verify($r['changed']&&$r['deposit']===200000&&$r['deposit_source']==='web','Lên lịch chụp sửa được cọc');$denied(fn()=>$call('/cashbook/entry',['kind'=>'out','day'=>$today,'category'=>'other','title'=>'Thử','amount'=>1000,'method'=>'cash']),403,'Không ghi khoản thu / chi');
  if(intdiv(now_ms()-day_time($today),60000)>=150){
-  $miss=array_column(booking_checkout_missing($a,$today),'missing','id');verify(($miss[$tm]??[])===['makeup']&&!isset($miss[$tn]),'Thiếu tiền make up thì vào danh sách khóa '.json_encode($miss[$tm]??null));
-  $_GET['month']=substr($today,0,7);$rows=booking_routes($a,'/bookings',[],'GET')[1]['rows'];$_GET['month']=$month;$hit=array_values(array_filter($rows,fn($x)=>$x['id']===$tm));verify($hit&&!empty($hit[0]['makeup_due'])&&$hit[0]['money']['deposit']===200000,'Thẻ lịch nhắc chưa nhập MK, popup có cọc');
-  $call('/cashbook/booking',['id'=>$tm,'makeup'=>150000]);verify(!isset(array_column(booking_checkout_missing($a,$today),'missing','id')[$tm]),'Nhập tiền make up xong thì hết khóa');
+  $miss=array_column(booking_checkout_missing($a,$today),'missing','id');verify(($miss[$tm]??[])===['makeup','received']&&($miss[$tn]??[])===['received'],'Thiếu tiền make up / thực nhận thì vào danh sách khóa '.json_encode($miss[$tm]??null));
+  $_GET['month']=substr($today,0,7);$rows=booking_routes($a,'/bookings',[],'GET')[1]['rows'];$_GET['month']=$month;$hit=array_values(array_filter($rows,fn($x)=>$x['id']===$tm));verify($hit&&!empty($hit[0]['makeup_due'])&&!empty($hit[0]['received_due'])&&$hit[0]['money']['deposit']===200000,'Thẻ lịch nhắc chưa nhập MK, popup có cọc');
+  $call('/cashbook/booking',['id'=>$tm,'makeup'=>150000]);verify((array_column(booking_checkout_missing($a,$today),'missing','id')[$tm]??[])===['received'],'Còn thiếu thực nhận');
+  $denied(fn()=>booking_payment_block_checkout($a,['type'=>'out','shift'=>'day_second']),409,'Khóa chấm ra Ca 2');
+  $call('/cashbook/booking',['id'=>$tm,'received'=>699000,'expected'=>699000]);$call('/cashbook/booking',['id'=>$tn,'received'=>500000,'expected'=>399000,'note'=>'Khách chọn 2 gói Pre']);verify(!array_intersect([$tm,$tn],array_column(booking_checkout_missing($a,$today),'id')),'Xác nhận đúng hoặc số khác đều hết khóa');verify(!isset(array_column(booking_checkout_missing($a,$today),'missing','id')[$tm]),'Nhập tiền make up xong thì hết khóa');
  }
  // Quản lý xem tổng; đổi role thì bỏ quyền riêng.
  $mgr=$a->one("SELECT * FROM {{users}} WHERE role='manager' AND archived=0 LIMIT 1");if($mgr){$a->user=$mgr;verify(cashbook_access($a)['view'],'Quản lý xem tổng');}

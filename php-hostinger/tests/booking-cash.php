@@ -27,7 +27,9 @@ try{$a->tx(function()use($a,$jpeg){
  booking_payment_block_checkout($a,['type'=>'out','shift'=>'day_first']);booking_payment_block_checkout($a,['type'=>'in','shift'=>'ot']);verify(true,'Ca 1 và vào OT không khóa');
  $a->user=$admin;booking_routes($a,'/bookings/package',['id'=>$done,'package'=>699],'POST');$save($done,['payment'=>'cash']);
  $a->run("UPDATE {{shoot_bookings}} SET payment_label='Tiền mặt' WHERE id=?",[$future]);
- $a->user=$emp;verify(booking_checkout_missing($a,$today)===[],'Đủ gói + thanh toán thì mở khóa');
+ $a->user=$emp;denied(fn()=>booking_payment_block_checkout($a,['type'=>'out','shift'=>'day_second']),'(chưa xác nhận tiền thực nhận)','Đủ gói + thanh toán, còn thiếu thực nhận thì vẫn khóa');
+ cashbook_routes($a,'/cashbook/booking',['id'=>$done,'received'=>699000,'expected'=>699000],'POST');
+ verify(booking_checkout_missing($a,$today)===[],'Đủ gói + thanh toán + thực nhận thì mở khóa');
  booking_payment_block_checkout($a,['type'=>'out','shift'=>'day_second']);
  throw new RuntimeException('ROLLBACK');
 });}catch(RuntimeException $e){if($e->getMessage()!=='ROLLBACK')throw $e;}
