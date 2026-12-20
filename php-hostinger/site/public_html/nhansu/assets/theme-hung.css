@@ -709,6 +709,16 @@
 :where(html.t-hung) .cb-tag b{background:#fff;color:var(--pk)}
 :where(html.t-hung) .cb-tag.none{background:#fff;border:1px dashed #c3cad5}
 :where(html.t-hung) .cb-cal-foot .cb-out{color:#b42318}
+:where(html.t-hung) .cb-recv{border:1px solid #f3c98b;background:#fffaf1}
+:where(html.t-hung) .cb-recv legend{color:#334155}
+:where(html.t-hung) .cb-recv legend b{color:#b45309}
+:where(html.t-hung) .workflow-dialog .cb-recv p{color:#334155}
+:where(html.t-hung) .workflow-dialog .cb-recv p strong{color:#0f172a}
+:where(html.t-hung) .cb-recv p small{color:#64748b}
+:where(html.t-hung) .cb-recv-pick .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
+:where(html.t-hung) .booking-recv-tag{color:#c0262d}
+:where(html.t-hung) .booking-recv-form{border:1px solid #f3c98b;background:#fffaf1}
+:where(html.t-hung) .booking-recv-note{color:#64748b}
 /* studio-journal.css */
 :where(html.t-hung) .booking-page,:where(html.t-hung) .event-log-page{--ui-border:#f1e8e1;--ui-blue:#905736;color:var(--ui-ink)}
 :where(html.t-hung) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

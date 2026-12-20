@@ -23,7 +23,7 @@ export function bindOutdoor(root,{api,toast,refresh}){
    btn.textContent='Đang lấy vị trí…';const pos=readPosition({maxAccuracy:100});pos.catch(()=>{});
    const photo=await captureAttendancePhoto({eyebrow:'NGOẠI CẢNH',title:out?'Chấm ra ngoại cảnh':'Chấm vào ngoại cảnh',use:out?'Dùng ảnh & chấm ra':'Dùng ảnh & chấm vào',note:'Ảnh và vị trí gửi Admin/Quản lý để đối chiếu.'});
    if(!photo){btn.textContent=old;btn.disabled=false;return;}
-   btn.textContent='Đang gửi…';const position=await pos;
+   btn.textContent='Đang gửi…';let position=await pos;if(Date.now()-position.timestamp>40000){btn.textContent='Đang lấy lại vị trí…';position=await readPosition({maxAccuracy:100});btn.textContent='Đang gửi…';}
    const r=await api('attendance/outdoor',{booking_id:btn.dataset.outdoor,photo,position});
    toast(r.type==='in'?`Đã chấm vào ngoại cảnh lúc ${hm(r.time)}. Chụp xong nhớ chấm ra.`:`Đã chấm ra ngoại cảnh lúc ${hm(r.time)}.`);await refresh();
   }catch(e){toast(e.message);btn.textContent=old;btn.disabled=false;}

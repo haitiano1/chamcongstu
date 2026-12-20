@@ -78,7 +78,7 @@ function schema(): array {return [
 'telegram_deliveries'=>"user_id BIGINT NOT NULL,day VARCHAR(10) NOT NULL,shift VARCHAR(32) NOT NULL,kind VARCHAR(8) NOT NULL,state VARCHAR(16) NOT NULL,attempted_at BIGINT NOT NULL,sent_at BIGINT NULL,error TEXT NULL,PRIMARY KEY(user_id,day,shift,kind)",
 // Thu chi (chủ dự án yêu cầu 14/12/2026): quyền Nhập thu chi, cọc / tiền make up từng lịch (chỉ trên web), khoản thu khác / chi nhập tay.
 'cashbook_editors'=>"user_id BIGINT PRIMARY KEY,granted_by BIGINT NOT NULL,granted_at BIGINT NOT NULL",
-'booking_money'=>"booking_id CHAR(36) PRIMARY KEY,deposit BIGINT NULL,makeup BIGINT NULL,updated_by BIGINT NOT NULL,updated_at BIGINT NOT NULL",
+'booking_money'=>"booking_id CHAR(36) PRIMARY KEY,deposit BIGINT NULL,makeup BIGINT NULL,received BIGINT NULL,received_base BIGINT NULL,received_note VARCHAR(300) NOT NULL DEFAULT '',updated_by BIGINT NOT NULL,updated_at BIGINT NOT NULL",
 'cashbook_entries'=>"id CHAR(36) PRIMARY KEY,day VARCHAR(10) NOT NULL,kind VARCHAR(4) NOT NULL,category VARCHAR(32) NOT NULL,title VARCHAR(200) NOT NULL,amount BIGINT NOT NULL,method VARCHAR(16) NOT NULL,note VARCHAR(500) NOT NULL DEFAULT '',photo_jpeg MEDIUMBLOB NULL,status VARCHAR(16) NOT NULL DEFAULT 'active',created_by BIGINT NOT NULL,created_at BIGINT NOT NULL,updated_by BIGINT NOT NULL,updated_at BIGINT NOT NULL,deleted_by BIGINT NULL,deleted_at BIGINT NULL,delete_note VARCHAR(300) NOT NULL DEFAULT '',version INT NOT NULL DEFAULT 1,INDEX cashbook_day(day)",
 'cashbook_audit'=>"id BIGINT PRIMARY KEY AUTO_INCREMENT,entry_id CHAR(36) NOT NULL,actor_id BIGINT NOT NULL,action VARCHAR(16) NOT NULL,before_json TEXT NULL,after_json TEXT NULL,note VARCHAR(300) NOT NULL DEFAULT '',time BIGINT NOT NULL,INDEX cashbook_audit_entry(entry_id)",
 ];}

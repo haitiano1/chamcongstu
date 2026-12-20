@@ -264,3 +264,29 @@ button.cb-cal-day.has:hover{background:#f7f9fc}
 .cb-cal-foot .cb-out{color:#b42318;font-weight:600}
 .cb-cal-foot .cb-warn{font-weight:500}
 .cb-cal-day.future .cb-tag{opacity:.75}
+/* Số tiền thực nhận (20/12/2026): khung bắt buộc xác nhận trong popup tiền; ô sửa nhanh ở dòng Gói của popup lịch. */
+.cb-recv{margin:14px 0 4px;padding:12px 14px;border:1px solid #f3c98b;border-radius:12px;background:#fffaf1;min-width:0}
+.cb-recv legend{padding:0 6px;font-size:13px;font-weight:700;color:#334155}
+.cb-recv legend b{color:#b45309}
+.workflow-dialog .cb-recv p{margin:0 0 10px;font-size:15px;line-height:1.5;color:#334155}
+.workflow-dialog .cb-recv p strong{white-space:nowrap;color:#0f172a;font-size:17px}
+.cb-recv p small{display:block;color:#64748b;font-size:12px}
+.cb-recv-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cb-recv-pick .booking-chip span{width:100%;justify-content:center;text-align:center;min-height:44px;padding:0 8px}
+.cb-recv-pick .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
+.cb-recv .cb-recv-other{margin:12px 0 0}
+.cb-recv .cb-recv-other[hidden]{display:none}
+.cb-recv-other small{display:block;margin-top:6px}
+.booking-recv-tag{color:#c0262d;font-weight:700;margin-left:6px}
+.booking-recv-open{display:block;padding:6px 0;font-size:13px;text-align:left}
+.booking-recv-open[hidden],.booking-recv-form[hidden]{display:none}
+.booking-sheet-fields .booking-recv-field.editing{grid-column:1/-1}
+.booking-recv-form{display:grid;gap:8px;margin-top:8px;padding:12px;border:1px solid #f3c98b;border-radius:10px;background:#fffaf1;white-space:normal}
+.booking-recv-form label{margin:0!important}
+.booking-recv-form input{width:100%;min-height:44px;font-size:16px;font-weight:700}
+.booking-recv-form [hidden]{display:none}
+.booking-recv-form .booking-recv-why input{font-weight:400}
+.booking-recv-note{display:block;color:#64748b;font-size:12px;white-space:normal}
+.booking-recv-form>div{display:flex;gap:8px;justify-content:flex-end}
+.booking-recv-form>div button{flex:1;width:auto;min-width:0;min-height:44px;margin:0;padding:0 18px;white-space:nowrap}
+.booking-card .booking-card-line>span:has(.booking-card-pkg),.booking-card .booking-card-pkg{white-space:normal;overflow-wrap:anywhere}
