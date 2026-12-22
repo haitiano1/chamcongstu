@@ -5,6 +5,7 @@ ini_set('display_errors','0');
 $nhansuBaseBufferLevel=ob_get_level();
 ob_start();
 $nhansuEmergencyMemory=str_repeat('x',32768);
+const NHANSU_JSON_LIMIT=12000000;
 $nhansuStage='startup';
 $nhansuLibrary='';
 function nhansu_api_error($message,$status=500,$reference='') {
@@ -62,9 +63,11 @@ try {
  if($method==='POST'){
   $u=parse_url($a->config['app_url']);$origin=$u['scheme'].'://'.$u['host'].(isset($u['port'])?':'.$u['port']:'');
   if(isset($_SERVER['HTTP_ORIGIN'])&&$_SERVER['HTTP_ORIGIN']!==$origin||($_SERVER['HTTP_SEC_FETCH_SITE']??'')==='cross-site')fail('Nguồn yêu cầu không hợp lệ.',403);
-  $multipart=$path==='/migration/import';$limit=$multipart?40000000:(preg_match('~^/tasks/[a-f0-9-]{36}/done$~D',$path)?8000000:($path==='/tasks/support'?4000000:($path==='/cashbook/entry'?512000:(in_array($path,['/attendance','/attendance/outdoor','/sheet-sync/receive','/bookings/import'],true)?512000:32000))));
-  if((int)($_SERVER['CONTENT_LENGTH']??0)>$limit)fail('Yêu cầu quá lớn.',413);
-  if(!$multipart){if(!str_starts_with($_SERVER['CONTENT_TYPE']??'','application/json'))fail('Cần gửi dữ liệu JSON.',415);$raw=file_get_contents('php://input',false,null,0,$limit+1);if(strlen($raw)>$limit)fail('Yêu cầu quá lớn.',413);$b=json_decode($raw,true,32,JSON_THROW_ON_ERROR);if(!is_array($b)||array_is_list($b)&&$b!==[])fail('Dữ liệu không hợp lệ.');}else{$b=$_POST;}
+  // Một giới hạn chung cho mọi chức năng (22/12/2026): trước đây giới hạn theo danh sách từng đường dẫn (mặc định 32 KB),
+  // chức năng gửi ảnh nào thiếu trong danh sách là báo "Yêu cầu quá lớn". 12 MB đủ cho 20 ảnh × 350 KB base64; từng ảnh vẫn bị kiểm ≤250 KB ở chức năng đó.
+  $multipart=$path==='/migration/import';$limit=$multipart?40000000:NHANSU_JSON_LIMIT;
+  if((int)($_SERVER['CONTENT_LENGTH']??0)>$limit)fail('Dữ liệu gửi lên vượt '.intdiv($limit,1000000).' MB. Hãy bớt số ảnh rồi gửi lại.',413);
+  if(!$multipart){if(!str_starts_with($_SERVER['CONTENT_TYPE']??'','application/json'))fail('Cần gửi dữ liệu JSON.',415);$raw=file_get_contents('php://input',false,null,0,$limit+1);if(strlen($raw)>$limit)fail('Dữ liệu gửi lên vượt '.intdiv($limit,1000000).' MB. Hãy bớt số ảnh rồi gửi lại.',413);$b=json_decode($raw,true,32,JSON_THROW_ON_ERROR);if(!is_array($b)||array_is_list($b)&&$b!==[])fail('Dữ liệu không hợp lệ.');}else{$b=$_POST;}
  }
  $dispatch=function()use($a,$path,$b,$method){$r=sheet_receiver($a,$path,$b,$method);if($r!==null)return $r;$r=auth_routes($a,$path,$b,$method);if($r!==null)return $r;$a->authenticate();if($method==='POST'&&!hash_equals($a->csrf,$_SERVER['HTTP_X_NHANSU_CSRF']??''))fail('Phiên thao tác đã cũ. Vui lòng tải lại trang.',403);
   foreach(['update_routes','booking_routes','task_routes','availability_routes','studio_rule_routes','meeting_routes','people_finance_routes','main_routes','workflow_routes','roster_routes','telegram_routes','transfer_routes'] as $handler){$r=$handler($a,$path,$b,$method);if($r!==null)return $r;}

@@ -1,4 +1,4 @@
-import {readApiResponse} from './api-response.js?v=20261024-fix1';
+import {readApiResponse} from './api-response.js?v=20261222-upload1';
 import {apiUrl} from './paths.js';
 const status=document.querySelector('#status'),form=document.querySelector('#transfer');let me;
 async function get(path){const r=await fetch(apiUrl(path));return readApiResponse(r);}
