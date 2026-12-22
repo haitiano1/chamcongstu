@@ -163,7 +163,7 @@ function booking_checkout_missing(App $a,string $day): array {
 function booking_missing_text(array $r): string {return booking_hm($r['minutes']).($r['customer_name']!==''?' '.$r['customer_name']:'').' ('.implode(', ',array_map(fn($m)=>['package'=>'chưa chọn gói','payment'=>'chưa ghi thanh toán','makeup'=>'chưa nhập tiền make up','received'=>'chưa xác nhận tiền thực nhận'][$m],$r['missing'])).')';}
 function booking_payment_block_checkout(App $a,array $b): void {
  $shift=$b['shift']??'';if(($b['type']??'')!=='out'||!in_array($shift,['day_second','ot'],true)||!booking_checkout_locked_user($a))return;$day=local_day(now_ms());
- if($shift==='ot'){$open=array_values(array_filter(pairs($a->events($a->user['id']))['pending'],fn($e)=>$e['shift']==='ot'));if(!$open||$open[0]['work_date']!==$day)return;}
+ if($shift==='ot'){$open=open_ot(pairs($a->events($a->user['id']))['pending'],now_ms());if(!$open||$open['work_date']!==$day)return;}
  $left=booking_checkout_missing($a,$day);
  if($left)fail('Lịch đã chụp xong còn thiếu, cần ghi trước khi chấm ra '.($shift==='ot'?'OT':'ca 2').': '.implode('; ',array_map('booking_missing_text',$left)).'. Vào Lịch chụp, mở lịch để chọn gói / ghi thanh toán / nhập tiền make up, tiền thực nhận (💰 ✎ Nhập tiền).',409);
 }
@@ -792,7 +792,7 @@ function empty_shift_guard(App $a,array $b,string $shift,int $now): ?array {
   empty_shift_save($a,(int)$user['id'],$day,$shift,['choice'=>'stay'],false);return null;}
  if($type!=='out'||!in_array($shift,['day_first','day_second','ot'],true))return null;
  $events=$a->events((int)$user['id']);$day=local_day($now);
- if($shift==='ot'){$open=null;foreach(pairs($events)['pending'] as $e)if($e['shift']==='ot')$open=$e;if(!$open)return null;$day=$open['work_date'];}
+ if($shift==='ot'){$open=open_ot(pairs($events)['pending'],$now);if(!$open)return null;$day=$open['work_date'];}
  if(!empty_shift_applies($user,$day))return null;
  $weekend=empty_shift_weekend($day);$own=fn($s)=>array_values(array_filter($events,fn($e)=>$e['work_date']===$day&&$e['shift']===$s));$leave=false;
  if($shift!=='ot'&&studio_shift_empty($a,$day,$shift)){$ins=array_filter($own($shift),fn($e)=>$e['type']==='in');
@@ -857,7 +857,7 @@ function outdoor_open(App $a,int $user): ?array {return $a->one("SELECT id,booki
 function outdoor_position(App $a,mixed $p,int $now): array {
  foreach(['latitude','longitude','accuracy','timestamp'] as $f)if(!is_array($p)||!isset($p[$f])||!is_numeric($p[$f])||!is_finite((float)$p[$f]))fail('Chưa lấy được vị trí. Bật vị trí chính xác rồi thử lại.');
  if(abs($p['latitude'])>90||abs($p['longitude'])>180||$p['accuracy']<0)fail('Dữ liệu vị trí không hợp lệ.');
- if($now-$p['timestamp']>60000||$p['timestamp']>$now+10000)fail('Vị trí đã cũ. Vui lòng lấy lại vị trí.');
+ position_fresh($p,$now);
  $max=rule_setting('outdoor_accuracy');if($p['accuracy']>$max)fail('GPS chưa đủ chính xác: sai số khoảng '.ceil($p['accuracy']).' m, mức cho phép '.$max.' m. Ra chỗ thoáng rồi thử lại.');
  $s=$a->one('SELECT latitude,longitude FROM {{settings}} WHERE id=1');$d=null;
  if($s&&$s['latitude']!==null){$lat=deg2rad($p['latitude']-$s['latitude']);$lon=deg2rad($p['longitude']-$s['longitude']);$h=sin($lat/2)**2+cos(deg2rad($s['latitude']))*cos(deg2rad($p['latitude']))*sin($lon/2)**2;$d=(int)round(6371000*2*atan2(sqrt($h),sqrt(max(0,1-$h))));}

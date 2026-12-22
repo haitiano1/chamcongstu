@@ -1,7 +1,7 @@
 import {moneyValue} from './money-input.js?v=20261103-tien1';
 import {apiUrl} from './paths.js';
 import {RULES} from './rule-picker.js?v=20261210-quydinh5';
-import {captureAttendancePhoto} from './camera.js?v=20261027-tasks2';
+import {captureAttendancePhoto} from './camera.js?v=20261222-chamcong1';
 import {supportPanel,bindSupport} from './support.js?v=20261210-quydinh5';
 import {groupPick} from './telegram.js?v=20261114-nhom2';
 // Việc & Nhắc nhở: Admin/Quản lý giao việc, người nhận bấm Đã xem / Đã xong (ảnh bằng chứng tùy chọn).

@@ -3,7 +3,7 @@
 // Ngoại cảnh + hoa hồng khách; không tính công ca, không phải OT. Máy chủ: outdoor_* cuối bookings.php, /me trả outdoor.
 // Admin/Quản lý xem danh sách theo tháng (ảnh, bản đồ), xóa lượt chấm nhầm.
 import {apiUrl} from './paths.js';
-import {captureAttendancePhoto} from './camera.js?v=20261027-tasks2';
+import {captureAttendancePhoto} from './camera.js?v=20261222-chamcong1';
 import {readPosition} from './geolocation.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hm=t=>t?new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(t):'';
@@ -24,7 +24,7 @@ export function bindOutdoor(root,{api,toast,refresh}){
    const photo=await captureAttendancePhoto({eyebrow:'NGOẠI CẢNH',title:out?'Chấm ra ngoại cảnh':'Chấm vào ngoại cảnh',use:out?'Dùng ảnh & chấm ra':'Dùng ảnh & chấm vào',note:'Ảnh và vị trí gửi Admin/Quản lý để đối chiếu.'});
    if(!photo){btn.textContent=old;btn.disabled=false;return;}
    btn.textContent='Đang gửi…';let position=await pos;if(Date.now()-position.timestamp>40000){btn.textContent='Đang lấy lại vị trí…';position=await readPosition({maxAccuracy:100});btn.textContent='Đang gửi…';}
-   const r=await api('attendance/outdoor',{booking_id:btn.dataset.outdoor,photo,position});
+   const r=await api('attendance/outdoor',{booking_id:btn.dataset.outdoor,photo,position:{...position,age:Math.max(0,Date.now()-position.timestamp)}});
    toast(r.type==='in'?`Đã chấm vào ngoại cảnh lúc ${hm(r.time)}. Chụp xong nhớ chấm ra.`:`Đã chấm ra ngoại cảnh lúc ${hm(r.time)}.`);await refresh();
   }catch(e){toast(e.message);btn.textContent=old;btn.disabled=false;}
  };

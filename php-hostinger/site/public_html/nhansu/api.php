@@ -6,6 +6,8 @@ $nhansuBaseBufferLevel=ob_get_level();
 ob_start();
 $nhansuEmergencyMemory=str_repeat('x',32768);
 const NHANSU_JSON_LIMIT=12000000;
+// Chấm công không thành công (22/12/2026): ghi lại lỗi để Admin/Quản lý xem nhân viên bị chặn vì sao (lib/api.php attendance_failure_log).
+function nhansu_attendance_failure(string $message,int $status): void {global $a,$path,$b,$method;if(($method??'')!=='POST'||!in_array($path??'',['/attendance','/attendance/outdoor'],true)||!isset($a)||!function_exists('attendance_failure_log'))return;attendance_failure_log($a,$path,is_array($b??null)?$b:[],$status,$message);}
 $nhansuStage='startup';
 $nhansuLibrary='';
 function nhansu_api_error($message,$status=500,$reference='') {
@@ -74,4 +76,4 @@ try {
   $r=location_routes($a,$path,$method);if($r!==null)return $r;$r=management_routes($a,$path,$b,$method);if($r!==null)return $r;fail('Không tìm thấy chức năng.',404);
  };
  $nhansuStage='request';$result=$method==='POST'&&!str_starts_with($path,'/update/')?$a->tx($dispatch):$dispatch();json_response($result[1],$result[0]);
-}catch(HttpError $e){nhansu_api_error($e->getMessage(),$e->status);}catch(JsonException $e){nhansu_api_error('Dữ liệu JSON không hợp lệ.',400);}catch(PDOException $e){$ref=nhansu_api_reference(get_class($e),$e->getFile(),$e->getLine(),(string)$e->getCode());nhansu_api_error($e->getCode()==='23000'?'Dữ liệu bị trùng hoặc xung đột.':'Không lưu được dữ liệu. Kiểm tra PHP error log theo mã tham chiếu.',$e->getCode()==='23000'?409:500,$ref);}catch(Throwable $e){$ref=nhansu_api_reference(get_class($e),$e->getFile(),$e->getLine(),(string)$e->getCode());$message=$nhansuStage==='loading'?'Không tải được '.$nhansuLibrary.'. Hãy upload lại đầy đủ gói PRIVATE; kiểm tra kiemtra-capnhat.php.':'Ứng dụng gặp lỗi PHP. Mở kiemtra-capnhat.php và kiểm tra PHP error log theo mã tham chiếu.';nhansu_api_error($message,500,$ref);}
+}catch(HttpError $e){nhansu_attendance_failure($e->getMessage(),$e->status);nhansu_api_error($e->getMessage(),$e->status);}catch(JsonException $e){nhansu_api_error('Dữ liệu JSON không hợp lệ.',400);}catch(PDOException $e){$ref=nhansu_api_reference(get_class($e),$e->getFile(),$e->getLine(),(string)$e->getCode());nhansu_api_error($e->getCode()==='23000'?'Dữ liệu bị trùng hoặc xung đột.':'Không lưu được dữ liệu. Kiểm tra PHP error log theo mã tham chiếu.',$e->getCode()==='23000'?409:500,$ref);}catch(Throwable $e){$ref=nhansu_api_reference(get_class($e),$e->getFile(),$e->getLine(),(string)$e->getCode());nhansu_attendance_failure('Lỗi máy chủ, mã tham chiếu '.$ref.'.',500);$message=$nhansuStage==='loading'?'Không tải được '.$nhansuLibrary.'. Hãy upload lại đầy đủ gói PRIVATE; kiểm tra kiemtra-capnhat.php.':'Ứng dụng gặp lỗi PHP. Mở kiemtra-capnhat.php và kiểm tra PHP error log theo mã tham chiếu.';nhansu_api_error($message,500,$ref);}

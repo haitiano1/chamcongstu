@@ -415,7 +415,7 @@ function task_due_today(App $a,int $user,?int $now=null): array {
 // OT kết thúc sau nửa đêm thì không khóa nữa (việc hằng ngày của hôm trước không báo xong được).
 function daily_tasks_block_checkout(App $a,array $b): void {
  $shift=$b['shift']??'';if(($b['type']??'')!=='out'||!in_array($shift,['day_second','ot'],true))return;
- if($shift==='ot'){$open=array_values(array_filter(pairs($a->events($a->user['id']))['pending'],fn($e)=>$e['shift']==='ot'));if(!$open||$open[0]['work_date']!==local_day(now_ms()))return;}
+ if($shift==='ot'){$open=open_ot(pairs($a->events($a->user['id']))['pending'],now_ms());if(!$open||$open['work_date']!==local_day(now_ms()))return;}
  $left=array_column(array_filter(daily_tasks_today($a,$a->user['id']),fn($t)=>$t['done_at']===null),'title');
  foreach(task_due_today($a,$a->user['id']) as $t)$left[]=($t['kind']==='task'?'':'Nhắc nhở: ').$t['title'].' (hạn '.date('H:i d/m',intdiv((int)$t['due_at'],1000)).')';
  if($left)fail('Cần hoàn thành trước khi chấm ra '.($shift==='ot'?'OT':'ca 2').': '.implode('; ',$left).'. Vào mục Việc để báo xong (Nhắc nhở: bấm Đã xem).',409);
