@@ -937,3 +937,67 @@ function outdoor_telegram_tick(App $a,?int $clock=null,?Telegram $tg=null): void
    catch(Throwable $x){$a->meta('telegram_error',$x->getMessage());}}
  }
 }
+
+// ===== Tự đóng OT quên kết thúc (chủ dự án yêu cầu 22/12/2026: nhân viên hay quên kết thúc OT, sáng hôm sau không chấm công được) =====
+// OT tính tới khi hết khách: mốc = lúc khách cuối cùng của studio hôm đó chụp xong (giờ + booking_length; không có khách sau giờ vào OT thì
+// = giờ vào OT). Telegram nhắc nhân viên lúc mốc + ot_remind_min và trước giờ tự đóng 1 tiếng; tới mốc + ot_auto_min (mặc định 2 tiếng) mà
+// chưa kết thúc thì hệ thống ghi lượt ra OT lúc mốc (source 'auto', tag "Hệ thống tự đóng"), ghi Event log Nhắc nhở 0 điểm (Quên chấm công),
+// báo Telegram nhân viên + Admin/Quản lý. Admin/Quản lý sửa giờ bằng ✎ như lượt thường. Gọi ở cron, /me, /attendance, /dashboard, /overtime.
+const OT_AUTO_REASON='Hệ thống tự đóng OT (nhân viên không kết thúc OT)';
+const OT_AUTO_LABEL='Tự động ghi khi hệ thống tự đóng OT';
+function ot_auto_plan(App $a,array $in): array {
+ $day=(string)$in['work_date'];$t=(int)$in['time'];$end=$t;$last=null;
+ foreach($a->all("SELECT minutes,package_label,note,customer_name FROM {{shoot_bookings}} WHERE shoot_day=? AND status='active' ORDER BY minutes",[$day]) as $r){$to=day_time($day)+((int)$r['minutes']+booking_length($r['package_label'],$r['note']))*60000;if($to>$end){$end=$to;$last=$r;}}
+ $month=substr($day,0,7);$close=$end+rule_setting('ot_auto_min',$month)*60000;$r1=$end+rule_setting('ot_remind_min',$month)*60000;$remind=[$r1];if($close-3600000>$r1+600000)$remind[]=$close-3600000;
+ return ['base'=>$end,'close_at'=>$close,'remind'=>$remind,'last'=>$last];
+}
+// Lượt OT còn mở của nhân viên (7 ngày gần nhất): [[user, lượt vào], …].
+// Chỉ xét lượt OT từ ngày cài bản này (meta ot_auto_from, ghi lần đầu chạy) để lúc cập nhật không tự đóng / ghi Nhắc nhở các lượt OT cũ.
+function ot_auto_from(App $a): string {$v=$a->meta('ot_auto_from');if(!$v){$v=local_day(now_ms());$a->meta('ot_auto_from',$v);}return $v;}
+function ot_open_entries(App $a,?int $user=null,?int $now=null): array {
+ $now??=now_ms();$out=[];$from=ot_auto_from($a);
+ foreach($a->all("SELECT DISTINCT e.user_id FROM {{events}} e JOIN {{users}} u ON u.id=e.user_id WHERE e.shift='ot' AND e.time>=? AND u.role='employee'".($user!==null?' AND e.user_id=?':''),$user!==null?[$now-7*86400000,$user]:[$now-7*86400000]) as $u)
+  foreach(pairs($a->events((int)$u['user_id']))['pending'] as $e)if($e['shift']==='ot'&&(int)$e['time']>=$now-7*86400000&&(int)$e['time']<=$now&&(string)$e['work_date']>=$from)$out[]=[(int)$u['user_id'],$e];
+ return $out;
+}
+function ot_auto_close(App $a,?int $user=null,?int $clock=null): int {
+ $now=$clock??now_ms();$done=0;
+ foreach(ot_open_entries($a,$user,$now) as [$uid,$in]){$plan=ot_auto_plan($a,$in);if($now<$plan['close_at']||$a->closure(substr((string)$in['work_date'],0,7)))continue;
+  $done+=$a->tx(function()use($a,$uid,$in,$plan,$now){
+   $still=array_filter(pairs($a->events($uid))['pending'],fn($e)=>(int)$e['id']===(int)$in['id']);if(!$still)return 0;
+   $hm=fn($t)=>gmdate('H:i',intdiv((int)$t,1000)+25200);
+   $why=OT_AUTO_REASON.': giờ ra '.$hm($plan['base']).' = '.($plan['last']?'lúc khách cuối ('.booking_line($plan['last']).') chụp xong':'giờ vào OT (không có khách sau giờ vào)').'.';
+   $a->run('INSERT INTO {{events}}(user_id,type,time,distance,accuracy,shift,work_date,ot_confirmed_at,photo_jpeg,source,recorded_by,recorded_at,reason) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',[$uid,'out',$plan['base'],null,null,'ot',$in['work_date'],null,null,'auto',null,$now,$why]);$out=(int)$a->db->lastInsertId();
+   ot_auto_log($a,$uid,$in,$plan,$out);return 1;});}
+ return $done;
+}
+// Event log Nhắc nhở 0 điểm (chủ dự án chọn 22/12/2026), loại Quên chấm công; mỗi lượt OT một dòng (source_ref).
+function ot_auto_log(App $a,int $uid,array $in,array $plan,int $out): void {
+ $admin=$a->scalar("SELECT id FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");if(!$admin)return;$now=now_ms();$id=uuid_v4();$hm=fn($t)=>gmdate('H:i',intdiv((int)$t,1000)+25200);
+ $text='Quên kết thúc OT: vào OT '.$hm($in['time']).' ngày '.date('d/m',strtotime((string)$in['work_date'])).', không bấm kết thúc. Hệ thống tự đóng lúc '.$hm($now).', ghi giờ ra '.$hm($plan['base']).($plan['last']?' (khách cuối chụp xong)':' (không có khách sau giờ vào OT)').'.';
+ $a->run("INSERT IGNORE INTO {{event_log}}(id,user_id,event_date,category,description,source_ref,source_label,points,offense,status,created_by,created_at,updated_by,updated_at,resolution) VALUES(?,?,?,'missing_punch',?,?,?,0,0,'confirmed',?,?,?,?,'')",[$id,$uid,$in['work_date'],$text,'ot_auto:'.$in['id'],OT_AUTO_LABEL,$admin,$now,$admin,$now]);
+ if($a->one('SELECT id FROM {{event_log}} WHERE id=?',[$id]))$a->run('INSERT INTO {{event_log_audit}}(event_log_id,actor_id,action,note,time) VALUES(?,?,?,?,?)',[$id,$admin,'created','Hệ thống tự ghi: quên kết thúc OT, Nhắc nhở 0 điểm.',$now]);
+}
+function ot_auto_text(array $in,array $plan,string $name,bool $self,string $kind): string {
+ $hm=fn($t)=>gmdate('H:i',intdiv((int)$t,1000)+25200);$who=$self?'Bạn':$name;$last=$plan['last']?'Khách cuối ('.booking_line($plan['last']).') chụp xong lúc '.$hm($plan['base']).'.':'Không có khách sau giờ vào OT.';
+ if($kind==='remind')return implode("\n",['⏰ Anh Gấu Studio · Nhớ kết thúc OT','Bạn đang mở OT từ '.$hm($in['time']).'. '.$last,'Hết việc thì mở app bấm Kết thúc OT.','Tới '.$hm($plan['close_at']).' chưa kết thúc thì hệ thống tự đóng OT, ghi giờ ra '.$hm($plan['base']).' và ghi Nhắc nhở vào Event log.']);
+ return implode("\n",['🤖 Anh Gấu Studio · Hệ thống tự đóng OT',$who.' vào OT '.$hm($in['time']).' ngày '.date('d/m',strtotime((string)$in['work_date'])).' nhưng không bấm kết thúc.',$last,'Hệ thống đã ghi giờ ra OT '.$hm($plan['base']).' (tag "Hệ thống tự đóng") và ghi Nhắc nhở 0 điểm vào Event log.',$self?'Giờ ra sai thì báo Quản lý sửa giờ.':'Giờ ra sai thì sửa ở Lịch sử chấm công / phiếu lương (✎).']);
+}
+// Cron mỗi phút: tự đóng OT tới giờ, nhắc nhân viên kết thúc OT, báo lượt đã tự đóng (telegram_deliveries kind otr1/otr2/otauto).
+function ot_auto_telegram_tick(App $a,?int $clock=null,?Telegram $tg=null): void {
+ $now=$clock??now_ms();ot_auto_close($a,null,$now);
+ if(!class_exists('Telegram'))return;$tg??=new Telegram($a);if(!$tg->configured())return;
+ $links=[];foreach($a->all("SELECT u.id,u.role,u.name,l.chat_id FROM {{users}} u JOIN {{telegram_links}} l ON l.user_id=u.id WHERE u.archived=0 AND u.status!='inactive' ORDER BY u.id") as $r)$links[(int)$r['id']]=$r;if(!$links)return;
+ $send=function(int $to,string $day,string $slot,string $kind,string $text,bool $self)use($a,$tg,$links,$now){if(!isset($links[$to]))return;
+  if(!$a->run("INSERT IGNORE INTO {{telegram_deliveries}}(user_id,day,shift,kind,state,attempted_at) VALUES(?,?,?,?,'pending',?)",[$to,$day,$slot,$kind,$now])->rowCount())return;
+  try{$tg->call('sendMessage',['chat_id'=>$links[$to]['chat_id'],'text'=>$text,'disable_web_page_preview'=>true]+$tg->button($self?'Mở chấm công':'Mở Theo dõi OT',$a->config['app_url'].'/#attendance'));$a->run("UPDATE {{telegram_deliveries}} SET state='sent',sent_at=?,error=NULL WHERE user_id=? AND day=? AND shift=? AND kind=?",[$now,$to,$day,$slot,$kind]);}
+  catch(Throwable $e){$a->run("UPDATE {{telegram_deliveries}} SET state='failed',error=? WHERE user_id=? AND day=? AND shift=? AND kind=?",[mb_substr($e->getMessage(),0,500),$to,$day,$slot,$kind]);$a->meta('telegram_error',$e->getMessage());}};
+ foreach(ot_open_entries($a,null,$now) as [$uid,$in]){$plan=ot_auto_plan($a,$in);if($now>=$plan['close_at'])continue;
+  foreach($plan['remind'] as $i=>$at)if($now>=$at&&$now-$at<3600000)$send($uid,(string)$in['work_date'],'ot_'.$in['id'],'otr'.($i+1),ot_auto_text($in,$plan,'',true,'remind'),true);}
+ foreach($a->all("SELECT e.id,e.user_id,e.time,e.work_date,e.recorded_at,u.name FROM {{events}} e JOIN {{users}} u ON u.id=e.user_id WHERE e.shift='ot' AND e.type='out' AND e.source='auto' AND e.recorded_at>=?",[$now-86400000]) as $o){
+  $in=$a->one("SELECT id,time,work_date FROM {{events}} WHERE user_id=? AND shift='ot' AND type='in' AND work_date=? AND time<=? ORDER BY time DESC,id DESC LIMIT 1",[$o['user_id'],$o['work_date'],$o['time']]);if(!$in)continue;
+  $plan=ot_auto_plan($a,$in);$plan['base']=(int)$o['time'];$uid=(int)$o['user_id'];
+  $send($uid,(string)$o['work_date'],'ot_'.$o['id'],'otauto',ot_auto_text($in,$plan,$o['name'],true,'closed'),true);
+  foreach($links as $id=>$m)if($id!==$uid&&in_array($m['role'],['admin','manager'],true))$send($id,(string)$o['work_date'],'ot_'.$o['id'],'otauto',ot_auto_text($in,$plan,$o['name'],false,'closed'),false);}
+}
+

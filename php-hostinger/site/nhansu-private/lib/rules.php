@@ -4,7 +4,7 @@ const SHIFTS = [['id'=>'day_first','name'=>'Ca 1','start'=>9,'end'=>14],['id'=>'
 const PROFILE_FIELDS=['phone','department','job_title','start_date','birth_date','address','bank_name','bank_account','bank_holder','notes'];
 const CLIENT_VERSION='2026-10-20-photo2';
 // Số bản đang chạy cho Cập nhật một chạm; tools/build-release.py tự ghi theo số trên app.js.
-const APP_RELEASE='1.4.18';
+const APP_RELEASE='1.4.19';
 // Role Makeup (chủ dự án yêu cầu 02/11/2026): chỉ xem Lịch chụp trên web; mọi API khác bị chặn ở App::authenticate().
 const USER_ROLES=['admin','manager','employee','makeup'];
 // Phiên đăng nhập: 30 ngày, tự gia hạn khi còn mở app (trước 10/12/2026 là 7 ngày cố định từ lúc đăng nhập).
@@ -76,6 +76,8 @@ const RULE_SETTINGS=[
  'checkout_grace_min'=>['att','Hạn chấm ra sau hết ca',30,'phút',0,240,'Ca 1 hết 14:00 + 30 phút = hạn 14:30. Quá hạn phải gửi yêu cầu bổ sung công.'],
  'ot_open'=>['att','Mở chấm OT từ',1130,'giờ',0,1439,'Giờ trong ngày bắt đầu được bấm Chấm công OT.'],
  'ot_max_hours'=>['att','OT tối đa / lượt',12,'tiếng',1,24,'Áp dụng khi chấm hộ OT.'],
+ 'ot_auto_min'=>['att','Tự đóng OT quên kết thúc sau khách cuối',120,'phút',30,720,'Khách cuối chụp xong 21:00 + 120 phút: 23:00 vẫn chưa kết thúc OT thì hệ thống tự đóng, giờ ra = 21:00, ghi Event log Nhắc nhở 0 điểm.'],
+ 'ot_remind_min'=>['att','Nhắc kết thúc OT sau khách cuối',15,'phút',0,600,'Telegram nhắc nhân viên kết thúc OT; nhắc thêm lần 2 trước giờ tự đóng 1 tiếng.'],
  'late_grace_min'=>['att','Đi muộn sau khách đầu',30,'phút',0,240,'30 = khách 10:00, checkin trong phút 10:30 vẫn đúng giờ, từ 10:31 là muộn.'],
  'checkin_close_min'=>['att','Đóng điểm danh sau',60,'phút',0,600,'Chấm vào lần đầu quá số phút này sau khách đầu tiên thì không tính công (Ghi có mặt).'],
  'empty_min_minutes'=>['att','Ca không khách: ở lại tối thiểu',120,'phút',0,600,''],

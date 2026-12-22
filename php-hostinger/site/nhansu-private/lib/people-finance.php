@@ -296,6 +296,9 @@ function booking_month_ot(App $a,array $rates,string $start,string $end,int $now
  $out=[];foreach($rates as $id=>$rate)$out[$id]=['customers'=>0,'base'=>$rate,'rate'=>$rate*rule_setting('ot_factor',substr($start,0,7)),'list'=>[],'ids'=>[],'sessions'=>[]];if(!$rates)return $out;
  $today=local_day($now);$minute=intdiv($now-day_time($today),60000);$present=attendance_presence($a,array_keys($rates),$start,$end,$now);
  $lo=day_time($start);$hi=day_time($end)+86400000;$ots=[];foreach($present as $id=>$list)foreach($list as $s)if(($s[2]??null)==='ot'&&$s[1]>$lo&&$s[0]<$hi){$ots[$id][]=$s;$out[$id]['sessions'][]=['in'=>(int)$s[0],'out'=>(int)$s[1],'in_id'=>$s[3]??null,'out_id'=>$s[4]??null];}
+ // Lượt OT hệ thống tự đóng (22/12/2026): phiếu lương gắn tag "Hệ thống tự đóng".
+ $outIds=[];foreach($out as $o)foreach($o['sessions'] as $x)if($x['out_id'])$outIds[]=(int)$x['out_id'];
+ if($outIds){$auto=array_flip(array_map('intval',array_column($a->all("SELECT id FROM {{events}} WHERE source='auto' AND shift='ot' AND id IN (".implode(',',array_fill(0,count($outIds),'?')).")",$outIds),'id')));foreach($out as &$o)foreach($o['sessions'] as &$x)$x['auto']=$x['out_id']&&isset($auto[(int)$x['out_id']]);unset($o,$x);}
  if(!$ots)return $out;
  $rows=array_values(array_filter($a->all("SELECT id,shoot_day,minutes,package_label,note,customer_name FROM {{shoot_bookings}} WHERE status='active' AND shoot_day>=? AND shoot_day<=? ORDER BY shoot_day,minutes",[$start,$end]),fn($r)=>!($r['shoot_day']>$today||($r['shoot_day']===$today&&(int)$r['minutes']>$minute))));
  foreach($rows as $r){$from=day_time($r['shoot_day'])+(int)$r['minutes']*60000;$to=$from+booking_length($r['package_label'],$r['note'])*60000;
