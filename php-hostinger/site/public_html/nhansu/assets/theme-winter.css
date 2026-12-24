@@ -793,6 +793,9 @@
 :where(html.t-winter) .break-row strong{color:#263955}
 :where(html.t-winter) .break-row small{color:#64748b}
 :where(html.t-winter) .break-row em{color:#b42318}
+:where(html.t-winter) .bonus-cheer .cheer-body textarea{border:1px solid #dfe3e8;background:#fff;color:inherit}
+:where(html.t-winter) .cheer-preview{border:1px solid #f0dfbd;background:#fffaf0;color:#3d3526}
+:where(html.t-winter) .cheer-preview p{color:inherit}
 /* studio-journal.css */
 :where(html.t-winter) .booking-page,:where(html.t-winter) .event-log-page{--ui-border:#e1e6f1;--ui-blue:#49577d;color:var(--ui-ink)}
 :where(html.t-winter) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

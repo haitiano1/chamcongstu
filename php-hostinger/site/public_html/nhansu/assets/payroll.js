@@ -285,6 +285,24 @@ function openBonusDialog(p,entries,month,api){
  for(const list of dlg.querySelectorAll('.bd-list')){const zero=[...list.querySelectorAll(':scope>.bd-item.zero')].filter(x=>!x.querySelector('.bd-goal'));if(zero.length<2)continue;
   const d=document.createElement('details');d.className='bd-zero';d.innerHTML=`<summary>${zero.length} khoản chưa có · cố lên để mở khóa nhé 🔓</summary>`;d.append(...zero);list.append(d);}
  dlg.showModal();countUp(dlg.querySelector('.bd-total'));}
+// Lời chúc mừng gửi Telegram (chủ dự án yêu cầu 24/12/2026): chọn theo dịp ghi ở Ghi chú, không có thì theo khoản thưởng; người nhập sửa được.
+const CHEER_OCCASIONS=[
+ [/noel|giáng sinh|christmas|xmas/i,'🎄',['Giáng sinh an lành! Món quà nhỏ thay lời cảm ơn vì đã cùng Anh Gấu Studio đi qua một năm thật nhiều nụ cười.','Ông già Noel ghé studio rồi đây! Cảm ơn cả nhà đã tận tâm với từng vị khách. Chúc một mùa Noel ấm áp bên người thương.','Cảm ơn vì đã luôn là món quà của studio. Chúc Giáng sinh thật vui, ngủ thật ngon và cười thật nhiều nhé!']],
+ [/trung thu/i,'🥮',['Trung thu tròn đầy! Cảm ơn vì đã góp sức cho studio thêm sáng. Chúc cả nhà đoàn viên, ấm áp.','Trăng đêm nay tròn, công sức của bạn studio cũng ghi nhận trọn. Chúc Trung thu vui vẻ bên gia đình!']],
+ [/(^|[^\p{L}])tết|năm mới|lì xì|tân niên|tất niên/iu,'🧧',['Lộc đầu năm gửi trao, cảm ơn vì đã đồng hành cùng studio. Chúc năm mới nhiều sức khỏe, nhiều niềm vui, tiền vào như nước!','Năm cũ vất vả, năm mới rực rỡ! Studio trân trọng từng ngày bạn đã cố gắng. Chúc một cái Tết đủ đầy.']],
+ [/sinh nhật|birthday/i,'🎂',['Tuổi mới thật nhiều sức khỏe, thật nhiều niềm vui! Cảm ơn vì đã chọn gắn bó với Anh Gấu Studio.','Chúc mừng sinh nhật! Studio may mắn vì có bạn. Chúc tuổi mới rực rỡ như những bức ảnh đẹp nhất.']],
+ [/8\/3|20\/10|phụ nữ/i,'🌷',['Cảm ơn vì sự tận tâm và ấm áp mang đến studio mỗi ngày. Chúc một ngày thật đẹp và thật vui!']],
+ [/valentine|14\/2/i,'💝',['Studio gửi chút ngọt ngào, cảm ơn vì đã yêu công việc này. Chúc một ngày ngập tràn yêu thương!']],
+ [/halloween/i,'🎃',['Không ghẹo mà vẫn có kẹo! Cảm ơn vì đã chăm chỉ, chúc Halloween thật vui.']],
+ [/quốc khánh|2\/9|30\/4|1\/5|giỗ tổ/i,'🏮',['Ngày lễ mà vẫn hết mình vì khách, studio trân trọng lắm. Chúc kỳ nghỉ lễ thật vui bên gia đình!']]];
+const CHEER_KINDS={
+ praise:['🌟',['Khách vui là nhờ có bạn. Cảm ơn vì đã đặt trọn cái tâm vào từng khung hình!','Sự tử tế và chỉn chu của bạn, khách cảm nhận được và studio cũng vậy. Cảm ơn rất nhiều!','Một lời khen của khách là cả một ngày bạn đã nỗ lực. Studio tự hào về bạn!']],
+ referral:['🤝',['Cảm ơn vì đã tin và giới thiệu studio tới mọi người. Mỗi vị khách bạn mang về là một niềm tin quý giá!','Yêu studio đến mức kể cho người khác nghe, còn gì quý hơn! Cảm ơn bạn thật nhiều.']],
+ full_day:['🔥',['Full khách cả ngày mà vẫn giữ nụ cười, quá đỉnh! Cảm ơn vì đã cháy hết mình. Tối nay nghỉ ngơi thật đã nhé!','Một ngày kín lịch, một đội hết mình. Studio có được hôm nay là nhờ công sức của bạn!']],
+ meal:['🍜',['Ăn ngon thì mới chụp đẹp! Cảm ơn vì những ngày làm việc hết mình, nhớ ăn uống đầy đủ nhé.']]};
+const CHEER_ANY=['🎉',['Cảm ơn vì những nỗ lực mỗi ngày. Studio luôn nhìn thấy và trân trọng từng đóng góp của bạn!','Thành quả này là của bạn. Cảm ơn vì đã luôn hết mình cùng Anh Gấu Studio!']];
+const cheerFor=(kind,note)=>{const o=CHEER_OCCASIONS.find(([re])=>re.test(note));return o?[o[1],o[2]]:CHEER_KINDS[kind]||CHEER_ANY;};
+const cheerPref=(k,v)=>{try{if(v===undefined)return localStorage.getItem('ag-cheer-'+k)!=='0';localStorage.setItem('ag-cheer-'+k,v?'1':'0');}catch{return true;}};
 const shortName=p=>String(p.name).trim().split(/\s+/).pop();
 function entryCard(r,staff){const monthEnd=new Date(Date.UTC(+r.month.slice(0,4),+r.month.slice(5,7),0)).toISOString().slice(0,10),today=localToday(),max=monthEnd<today?monthEnd:today,future=r.month+'-01'>today;
  const kinds=Object.entries(r.kinds||{}),locked=r.closed||future||!r.people.length;
@@ -292,7 +310,7 @@ function entryCard(r,staff){const monthEnd=new Date(Date.UTC(+r.month.slice(0,4)
  const others=staff?r.entries.filter(e=>e.user_id!==r.me):r.entries;
  return `<section class="card bonus-entry-card"><div class="section-head"><h2>✍ Nhập thưởng nhân viên</h2></div><p class="hint">Mỗi lần bấm là <b>cộng thêm</b> vào khoản thưởng tháng của nhân viên; nhân viên thấy ngay trong Phiếu thưởng. Nhập nhầm thì chọn <b>Trừ bớt</b>.${staff?' Bạn không nhập thưởng cho chính mình.':''}</p>
 ${r.closed?'<p class="out">Tháng đã chốt lương: không nhập thêm thưởng.</p>':future?'<p class="hint">Chưa tới tháng này.</p>':''}
-<form class="bonus-entry-form"${locked?' inert':''}><label>Ngày<input name="day" type="date" required min="${r.month}-01" max="${max}" value="${max}"></label><label>Nhân viên<select name="user_id" required><option value="">Chọn nhân viên</option>${r.people.length>1?`<option value="all">Tất cả (${r.people.map(p=>esc(shortName(p))).join(', ')})</option>`:''}${r.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><label>Khoản thưởng<select name="kind" required><option value="">Chọn khoản</option>${kinds.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select></label><label>Số tiền (đ)<input name="amount" class="pay-input" type="text" inputmode="numeric" autocomplete="off" required placeholder="VD 50.000"></label><div class="bonus-sign" role="radiogroup" aria-label="Cộng hay trừ"><label><input type="radio" name="sign" value="1" checked><span>＋ Cộng thêm</span></label><label><input type="radio" name="sign" value="-1"><span>− Trừ bớt</span></label></div><label class="bonus-note">Ghi chú (không bắt buộc)<input name="note" maxlength="300" placeholder="VD: khách khen ca 2"></label><p class="bonus-all hint" aria-live="polite" hidden></p><p class="bonus-error out" role="alert"></p><button class="primary" type="submit">Lưu thưởng</button></form>
+<form class="bonus-entry-form"${locked?' inert':''}><label>Ngày<input name="day" type="date" required min="${r.month}-01" max="${max}" value="${max}"></label><label>Nhân viên<select name="user_id" required><option value="">Chọn nhân viên</option>${r.people.length>1?`<option value="all">Tất cả (${r.people.map(p=>esc(shortName(p))).join(', ')})</option>`:''}${r.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><label>Khoản thưởng<select name="kind" required><option value="">Chọn khoản</option>${kinds.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select></label><label>Số tiền (đ)<input name="amount" class="pay-input" type="text" inputmode="numeric" autocomplete="off" required placeholder="VD 50.000"></label><div class="bonus-sign" role="radiogroup" aria-label="Cộng hay trừ"><label><input type="radio" name="sign" value="1" checked><span>＋ Cộng thêm</span></label><label><input type="radio" name="sign" value="-1"><span>− Trừ bớt</span></label></div><label class="bonus-note">Ghi chú (không bắt buộc)<input name="note" maxlength="300" placeholder="VD: khách khen ca 2"></label><p class="bonus-all hint" aria-live="polite" hidden></p><div class="bonus-cheer"><label class="task-review-pick group-pick"><input type="checkbox" name="cheer"><span><strong>🎉 Gửi lời chúc mừng lên Telegram</strong><small class="cheer-to"></small></span></label><div class="cheer-body"><label>Lời chúc (sửa được)<textarea name="wish" rows="3" maxlength="500"></textarea></label><div class="cheer-tools"><button type="button" class="secondary" data-cheer-next>🔄 Đổi câu khác</button><label><input type="checkbox" name="cheer_amount"> Ghi số tiền</label></div><div class="cheer-preview" aria-live="polite"></div></div></div><p class="bonus-error out" role="alert"></p><button class="primary" type="submit">Lưu thưởng</button></form>
 <h3>Thưởng nhập trong tháng</h3><div class="bonus-people">${people||'<p class="hint">Chưa có nhân viên.</p>'}</div>
 <details class="bonus-history"><summary>Lịch sử nhập (${others.length})</summary>${entryList(others,true)}</details></section>`;}
 // ===== Nhân viên tự ghi thưởng (chủ dự án yêu cầu 24/12/2026) =====
@@ -318,6 +336,21 @@ function bindSelf(el,r,{api,toast,reload}){
  for(const b of f.querySelectorAll('[data-self-quick]'))b.onclick=()=>{amount.value=num(Number(b.dataset.selfQuick));};
  f.onsubmit=async e=>{e.preventDefault();full();err.textContent='';const v=read(),note=f.elements.note.value.trim();if(!v){err.textContent='Nhập số tiền.';return;}if(v>r.self.max){err.textContent=`Mỗi dòng tối đa ${money(r.self.max)}. Khoản lớn hơn báo Quản lý nhập.`;return;}if(note.length<2){err.textContent='Ghi lý do được thưởng.';return;}
   const button=f.querySelector('[type=submit]');button.disabled=true;try{await api('payroll/bonuses/self',{id,day:f.elements.day.value,kind:f.elements.kind.value,amount:v,note});toast(`Đã ghi +${money(v)} ngày ${dayLabel(f.elements.day.value)}.`);await reload();}catch(error){err.textContent=error.message;button.disabled=false;}};}
+// Ô 🎉 chỉ hiện khi Cộng thêm; bản xem trước phải khớp bonus_cheer_text() ở máy chủ.
+function bindCheer(form,r){const box=form.querySelector('.bonus-cheer'),tick=form.elements.cheer,wish=form.elements.wish,showAmount=form.elements.cheer_amount,to=r.cheer||{linked:[]};let turn=0,key='',typed=false;
+ tick.checked=cheerPref('on');showAmount.checked=cheerPref('amount');
+ const people=()=>form.user_id.value==='all'?r.people:r.people.filter(p=>p.id===Number(form.user_id.value)),reach=()=>to.group?people():people().filter(p=>to.linked.includes(p.id));
+ const pick=()=>cheerFor(form.kind.value,form.note.value),on=()=>tick.checked&&!tick.disabled&&form.sign.value==='1';
+ const draw=()=>{const list=people(),got=reach();box.hidden=form.sign.value!=='1';tick.disabled=list.length>0&&!got.length;
+  box.querySelector('.cheer-to').textContent=to.group?'Bot gửi vào box chat nhóm, cả nhóm cùng thấy.':tick.disabled?'Chưa có box chat nhóm và người này chưa liên kết Telegram nên không gửi được.':'Chưa chọn box chat nhóm: bot nhắn riêng '+(got.length?got.map(shortName).join(', '):'người được thưởng')+(got.length<list.length?' ('+list.filter(p=>!got.includes(p)).map(shortName).join(', ')+' chưa liên kết Telegram)':'')+'. Muốn cả nhóm thấy: Admin gõ /nhom trong nhóm có bot.';
+  box.querySelector('.cheer-body').hidden=!on();if(!on())return;
+  const [icon,lines]=pick(),now=icon+form.kind.value;if(now!==key){key=now;turn=0;if(!typed)wish.value=lines[0];}
+  const amount=form.amount.value,names=(to.group?list:got).map(shortName),note=form.note.value.trim(),kind=form.kind.selectedOptions[0];
+  box.querySelector('.cheer-preview').innerHTML=!names.length||!form.kind.value?'<small>Chọn nhân viên và khoản thưởng để xem trước tin.</small>':`<b>${icon} CHÚC MỪNG ${esc((to.group?names.join(', '):names[0]).toLocaleUpperCase('vi'))}! ${icon}</b><p>🎁 ${esc(kind.text)}${showAmount.checked&&amount?`: <b>+${esc(amount)}đ</b>${to.group&&names.length>1?' mỗi người':''}`:''}${note?`<br>📌 ${esc(note)}`:''}</p>${wish.value.trim()?`<p><i>${esc(wish.value.trim())}</i></p>`:''}<p>✍️ Nhập bởi ${esc(to.by||'')} · ${form.day.value.split('-').reverse().join('/')}</p>`;};
+ wish.addEventListener('input',()=>{typed=wish.value.trim()!=='';});
+ tick.addEventListener('change',()=>cheerPref('on',tick.checked));showAmount.addEventListener('change',()=>cheerPref('amount',showAmount.checked));
+ box.querySelector('[data-cheer-next]').onclick=()=>{const lines=pick()[1];turn=(turn+1)%lines.length;typed=false;wish.value=lines[turn];draw();};
+ return {draw,body:()=>on()&&reach().length?{cheer:{icon:pick()[0],wish:wish.value.trim(),show_amount:showAmount.checked}}:{}};}
 export async function renderBonusPanel(el,{api,toast,month,row,staff,reload}){if(!el)return;
  try{const r=await api('payroll/bonus-entries?month='+month);if(!el.isConnected)return;
   const mine=staff?r.entries.filter(e=>e.user_id===r.me):[];
@@ -333,12 +366,13 @@ export async function renderBonusPanel(el,{api,toast,month,row,staff,reload}){if
    const own=k?r.people.filter(p=>p.kinds&&!p.kinds.includes(k)).map(shortName):[];
    el.textContent=(v?`Mỗi người ${sign}${money(v)}, tổng ${r.people.length} người ${sign}${money(v*r.people.length)}.`:'Số tiền là cho mỗi người, không chia ra.')+(own.length?` ${own.join(', ')}: ghi thành khoản riêng trên phiếu, vẫn cộng đủ.`:'');};
   form.kind.onchange=allHint;for(const x of form.querySelectorAll('[name=sign]'))x.onchange=allHint;
+  const cheer=bindCheer(form,r);form.addEventListener('input',cheer.draw);form.addEventListener('change',cheer.draw);cheer.draw();
   form.amount.oninput=()=>{const d=form.amount.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,9);form.amount.value=d?num(Number(d)):'';allHint();};
   form.onsubmit=async e=>{e.preventDefault();const err=form.querySelector('.bonus-error'),button=form.querySelector('button[type=submit]');err.textContent='';
    const amount=Number(form.amount.value.replace(/\D/g,''))*Number(form.sign.value);if(!amount){err.textContent='Nhập số tiền.';return;}
    button.disabled=true;button.textContent='Đang lưu…';
-   try{const person=r.people.find(p=>p.id===Number(form.user_id.value));const all=form.user_id.value==='all',body={day:form.day.value,kind:form.kind.value,amount,note:form.note.value.trim()};
+   try{const person=r.people.find(p=>p.id===Number(form.user_id.value));const all=form.user_id.value==='all',body={day:form.day.value,kind:form.kind.value,amount,note:form.note.value.trim(),...cheer.body()};
     await api('payroll/bonuses/add',all?{...body,items:r.people.map(p=>({id:crypto.randomUUID(),user_id:p.id}))}:{...body,id:crypto.randomUUID(),user_id:Number(form.user_id.value)});
-    toast(`Đã ${amount>0?'cộng':'trừ bớt'} ${money(Math.abs(amount))} ${KIND_LABEL[form.kind.value]||''} cho ${all?`mỗi người (${r.people.map(shortName).join(', ')})`:person?.name||'nhân viên'}.`);await reload();}
+    toast(`Đã ${amount>0?'cộng':'trừ bớt'} ${money(Math.abs(amount))} ${KIND_LABEL[form.kind.value]||''} cho ${all?`mỗi người (${r.people.map(shortName).join(', ')})`:person?.name||'nhân viên'}.${body.cheer?' Lời chúc mừng sẽ lên Telegram trong 1 phút.':''}`);await reload();}
    catch(error){err.textContent=error.message;button.disabled=false;button.textContent='Lưu thưởng';}};
  }catch(error){el.innerHTML=`<p class="hint">${esc(error.message)}</p>`;}}

@@ -74,6 +74,8 @@ function schema(): array {return [
 'meeting_audit'=>"id BIGINT PRIMARY KEY AUTO_INCREMENT,meeting_id CHAR(36) NOT NULL,actor_id BIGINT NULL,action VARCHAR(32) NOT NULL,before_json MEDIUMTEXT NULL,after_json MEDIUMTEXT NULL,note TEXT NOT NULL,time BIGINT NOT NULL,INDEX meeting_audit_entry(meeting_id)",
 'task_creators'=>"user_id BIGINT PRIMARY KEY,granted_by BIGINT NOT NULL,granted_at BIGINT NOT NULL",
 'booking_payment_photos'=>"booking_id CHAR(36) PRIMARY KEY,photo_jpeg MEDIUMBLOB NOT NULL,user_id BIGINT NOT NULL,created_at BIGINT NOT NULL",
+// Lời chúc mừng nhận thưởng gửi Telegram (chủ dự án yêu cầu 24/12/2026).
+'bonus_cheers'=>"id CHAR(36) PRIMARY KEY,users_json TEXT NOT NULL,kind VARCHAR(32) NOT NULL,amount BIGINT NOT NULL,show_amount TINYINT NOT NULL,day VARCHAR(10) NOT NULL,note VARCHAR(300) NOT NULL,icon VARCHAR(16) NOT NULL,wish TEXT NOT NULL,created_by BIGINT NOT NULL,created_at BIGINT NOT NULL",
 'telegram_group_outbox'=>"id BIGINT PRIMARY KEY AUTO_INCREMENT,kind VARCHAR(16) NOT NULL,ref_id VARCHAR(64) NOT NULL,state VARCHAR(16) NOT NULL,created_at BIGINT NOT NULL,sent_at BIGINT NULL,error TEXT NULL,UNIQUE KEY group_ref(kind,ref_id),INDEX group_state(state)",
 'rule_settings'=>"skey VARCHAR(40) NOT NULL,month_from VARCHAR(7) NOT NULL,value BIGINT NOT NULL,updated_by BIGINT NOT NULL,updated_at BIGINT NOT NULL,PRIMARY KEY(skey,month_from)",
 'rule_settings_log'=>"id BIGINT PRIMARY KEY AUTO_INCREMENT,skey VARCHAR(40) NOT NULL,month_from VARCHAR(7) NOT NULL,old_value BIGINT NULL,new_value BIGINT NULL,note VARCHAR(500) NOT NULL DEFAULT '',created_by BIGINT NOT NULL,created_at BIGINT NOT NULL,INDEX rule_settings_log_at(created_at)",

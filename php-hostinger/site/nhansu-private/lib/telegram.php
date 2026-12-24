@@ -112,6 +112,7 @@ function tg_group_text(App $a,array $q): ?array {
    ."\n\n".$cut($r['description'],2000);// Không ghi tên người ghi log (chủ dự án yêu cầu 10/12/2026).
   return [$text,'Mở Event log','/#eventlog',$r['user_id']];
  }
+ if(in_array($q['kind'],['cheer','cheerdm'],true)&&function_exists('bonus_cheer_text'))return bonus_cheer_text($a,$q['ref_id']);
  return null;
 }
 // Cron mỗi phút: gửi tối đa 20 tin; tin quá 1 ngày (cron dừng lâu) thì bỏ, không gửi dồn.
@@ -120,15 +121,15 @@ function tg_group_tick(App $a,?Telegram $tg=null,?int $clock=null): void {
  $a->run("UPDATE {{telegram_group_outbox}} SET state='skipped' WHERE state='pending' AND created_at<?",[$now-TG_GROUP_MAX_AGE]);
  $a->run("DELETE FROM {{telegram_group_outbox}} WHERE created_at<?",[$now-30*86400000]);
  if(!$tg->configured())return;$group=tg_group_chat($a);
- if(!$group)$a->run("UPDATE {{telegram_group_outbox}} SET state='skipped' WHERE state='pending' AND kind!='logdm'");
+ if(!$group)$a->run("UPDATE {{telegram_group_outbox}} SET state='skipped' WHERE state='pending' AND kind NOT IN ('logdm','cheerdm')");
  foreach($a->all("SELECT * FROM {{telegram_group_outbox}} WHERE state='pending' ORDER BY id LIMIT 20") as $q){
   if(!$a->run("UPDATE {{telegram_group_outbox}} SET state='sending' WHERE id=? AND state='pending'",[$q['id']])->rowCount())continue;
   $msg=tg_group_text($a,$q);
-  $chat=$q['kind']==='logdm'?($msg&&$msg[3]!==null?$a->scalar('SELECT chat_id FROM {{telegram_links}} WHERE user_id=?',[$msg[3]]):null):$group;
+  $private=in_array($q['kind'],['logdm','cheerdm'],true);$chat=$private?($msg&&$msg[3]!==null?$a->scalar('SELECT chat_id FROM {{telegram_links}} WHERE user_id=?',[$msg[3]]):null):$group;
   if(!$msg||!$chat){$a->run("UPDATE {{telegram_group_outbox}} SET state='skipped' WHERE id=?",[$q['id']]);continue;}
   try{
-   $tg->call('sendMessage',['chat_id'=>(string)$chat,'text'=>$msg[0],'disable_web_page_preview'=>true]+$tg->button($msg[1],$a->config['app_url'].$msg[2]));
+   $tg->call('sendMessage',['chat_id'=>(string)$chat,'text'=>$msg[0],'disable_web_page_preview'=>true]+(isset($msg[4])?['parse_mode'=>$msg[4]]:[])+$tg->button($msg[1],$a->config['app_url'].$msg[2]));
    $a->run("UPDATE {{telegram_group_outbox}} SET state='sent',sent_at=?,error=NULL WHERE id=?",[$now,$q['id']]);
-  }catch(Throwable $e){$a->run("UPDATE {{telegram_group_outbox}} SET state='failed',error=? WHERE id=?",[$e->getMessage(),$q['id']]);$a->meta('telegram_error',($q['kind']==='logdm'?'Nhắn riêng Event log: ':'Box chat nhóm: ').$e->getMessage());}
+  }catch(Throwable $e){$a->run("UPDATE {{telegram_group_outbox}} SET state='failed',error=? WHERE id=?",[$e->getMessage(),$q['id']]);$a->meta('telegram_error',($private?'Nhắn riêng: ':'Box chat nhóm: ').$e->getMessage());}
  }
 }

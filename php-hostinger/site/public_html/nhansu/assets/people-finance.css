@@ -429,3 +429,7 @@ button.cb-cal-day.has:hover{background:#f7f9fc}
 .break-row.locked{cursor:default;opacity:.75}
 .break-day{display:grid;gap:14px}.break-day>*{margin:0!important}
 .bonus-entry-form>.bonus-all{grid-column:1/-1;margin:0}
+.bonus-cheer{grid-column:1/-1;display:grid;gap:10px}.bonus-cheer[hidden],.cheer-body[hidden]{display:none}
+.cheer-body{display:grid;gap:10px}.bonus-cheer .cheer-body textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border:1px solid #dfe3e8;border-radius:12px;background:#fff;color:inherit;resize:vertical;font:inherit;font-size:16px;line-height:1.45}
+.cheer-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}.bonus-cheer .cheer-tools label{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0;min-height:40px;white-space:nowrap}.bonus-cheer .cheer-tools input{flex:0 0 20px;width:20px;min-width:0;height:20px;min-height:0;margin:0;padding:0}
+.cheer-preview{border:1px solid #f0dfbd;background:#fffaf0;border-radius:12px;padding:12px 14px;line-height:1.5;color:#3d3526;overflow-wrap:anywhere}.cheer-preview p{margin:8px 0 0;color:inherit}

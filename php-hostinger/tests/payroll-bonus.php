@@ -56,6 +56,21 @@ try{$a->tx(function()use($a){
  // Dọn dòng thử vừa ghi (denied chạy trong giao dịch chung nên không tự hoàn tác).
  $a->run("DELETE FROM {{payroll_bonuses}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run('DELETE FROM {{payroll_bonus_entries}} WHERE user_id=?',[$fan['id']]);$a->run('UPDATE {{users}} SET archived=1 WHERE id=?',[$fan['id']]);
 
+ // Chúc mừng trên Telegram: có box chat thì vào nhóm, không thì nhắn riêng; Trừ bớt / gửi lại không báo.
+ $fake=new class($a) extends Telegram {public array $sent=[];public function configured(): bool {return true;}public function call(string $m,array $p=[],bool $b=true): mixed {$this->sent[]=$p;return ['ok'=>true];}};
+ $a->run('DELETE FROM {{telegram_group_outbox}}');tg_group_set($a,'-100777','Nhóm thử');
+ $c=['icon'=>'🎄','wish'=>'Noel <an lành>','show_amount'=>true];$cheer=fn(int $amt,string $id,array $x=[])=>$route('/payroll/bonuses/add',$x+['id'=>$id,'day'=>local_day(now_ms()),'user_id'=>(int)$huy['id'],'kind'=>'full_day','amount'=>$amt,'note'=>'Thưởng Noel','cheer'=>$c]);
+ $cid=uuid_v4();$cheer(200000,$cid);$cheer(200000,$cid);$cheer(-100000,uuid_v4());tg_group_tick($a,$fake);tg_group_tick($a,$fake);
+ $t=$fake->sent[0]['text']??'';verify(count($fake->sent)===1&&$fake->sent[0]['chat_id']==='-100777'&&$fake->sent[0]['parse_mode']==='HTML','Gửi đúng một tin vào nhóm');
+ verify(str_contains($t,'CHÚC MỪNG HUY!')&&str_contains($t,'+200.000đ')&&!str_contains($t,'mỗi người')&&str_contains($t,'Noel &lt;an lành&gt;')&&str_contains($t,'Nhập bởi TB quanly'),'Nội dung tin chúc mừng: '.$t);
+ $route('/payroll/bonuses/add',['day'=>local_day(now_ms()),'kind'=>'full_day','amount'=>70000,'note'=>'','cheer'=>['show_amount'=>false]+$c,'items'=>[['id'=>uuid_v4(),'user_id'=>(int)$huy['id']],['id'=>uuid_v4(),'user_id'=>(int)$tin['id']]]]);
+ $fake->sent=[];tg_group_tick($a,$fake);verify(count($fake->sent)===1&&str_contains($fake->sent[0]['text'],'HUY, TIN!')&&!str_contains($fake->sent[0]['text'],'70.000'),'Tất cả: một tin chung, ẩn được số tiền');
+ tg_group_set($a,null);$a->run("INSERT INTO {{telegram_links}}(user_id,chat_id,linked_at) VALUES(?,'990011',?)",[$huy['id'],now_ms()]);$fake->sent=[];
+ $route('/payroll/bonuses/add',['day'=>local_day(now_ms()),'kind'=>'full_day','amount'=>10000,'note'=>'','cheer'=>$c,'items'=>[['id'=>uuid_v4(),'user_id'=>(int)$huy['id']],['id'=>uuid_v4(),'user_id'=>(int)$tin['id']]]]);
+ tg_group_tick($a,$fake);verify(count($fake->sent)===1&&$fake->sent[0]['chat_id']==='990011'&&str_contains($fake->sent[0]['text'],'MỪNG HUY!'),'Không có nhóm: nhắn riêng người đã liên kết');
+ denied(fn()=>$cheer(1000,uuid_v4(),['cheer'=>['icon'=>'x','wish'=>'','show_amount'=>true]]),400,'Icon lạ bị chặn');
+ $a->run('DELETE FROM {{telegram_links}}');$a->run("DELETE FROM {{payroll_bonuses}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);
+
  // Danh sách: Tín thấy người khác (không có mình), Huy chỉ thấy lịch sử của mình.
  $_GET['month']=$month;
  $as($tin);$r=$route('/payroll/bonus-entries',[],'GET')[1];$ids=array_column($r['people'],'id');

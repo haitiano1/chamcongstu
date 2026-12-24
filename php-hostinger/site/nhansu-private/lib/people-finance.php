@@ -253,18 +253,37 @@ function bonus_self_routes(App $a,string $path,array $b,string $method): ?array 
  }
  return null;
 }
+// Chúc mừng nhận thưởng trên Telegram (chủ dự án yêu cầu 24/12/2026): Nhập thưởng có ô 🎉, lời chúc sửa được; đã chọn box chat nhóm
+// thì gửi vào nhóm, chưa có thì nhắn riêng từng người được thưởng. Chỉ khi Cộng thêm. cheer = {icon,wish,show_amount}.
+const BONUS_CHEER_ICONS=['🎉','🌟','🤝','🔥','🍜','🎄','🧧','🎂','🌷','🥮','💝','🎃','🏮'];
+function bonus_cheer_queue(App $a,array $b,string $id,array $users): void {
+ $c=$b['cheer']??null;if($c===null||($b['amount']??0)<=0||!function_exists('tg_group_queue'))return;
+ if(!is_array($c)||!is_bool($c['show_amount']??null)||!in_array($c['icon']??null,BONUS_CHEER_ICONS,true))fail('Lời chúc mừng không hợp lệ.');
+ $wish=input_text($c['wish']??'','Lời chúc',0,500);
+ if(!$a->run('INSERT IGNORE INTO {{bonus_cheers}}(id,users_json,kind,amount,show_amount,day,note,icon,wish,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[$id,json_encode($users),$b['kind'],$b['amount'],(int)$c['show_amount'],$b['day'],input_text($b['note']??'','Ghi chú',0,300),$c['icon'],$wish,$a->user['id'],now_ms()])->rowCount())return;
+ if(tg_group_chat($a))tg_group_queue($a,'cheer',$id);else foreach($users as $u)tg_dm_queue($a,'cheerdm',$id.':'.$u);
+}
+function bonus_cheer_text(App $a,string $ref): ?array {
+ [$id,$only]=explode(':',$ref)+[1=>null];$c=$a->one('SELECT c.*,u.name by_name FROM {{bonus_cheers}} c LEFT JOIN {{users}} u ON u.id=c.created_by WHERE c.id=?',[$id]);if(!$c)return null;
+ $users=$only!==null?[(int)$only]:json_decode($c['users_json'],true);$names=[];foreach($users as $u)if($n=$a->scalar('SELECT name FROM {{users}} WHERE id=? AND archived=0',[$u])){$w=preg_split('/\s+/u',trim($n));$names[]=end($w);}
+ if(!$names)return null;$h=fn($x)=>htmlspecialchars((string)$x,ENT_NOQUOTES|ENT_SUBSTITUTE,'UTF-8');$i=$c['icon'];
+ $text=$i.' <b>CHÚC MỪNG '.$h(mb_strtoupper(implode(', ',$names),'UTF-8')).'!</b> '.$i."\n\n🎁 ".$h(PAYROLL_BONUS_KINDS[$c['kind']]??'Thưởng').((int)$c['show_amount']?': <b>+'.number_format((int)$c['amount'],0,',','.').'đ</b>'.(count($names)>1?' mỗi người':''):'')
+  .($c['note']!==''?"\n📌 ".$h($c['note']):'').($c['wish']!==''?"\n\n<i>".$h($c['wish']).'</i>':'')."\n\n✍️ Nhập bởi ".$h($c['by_name']).' · '.implode('/',array_reverse(explode('-',$c['day'])));
+ return [$text,'🎁 Xem phiếu thưởng','/#payroll',$only===null?null:(int)$only,'HTML'];
+}
 // Nhập thưởng cho Tất cả (chủ dự án yêu cầu 24/12/2026): mỗi người cùng số tiền, một người lỗi thì không ghi ai.
 // Khoản mà nhóm thưởng của người đó không có (VD Nóng / Khen của nhóm Trực Fanpage) thì ghi thành khoản riêng cùng tên ở payroll_custom_bonuses.
 function bonus_add_all(App $a,array $b): array {
  $items=$b['items']??null;if(!is_array($items)||!array_is_list($items)||!$items||count($items)>50)fail('Chọn nhân viên nhận thưởng.');
  $users=[];foreach($items as $i){if(!is_array($i)||!is_int($i['user_id']??null)||isset($users[$i['user_id']]))fail('Danh sách nhân viên không hợp lệ.');$users[$i['user_id']]=entry_uuid($i['id']??null);}
- unset($b['items']);
- return $a->tx(function()use($a,$b,$users){
+ $src=$b;unset($b['items'],$b['cheer']);
+ return $a->tx(function()use($a,$b,$users,$src){
   foreach($users as $user=>$id){
    $one=['id'=>$id,'user_id'=>$user]+$b;
    try{bonus_target($a,$user);if(bonus_kind_own($a,$b,$user))bonus_add_own($a,$one);else payroll_bonus_routes($a,'/payroll/bonuses/add',$one,'POST');}
    catch(HttpError $e){$name=(string)$a->scalar('SELECT name FROM {{users}} WHERE id=?',[$user]);fail(($name!==''?$name.': ':'').$e->getMessage().' Chưa ghi cho ai.',$e->status);}
   }
+  bonus_cheer_queue($a,$src,reset($users),array_keys($users));
   return [201,['ok'=>true,'count'=>count($users)]];
  });
 }
@@ -308,7 +327,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
      $items=array_intersect_key($items,array_flip($kinds));}
     if($sum=array_sum(array_column($custom[(int)$u['id']]??[],'amount')))$items['custom']=$sum;
     $people[]=['id'=>(int)$u['id'],'name'=>$u['name'],'items'=>$items,'total'=>array_sum($items),'kinds'=>$kinds];}}
-  return [200,['month'=>$month,'can_enter'=>$can,'closed'=>(bool)$a->closure($month),'kinds'=>array_diff_key(array_slice(PAYROLL_BONUS_KINDS,1,null,true),$month>=PROGRESS_BONUS_FROM?array_flip([...PAYROLL_AUTO_KINDS,'retouch']):[]),'people'=>$people,'entries'=>$entries,'me'=>$me,'self'=>$self]];
+  return [200,['month'=>$month,'can_enter'=>$can,'closed'=>(bool)$a->closure($month),'kinds'=>array_diff_key(array_slice(PAYROLL_BONUS_KINDS,1,null,true),$month>=PROGRESS_BONUS_FROM?array_flip([...PAYROLL_AUTO_KINDS,'retouch']):[]),'people'=>$people,'cheer'=>$can?['group'=>function_exists('tg_group_chat')&&tg_group_chat($a)!==null,'linked'=>array_map('intval',array_column($a->all('SELECT user_id FROM {{telegram_links}}'),'user_id')),'by'=>$a->user['name']]:null,'entries'=>$entries,'me'=>$me,'self'=>$self]];
  }
  // Nhật ký Tip (chủ dự án yêu cầu 02/11/2026): bấm "Tiền khách Tips" trên phiếu lương / phiếu thưởng xem tổng Tip tháng,
  // Tip từng khách (ngày, ca, giờ) và ai nhập, lúc nào. Mọi role xem lịch khách đầy đủ nên cùng xem được nhật ký này.
@@ -337,13 +356,13 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
   if($kind==='retouch'&&$month>=PROGRESS_BONUS_FROM)fail('Chỉnh ảnh: cuối tháng Quản lý / Admin nhập số ảnh đã chỉnh trên phiếu lương (2.000đ/ảnh).');
   $amount=$b['amount']??null;if(!is_int($amount)||$amount===0||abs($amount)>100000000)fail('Số tiền cần khác 0 và không quá 100.000.000đ.');
   $note=input_text($b['note']??'','Ghi chú',0,300);
-  $total=$a->tx(function()use($a,$id,$month,$day,$user,$kind,$amount,$note){
+  $total=$a->tx(function()use($a,$b,$id,$month,$day,$user,$kind,$amount,$note){
    $old=(int)($a->scalar('SELECT amount FROM {{payroll_bonuses}} WHERE month=? AND user_id=? AND kind=? FOR UPDATE',[$month,$user,$kind])?:0);$new=$old+$amount;
    $base=bonus_base($kind,$month);
    if($base+$new<0)fail(PAYROLL_BONUS_KINDS[$kind].' tháng này mới có '.number_format(max(0,$base+$old),0,',','.').'đ, không trừ bớt quá số đó.');
    if($base+$new>100000000)fail('Tổng '.PAYROLL_BONUS_KINDS[$kind].' trong tháng không quá 100.000.000đ.');
    bonus_set($a,$month,$user,$kind,$new);bonus_entry_add($a,$id,$month,$day,$user,$kind,$amount,$note);
-   $a->audit($user,'bonus:'.$month.':'.$kind.':'.$old.'>'.$new);return $new;
+   $a->audit($user,'bonus:'.$month.':'.$kind.':'.$old.'>'.$new);bonus_cheer_queue($a,$b,$id,[$user]);return $new;
   });
   return [201,['ok'=>true,'total'=>$total]];
  }
