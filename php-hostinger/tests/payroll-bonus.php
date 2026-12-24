@@ -68,6 +68,15 @@ try{$a->tx(function()use($a){
  tg_group_set($a,null);$a->run("INSERT INTO {{telegram_links}}(user_id,chat_id,linked_at) VALUES(?,'990011',?)",[$huy['id'],now_ms()]);$fake->sent=[];
  $route('/payroll/bonuses/add',['day'=>local_day(now_ms()),'kind'=>'full_day','amount'=>10000,'note'=>'','cheer'=>$c,'items'=>[['id'=>uuid_v4(),'user_id'=>(int)$huy['id']],['id'=>uuid_v4(),'user_id'=>(int)$tin['id']]]]);
  tg_group_tick($a,$fake);verify(count($fake->sent)===1&&$fake->sent[0]['chat_id']==='990011'&&str_contains($fake->sent[0]['text'],'MỪNG HUY!'),'Không có nhóm: nhắn riêng người đã liên kết');
+ // Khoản tự nhập tên: cộng dồn theo tên, tin chúc mừng ghi tên đó, trùng tên khoản có sẵn thì vào khoản đó.
+ $fake->sent=[];$mine=fn(int $amt,string $name,array $x=[])=>$route('/payroll/bonuses/add',$x+['id'=>uuid_v4(),'day'=>local_day(now_ms()),'user_id'=>(int)$huy['id'],'kind'=>'custom','kind_name'=>$name,'amount'=>$amt,'note'=>'']);
+ $cus=fn()=>array_column($a->all('SELECT name,amount FROM {{payroll_custom_bonuses}} WHERE user_id=?',[$huy['id']]),'amount','name');
+ $mine(150000,'Quà Noel 2026 & Tết',['cheer'=>$c]);$mine(50000,'quà noel  2026 & tết');verify($cus()==['Quà Noel 2026 & Tết'=>200000],'Khoản tự nhập cộng dồn theo tên');
+ tg_group_tick($a,$fake);verify(str_contains($fake->sent[0]['text']??'','🎁 Quà Noel 2026 &amp; Tết: <b>+150.000đ'),'Tin chúc mừng ghi tên khoản tự nhập');
+ $_GET['month']=$month;$list=$route('/payroll/bonus-entries',[],'GET')[1];verify(in_array('Quà Noel 2026 & Tết',$list['custom_names'],true),'Nhớ tên đã nhập để chọn lại');
+ denied(fn()=>$mine(-300000,'Quà Noel 2026 & Tết'),400,'Không trừ quá khoản tự nhập');$mine(-200000,'Quà Noel 2026 & Tết');verify($cus()===[],'Trừ hết thì bỏ khoản');
+ $mine(5000,'full KHÁCH ngày');verify($cus()===[]&&$total($huy,'full_day')>0,'Trùng tên khoản có sẵn thì vào khoản đó');denied(fn()=>$mine(1000,' '),400,'Thiếu tên khoản');
+ $a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='custom' AND user_id=?",[$huy['id']]);
  denied(fn()=>$cheer(1000,uuid_v4(),['cheer'=>['icon'=>'x','wish'=>'','show_amount'=>true]]),400,'Icon lạ bị chặn');
  $a->run('DELETE FROM {{telegram_links}}');$a->run("DELETE FROM {{payroll_bonuses}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);
 

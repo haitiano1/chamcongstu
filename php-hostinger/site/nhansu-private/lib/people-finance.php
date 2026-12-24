@@ -260,20 +260,35 @@ function bonus_cheer_queue(App $a,array $b,string $id,array $users): void {
  $c=$b['cheer']??null;if($c===null||($b['amount']??0)<=0||!function_exists('tg_group_queue'))return;
  if(!is_array($c)||!is_bool($c['show_amount']??null)||!in_array($c['icon']??null,BONUS_CHEER_ICONS,true))fail('Lời chúc mừng không hợp lệ.');
  $wish=input_text($c['wish']??'','Lời chúc',0,500);
- if(!$a->run('INSERT IGNORE INTO {{bonus_cheers}}(id,users_json,kind,amount,show_amount,day,note,icon,wish,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[$id,json_encode($users),$b['kind'],$b['amount'],(int)$c['show_amount'],$b['day'],input_text($b['note']??'','Ghi chú',0,300),$c['icon'],$wish,$a->user['id'],now_ms()])->rowCount())return;
+ if(!$a->run('INSERT IGNORE INTO {{bonus_cheers}}(id,users_json,kind,amount,show_amount,day,note,icon,wish,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[$id,json_encode(['users'=>$users,'name'=>$b['kind']==='custom'?$b['kind_name']:''],JSON_UNESCAPED_UNICODE),$b['kind'],$b['amount'],(int)$c['show_amount'],$b['day'],input_text($b['note']??'','Ghi chú',0,300),$c['icon'],$wish,$a->user['id'],now_ms()])->rowCount())return;
  if(tg_group_chat($a))tg_group_queue($a,'cheer',$id);else foreach($users as $u)tg_dm_queue($a,'cheerdm',$id.':'.$u);
 }
 function bonus_cheer_text(App $a,string $ref): ?array {
  [$id,$only]=explode(':',$ref)+[1=>null];$c=$a->one('SELECT c.*,u.name by_name FROM {{bonus_cheers}} c LEFT JOIN {{users}} u ON u.id=c.created_by WHERE c.id=?',[$id]);if(!$c)return null;
- $users=$only!==null?[(int)$only]:json_decode($c['users_json'],true);$names=[];foreach($users as $u)if($n=$a->scalar('SELECT name FROM {{users}} WHERE id=? AND archived=0',[$u])){$w=preg_split('/\s+/u',trim($n));$names[]=end($w);}
+ $to=json_decode($c['users_json'],true);$to=array_is_list($to)?['users'=>$to,'name'=>'']:$to;$users=$only!==null?[(int)$only]:$to['users'];$names=[];foreach($users as $u)if($n=$a->scalar('SELECT name FROM {{users}} WHERE id=? AND archived=0',[$u])){$w=preg_split('/\s+/u',trim($n));$names[]=end($w);}
  if(!$names)return null;$h=fn($x)=>htmlspecialchars((string)$x,ENT_NOQUOTES|ENT_SUBSTITUTE,'UTF-8');$i=$c['icon'];
- $text=$i.' <b>CHÚC MỪNG '.$h(mb_strtoupper(implode(', ',$names),'UTF-8')).'!</b> '.$i."\n\n🎁 ".$h(PAYROLL_BONUS_KINDS[$c['kind']]??'Thưởng').((int)$c['show_amount']?': <b>+'.number_format((int)$c['amount'],0,',','.').'đ</b>'.(count($names)>1?' mỗi người':''):'')
+ $text=$i.' <b>CHÚC MỪNG '.$h(mb_strtoupper(implode(', ',$names),'UTF-8')).'!</b> '.$i."\n\n🎁 ".$h($to['name']!==''?$to['name']:(PAYROLL_BONUS_KINDS[$c['kind']]??'Thưởng')).((int)$c['show_amount']?': <b>+'.number_format((int)$c['amount'],0,',','.').'đ</b>'.(count($names)>1?' mỗi người':''):'')
   .($c['note']!==''?"\n📌 ".$h($c['note']):'').($c['wish']!==''?"\n\n<i>".$h($c['wish']).'</i>':'')."\n\n✍️ Nhập bởi ".$h($c['by_name']).' · '.implode('/',array_reverse(explode('-',$c['day'])));
  return [$text,'🎁 Xem phiếu thưởng','/#payroll',$only===null?null:(int)$only,'HTML'];
 }
 // Nhập thưởng cho Tất cả (chủ dự án yêu cầu 24/12/2026): mỗi người cùng số tiền, một người lỗi thì không ghi ai.
 // Khoản mà nhóm thưởng của người đó không có (VD Nóng / Khen của nhóm Trực Fanpage) thì ghi thành khoản riêng cùng tên ở payroll_custom_bonuses.
+// Khoản tự nhập tên (chủ dự án yêu cầu 24/12/2026, không set cứng danh sách khoản): kind 'custom' + kind_name, cộng dồn theo tên trong tháng.
+// Gõ trùng tên khoản có sẵn (VD "ăn uống") thì tính vào khoản đó.
+function bonus_custom_kind(array $b): array {
+ if(($b['kind']??'')!=='custom')return $b;
+ $name=preg_replace('/\s+/u',' ',input_text($b['kind_name']??'','Tên khoản thưởng',2,60));$b['kind_name']=$name;
+ foreach(PAYROLL_BONUS_KINDS as $k=>$l)if(mb_strtolower($l,'UTF-8')===mb_strtolower($name,'UTF-8'))$b['kind']=$k;
+ return $b;
+}
+// Tên khoản tự nhập đã dùng từ tháng trước-trước tới nay, mới nhất trước.
+function bonus_custom_names(App $a): array {
+ $out=[];$known=array_map(fn($l)=>mb_strtolower($l,'UTF-8'),PAYROLL_BONUS_KINDS);
+ foreach($a->all('SELECT name FROM {{payroll_custom_bonuses}} WHERE month>=? ORDER BY updated_at DESC LIMIT 200',[date('Y-m',strtotime(substr(local_day(now_ms()),0,7).'-01 -2 months'))]) as $r){$k=mb_strtolower($r['name'],'UTF-8');if(!in_array($k,$known,true)&&text_length($r['name'])<=60)$out[$k]??=$r['name'];}
+ return array_slice(array_values($out),0,12);
+}
 function bonus_add_all(App $a,array $b): array {
+ $b=bonus_custom_kind($b);
  $items=$b['items']??null;if(!is_array($items)||!array_is_list($items)||!$items||count($items)>50)fail('Chọn nhân viên nhận thưởng.');
  $users=[];foreach($items as $i){if(!is_array($i)||!is_int($i['user_id']??null)||isset($users[$i['user_id']]))fail('Danh sách nhân viên không hợp lệ.');$users[$i['user_id']]=entry_uuid($i['id']??null);}
  $src=$b;unset($b['items'],$b['cheer']);
@@ -288,16 +303,16 @@ function bonus_add_all(App $a,array $b): array {
  });
 }
 function bonus_kind_own(App $a,array $b,int $user): bool {
- $kind=$b['kind']??'';if(!is_string($kind)||!isset(PAYROLL_BONUS_KINDS[$kind])||$kind==='ot_rate'||$kind==='retouch'||in_array($kind,PAYROLL_AUTO_KINDS,true))return false;
+ $kind=$b['kind']??'';if($kind==='custom')return true;if(!is_string($kind)||!isset(PAYROLL_BONUS_KINDS[$kind])||$kind==='ot_rate'||$kind==='retouch'||in_array($kind,PAYROLL_AUTO_KINDS,true))return false;
  return substr(valid_day($b['day']??null),0,7)>=PROGRESS_BONUS_FROM&&!in_array($kind,profile_kinds(payroll_profile($a,$user)),true);
 }
 function bonus_add_own(App $a,array $b): void {
  $user=$b['user_id'];if($a->one('SELECT id FROM {{payroll_bonus_entries}} WHERE id=?',[$b['id']]))return;
- $day=valid_day($b['day']??null);if($day>local_day(now_ms()))fail('Ngày thưởng phải từ hôm nay trở về trước.');$month=substr($day,0,7);
+ $day=valid_day($b['day']??null);if($day>local_day(now_ms())||$day<'2026-01-01')fail('Ngày thưởng phải từ hôm nay trở về trước.');$month=substr($day,0,7);
  if($a->closure($month))fail('Tháng này đã chốt lương. Admin cần mở lại trước khi nhập thưởng.',409);
  $amount=$b['amount']??null;if(!is_int($amount)||$amount===0||abs($amount)>100000000)fail('Số tiền cần khác 0 và không quá 100.000.000đ.');
- $note=input_text($b['note']??'','Ghi chú',0,300);$name=PAYROLL_BONUS_KINDS[$b['kind']];$now=now_ms();$by=$a->user['id'];
- $old=$a->one('SELECT id,amount FROM {{payroll_custom_bonuses}} WHERE month=? AND user_id=? AND name=? ORDER BY created_at LIMIT 1 FOR UPDATE',[$month,$user,$name]);$had=(int)($old['amount']??0);$new=$had+$amount;
+ $note=input_text($b['note']??'','Ghi chú',0,300);$name=$b['kind']==='custom'?$b['kind_name']:PAYROLL_BONUS_KINDS[$b['kind']];$now=now_ms();$by=$a->user['id'];
+ $old=null;foreach($a->all('SELECT id,name,amount FROM {{payroll_custom_bonuses}} WHERE month=? AND user_id=? ORDER BY created_at FOR UPDATE',[$month,$user]) as $x)if(mb_strtolower($x['name'],'UTF-8')===mb_strtolower($name,'UTF-8')){$old=$x;break;}$had=(int)($old['amount']??0);$new=$had+$amount;
  if($new<0)fail($name.' tháng này mới có '.number_format($had,0,',','.').'đ, không trừ bớt quá số đó.');
  if($new>100000000)fail('Tổng '.$name.' trong tháng không quá 100.000.000đ.');
  if(!$old)$a->run('INSERT INTO {{payroll_custom_bonuses}}(id,month,user_id,name,amount,note,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)',[uuid_v4(),$month,$user,$name,$new,'',$by,$now,$by,$now]);
@@ -326,8 +341,8 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
      // Khung Nhập thưởng chỉ hiện các khoản nhập tay được theo nhóm; khoản tự tính (Tips, Ngoại cảnh, Chỉnh ảnh, Ca không khách, Trực Fanpage) xem trên phiếu.
      $items=array_intersect_key($items,array_flip($kinds));}
     if($sum=array_sum(array_column($custom[(int)$u['id']]??[],'amount')))$items['custom']=$sum;
-    $people[]=['id'=>(int)$u['id'],'name'=>$u['name'],'items'=>$items,'total'=>array_sum($items),'kinds'=>$kinds];}}
-  return [200,['month'=>$month,'can_enter'=>$can,'closed'=>(bool)$a->closure($month),'kinds'=>array_diff_key(array_slice(PAYROLL_BONUS_KINDS,1,null,true),$month>=PROGRESS_BONUS_FROM?array_flip([...PAYROLL_AUTO_KINDS,'retouch']):[]),'people'=>$people,'cheer'=>$can?['group'=>function_exists('tg_group_chat')&&tg_group_chat($a)!==null,'linked'=>array_map('intval',array_column($a->all('SELECT user_id FROM {{telegram_links}}'),'user_id')),'by'=>$a->user['name']]:null,'entries'=>$entries,'me'=>$me,'self'=>$self]];
+    $people[]=['id'=>(int)$u['id'],'name'=>$u['name'],'items'=>$items,'total'=>array_sum($items),'kinds'=>$kinds,'custom'=>array_map(fn($c)=>['name'=>$c['name'],'amount'=>$c['amount']],$custom[(int)$u['id']]??[])];}}
+  return [200,['month'=>$month,'can_enter'=>$can,'closed'=>(bool)$a->closure($month),'kinds'=>array_diff_key(array_slice(PAYROLL_BONUS_KINDS,1,null,true),$month>=PROGRESS_BONUS_FROM?array_flip([...PAYROLL_AUTO_KINDS,'retouch']):[]),'people'=>$people,'custom_names'=>$can?bonus_custom_names($a):[],'cheer'=>$can?['group'=>function_exists('tg_group_chat')&&tg_group_chat($a)!==null,'linked'=>array_map('intval',array_column($a->all('SELECT user_id FROM {{telegram_links}}'),'user_id')),'by'=>$a->user['name']]:null,'entries'=>$entries,'me'=>$me,'self'=>$self]];
  }
  // Nhật ký Tip (chủ dự án yêu cầu 02/11/2026): bấm "Tiền khách Tips" trên phiếu lương / phiếu thưởng xem tổng Tip tháng,
  // Tip từng khách (ngày, ca, giờ) và ai nhập, lúc nào. Mọi role xem lịch khách đầy đủ nên cùng xem được nhật ký này.
@@ -344,6 +359,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
  }
  if($path==='/payroll/bonuses/add'&&$method==='POST'){
   if(!bonus_can_enter($a))fail('Bạn chưa được Admin cấp quyền Nhập thưởng.',403);
+  if(($b['kind']??'')==='custom'&&!isset($b['items']))$b['items']=[['id'=>$b['id']??null,'user_id'=>$b['user_id']??null]];
   if(isset($b['items']))return bonus_add_all($a,$b);
   $id=entry_uuid($b['id']??null);
   if($a->one('SELECT id FROM {{payroll_bonus_entries}} WHERE id=?',[$id]))return [200,['ok'=>true,'already_saved'=>true]];
