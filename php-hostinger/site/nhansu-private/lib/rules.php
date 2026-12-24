@@ -4,7 +4,7 @@ const SHIFTS = [['id'=>'day_first','name'=>'Ca 1','start'=>9,'end'=>14],['id'=>'
 const PROFILE_FIELDS=['phone','department','job_title','start_date','birth_date','address','bank_name','bank_account','bank_holder','notes'];
 const CLIENT_VERSION='2026-10-20-photo2';
 // Số bản đang chạy cho Cập nhật một chạm; tools/build-release.py tự ghi theo số trên app.js.
-const APP_RELEASE='1.4.26';
+const APP_RELEASE='1.4.27';
 // Role Makeup (chủ dự án yêu cầu 02/11/2026): chỉ xem Lịch chụp trên web; mọi API khác bị chặn ở App::authenticate().
 const USER_ROLES=['admin','manager','employee','makeup'];
 // Phiên đăng nhập: 30 ngày, tự gia hạn khi còn mở app (trước 10/12/2026 là 7 ngày cố định từ lúc đăng nhập).
@@ -108,8 +108,6 @@ const RULE_SETTINGS=[
  'outdoor_notice_at'=>['other','Giờ nhắc ngoại cảnh trước 1 ngày',540,'giờ',0,1380,'Mỗi ngày tới giờ này, nếu ngày mai có ca ngoại cảnh thì nhắn từng nhân viên.'],
  'support_max_photos'=>['other','Ảnh tối đa / yêu cầu Hỗ trợ',3,'ảnh',0,10,''],
  'statement_max_photos'=>['other','Ảnh tối đa / lần nộp tường trình',6,'ảnh',1,10,'Mỗi trang giấy một ảnh.'],
- 'statement_remind'=>['other','Nhắc nộp tường trình mỗi ngày',1,'bật',0,1,'Telegram nhắn riêng người còn thiếu tường trình, mỗi ngày một lần tới khi nộp. Không khóa chấm công.'],
- 'statement_remind_at'=>['other','Giờ nhắc nộp tường trình',540,'giờ',0,1260,''],
  'task_max_photos'=>['other','Ảnh tối đa / việc',10,'ảnh',1,20,'Số ảnh bắt buộc chọn được khi giao việc và số ảnh gửi tối đa khi báo xong.'],
  'unit_349'=>['units','Team 349 / người',1,'suất',0,50,''],
  'unit_399'=>['units','Gói 399',1,'suất',0,50,''],

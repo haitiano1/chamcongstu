@@ -1031,7 +1031,6 @@
 :where(html.t-winter) .stm-about{background:#f6f7f8}
 :where(html.t-winter) .stm-redo{background:#fff1e0;color:#8a4100}
 :where(html.t-winter) .stm-link{border:1px solid #f0d3ae;background:#fffaf3}
-:where(html.t-winter) .stm-people{border:0}
 :where(html.t-winter) .stm-today{border:1px solid #f0d3ae;background:#fffaf3}
 :where(html.t-winter) .stm-today h2{color:#a04b00}
 :where(html.t-winter) .stm-viewer{border:0;background:#17191d;color:#fff}
@@ -1039,6 +1038,8 @@
 :where(html.t-winter) .meeting-logs>li{border:1px solid #e3e6ea}
 :where(html.t-winter) .meeting-log-options label{border:1px solid #e3e6ea}
 :where(html.t-winter) .meeting-log-options small{color:#5f6775}
+:where(html.t-winter) .stm-need{border:1px solid #e3e6ea}
+:where(html.t-winter) .stm-need>strong small{color:#5f6775}
 /* tasks.css */
 :where(html.t-winter) .task-count{background:#d92d20;color:#fff}
 :where(html.t-winter) .task-tabs{background:#f3f4f7}

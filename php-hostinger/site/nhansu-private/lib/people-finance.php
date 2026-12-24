@@ -837,9 +837,9 @@ function log_routes(App $a,string $path,array $b,string $method,bool $approved=f
   $status=$manage?'confirmed':'pending';$a->run("INSERT INTO {{event_log}}(id,user_id,event_date,category,description,rule_id,rule_code,rule_name,points,offense,status,created_by,created_at,updated_by,updated_at,resolution) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'')",[$id,$subject,$day,$category,$description,$rule['id']??null,$rule['code']??'',$rule['name']??'',-$deduction,$offense,$status,$a->user['id'],now_ms(),$a->user['id'],now_ms()]);
   if(function_exists('tg_notify_group')){if(tg_notify_group($b))tg_group_queue($a,'log',$id);if($subject!==null)tg_dm_queue($a,'logdm',$id);}
   finance_audit($a,'log',$id,'created','Ghi nhận bởi người được cấp quyền chỉnh sửa Event log.'.log_points_note($deduction,$offense,$rule,array_key_exists('custom_points',$b)));if(($b['month_mark']??false)===true)log_mark($a,$id,true);
-  // Tường trình: gắn bản nhân viên tự nộp vào log vừa tạo, hoặc yêu cầu người liên quan nộp.
+  // Tường trình: gắn bản nhân viên tự nộp vào log vừa tạo, hoặc người ghi log up luôn bản giấy của nhân viên liên quan.
   if(($b['statement_id']??null)!==null){$a->requireManager();statement_link($a,$b['statement_id'],$id);}
-  elseif(($b['need_statement']??false)===true){if($subject===null)fail('Chọn nhân viên liên quan để yêu cầu tường trình.');statement_ask($a,$id,$subject);}
+  elseif(($b['statement']??null)!==null){if(!is_array($b['statement']))fail('Tường trình không hợp lệ.');if($subject===null)fail('Chọn nhân viên liên quan để kèm bản tường trình.');statement_proxy($a,$id,$subject,$b['statement']);}
   return [201,['id'=>$id,'status'=>$status]];
  }
  // Gợi ý ô Lần mắc lỗi khi chọn nhân viên + luật trên form ghi Event log: đã bị ghi luật này bao nhiêu lần trong tháng.

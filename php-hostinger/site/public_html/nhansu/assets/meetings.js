@@ -1,6 +1,6 @@
 import {time24,bindTime24} from './time24.js?v=20261102-24h1';
 import {RULES} from './rule-picker.js?v=20261224-log1';
-import {statementBlock,statementChip,bindStatementPhotos} from './statements.js?v=20261224-tuongtrinh1';
+import {statementBlock,statementChip,bindStatementPhotos} from './statements.js?v=20261224-tuongtrinh2';
 // Biên bản họp (chủ dự án yêu cầu 02/11/2026), tab Studio → Biên bản họp.
 // Admin, Quản lý và nhân viên được Admin tick "Sửa Biên bản họp" lập biên bản. Bấm Xác nhận: Telegram báo người có mặt;
 // mỗi người có mặt bấm "Đã đọc và xác nhận hiểu rõ nội dung" (lưu giờ bấm). Mọi người xác nhận xong thì tự khóa; đã khóa chỉ Admin sửa.
