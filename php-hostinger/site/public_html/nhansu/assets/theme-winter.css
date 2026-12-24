@@ -717,8 +717,77 @@
 :where(html.t-winter) .cb-recv p small{color:#64748b}
 :where(html.t-winter) .cb-recv-pick .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
 :where(html.t-winter) .booking-recv-tag{color:#c0262d}
+:where(html.t-winter) .booking-recv-tag.ok{color:#15803d}
 :where(html.t-winter) .booking-recv-form{border:1px solid #f3c98b;background:#fffaf1}
 :where(html.t-winter) .booking-recv-note{color:#64748b}
+:where(html.t-winter) .booking-credit{border:1px solid #e5e8ed;background:#fafbfd}
+:where(html.t-winter) .booking-credit-head b{color:#263955}
+:where(html.t-winter) .booking-credit-head small{color:#64748b}
+:where(html.t-winter) .workflow-dialog .booking-credit-row{border-top:1px solid #f0f2f5}
+:where(html.t-winter) .booking-credit-row strong{color:#263955}
+:where(html.t-winter) .booking-credit-row em{color:#64748b}
+:where(html.t-winter) .booking-credit-row small{color:#64748b}
+:where(html.t-winter) .booking-credit-row small.out,:where(html.t-winter) .break-preview .out{color:#b42318}
+:where(html.t-winter) .break-preview p{background:#f3f4f7;color:#334155}
+:where(html.t-winter) .break-list li{border-top:1px solid #f0f2f5}
+:where(html.t-winter) .break-list li small{color:#64748b}
+:where(html.t-winter) .credit-out li{border-top:1px solid #f0f2f5}
+:where(html.t-winter) .credit-out li:first-child{border-top:0}
+:where(html.t-winter) .credit-out li strong{color:#263955}
+:where(html.t-winter) .credit-out li em{color:#b42318}
+:where(html.t-winter) .self-quick button{border:1px solid #dfe3ea;background:#f8f9fc;color:#33435a}
+:where(html.t-winter) .self-head b{color:#17733f}
+:where(html.t-winter) .self-list li{border-top:1px solid #f0f2f5}
+:where(html.t-winter) .self-list li>div{color:#263955}
+:where(html.t-winter) .self-list small{color:#64748b}
+:where(html.t-winter) .self-day{color:#33435a}
+:where(html.t-winter) .self-amt{color:#17733f}
+:where(html.t-winter) .self-list li.off .self-amt,:where(html.t-winter) .self-list li.off div>span,:where(html.t-winter) .self-list li.off .self-day,:where(html.t-winter) div.self-off strong,:where(html.t-winter) b.self-off{color:#94a3b8}
+:where(html.t-winter) .self-list .slip-icon.sure{color:#b42318}
+:where(html.t-winter) .self-person{border:1px solid #e6eaf1}
+:where(html.t-winter) .self-person>summary::before{color:#8b9ab0}
+:where(html.t-winter) .self-person>summary span{color:#64748b}
+:where(html.t-winter) .self-person>summary b{color:#17733f}
+:where(html.t-winter) .self-lines li{border-top:1px solid #f0f2f5}
+:where(html.t-winter) .self-lines li:first-child{border-top:0}
+:where(html.t-winter) .self-lines strong{color:#33435a}
+:where(html.t-winter) .self-lines em{color:#52627a}
+:where(html.t-winter) .self-cta{border-color:#d6ebdf;background:#f5fbf7}
+:where(html.t-winter) .rs-group-edit input[readonly]{background:#f6f7f9;color:#52627a}
+:where(html.t-winter) .rule-settings-dialog form .rs-kind{color:#263955}
+:where(html.t-winter) .ps-list li{border-top:1px solid #f0f2f5}
+:where(html.t-winter) .ps-list b{color:#14233a}
+:where(html.t-winter) .ps-list small{color:#64748b}
+:where(html.t-winter) .ps-list .ps-del{color:#b42318}
+:where(html.t-winter) .ps-now{color:#64748b}
+:where(html.t-winter) .ps-log{color:#52627a}
+:where(html.t-winter) .log-mark-chip{background:#fff3d6;color:#8a5a00}
+:where(html.t-winter) .log-mark-chip.done{background:#e8f6ee;color:#17733f}
+:where(html.t-winter) .log-mark-count{background:#d92d20;color:#fff}
+:where(html.t-winter) .log-marks-other{color:#8a5a00}
+:where(html.t-winter) .log-mark-item{border:1px solid #f0dcae;background:#fffdf6}
+:where(html.t-winter) .log-mark-item.done{border-color:#e6e9ef;background:#f9fafd}
+:where(html.t-winter) .log-mark-top{color:#33435a}
+:where(html.t-winter) .log-mark-top em{color:#64748b}
+:where(html.t-winter) .log-mark-top em.minus{color:#b42318}
+:where(html.t-winter) .log-mark-item p{color:#263955}
+:where(html.t-winter) .log-mark-item small{color:#52627a}
+:where(html.t-winter) .tip-edit{border:0;background:none;color:#475478}
+:where(html.t-winter) .tip-split button{border:1px solid #d6deea;background:#fff;color:#64748b}
+:where(html.t-winter) .tip-split button.on{border-color:#475478;background:#f0f3f9;color:#475478}
+:where(html.t-winter) .tip-split small{color:#64748b}
+:where(html.t-winter) .tip-split small.tip-miss{color:#b45309}
+:where(html.t-winter) .tip-split small.out{color:#b42318}
+:where(html.t-winter) .tip-person em{color:#475569}
+:where(html.t-winter) .tip-person b{color:#0f6b3d}
+:where(html.t-winter) .booking-tip{border:1px solid #e5e8ed;background:#fafbfd}
+:where(html.t-winter) .workflow-dialog .booking-tip label{color:#263955}
+:where(html.t-winter) .tip-pick>span{color:#475569}
+:where(html.t-winter) .workflow-dialog .break-cut{border:1px solid #f3d1cc;background:#fff8f7}
+:where(html.t-winter) .break-cut b{color:#263955}
+:where(html.t-winter) .break-cut small{color:#b42318}
+:where(html.t-winter) .ts-detail .ts-cut{color:#b45309}
+:where(html.t-winter) .slip-cuts li{color:#b42318}
 /* studio-journal.css */
 :where(html.t-winter) .booking-page,:where(html.t-winter) .event-log-page{--ui-border:#e1e6f1;--ui-blue:#49577d;color:var(--ui-ink)}
 :where(html.t-winter) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -929,6 +998,16 @@
 :where(html.t-winter) .booking-cash-view img{border:1px solid #eaecf0}
 :where(html.t-winter) .booking-card .booking-card-pkg{color:#c0262d}
 :where(html.t-winter) .booking-card.cancelled .booking-card-pkg{color:inherit}
+:where(html.t-winter) .booking-pay-pick button{border:1px solid #f0c36a;background:#fff;color:#7a2e0e}
+:where(html.t-winter) .booking-debt{border:1px solid #f3b4ad;background:#fff6f5}
+:where(html.t-winter) .booking-debt h2{color:#b42318}
+:where(html.t-winter) .booking-card-free{color:#0f766e}
+:where(html.t-winter) .booking-free{border:1px solid #e3e6ed}
+:where(html.t-winter) .booking-free summary{color:#14233a}
+:where(html.t-winter) .booking-free summary span{color:#7a879b}
+:where(html.t-winter) .booking-free.on{border-color:#99d5cd;background:#f0fdfa}
+:where(html.t-winter) .booking-free.on b{color:#0f766e}
+:where(html.t-winter) .booking-free.on small{color:#64748b}
 /* tasks.css */
 :where(html.t-winter) .task-count{background:#d92d20;color:#fff}
 :where(html.t-winter) .task-tabs{background:#f3f4f7}
@@ -1080,6 +1159,9 @@
 :where(html.t-winter) .support-quick-chip:hover{background:#f0f3f9}
 :where(html.t-winter) .support-quick-chip.add{color:#3b4765}
 :where(html.t-winter) .support-quick-list li{border:1px solid #e6e9ef}
+:where(html.t-winter) .daily-source{border:0}
+:where(html.t-winter) .daily-source legend{color:#5b6b82}
+:where(html.t-winter) .daily-source small{color:#64748b}
 /* availability.css */
 :where(html.t-winter) .avail-week-bar small{color:#64748b}
 :where(html.t-winter) .avail-count{color:#52627a}
@@ -1230,6 +1312,29 @@
 :where(html.t-winter) .update-error{color:#b3372c}
 :where(html.t-winter) .update-history summary{color:#5b6d84}
 :where(html.t-winter) .log-entry-points.log-notice{background:#f3f5fa;color:#37415d}
+:where(html.t-winter) .role-card header{border:0;background:none;box-shadow:none}
+:where(html.t-winter) .role-card h2{color:#14233a}
+:where(html.t-winter) .role-card header p{color:#475478}
+:where(html.t-winter) .role-card h3{color:#5b6b82}
+:where(html.t-winter) .role-card li{color:#14233a}
+:where(html.t-winter) .role-view fieldset{border:0}
+:where(html.t-winter) .role-view label{border:1px solid #e3e6ed}
+:where(html.t-winter) .role-view label:has(input:checked){border-color:#475478;background:#f6f8fc}
+:where(html.t-winter) .role-view label b{color:#14233a}
+:where(html.t-winter) .role-view label small{color:#64748b}
+:where(html.t-winter) .my-role{border:1px solid #e6e9ef}
+:where(html.t-winter) .my-role h3{color:#14233a}
+:where(html.t-winter) .my-role li{color:#14233a}
+:where(html.t-winter) .my-role article{border-top:1px solid #f0f2f5}
+:where(html.t-winter) .my-role article strong{color:#14233a}
+:where(html.t-winter) .my-role article small{color:#64748b}
+:where(html.t-winter) .my-role details{border-top:1px solid #f0f2f5}
+:where(html.t-winter) .my-role summary,:where(html.t-winter) .account-pass summary{color:#14233a}
+:where(html.t-winter) .my-role summary{color:#475478}
+:where(html.t-winter) .my-role summary span,:where(html.t-winter) .account-pass summary span{color:#7a879b}
+:where(html.t-winter) .account-pass{border:1px solid #e6e9ef}
+:where(html.t-winter) .avatar-dot{background:#dc2626;border:2px solid #fff}
+:where(html.t-winter) .role-new{border:1px solid #d8dce6;background:#f6f8fc}
 /* meetings.css */
 :where(html.t-winter) .meeting-row{border:1px solid #e6e9ef;background:#fff;color:inherit}
 :where(html.t-winter) .meeting-row:hover{background:#f9fafd}

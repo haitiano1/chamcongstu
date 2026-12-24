@@ -717,8 +717,77 @@
 :where(html.t-teacher) .cb-recv p small{color:#64748b}
 :where(html.t-teacher) .cb-recv-pick .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
 :where(html.t-teacher) .booking-recv-tag{color:#c0262d}
+:where(html.t-teacher) .booking-recv-tag.ok{color:#15803d}
 :where(html.t-teacher) .booking-recv-form{border:1px solid #f3c98b;background:#fffaf1}
 :where(html.t-teacher) .booking-recv-note{color:#64748b}
+:where(html.t-teacher) .booking-credit{border:1px solid #e5edea;background:#fafbfd}
+:where(html.t-teacher) .booking-credit-head b{color:#263955}
+:where(html.t-teacher) .booking-credit-head small{color:#64748b}
+:where(html.t-teacher) .workflow-dialog .booking-credit-row{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .booking-credit-row strong{color:#263955}
+:where(html.t-teacher) .booking-credit-row em{color:#64748b}
+:where(html.t-teacher) .booking-credit-row small{color:#64748b}
+:where(html.t-teacher) .booking-credit-row small.out,:where(html.t-teacher) .break-preview .out{color:#b42318}
+:where(html.t-teacher) .break-preview p{background:#f3f7f6;color:#334155}
+:where(html.t-teacher) .break-list li{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .break-list li small{color:#64748b}
+:where(html.t-teacher) .credit-out li{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .credit-out li:first-child{border-top:0}
+:where(html.t-teacher) .credit-out li strong{color:#263955}
+:where(html.t-teacher) .credit-out li em{color:#b42318}
+:where(html.t-teacher) .self-quick button{border:1px solid #dfeae6;background:#f8fcfa;color:#33435a}
+:where(html.t-teacher) .self-head b{color:#17733f}
+:where(html.t-teacher) .self-list li{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .self-list li>div{color:#263955}
+:where(html.t-teacher) .self-list small{color:#64748b}
+:where(html.t-teacher) .self-day{color:#33435a}
+:where(html.t-teacher) .self-amt{color:#17733f}
+:where(html.t-teacher) .self-list li.off .self-amt,:where(html.t-teacher) .self-list li.off div>span,:where(html.t-teacher) .self-list li.off .self-day,:where(html.t-teacher) div.self-off strong,:where(html.t-teacher) b.self-off{color:#94a3b8}
+:where(html.t-teacher) .self-list .slip-icon.sure{color:#b42318}
+:where(html.t-teacher) .self-person{border:1px solid #e6f1ed}
+:where(html.t-teacher) .self-person>summary::before{color:#8b9ab0}
+:where(html.t-teacher) .self-person>summary span{color:#64748b}
+:where(html.t-teacher) .self-person>summary b{color:#17733f}
+:where(html.t-teacher) .self-lines li{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .self-lines li:first-child{border-top:0}
+:where(html.t-teacher) .self-lines strong{color:#33435a}
+:where(html.t-teacher) .self-lines em{color:#52627a}
+:where(html.t-teacher) .self-cta{border-color:#d6ebdf;background:#f5fbf7}
+:where(html.t-teacher) .rs-group-edit input[readonly]{background:#f6f9f8;color:#52627a}
+:where(html.t-teacher) .rule-settings-dialog form .rs-kind{color:#263955}
+:where(html.t-teacher) .ps-list li{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .ps-list b{color:#14233a}
+:where(html.t-teacher) .ps-list small{color:#64748b}
+:where(html.t-teacher) .ps-list .ps-del{color:#b42318}
+:where(html.t-teacher) .ps-now{color:#64748b}
+:where(html.t-teacher) .ps-log{color:#52627a}
+:where(html.t-teacher) .log-mark-chip{background:#fff3d6;color:#8a5a00}
+:where(html.t-teacher) .log-mark-chip.done{background:#e8f6ee;color:#17733f}
+:where(html.t-teacher) .log-mark-count{background:#d92d20;color:#fff}
+:where(html.t-teacher) .log-marks-other{color:#8a5a00}
+:where(html.t-teacher) .log-mark-item{border:1px solid #f0dcae;background:#fffdf6}
+:where(html.t-teacher) .log-mark-item.done{border-color:#e6efec;background:#f9fdfc}
+:where(html.t-teacher) .log-mark-top{color:#33435a}
+:where(html.t-teacher) .log-mark-top em{color:#64748b}
+:where(html.t-teacher) .log-mark-top em.minus{color:#b42318}
+:where(html.t-teacher) .log-mark-item p{color:#263955}
+:where(html.t-teacher) .log-mark-item small{color:#52627a}
+:where(html.t-teacher) .tip-edit{border:0;background:none;color:#378874}
+:where(html.t-teacher) .tip-split button{border:1px solid #d6deea;background:#fff;color:#64748b}
+:where(html.t-teacher) .tip-split button.on{border-color:#378874;background:#f0f9f6;color:#378874}
+:where(html.t-teacher) .tip-split small{color:#64748b}
+:where(html.t-teacher) .tip-split small.tip-miss{color:#b45309}
+:where(html.t-teacher) .tip-split small.out{color:#b42318}
+:where(html.t-teacher) .tip-person em{color:#475569}
+:where(html.t-teacher) .tip-person b{color:#0f6b3d}
+:where(html.t-teacher) .booking-tip{border:1px solid #e5edea;background:#fafbfd}
+:where(html.t-teacher) .workflow-dialog .booking-tip label{color:#263955}
+:where(html.t-teacher) .tip-pick>span{color:#475569}
+:where(html.t-teacher) .workflow-dialog .break-cut{border:1px solid #f3d1cc;background:#fff8f7}
+:where(html.t-teacher) .break-cut b{color:#263955}
+:where(html.t-teacher) .break-cut small{color:#b42318}
+:where(html.t-teacher) .ts-detail .ts-cut{color:#b45309}
+:where(html.t-teacher) .slip-cuts li{color:#b42318}
 /* studio-journal.css */
 :where(html.t-teacher) .booking-page,:where(html.t-teacher) .event-log-page{--ui-border:#e1f1ec;--ui-blue:#398d78;color:var(--ui-ink)}
 :where(html.t-teacher) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -929,6 +998,16 @@
 :where(html.t-teacher) .booking-cash-view img{border:1px solid #eaecf0}
 :where(html.t-teacher) .booking-card .booking-card-pkg{color:#c0262d}
 :where(html.t-teacher) .booking-card.cancelled .booking-card-pkg{color:inherit}
+:where(html.t-teacher) .booking-pay-pick button{border:1px solid #f0c36a;background:#fff;color:#7a2e0e}
+:where(html.t-teacher) .booking-debt{border:1px solid #f3b4ad;background:#fff6f5}
+:where(html.t-teacher) .booking-debt h2{color:#b42318}
+:where(html.t-teacher) .booking-card-free{color:#0f766e}
+:where(html.t-teacher) .booking-free{border:1px solid #e3edea}
+:where(html.t-teacher) .booking-free summary{color:#14233a}
+:where(html.t-teacher) .booking-free summary span{color:#7a879b}
+:where(html.t-teacher) .booking-free.on{border-color:#99d5cd;background:#f0fdfa}
+:where(html.t-teacher) .booking-free.on b{color:#0f766e}
+:where(html.t-teacher) .booking-free.on small{color:#64748b}
 /* tasks.css */
 :where(html.t-teacher) .task-count{background:#d92d20;color:#fff}
 :where(html.t-teacher) .task-tabs{background:#f3f7f6}
@@ -1080,6 +1159,9 @@
 :where(html.t-teacher) .support-quick-chip:hover{background:#f0f9f6}
 :where(html.t-teacher) .support-quick-chip.add{color:#2f7261}
 :where(html.t-teacher) .support-quick-list li{border:1px solid #e6efec}
+:where(html.t-teacher) .daily-source{border:0}
+:where(html.t-teacher) .daily-source legend{color:#5b6b82}
+:where(html.t-teacher) .daily-source small{color:#64748b}
 /* availability.css */
 :where(html.t-teacher) .avail-week-bar small{color:#64748b}
 :where(html.t-teacher) .avail-count{color:#52627a}
@@ -1230,6 +1312,29 @@
 :where(html.t-teacher) .update-error{color:#b3372c}
 :where(html.t-teacher) .update-history summary{color:#5b6d84}
 :where(html.t-teacher) .log-entry-points.log-notice{background:#f3faf8;color:#2b6959}
+:where(html.t-teacher) .role-card header{border:0;background:none;box-shadow:none}
+:where(html.t-teacher) .role-card h2{color:#14233a}
+:where(html.t-teacher) .role-card header p{color:#378874}
+:where(html.t-teacher) .role-card h3{color:#5b6b82}
+:where(html.t-teacher) .role-card li{color:#14233a}
+:where(html.t-teacher) .role-view fieldset{border:0}
+:where(html.t-teacher) .role-view label{border:1px solid #e3edea}
+:where(html.t-teacher) .role-view label:has(input:checked){border-color:#378874;background:#f6fcfa}
+:where(html.t-teacher) .role-view label b{color:#14233a}
+:where(html.t-teacher) .role-view label small{color:#64748b}
+:where(html.t-teacher) .my-role{border:1px solid #e6efec}
+:where(html.t-teacher) .my-role h3{color:#14233a}
+:where(html.t-teacher) .my-role li{color:#14233a}
+:where(html.t-teacher) .my-role article{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .my-role article strong{color:#14233a}
+:where(html.t-teacher) .my-role article small{color:#64748b}
+:where(html.t-teacher) .my-role details{border-top:1px solid #f0f5f3}
+:where(html.t-teacher) .my-role summary,:where(html.t-teacher) .account-pass summary{color:#14233a}
+:where(html.t-teacher) .my-role summary{color:#378874}
+:where(html.t-teacher) .my-role summary span,:where(html.t-teacher) .account-pass summary span{color:#7a879b}
+:where(html.t-teacher) .account-pass{border:1px solid #e6efec}
+:where(html.t-teacher) .avatar-dot{background:#dc2626;border:2px solid #fff}
+:where(html.t-teacher) .role-new{border:1px solid #d4eae5;background:#f6fcfa}
 /* meetings.css */
 :where(html.t-teacher) .meeting-row{border:1px solid #e6efec;background:#fff;color:inherit}
 :where(html.t-teacher) .meeting-row:hover{background:#f9fdfc}

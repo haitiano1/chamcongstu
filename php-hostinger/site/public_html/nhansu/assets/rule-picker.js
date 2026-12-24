@@ -72,13 +72,15 @@ export function bindRuleField(form,rules,opts={}){
 }
 // Hộp thoại ghi Event log ngắn gọn (lỗi chấm công, nghỉ gấp): submit(body) gửi API, lỗi hiện ngay trong hộp thoại.
 // Ô điểm theo đề xuất riêng của từng loại (nghỉ gấp, đi muộn); chọn luật nặng thì điểm theo luật.
+// Ô Lưu ý cuối tháng trên mọi form ghi Event log (24/12/2026).
+export const monthMarkPick=()=>'<label class="task-review-pick log-mark-pick"><input type="checkbox" name="month_mark"><span><strong>📌 Lưu ý cuối tháng</strong><small>Tick nếu cuối tháng cần xem xét, xử lý lại. Việc nhỏ thì bỏ qua.</small></span></label>';
 export function ruleLogDialog({title,intro,description,suggested,rules,choices=RULES.tiers.slice(1),submit}){
  const d=document.createElement('dialog');d.className='workflow-dialog finance-dialog';
  const values=[...new Set([...choices,suggested])].filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b);
- d.innerHTML=`<div class="dialog-heading"><h2>${esc(title)}</h2><button class="dialog-close" aria-label="Đóng" type="button">×</button></div><form>${intro?`<p>${intro}</p>`:''}${ruleField(rules)}<label>Nội dung ghi nhận<textarea name="description" rows="4" required minlength="5" maxlength="2000">${esc(description)}</textarea></label><label>Điểm KPI<select name="deduction">${values.map(n=>`<option value="${n}" ${n===suggested?'selected':''}>${n} điểm${n===suggested?' (đề xuất)':''}</option>`).join('')}</select></label><p class="hint">Điểm KPI, khấu trừ vào thưởng tháng trong Bảng lương.</p><p class="error" role="alert"></p><button class="primary" type="submit">Ghi vào Event log</button></form>`;
+ d.innerHTML=`<div class="dialog-heading"><h2>${esc(title)}</h2><button class="dialog-close" aria-label="Đóng" type="button">×</button></div><form>${intro?`<p>${intro}</p>`:''}${ruleField(rules)}<label>Nội dung ghi nhận<textarea name="description" rows="4" required minlength="5" maxlength="2000">${esc(description)}</textarea></label><label>Điểm KPI<select name="deduction">${values.map(n=>`<option value="${n}" ${n===suggested?'selected':''}>${n} điểm${n===suggested?' (đề xuất)':''}</option>`).join('')}</select></label><p class="hint">Điểm KPI, khấu trừ vào thưởng tháng trong Bảng lương.</p>${monthMarkPick()}<p class="error" role="alert"></p><button class="primary" type="submit">Ghi vào Event log</button></form>`;
  document.body.append(d);const form=d.querySelector('form');bindRuleField(form,rules);
  d.querySelector('.dialog-close').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});
  form.onsubmit=async e=>{e.preventDefault();const f=new FormData(form),rule=f.get('rule_id')||'',btn=form.querySelector('[type=submit]');btn.disabled=true;
-  try{await submit({description:f.get('description'),deduction:Number(f.get('deduction')||0),rule_id:rule||null});d.close();}catch(err){d.querySelector('.error').textContent=err.message;}finally{btn.disabled=false;}};
+  try{await submit({description:f.get('description'),deduction:Number(f.get('deduction')||0),rule_id:rule||null,month_mark:f.get('month_mark')==='on'});d.close();}catch(err){d.querySelector('.error').textContent=err.message;}finally{btn.disabled=false;}};
  d.showModal();return d;
 }

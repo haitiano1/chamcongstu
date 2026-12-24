@@ -717,8 +717,77 @@
 :where(html.t-newyear) .cb-recv p small{color:#64748b}
 :where(html.t-newyear) .cb-recv-pick .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
 :where(html.t-newyear) .booking-recv-tag{color:#c0262d}
+:where(html.t-newyear) .booking-recv-tag.ok{color:#15803d}
 :where(html.t-newyear) .booking-recv-form{border:1px solid #f3c98b;background:#fffaf1}
 :where(html.t-newyear) .booking-recv-note{color:#64748b}
+:where(html.t-newyear) .booking-credit{border:1px solid #e8e5ed;background:#fafbfd}
+:where(html.t-newyear) .booking-credit-head b{color:#263955}
+:where(html.t-newyear) .booking-credit-head small{color:#64748b}
+:where(html.t-newyear) .workflow-dialog .booking-credit-row{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .booking-credit-row strong{color:#263955}
+:where(html.t-newyear) .booking-credit-row em{color:#64748b}
+:where(html.t-newyear) .booking-credit-row small{color:#64748b}
+:where(html.t-newyear) .booking-credit-row small.out,:where(html.t-newyear) .break-preview .out{color:#b42318}
+:where(html.t-newyear) .break-preview p{background:#f4f3f7;color:#334155}
+:where(html.t-newyear) .break-list li{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .break-list li small{color:#64748b}
+:where(html.t-newyear) .credit-out li{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .credit-out li:first-child{border-top:0}
+:where(html.t-newyear) .credit-out li strong{color:#263955}
+:where(html.t-newyear) .credit-out li em{color:#b42318}
+:where(html.t-newyear) .self-quick button{border:1px solid #e3dfea;background:#f9f8fc;color:#33435a}
+:where(html.t-newyear) .self-head b{color:#17733f}
+:where(html.t-newyear) .self-list li{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .self-list li>div{color:#263955}
+:where(html.t-newyear) .self-list small{color:#64748b}
+:where(html.t-newyear) .self-day{color:#33435a}
+:where(html.t-newyear) .self-amt{color:#17733f}
+:where(html.t-newyear) .self-list li.off .self-amt,:where(html.t-newyear) .self-list li.off div>span,:where(html.t-newyear) .self-list li.off .self-day,:where(html.t-newyear) div.self-off strong,:where(html.t-newyear) b.self-off{color:#94a3b8}
+:where(html.t-newyear) .self-list .slip-icon.sure{color:#b42318}
+:where(html.t-newyear) .self-person{border:1px solid #eae6f1}
+:where(html.t-newyear) .self-person>summary::before{color:#8b9ab0}
+:where(html.t-newyear) .self-person>summary span{color:#64748b}
+:where(html.t-newyear) .self-person>summary b{color:#17733f}
+:where(html.t-newyear) .self-lines li{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .self-lines li:first-child{border-top:0}
+:where(html.t-newyear) .self-lines strong{color:#33435a}
+:where(html.t-newyear) .self-lines em{color:#52627a}
+:where(html.t-newyear) .self-cta{border-color:#d6ebdf;background:#f5fbf7}
+:where(html.t-newyear) .rs-group-edit input[readonly]{background:#f7f6f9;color:#52627a}
+:where(html.t-newyear) .rule-settings-dialog form .rs-kind{color:#263955}
+:where(html.t-newyear) .ps-list li{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .ps-list b{color:#14233a}
+:where(html.t-newyear) .ps-list small{color:#64748b}
+:where(html.t-newyear) .ps-list .ps-del{color:#b42318}
+:where(html.t-newyear) .ps-now{color:#64748b}
+:where(html.t-newyear) .ps-log{color:#52627a}
+:where(html.t-newyear) .log-mark-chip{background:#fff3d6;color:#8a5a00}
+:where(html.t-newyear) .log-mark-chip.done{background:#e8f6ee;color:#17733f}
+:where(html.t-newyear) .log-mark-count{background:#d92d20;color:#fff}
+:where(html.t-newyear) .log-marks-other{color:#8a5a00}
+:where(html.t-newyear) .log-mark-item{border:1px solid #f0dcae;background:#fffdf6}
+:where(html.t-newyear) .log-mark-item.done{border-color:#e9e6ef;background:#fbf9fd}
+:where(html.t-newyear) .log-mark-top{color:#33435a}
+:where(html.t-newyear) .log-mark-top em{color:#64748b}
+:where(html.t-newyear) .log-mark-top em.minus{color:#b42318}
+:where(html.t-newyear) .log-mark-item p{color:#263955}
+:where(html.t-newyear) .log-mark-item small{color:#52627a}
+:where(html.t-newyear) .tip-edit{border:0;background:none;color:#553986}
+:where(html.t-newyear) .tip-split button{border:1px solid #d6deea;background:#fff;color:#64748b}
+:where(html.t-newyear) .tip-split button.on{border-color:#553986;background:#f3f0f9;color:#553986}
+:where(html.t-newyear) .tip-split small{color:#64748b}
+:where(html.t-newyear) .tip-split small.tip-miss{color:#b45309}
+:where(html.t-newyear) .tip-split small.out{color:#b42318}
+:where(html.t-newyear) .tip-person em{color:#475569}
+:where(html.t-newyear) .tip-person b{color:#0f6b3d}
+:where(html.t-newyear) .booking-tip{border:1px solid #e8e5ed;background:#fafbfd}
+:where(html.t-newyear) .workflow-dialog .booking-tip label{color:#263955}
+:where(html.t-newyear) .tip-pick>span{color:#475569}
+:where(html.t-newyear) .workflow-dialog .break-cut{border:1px solid #f3d1cc;background:#fff8f7}
+:where(html.t-newyear) .break-cut b{color:#263955}
+:where(html.t-newyear) .break-cut small{color:#b42318}
+:where(html.t-newyear) .ts-detail .ts-cut{color:#b45309}
+:where(html.t-newyear) .slip-cuts li{color:#b42318}
 /* studio-journal.css */
 :where(html.t-newyear) .booking-page,:where(html.t-newyear) .event-log-page{--ui-border:#e7e1f1;--ui-blue:#583b8b;color:var(--ui-ink)}
 :where(html.t-newyear) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -929,6 +998,16 @@
 :where(html.t-newyear) .booking-cash-view img{border:1px solid #eaecf0}
 :where(html.t-newyear) .booking-card .booking-card-pkg{color:#c0262d}
 :where(html.t-newyear) .booking-card.cancelled .booking-card-pkg{color:inherit}
+:where(html.t-newyear) .booking-pay-pick button{border:1px solid #f0c36a;background:#fff;color:#7a2e0e}
+:where(html.t-newyear) .booking-debt{border:1px solid #f3b4ad;background:#fff6f5}
+:where(html.t-newyear) .booking-debt h2{color:#b42318}
+:where(html.t-newyear) .booking-card-free{color:#0f766e}
+:where(html.t-newyear) .booking-free{border:1px solid #e7e3ed}
+:where(html.t-newyear) .booking-free summary{color:#14233a}
+:where(html.t-newyear) .booking-free summary span{color:#7a879b}
+:where(html.t-newyear) .booking-free.on{border-color:#99d5cd;background:#f0fdfa}
+:where(html.t-newyear) .booking-free.on b{color:#0f766e}
+:where(html.t-newyear) .booking-free.on small{color:#64748b}
 /* tasks.css */
 :where(html.t-newyear) .task-count{background:#d92d20;color:#fff}
 :where(html.t-newyear) .task-tabs{background:#f4f3f7}
@@ -1080,6 +1159,9 @@
 :where(html.t-newyear) .support-quick-chip:hover{background:#f3f0f9}
 :where(html.t-newyear) .support-quick-chip.add{color:#483070}
 :where(html.t-newyear) .support-quick-list li{border:1px solid #e9e6ef}
+:where(html.t-newyear) .daily-source{border:0}
+:where(html.t-newyear) .daily-source legend{color:#5b6b82}
+:where(html.t-newyear) .daily-source small{color:#64748b}
 /* availability.css */
 :where(html.t-newyear) .avail-week-bar small{color:#64748b}
 :where(html.t-newyear) .avail-count{color:#52627a}
@@ -1230,6 +1312,29 @@
 :where(html.t-newyear) .update-error{color:#b3372c}
 :where(html.t-newyear) .update-history summary{color:#5b6d84}
 :where(html.t-newyear) .log-entry-points.log-notice{background:#f6f3fa;color:#422c67}
+:where(html.t-newyear) .role-card header{border:0;background:none;box-shadow:none}
+:where(html.t-newyear) .role-card h2{color:#14233a}
+:where(html.t-newyear) .role-card header p{color:#553986}
+:where(html.t-newyear) .role-card h3{color:#5b6b82}
+:where(html.t-newyear) .role-card li{color:#14233a}
+:where(html.t-newyear) .role-view fieldset{border:0}
+:where(html.t-newyear) .role-view label{border:1px solid #e7e3ed}
+:where(html.t-newyear) .role-view label:has(input:checked){border-color:#553986;background:#f8f6fc}
+:where(html.t-newyear) .role-view label b{color:#14233a}
+:where(html.t-newyear) .role-view label small{color:#64748b}
+:where(html.t-newyear) .my-role{border:1px solid #e9e6ef}
+:where(html.t-newyear) .my-role h3{color:#14233a}
+:where(html.t-newyear) .my-role li{color:#14233a}
+:where(html.t-newyear) .my-role article{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .my-role article strong{color:#14233a}
+:where(html.t-newyear) .my-role article small{color:#64748b}
+:where(html.t-newyear) .my-role details{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .my-role summary,:where(html.t-newyear) .account-pass summary{color:#14233a}
+:where(html.t-newyear) .my-role summary{color:#553986}
+:where(html.t-newyear) .my-role summary span,:where(html.t-newyear) .account-pass summary span{color:#7a879b}
+:where(html.t-newyear) .account-pass{border:1px solid #e9e6ef}
+:where(html.t-newyear) .avatar-dot{background:#dc2626;border:2px solid #fff}
+:where(html.t-newyear) .role-new{border:1px solid #dcd4ea;background:#f8f6fc}
 /* meetings.css */
 :where(html.t-newyear) .meeting-row{border:1px solid #e9e6ef;background:#fff;color:inherit}
 :where(html.t-newyear) .meeting-row:hover{background:#fbf9fd}

@@ -717,8 +717,77 @@
 :where(html.t-tet) .cb-recv p small{color:#64748b}
 :where(html.t-tet) .cb-recv-pick .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
 :where(html.t-tet) .booking-recv-tag{color:#c0262d}
+:where(html.t-tet) .booking-recv-tag.ok{color:#15803d}
 :where(html.t-tet) .booking-recv-form{border:1px solid #f3c98b;background:#fffaf1}
 :where(html.t-tet) .booking-recv-note{color:#64748b}
+:where(html.t-tet) .booking-credit{border:1px solid #ede7e5;background:#fafbfd}
+:where(html.t-tet) .booking-credit-head b{color:#263955}
+:where(html.t-tet) .booking-credit-head small{color:#64748b}
+:where(html.t-tet) .workflow-dialog .booking-credit-row{border-top:1px solid #f5f1f0}
+:where(html.t-tet) .booking-credit-row strong{color:#263955}
+:where(html.t-tet) .booking-credit-row em{color:#64748b}
+:where(html.t-tet) .booking-credit-row small{color:#64748b}
+:where(html.t-tet) .booking-credit-row small.out,:where(html.t-tet) .break-preview .out{color:#b42318}
+:where(html.t-tet) .break-preview p{background:#f7f3f3;color:#334155}
+:where(html.t-tet) .break-list li{border-top:1px solid #f5f1f0}
+:where(html.t-tet) .break-list li small{color:#64748b}
+:where(html.t-tet) .credit-out li{border-top:1px solid #f5f1f0}
+:where(html.t-tet) .credit-out li:first-child{border-top:0}
+:where(html.t-tet) .credit-out li strong{color:#263955}
+:where(html.t-tet) .credit-out li em{color:#b42318}
+:where(html.t-tet) .self-quick button{border:1px solid #eae1df;background:#fcf8f8;color:#33435a}
+:where(html.t-tet) .self-head b{color:#17733f}
+:where(html.t-tet) .self-list li{border-top:1px solid #f5f1f0}
+:where(html.t-tet) .self-list li>div{color:#263955}
+:where(html.t-tet) .self-list small{color:#64748b}
+:where(html.t-tet) .self-day{color:#33435a}
+:where(html.t-tet) .self-amt{color:#17733f}
+:where(html.t-tet) .self-list li.off .self-amt,:where(html.t-tet) .self-list li.off div>span,:where(html.t-tet) .self-list li.off .self-day,:where(html.t-tet) div.self-off strong,:where(html.t-tet) b.self-off{color:#94a3b8}
+:where(html.t-tet) .self-list .slip-icon.sure{color:#b42318}
+:where(html.t-tet) .self-person{border:1px solid #f1e8e6}
+:where(html.t-tet) .self-person>summary::before{color:#8b9ab0}
+:where(html.t-tet) .self-person>summary span{color:#64748b}
+:where(html.t-tet) .self-person>summary b{color:#17733f}
+:where(html.t-tet) .self-lines li{border-top:1px solid #f5f1f0}
+:where(html.t-tet) .self-lines li:first-child{border-top:0}
+:where(html.t-tet) .self-lines strong{color:#33435a}
+:where(html.t-tet) .self-lines em{color:#52627a}
+:where(html.t-tet) .self-cta{border-color:#d6ebdf;background:#f5fbf7}
+:where(html.t-tet) .rs-group-edit input[readonly]{background:#f9f6f6;color:#52627a}
+:where(html.t-tet) .rule-settings-dialog form .rs-kind{color:#263955}
+:where(html.t-tet) .ps-list li{border-top:1px solid #f5f1f0}
+:where(html.t-tet) .ps-list b{color:#14233a}
+:where(html.t-tet) .ps-list small{color:#64748b}
+:where(html.t-tet) .ps-list .ps-del{color:#b42318}
+:where(html.t-tet) .ps-now{color:#64748b}
+:where(html.t-tet) .ps-log{color:#52627a}
+:where(html.t-tet) .log-mark-chip{background:#fff3d6;color:#8a5a00}
+:where(html.t-tet) .log-mark-chip.done{background:#e8f6ee;color:#17733f}
+:where(html.t-tet) .log-mark-count{background:#d92d20;color:#fff}
+:where(html.t-tet) .log-marks-other{color:#8a5a00}
+:where(html.t-tet) .log-mark-item{border:1px solid #f0dcae;background:#fffdf6}
+:where(html.t-tet) .log-mark-item.done{border-color:#efe8e6;background:#fdfaf9}
+:where(html.t-tet) .log-mark-top{color:#33435a}
+:where(html.t-tet) .log-mark-top em{color:#64748b}
+:where(html.t-tet) .log-mark-top em.minus{color:#b42318}
+:where(html.t-tet) .log-mark-item p{color:#263955}
+:where(html.t-tet) .log-mark-item small{color:#52627a}
+:where(html.t-tet) .tip-edit{border:0;background:none;color:#97282e}
+:where(html.t-tet) .tip-split button{border:1px solid #d6deea;background:#fff;color:#64748b}
+:where(html.t-tet) .tip-split button.on{border-color:#97282e;background:#f9f1f0;color:#97282e}
+:where(html.t-tet) .tip-split small{color:#64748b}
+:where(html.t-tet) .tip-split small.tip-miss{color:#b45309}
+:where(html.t-tet) .tip-split small.out{color:#b42318}
+:where(html.t-tet) .tip-person em{color:#475569}
+:where(html.t-tet) .tip-person b{color:#0f6b3d}
+:where(html.t-tet) .booking-tip{border:1px solid #ede7e5;background:#fafbfd}
+:where(html.t-tet) .workflow-dialog .booking-tip label{color:#263955}
+:where(html.t-tet) .tip-pick>span{color:#475569}
+:where(html.t-tet) .workflow-dialog .break-cut{border:1px solid #f3d1cc;background:#fff8f7}
+:where(html.t-tet) .break-cut b{color:#263955}
+:where(html.t-tet) .break-cut small{color:#b42318}
+:where(html.t-tet) .ts-detail .ts-cut{color:#b45309}
+:where(html.t-tet) .slip-cuts li{color:#b42318}
 /* studio-journal.css */
 :where(html.t-tet) .booking-page,:where(html.t-tet) .event-log-page{--ui-border:#f1e4e1;--ui-blue:#9d2a2f;color:var(--ui-ink)}
 :where(html.t-tet) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -929,6 +998,16 @@
 :where(html.t-tet) .booking-cash-view img{border:1px solid #eaecf0}
 :where(html.t-tet) .booking-card .booking-card-pkg{color:#c0262d}
 :where(html.t-tet) .booking-card.cancelled .booking-card-pkg{color:inherit}
+:where(html.t-tet) .booking-pay-pick button{border:1px solid #f0c36a;background:#fff;color:#7a2e0e}
+:where(html.t-tet) .booking-debt{border:1px solid #f3b4ad;background:#fff6f5}
+:where(html.t-tet) .booking-debt h2{color:#b42318}
+:where(html.t-tet) .booking-card-free{color:#0f766e}
+:where(html.t-tet) .booking-free{border:1px solid #ede4e3}
+:where(html.t-tet) .booking-free summary{color:#14233a}
+:where(html.t-tet) .booking-free summary span{color:#7a879b}
+:where(html.t-tet) .booking-free.on{border-color:#99d5cd;background:#f0fdfa}
+:where(html.t-tet) .booking-free.on b{color:#0f766e}
+:where(html.t-tet) .booking-free.on small{color:#64748b}
 /* tasks.css */
 :where(html.t-tet) .task-count{background:#d92d20;color:#fff}
 :where(html.t-tet) .task-tabs{background:#f7f3f3}
@@ -1080,6 +1159,9 @@
 :where(html.t-tet) .support-quick-chip:hover{background:#f9f1f0}
 :where(html.t-tet) .support-quick-chip.add{color:#7f2226}
 :where(html.t-tet) .support-quick-list li{border:1px solid #efe8e6}
+:where(html.t-tet) .daily-source{border:0}
+:where(html.t-tet) .daily-source legend{color:#5b6b82}
+:where(html.t-tet) .daily-source small{color:#64748b}
 /* availability.css */
 :where(html.t-tet) .avail-week-bar small{color:#64748b}
 :where(html.t-tet) .avail-count{color:#52627a}
@@ -1230,6 +1312,29 @@
 :where(html.t-tet) .update-error{color:#b3372c}
 :where(html.t-tet) .update-history summary{color:#5b6d84}
 :where(html.t-tet) .log-entry-points.log-notice{background:#faf4f3;color:#741f23}
+:where(html.t-tet) .role-card header{border:0;background:none;box-shadow:none}
+:where(html.t-tet) .role-card h2{color:#14233a}
+:where(html.t-tet) .role-card header p{color:#97282e}
+:where(html.t-tet) .role-card h3{color:#5b6b82}
+:where(html.t-tet) .role-card li{color:#14233a}
+:where(html.t-tet) .role-view fieldset{border:0}
+:where(html.t-tet) .role-view label{border:1px solid #ede4e3}
+:where(html.t-tet) .role-view label:has(input:checked){border-color:#97282e;background:#fcf7f6}
+:where(html.t-tet) .role-view label b{color:#14233a}
+:where(html.t-tet) .role-view label small{color:#64748b}
+:where(html.t-tet) .my-role{border:1px solid #efe8e6}
+:where(html.t-tet) .my-role h3{color:#14233a}
+:where(html.t-tet) .my-role li{color:#14233a}
+:where(html.t-tet) .my-role article{border-top:1px solid #f5f1f0}
+:where(html.t-tet) .my-role article strong{color:#14233a}
+:where(html.t-tet) .my-role article small{color:#64748b}
+:where(html.t-tet) .my-role details{border-top:1px solid #f5f1f0}
+:where(html.t-tet) .my-role summary,:where(html.t-tet) .account-pass summary{color:#14233a}
+:where(html.t-tet) .my-role summary{color:#97282e}
+:where(html.t-tet) .my-role summary span,:where(html.t-tet) .account-pass summary span{color:#7a879b}
+:where(html.t-tet) .account-pass{border:1px solid #efe8e6}
+:where(html.t-tet) .avatar-dot{background:#dc2626;border:2px solid #fff}
+:where(html.t-tet) .role-new{border:1px solid #eed0d1;background:#fcf7f6}
 /* meetings.css */
 :where(html.t-tet) .meeting-row{border:1px solid #efe8e6;background:#fff;color:inherit}
 :where(html.t-tet) .meeting-row:hover{background:#fdfaf9}

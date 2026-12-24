@@ -717,8 +717,77 @@
 :where(html.noel) .cb-recv p small{color:#64748b}
 :where(html.noel) .cb-recv-pick .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
 :where(html.noel) .booking-recv-tag{color:#c0262d}
+:where(html.noel) .booking-recv-tag.ok{color:#15803d}
 :where(html.noel) .booking-recv-form{border:1px solid #f3c98b;background:#fffaf1}
 :where(html.noel) .booking-recv-note{color:#64748b}
+:where(html.noel) .booking-credit{border:1px solid #ede6e5;background:#fafbfd}
+:where(html.noel) .booking-credit-head b{color:#263955}
+:where(html.noel) .booking-credit-head small{color:#64748b}
+:where(html.noel) .workflow-dialog .booking-credit-row{border-top:1px solid #f5f0f0}
+:where(html.noel) .booking-credit-row strong{color:#263955}
+:where(html.noel) .booking-credit-row em{color:#64748b}
+:where(html.noel) .booking-credit-row small{color:#64748b}
+:where(html.noel) .booking-credit-row small.out,:where(html.noel) .break-preview .out{color:#b42318}
+:where(html.noel) .break-preview p{background:#f7f3f3;color:#334155}
+:where(html.noel) .break-list li{border-top:1px solid #f5f0f0}
+:where(html.noel) .break-list li small{color:#64748b}
+:where(html.noel) .credit-out li{border-top:1px solid #f5f0f0}
+:where(html.noel) .credit-out li:first-child{border-top:0}
+:where(html.noel) .credit-out li strong{color:#263955}
+:where(html.noel) .credit-out li em{color:#b42318}
+:where(html.noel) .self-quick button{border:1px solid #eae0df;background:#fcf8f8;color:#33435a}
+:where(html.noel) .self-head b{color:#17733f}
+:where(html.noel) .self-list li{border-top:1px solid #f5f0f0}
+:where(html.noel) .self-list li>div{color:#263955}
+:where(html.noel) .self-list small{color:#64748b}
+:where(html.noel) .self-day{color:#33435a}
+:where(html.noel) .self-amt{color:#17733f}
+:where(html.noel) .self-list li.off .self-amt,:where(html.noel) .self-list li.off div>span,:where(html.noel) .self-list li.off .self-day,:where(html.noel) div.self-off strong,:where(html.noel) b.self-off{color:#94a3b8}
+:where(html.noel) .self-list .slip-icon.sure{color:#b42318}
+:where(html.noel) .self-person{border:1px solid #f1e7e6}
+:where(html.noel) .self-person>summary::before{color:#8b9ab0}
+:where(html.noel) .self-person>summary span{color:#64748b}
+:where(html.noel) .self-person>summary b{color:#17733f}
+:where(html.noel) .self-lines li{border-top:1px solid #f5f0f0}
+:where(html.noel) .self-lines li:first-child{border-top:0}
+:where(html.noel) .self-lines strong{color:#33435a}
+:where(html.noel) .self-lines em{color:#52627a}
+:where(html.noel) .self-cta{border-color:#d6ebdf;background:#f5fbf7}
+:where(html.noel) .rs-group-edit input[readonly]{background:#f9f6f6;color:#52627a}
+:where(html.noel) .rule-settings-dialog form .rs-kind{color:#263955}
+:where(html.noel) .ps-list li{border-top:1px solid #f5f0f0}
+:where(html.noel) .ps-list b{color:#14233a}
+:where(html.noel) .ps-list small{color:#64748b}
+:where(html.noel) .ps-list .ps-del{color:#b42318}
+:where(html.noel) .ps-now{color:#64748b}
+:where(html.noel) .ps-log{color:#52627a}
+:where(html.noel) .log-mark-chip{background:#fff3d6;color:#8a5a00}
+:where(html.noel) .log-mark-chip.done{background:#e8f6ee;color:#17733f}
+:where(html.noel) .log-mark-count{background:#d92d20;color:#fff}
+:where(html.noel) .log-marks-other{color:#8a5a00}
+:where(html.noel) .log-mark-item{border:1px solid #f0dcae;background:#fffdf6}
+:where(html.noel) .log-mark-item.done{border-color:#efe7e6;background:#fdfaf9}
+:where(html.noel) .log-mark-top{color:#33435a}
+:where(html.noel) .log-mark-top em{color:#64748b}
+:where(html.noel) .log-mark-top em.minus{color:#b42318}
+:where(html.noel) .log-mark-item p{color:#263955}
+:where(html.noel) .log-mark-item small{color:#52627a}
+:where(html.noel) .tip-edit{border:0;background:none;color:#88373d}
+:where(html.noel) .tip-split button{border:1px solid #d6deea;background:#fff;color:#64748b}
+:where(html.noel) .tip-split button.on{border-color:#88373d;background:#f9f1f0;color:#88373d}
+:where(html.noel) .tip-split small{color:#64748b}
+:where(html.noel) .tip-split small.tip-miss{color:#b45309}
+:where(html.noel) .tip-split small.out{color:#b42318}
+:where(html.noel) .tip-person em{color:#475569}
+:where(html.noel) .tip-person b{color:#0f6b3d}
+:where(html.noel) .booking-tip{border:1px solid #ede6e5;background:#fafbfd}
+:where(html.noel) .workflow-dialog .booking-tip label{color:#263955}
+:where(html.noel) .tip-pick>span{color:#475569}
+:where(html.noel) .workflow-dialog .break-cut{border:1px solid #f3d1cc;background:#fff8f7}
+:where(html.noel) .break-cut b{color:#263955}
+:where(html.noel) .break-cut small{color:#b42318}
+:where(html.noel) .ts-detail .ts-cut{color:#b45309}
+:where(html.noel) .slip-cuts li{color:#b42318}
 /* studio-journal.css */
 :where(html.noel) .booking-page,:where(html.noel) .event-log-page{--ui-border:#f1e3e1;--ui-blue:#8d393f;color:var(--ui-ink)}
 :where(html.noel) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -929,6 +998,16 @@
 :where(html.noel) .booking-cash-view img{border:1px solid #eaecf0}
 :where(html.noel) .booking-card .booking-card-pkg{color:#c0262d}
 :where(html.noel) .booking-card.cancelled .booking-card-pkg{color:inherit}
+:where(html.noel) .booking-pay-pick button{border:1px solid #f0c36a;background:#fff;color:#7a2e0e}
+:where(html.noel) .booking-debt{border:1px solid #f3b4ad;background:#fff6f5}
+:where(html.noel) .booking-debt h2{color:#b42318}
+:where(html.noel) .booking-card-free{color:#0f766e}
+:where(html.noel) .booking-free{border:1px solid #ede4e3}
+:where(html.noel) .booking-free summary{color:#14233a}
+:where(html.noel) .booking-free summary span{color:#7a879b}
+:where(html.noel) .booking-free.on{border-color:#99d5cd;background:#f0fdfa}
+:where(html.noel) .booking-free.on b{color:#0f766e}
+:where(html.noel) .booking-free.on small{color:#64748b}
 /* tasks.css */
 :where(html.noel) .task-count{background:#d92d20;color:#fff}
 :where(html.noel) .task-tabs{background:#f7f3f3}
@@ -1080,6 +1159,9 @@
 :where(html.noel) .support-quick-chip:hover{background:#f9f1f0}
 :where(html.noel) .support-quick-chip.add{color:#722f33}
 :where(html.noel) .support-quick-list li{border:1px solid #efe7e6}
+:where(html.noel) .daily-source{border:0}
+:where(html.noel) .daily-source legend{color:#5b6b82}
+:where(html.noel) .daily-source small{color:#64748b}
 /* availability.css */
 :where(html.noel) .avail-week-bar small{color:#64748b}
 :where(html.noel) .avail-count{color:#52627a}
@@ -1230,6 +1312,29 @@
 :where(html.noel) .update-error{color:#b3372c}
 :where(html.noel) .update-history summary{color:#5b6d84}
 :where(html.noel) .log-entry-points.log-notice{background:#faf4f3;color:#692b2f}
+:where(html.noel) .role-card header{border:0;background:none;box-shadow:none}
+:where(html.noel) .role-card h2{color:#14233a}
+:where(html.noel) .role-card header p{color:#88373d}
+:where(html.noel) .role-card h3{color:#5b6b82}
+:where(html.noel) .role-card li{color:#14233a}
+:where(html.noel) .role-view fieldset{border:0}
+:where(html.noel) .role-view label{border:1px solid #ede4e3}
+:where(html.noel) .role-view label:has(input:checked){border-color:#88373d;background:#fcf7f6}
+:where(html.noel) .role-view label b{color:#14233a}
+:where(html.noel) .role-view label small{color:#64748b}
+:where(html.noel) .my-role{border:1px solid #efe7e6}
+:where(html.noel) .my-role h3{color:#14233a}
+:where(html.noel) .my-role li{color:#14233a}
+:where(html.noel) .my-role article{border-top:1px solid #f5f0f0}
+:where(html.noel) .my-role article strong{color:#14233a}
+:where(html.noel) .my-role article small{color:#64748b}
+:where(html.noel) .my-role details{border-top:1px solid #f5f0f0}
+:where(html.noel) .my-role summary,:where(html.noel) .account-pass summary{color:#14233a}
+:where(html.noel) .my-role summary{color:#88373d}
+:where(html.noel) .my-role summary span,:where(html.noel) .account-pass summary span{color:#7a879b}
+:where(html.noel) .account-pass{border:1px solid #efe7e6}
+:where(html.noel) .avatar-dot{background:#dc2626;border:2px solid #fff}
+:where(html.noel) .role-new{border:1px solid #ead4d5;background:#fcf7f6}
 /* meetings.css */
 :where(html.noel) .meeting-row{border:1px solid #efe7e6;background:#fff;color:inherit}
 :where(html.noel) .meeting-row:hover{background:#fdfaf9}

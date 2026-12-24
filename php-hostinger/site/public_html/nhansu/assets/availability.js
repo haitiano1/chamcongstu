@@ -1,4 +1,4 @@
-import {loadRules,ruleLogDialog,RULES} from './rule-picker.js?v=20261210-quydinh5';
+import {loadRules,ruleLogDialog,RULES} from './rule-picker.js?v=20261224-log1';
 // Đăng ký ca theo tuần: tick ca chắc chắn đi làm, tối thiểu 10 ca (lấy từ máy chủ) rồi chốt; bỏ ca đã chốt là nghỉ gấp.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stamp=v=>v?new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'}).format(v):'—';
@@ -9,6 +9,8 @@ const addDays=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOSt
 const shiftStart=(day,shift)=>Date.parse(day+'T00:00:00+07:00')+SHIFT[shift].start*3600000;
 // Thứ 7, Chủ nhật bắt buộc đi làm (chủ dự án yêu cầu 06/11/2026): máy chủ gửi forced_days, cả 2 ca tự tính, không bỏ được.
 const WEEKEND_RULE=`<div class="avail-warning" role="note"><strong>Không được off Thứ 7, Chủ nhật</strong><ul><li>Cuối tuần đông khách, studio cần đủ nhân viên.</li><li>Đông khách là cơ hội để bạn nhận lương cao hơn, có thêm thưởng Full khách ngày.</li><li>Nếu hay nghỉ ngày đông khách, studio sẽ xem xét lại các ca bạn chấm công đủ ngày mà không có khách.</li></ul></div>`;
+// Có ca ngoại cảnh thì không được nghỉ ngày đó (24/12/2026).
+const OUTDOOR_RULE=`<div class="avail-warning" role="note"><strong>Ngày có ca ngoại cảnh: không được nghỉ</strong><ul><li>Cả 2 ca tự tính là đã đăng ký, không bỏ ca và không nghỉ gấp được.</li><li>Ca ngoại cảnh hủy hoặc dời ngày thì ngày này trở lại bình thường, Telegram sẽ báo.</li></ul></div>`;
 const URGENT_WARNING=`<div class="avail-warning" role="alert"><strong>Bạn chắc chứ? Nghỉ ca làm gấp sẽ bị:</strong><ul><li>Phạt cảnh cáo 100 (tái phạm bị kỉ luật 300)</li><li>Mất lương cứng cố định ca đó</li><li>Mất hoa hồng khách</li><li>Giảm ngày tính thưởng chuyên cần</li></ul></div>`;
 
 function dialog(title,body,cls=''){const d=document.createElement('dialog');d.className='workflow-dialog finance-dialog '+cls;d.innerHTML=`<div class="dialog-heading"><h2>${esc(title)}</h2><button class="dialog-close" aria-label="Đóng" type="button">×</button></div>${body}`;document.body.append(d);d.querySelector('.dialog-close').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return d;}
@@ -26,15 +28,16 @@ export function bindAvailability({api,user,toast}){
  const $=s=>page.querySelector(s);
  // Còn ≤ urgent_days ngày tới ngày của ca (tính theo ngày Việt Nam) thì bỏ ca là nghỉ gấp.
  const isUrgent=day=>(Date.parse(day+'T00:00:00Z')-Date.parse(new Date(data.now+7*3600000).toISOString().slice(0,10)+'T00:00:00Z'))/86400000<=data.urgent_days;
+ const lockWhy=day=>data.forced_why?.[day],lockRule=day=>lockWhy(day)==='outdoor'?OUTDOOR_RULE:WEEKEND_RULE;
  function renderMine(){
   const grid=$('#avail-grid');if(!grid)return;const m=data.mine,on=new Set(m.shifts.map(s=>s.day+'|'+s.shift)),cancelled=new Set(m.cancels.map(c=>c.day+'|'+c.shift)),count=m.shifts.length,min=data.min,today=new Date(data.now+7*3600000).toISOString().slice(0,10),forced=new Set(data.forced_days);
   $('#avail-badge').className='avail-badge '+(m.committed?'done':'draft');$('#avail-badge').textContent=m.committed?(m.auto?'Đã khóa (tuần đã bắt đầu)':'Đã chốt'):'Chưa chốt';
   $('#avail-count').innerHTML=`<strong>${count}</strong> / ${min} ca tối thiểu`;$('#avail-progress').style.width=Math.min(100,count/min*100)+'%';$('#avail-progress').classList.toggle('ok',count>=min);
-  $('#avail-hint').textContent=m.committed?`Đã chốt. Bỏ ca trước từ ${data.urgent_days+1} ngày trở lên: không bị tính (vẫn giữ tối thiểu ${min} ca). Bỏ ca trong vòng ${data.urgent_days} ngày: tính là nghỉ gấp.`:`${forced.size?`Thứ 7, Chủ nhật đã tự tính ${forced.size*2} ca. `:''}Chọn tối thiểu ${min} ca rồi bấm Chốt. Trước khi chốt có thể đổi thoải mái.`;
-  $('#avail-weekend').innerHTML=forced.size?WEEKEND_RULE:'';
-  grid.innerHTML=data.days.map((day,i)=>`<div class="avail-day${day===today?' today':''}"><div class="avail-day-label"><strong>${WEEKDAY[i]}</strong><span>${dm(day)}${day===today?' · Hôm nay':''}</span></div><div class="avail-shifts">${Object.keys(SHIFT).map(s=>{const key=day+'|'+s,past=shiftStart(day,s)<=data.now,sel=on.has(key),cx=!sel&&cancelled.has(key),must=forced.has(day),locked=sel&&m.committed&&!past&&isUrgent(day);return `<button type="button" class="avail-shift${sel?' on':''}${cx?' cancelled':''}${must?' must':''}" data-day="${day}" data-shift="${s}" aria-pressed="${sel}" ${past?'disabled':''}><span class="avail-check" aria-hidden="true">${must?'🔒':sel?'✓':cx?'!':''}</span><span><b>${SHIFT[s].name}</b><small>${cx?'Nghỉ gấp':SHIFT[s].time}</small>${must?'<em class="avail-lock">Bắt buộc</em>':locked?'<em class="avail-lock">Bỏ = nghỉ gấp</em>':''}</span></button>`;}).join('')}</div></div>`).join('');
+  $('#avail-hint').textContent=m.committed?`Đã chốt. Bỏ ca trước từ ${data.urgent_days+1} ngày trở lên: không bị tính (vẫn giữ tối thiểu ${min} ca). Bỏ ca trong vòng ${data.urgent_days} ngày: tính là nghỉ gấp.`:`${forced.size?`Ngày bắt buộc đã tự tính ${forced.size*2} ca. `:''}Chọn tối thiểu ${min} ca rồi bấm Chốt. Trước khi chốt có thể đổi thoải mái.`;
+  {const why=Object.values(data.forced_why||{});$('#avail-weekend').innerHTML=(why.includes('outdoor')?OUTDOOR_RULE:'')+(why.includes('weekend')?WEEKEND_RULE:'');}
+  grid.innerHTML=data.days.map((day,i)=>`<div class="avail-day${day===today?' today':''}"><div class="avail-day-label"><strong>${WEEKDAY[i]}</strong><span>${dm(day)}${day===today?' · Hôm nay':''}</span></div><div class="avail-shifts">${Object.keys(SHIFT).map(s=>{const key=day+'|'+s,past=shiftStart(day,s)<=data.now,sel=on.has(key),cx=!sel&&cancelled.has(key),must=forced.has(day),locked=sel&&m.committed&&!past&&isUrgent(day);return `<button type="button" class="avail-shift${sel?' on':''}${cx?' cancelled':''}${must?' must':''}" data-day="${day}" data-shift="${s}" aria-pressed="${sel}" ${past?'disabled':''}><span class="avail-check" aria-hidden="true">${must?'🔒':sel?'✓':cx?'!':''}</span><span><b>${SHIFT[s].name}</b><small>${cx?'Nghỉ gấp':SHIFT[s].time}</small>${must?`<em class="avail-lock">${lockWhy(day)==='outdoor'?'Ngoại cảnh':'Bắt buộc'}</em>`:locked?'<em class="avail-lock">Bỏ = nghỉ gấp</em>':''}</span></button>`;}).join('')}</div></div>`).join('');
   const commit=$('#avail-commit');commit.hidden=m.committed;commit.disabled=count<min;commit.textContent=count<min?`Chọn thêm ${min-count} ca để chốt`:`Chốt đăng ký tuần (${count} ca)`;
-  for(const b of grid.querySelectorAll('.avail-shift'))b.onclick=()=>b.classList.contains('must')?dialog('Ca bắt buộc',WEEKEND_RULE):toggle(b.dataset.day,b.dataset.shift,b.getAttribute('aria-pressed')!=='true');
+  for(const b of grid.querySelectorAll('.avail-shift'))b.onclick=()=>b.classList.contains('must')?dialog('Ca bắt buộc',lockRule(b.dataset.day)):toggle(b.dataset.day,b.dataset.shift,b.getAttribute('aria-pressed')!=='true');
  }
  function renderTeam(){
   const list=$('#avail-team-list');if(!list||!data.people)return;
@@ -50,7 +53,7 @@ export function bindAvailability({api,user,toast}){
  // Admin/Quản lý đăng ký / bỏ ca hộ nhân viên, kể cả ngày đã qua; không tính nghỉ gấp.
  function manageDialog(p,day,shift,on){
   const label=`${SHIFT[shift].name} (${SHIFT[shift].time}) · ${WEEKDAY[data.days.indexOf(day)]} ${dm(day)}`;
-  if(data.forced_days.includes(day)){dialog('Ca bắt buộc',`<p><strong>${esc(p.name)}</strong> · ${label}</p>${WEEKEND_RULE}`);return;}
+  if(data.forced_days.includes(day)){dialog('Ca bắt buộc',`<p><strong>${esc(p.name)}</strong> · ${label}</p>${lockRule(day)}`);return;}
   const d=dialog(on?'Bỏ ca đã đăng ký':'Đăng ký ca hộ nhân viên',`<form><p class="avail-urgent-shift"><strong>${esc(p.name)}</strong> · ${label}</p><p class="hint">${on?'Bỏ ca này khỏi đăng ký của nhân viên. Không tính nghỉ gấp.':'Ghi ca này là nhân viên đã đăng ký đi làm.'}</p><p class="error" role="alert"></p><div class="avail-urgent-actions"><button class="secondary" type="button" data-cancel>Thôi</button><button class="${on?'danger-button':'primary'}" type="submit">${on?'Bỏ ca':'Đăng ký ca'}</button></div></form>`);
   d.querySelector('[data-cancel]').onclick=()=>d.close();
   d.querySelector('form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]');btn.disabled=true;

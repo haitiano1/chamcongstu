@@ -6,6 +6,7 @@ $a=new App('/var/nhansu-private');$n=0;function verify($v,$message){global $n;if
 function denied(callable $fn,string $want,string $message){try{$fn();}catch(HttpError $e){verify(str_contains($e->getMessage(),$want),$message.' ('.$e->getMessage().')');return;}verify(false,$message.' (không bị chặn)');}
 $img=imagecreatetruecolor(400,300);ob_start();imagejpeg($img,null,80);$jpeg='data:image/jpeg;base64,'.base64_encode(ob_get_clean());
 try{$a->tx(function()use($a,$jpeg){
+ $a->meta('booking_deposit_from','2099-01-01'); // cọc bắt buộc thử ở booking-deposit.php
  $admin=$a->one("SELECT * FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");$a->user=$admin;$today=local_day(now_ms());
  $add=function(string $day,int $min,string $pkg,string $pay='')use($a){$id=uuid_v4();$a->run("INSERT INTO {{shoot_bookings}}(id,source_sheet,source_tab,source_row,shoot_day,minutes,package_label,customer_name,customer_phone,main_alias,support_alias,note,payment_label,status,created_at,updated_at) VALUES(?,'T','Tháng 12',2,?,?,?,'Chị Lan','','HUY','CƯỜNG','',?,'active',?,?)",[$id,$day,$min,$pkg,$pay,now_ms(),now_ms()]);return $id;};
  $save=function(string $id,array $extra)use($a){$e=booking_form($a->one('SELECT * FROM {{shoot_bookings}} WHERE id=?',[$id]));return booking_routes($a,'/bookings/update',['id'=>$id,'day'=>$e['day'],'time'=>$e['time'],'package'=>$e['package'],'customer_name'=>$e['customer_name'],'customer_phone'=>$e['customer_phone'],'makeup'=>'','special'=>'','note'=>$e['note']]+$extra,'POST')[1];};

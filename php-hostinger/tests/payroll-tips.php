@@ -63,6 +63,25 @@ try{$a->tx(function()use($a){
  verify($items[$b1]['shift']==='Ca 1'&&$items[$b1]['time']==='12:00'&&$items[$b1]['entered_by']===$admin['name']&&$items[$b1]['amount']===100000,'Tip khách 12:00 Ca 1, người nhập: '.json_encode($items[$b1],JSON_UNESCAPED_UNICODE));
  verify($items[$b2]['shift']==='Ca 2'&&$items[$b2]['entered_by']==='Google Sheet'&&$items[$b2]['edits']===2,'Tip nhập trên Sheet, sửa 2 lần');
  verify(count($j['log'])===3&&$j['log'][0]['amount']===80000&&$j['log'][0]['old_amount']===50000,'Nhật ký giữ mọi lần nhập, mới nhất trước');
+ // Chia Tip từng khách (24/12/2026): bỏ bớt người, về chia đều, chặn sai.
+ $all=array_column(tip_month($a,'2026-11')['people'],'id');$less=array_values(array_diff($all,[$ua]));$sp=fn($id,$u)=>payroll_bonus_routes($a,'/payroll/tips/split',['month'=>'2026-11','items'=>[['id'=>$id,'users'=>$u]]],'POST');
+ $bad=function(callable $f,string $m){try{$f();}catch(HttpError $e){verify(true,$m);return;}verify(false,$m);};
+ $sp($b1,$less);$t=tip_month($a,'2026-11');verify($t['custom']===1&&$t['shares'][$ua]===(int)round(80000/$split)&&$t['shares'][$less[0]]===(int)round(100000/($split-1)+80000/$split),'Khách Lan bớt 1 người, khách Minh vẫn chia đều');
+ verify($row()['bonus_items']['tips']===$t['shares'][$ua]&&$row()['tip_custom']===1,'Phiếu lương theo phần chia mới');verify(abs(array_sum($t['shares'])-180000)<=$split,'Tổng chia vẫn bằng tổng Tip');
+ $bad(fn()=>$sp($b1,[]),'Phải có ít nhất 1 người');$bad(fn()=>$sp($b1,[999999999]),'Người lạ bị chặn');
+ $keep=$a->user;$a->user=$a->one('SELECT * FROM {{users}} WHERE id=?',[$ua]);$bad(fn()=>$sp($b1,$all),'Nhân viên không sửa được');$_GET['month']='2026-11';$e=payroll_bonus_routes($a,'/payroll/tips',[],'GET')[1];verify(!$e['can_edit']&&$e['items'][0]['present']===null,'Nhân viên chỉ xem');$a->user=$keep;
+ verify($sp($b1,$all)[1]['changed']===1&&tip_month($a,'2026-11')['custom']===0&&tip_month($a,'2026-11')['shares'][$ua]===$share2,'Chọn lại đủ người thì về chia đều');
+ // Nhập Tip + chọn người chia ngay trong Lịch chụp (24/12/2026).
+ $bt=fn($b)=>booking_routes($a,'/bookings/tip',$b,'POST')[1];$logs=(int)$a->scalar('SELECT COUNT(*) FROM {{booking_tip_log}} WHERE booking_id=?',[$b1]);
+ verify($bt(['id'=>$b1,'tip'=>'120k','users'=>$less])['changed']===['tip','tip_split'],'Lưu Tip và người chia một lần');$t=tip_month($a,'2026-11');
+ verify($t['total']===200000&&$t['custom']===1&&(int)$a->scalar('SELECT COUNT(*) FROM {{booking_tip_log}} WHERE booking_id=?',[$b1])===$logs+1,'Tip mới có nhật ký, chia theo người đã chọn');
+ verify((int)$a->scalar("SELECT COUNT(*) FROM {{booking_sheet_queue}} WHERE booking_id=? AND payload_json LIKE '%\"tip\"%'",[$b1])>0,'Tip chờ ghi xuống Sheet');
+ $_GET=['month'=>'2026-11'];$g=booking_routes($a,'/bookings',[],'GET')[1];$gr=array_column($g['rows'],null,'id')[$b1];verify(count($g['tip_staff'])===$split&&$gr['tip_split']['users']===$less&&$gr['tip_shot']===true,'Lịch chụp trả người chia');
+ $bad(fn()=>$bt(['id'=>$b1,'tip'=>'abc']),'Tip phải là số');$bad(fn()=>$bt(['id'=>$b1,'tip'=>'120k','users'=>[]]),'Không để trống người chia');
+ $keep=$a->user;$a->user=$a->one('SELECT * FROM {{users}} WHERE id=?',[$ua]);$bad(fn()=>$bt(['id'=>$b1,'tip'=>'1k']),'Nhân viên không có quyền thì chặn');
+ $a->run('INSERT INTO {{booking_creators}} SELECT ?,?,?',[$ua,$admin['id'],now_ms()]);verify($bt(['id'=>$b1,'tip'=>'120k','users'=>$all])['changed']===['tip_split'],'Người lên lịch chụp chọn được');
+ $a->run("INSERT INTO {{rule_settings}} VALUES('tip_split_staff','2026-01',0,1,1)");rule_settings_rows(true);$bad(fn()=>$bt(['id'=>$b1,'tip'=>'120k','users'=>$less]),'Tắt công tắc thì nhân viên không chọn được');verify($bt(['id'=>$b1,'tip'=>'100k'])['changed']===['tip']&&booking_routes($a,'/bookings',[],'GET')[1]['tip_staff']===[],'Vẫn nhập được Tip');
+ $a->user=$keep;$e=$form($b1);verify(booking_routes($a,'/bookings/update',['id'=>$b1,'day'=>$e['day'],'time'=>$e['time'],'package'=>$e['package'],'customer_name'=>$e['customer_name'],'customer_phone'=>$e['customer_phone'],'makeup'=>$e['makeup'],'special'=>$e['special'],'note'=>$e['note'],'tip'=>$e['tip'],'tip_users'=>$less],'POST')[1]['changed']===['tip_split'],'Sửa lịch chỉ đổi người chia cũng lưu');$bt(['id'=>$b1,'tip'=>'100000','users'=>$all]);
  $a->run("UPDATE {{shoot_bookings}} SET status='cancelled' WHERE id=?",[$b2]);$j=payroll_bonus_routes($a,'/payroll/tips',[],'GET')[1];
  verify($j['total']===100000&&!array_filter($j['log'],fn($l)=>$l['customer_name']==='Anh Minh'&&$l['live']),'Lịch hủy không tính vào Tip tháng');
  verify(tip_share($a,'2026-10',$ua)===null,'Tháng 10 không tự chia Tip');

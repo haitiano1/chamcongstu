@@ -1,5 +1,5 @@
 import {apiUrl} from './paths.js';
-import {RULES} from './rule-picker.js?v=20261210-quydinh5';
+import {RULES} from './rule-picker.js?v=20261224-log1';
 import {jpegDataBytes,PHOTO_TARGET_BYTES} from './photo-upload.js?v=20261020-photo2';
 // Hỗ trợ (chủ dự án yêu cầu 03/11/2026): tab Việc → Hỗ trợ. Nhân viên gửi yêu cầu (loại, tiêu đề, nội dung, tối đa 3 ảnh) thay vì nhắn tin riêng;
 // Admin/Quản lý trao đổi trong yêu cầu, Duyệt / Từ chối (bắt buộc lý do) / Đã xử lý xong. Telegram báo hai bên, nút mở #support:<id>.
@@ -11,14 +11,14 @@ const stamp=ms=>`${clock(ms)} ${dm(vnDay(ms))}`;
 const WEEKDAY=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 const STATUS={pending:'Chờ xử lý',approved:'Đã duyệt',rejected:'Từ chối',done:'Đã xong',withdrawn:'Đã rút',hold:'Đang treo'};
 const ICON={equipment:'🛠',shift:'📅',pay:'💰',other:'💬'};
-const FILTERS=[['open','Đang mở'],['hold','Đang treo'],['done','Đã xong'],['closed','Từ chối / rút'],['','Tất cả']];
+const FILTERS=[['open','Đang mở'],['approved','Đã duyệt'],['hold','Đang treo'],['done','Đã xong'],['closed','Từ chối / rút'],['','Tất cả']];
 const PAGE=12;const maxPhotos=()=>RULES.support_photos;
 
 export function supportPanel(user){const staff=user.role==='employee';return `<section class="card support-board" id="support-main" hidden><div class="support-head"><div><h2>Hỗ trợ</h2><p class="hint">${staff?'Cần gì cứ gửi yêu cầu ở đây thay vì nhắn tin riêng. Quản lý/Admin nhận Telegram ngay và trả lời trong yêu cầu.':'Yêu cầu nhân viên gửi lên. Trả lời, duyệt hoặc từ chối ngay trong từng yêu cầu.'}</p></div>${staff?'<button class="primary" id="support-create" type="button">＋ Gửi yêu cầu</button>':''}</div><div class="task-toolbar"><div class="task-tabs" role="group" aria-label="Trạng thái yêu cầu">${FILTERS.map(([v,l],i)=>`<button type="button" data-support-filter="${v}" class="${i?'':'active'}" aria-pressed="${!i}">${l}</button>`).join('')}</div><button class="text-button" id="support-refresh" type="button">↻ Làm mới</button></div><p id="support-loading" class="hint" role="status" aria-live="polite"></p><div id="support-list" class="task-list"></div><nav id="support-pager" class="task-pager" aria-label="Phân trang yêu cầu" hidden></nav></section>`;}
 
 // Ảnh chọn từ máy hoặc chụp: thu về JPEG cạnh dài tối đa 1280px, dưới ~180 KB (máy chủ nhận JPEG ≤ 250 KB).
 // Đọc bằng FileReader (data:) vì CSP của trang không cho ảnh blob:.
-async function fileToJpeg(file){if(file.size>25*1024*1024)throw new Error('Ảnh quá lớn (trên 25 MB). Hãy chọn ảnh khác.');{
+export async function fileToJpeg(file){if(file.size>25*1024*1024)throw new Error('Ảnh quá lớn (trên 25 MB). Hãy chọn ảnh khác.');{
  const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error('Không đọc được ảnh này.'));r.readAsDataURL(file);});
  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Không đọc được ảnh này. Hãy chọn ảnh JPG/PNG khác.'));i.src=url;});
  const w=img.naturalWidth,h=img.naturalHeight;if(Math.min(w,h)<120)throw new Error('Ảnh quá nhỏ, hãy chọn ảnh rõ hơn.');
@@ -33,18 +33,19 @@ async function fileToJpeg(file){if(file.size>25*1024*1024)throw new Error('Ảnh
 export function bindSupport({api,user,toast,dialog,onCount}){
  const staff=user.role==='employee',manager=['admin','manager'].includes(user.role),list=document.querySelector('#support-list');if(!list)return {};
  let rows=[],cats={},catLabels={},quick=[],filter='open',page=1,version=0,loaded=false;
- const visible=()=>rows.filter(r=>filter==='open'?['pending','approved'].includes(r.status):filter==='hold'?r.status==='hold':filter==='done'?r.status==='done':filter==='closed'?['rejected','withdrawn'].includes(r.status):true);
+ const inTab=(r,f)=>f==='open'?r.status==='pending':f==='closed'?['rejected','withdrawn'].includes(r.status):!f||r.status===f;
+ const visible=()=>rows.filter(r=>inTab(r,filter));
  const dayHead=d=>{const today=vnDay(Date.now()),label=`${WEEKDAY[new Date(d+'T00:00:00Z').getUTCDay()]}, ${dm(d)}`;return d===today?`<em>Hôm nay</em> ${label}`:d===vnDay(Date.now()-86400000)?`<em class="past">Hôm qua</em> ${label}`:label;};
  function card(r){return `<li><button type="button" class="support-card ${r.status}${r.unread&&staff?' unread':''}" data-support-id="${r.id}"><span class="task-meta"><span class="support-status ${r.status}">${STATUS[r.status]}</span><span class="task-chip">${ICON[r.category]||'💬'} ${esc(catLabels[r.category]||'Khác')}</span>${manager?`<span class="task-chip who">👤 ${esc(r.name)}</span>`:''}${r.photos?`<span class="task-chip">📷 ${r.photos}</span>`:''}${r.messages?`<span class="task-chip">💬 ${r.messages}</span>`:''}${r.unread&&staff?'<span class="task-state new">Có cập nhật mới</span>':''}</span><strong class="support-title">${esc(r.title)}</strong><span class="task-body">${esc(r.body)}</span><small class="support-foot">Gửi lúc ${clock(r.created_at)}${r.last_at>r.created_at+60000?` · cập nhật ${stamp(r.last_at)}`:''}</small></button></li>`;}
  function render(){const shown=visible(),byDay=new Map();for(const r of shown){const d=vnDay(r.created_at);if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push(r);}
   const units=[...byDay].sort((a,b)=>b[0].localeCompare(a[0])).flatMap(([d,items])=>items.map(r=>({d,r})));const pages=Math.max(1,Math.ceil(units.length/PAGE));page=Math.min(Math.max(1,page),pages);
-  let html='',cur=null;for(const {d,r} of units.slice((page-1)*PAGE,page*PAGE)){if(d!==cur){if(cur!==null)html+='</ul></div>';cur=d;const open=byDay.get(d).filter(x=>['pending','approved'].includes(x.status)).length;html+=`<div class="task-day"><div class="task-day-head"><h3>${dayHead(d)}</h3><span>${byDay.get(d).length} yêu cầu${open?` · <b>${open} đang mở</b>`:''}</span></div><ul class="task-day-list">`;}html+=card(r);}
+  let html='',cur=null;for(const {d,r} of units.slice((page-1)*PAGE,page*PAGE)){if(d!==cur){if(cur!==null)html+='</ul></div>';cur=d;const open=byDay.get(d).filter(x=>x.status==='pending').length;html+=`<div class="task-day"><div class="task-day-head"><h3>${dayHead(d)}</h3><span>${byDay.get(d).length} yêu cầu${open?` · <b>${open} chờ xử lý</b>`:''}</span></div><ul class="task-day-list">`;}html+=card(r);}
   if(cur!==null)html+='</ul></div>';
   list.innerHTML=html||`<div class="task-empty"><span aria-hidden="true">✓</span><p>${filter==='open'?(staff?'Bạn chưa có yêu cầu nào đang mở.':'Không có yêu cầu nào đang chờ.'):'Chưa có yêu cầu phù hợp.'}</p>${staff&&filter==='open'?'<p class="hint">Cần hỗ trợ gì, bấm ＋ Gửi yêu cầu.</p>':''}</div>`;
   const pager=document.querySelector('#support-pager');pager.hidden=pages<2;pager.innerHTML=pages<2?'':`<button type="button" class="secondary" data-support-page="-1"${page<=1?' disabled':''}>‹ Trước</button><span><b>Trang ${page}/${pages}</b><small>${units.length} yêu cầu</small></span><button type="button" class="secondary" data-support-page="1"${page>=pages?' disabled':''}>Sau ›</button>`;
   for(const b of pager.querySelectorAll('[data-support-page]'))b.onclick=()=>{page+=Number(b.dataset.supportPage);render();document.querySelector('#support-main').scrollIntoView({behavior:'smooth',block:'start'});};
-  const openTab=document.querySelector('[data-support-filter="open"]');if(openTab){const n=rows.filter(r=>['pending','approved'].includes(r.status)).length;openTab.innerHTML=`Đang mở${n?` <span class="task-tab-count">${n>99?'99+':n}</span>`:''}`;}
-  const holdTab=document.querySelector('[data-support-filter="hold"]');if(holdTab){const n=rows.filter(r=>r.status==='hold').length;holdTab.innerHTML=`Đang treo${n?` <span class="task-tab-count">${n>99?'99+':n}</span>`:''}`;}}
+  // Số trên tab: Đang mở / Đang treo = số yêu cầu; tab khác chỉ báo nhân viên yêu cầu có cập nhật chưa xem (VD vừa được duyệt).
+  for(const [f,label] of FILTERS){const tab=document.querySelector(`[data-support-filter="${f}"]`),n=f==='open'||f==='hold'?rows.filter(r=>inTab(r,f)).length:f&&staff?rows.filter(r=>r.unread&&inTab(r,f)).length:0;if(tab)tab.innerHTML=`${label}${n?` <span class="task-tab-count">${n>99?'99+':n}</span>`:''}`;}}
  async function load(){const request=++version,note=document.querySelector('#support-loading');note.textContent=loaded?'':'Đang tải…';
   try{const d=await api('tasks/support');if(request!==version)return;rows=d.rows;cats=d.categories||{};catLabels=d.category_labels||cats;quick=d.quick||[];loaded=true;note.textContent='';onCount?.(d.pending);render();}catch(e){if(request===version)note.textContent=e.message;}}
  list.onclick=e=>{const b=e.target.closest('[data-support-id]');if(b)detail(b.dataset.supportId);};

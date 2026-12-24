@@ -145,3 +145,9 @@
 .booking-cash-view{margin:12px 0 0}.booking-cash-view figcaption{font-weight:600;margin:0 0 6px}.booking-cash-view img{max-width:100%;max-height:320px;border-radius:10px;border:1px solid #eaecf0}
 .booking-card .booking-card-pkg{color:#c0262d;font-weight:800}
 .booking-card.cancelled .booking-card-pkg{color:inherit;font-weight:600}
+.booking-pay-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 100%}.booking-pay-pick button{min-height:46px;padding:8px;border:1px solid #f0c36a;border-radius:10px;background:#fff;color:#7a2e0e;font-weight:700;font-size:14px}
+.booking-debt{border:1px solid #f3b4ad;background:#fff6f5}.booking-debt h2{color:#b42318}.booking-debt ul{margin:8px 0 12px;padding-left:18px;font-size:14px;line-height:1.6}
+/* Khách chụp lại · 0đ */
+.booking-card-free{display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:#0f766e}
+.booking-free{border:1px solid #dfe7f1;border-radius:12px;padding:0 14px;margin:10px 0}.booking-free summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;cursor:pointer;list-style:none;font-weight:600;color:#14233a}.booking-free summary::-webkit-details-marker{display:none}.booking-free summary span{font-size:20px;color:#7a879b}.booking-free[open] summary span{transform:rotate(90deg)}.booking-free form{display:grid;gap:12px;padding:0 0 14px}.booking-free form p{margin:0}.booking-free form .error:empty{display:none}.booking-free label{margin:0}
+.booking-free.on{display:flex;align-items:center;gap:10px;padding:12px 14px;border-color:#99d5cd;background:#f0fdfa}.booking-free.on p{flex:1;min-width:0;margin:0;display:grid;gap:3px;overflow-wrap:anywhere}.booking-free.on b{color:#0f766e}.booking-free.on small{color:#64748b;font-size:12.5px}.booking-free.on button{flex:none;min-height:44px}

@@ -33,13 +33,20 @@ try{$a->tx(function()use($a){
  denied(fn()=>$post(['id'=>$none,'received'=>399000]),'Chọn gói','Chưa chọn gói');denied(fn()=>$post(['id'=>$up,'received'=>699000]),'chụp xong','Chưa tới giờ chụp');
  // Team: một con số chung với Tổng tiền Team.
  booking_routes($a,'/bookings/team',['id'=>$t,'count'=>7],'POST');verify($row($t)['money']['recv']['list']===2443000&&$row($t2)['money']['recv']['state']==='team','Team 7 người');
- $post(['id'=>$t,'received'=>2443000,'expected'=>2443000]);verify($row($t)['money']['recv']['confirmed']&&$row($t)['team_amount']===null,'Team đúng số tiền');
+ $post(['id'=>$t,'received'=>2443000,'expected'=>2443000]);verify($row($t)['money']['recv']['confirmed']&&$row($t)['team_amount']===null,'Team đúng số tiền');verify(!isset($row($t)['received'])&&isset($row($t)['money']['recv']['by']),'Team đúng số người × giá: thẻ không hiện, popup vẫn ghi người xác nhận');
  $r=$post(['id'=>$t,'received'=>1200000,'expected'=>2443000]);verify($r['recv']['custom']&&$row($t)['team_amount']===1200000&&$cb($t)['package']===1200000&&$row($t)['received']===1200000,'Team thực nhận 1tr2 = tổng tiền Team');
  booking_routes($a,'/bookings/team',['id'=>$t,'count'=>7,'amount'=>1500000],'POST');verify($row($t)['money']['recv']['amount']===1500000,'Sửa ở khung Team thì popup tiền theo');
  $r=$post(['id'=>$t,'received'=>1200000,'expected'=>2443000]);verify($r['changed']&&$row($t)['team_amount']===1200000,'Nhập lại số cũ vẫn ghi');
  $post(['id'=>$t,'received'=>2443000,'expected'=>2443000]);verify($row($t)['team_amount']===null,'Về tự tính');
  denied(fn()=>$post(['id'=>$t2,'received'=>349000]),'Nhóm Team','Dòng khác của nhóm');
  verify(booking_customer_items($a,$a->all('SELECT * FROM {{shoot_bookings}} WHERE id=?',[$b]))[$b]['units']===2,'Hoa hồng vẫn theo gói');
+ // Ghi bởi ai, lúc nào: giữ người xác nhận dù sau đó người khác sửa cọc.
+ $boss=$a->user;$post(['id'=>$b,'received'=>850000,'expected'=>999000,'note'=>'Giảm giá khách quen']);$by=$row($b)['received_by'];verify($by['name']===$boss['name']&&abs($by['time']-now_ms())<60000,'Ghi bởi người xác nhận');
+ $other=$a->one("SELECT * FROM {{users}} WHERE role IN ('admin','manager') AND archived=0 AND id!=? ORDER BY id LIMIT 1",[$boss['id']]);if(!$other){$a->run("INSERT INTO {{users}}(name,email,password,role,employee_code,notes) VALUES('BR Quan Ly','br@rep.test','x','manager','BR-1','')");$other=$a->one('SELECT * FROM {{users}} WHERE id=LAST_INSERT_ID()');}
+ $a->user=$other;$post(['id'=>$b,'deposit'=>200000]);verify($row($b)['received_by']['name']===$boss['name'],'Sửa cọc không đổi người xác nhận');
+ $post(['id'=>$s,'received'=>780000,'expected'=>799000,'note'=>'Bớt 19k']);$post(['id'=>$s,'received'=>799000,'expected'=>799000]);verify($row($s)['money']['recv']['by']['name']===$other['name']&&!isset($row($s)['received']),'Đúng tiền gói cũng ghi người xác nhận');
+ booking_routes($a,'/bookings/team',['id'=>$t,'count'=>7,'amount'=>1300000],'POST');verify($row($t)['received_by']['name']===$other['name'],'Sửa ở khung Team: người sửa khung Team');$a->user=$boss;
+ verify(!isset($row($none)['money']['recv']['by']),'Chưa xác nhận thì không có tên');
  // Nhân viên không có quyền nhập tiền: thấy nhãn, không thấy ô sửa.
  $post(['id'=>$b,'received'=>900000,'expected'=>999000]);$staff=$a->one("SELECT * FROM {{users}} WHERE role='employee' AND archived=0 AND status!='inactive' ORDER BY id LIMIT 1");
  $a->run('DELETE FROM {{cashbook_editors}}');$a->run('DELETE FROM {{booking_creators}}');$a->user=$staff;$x=$row($b);verify($x['received']===900000&&!isset($x['money']),'Nhân viên thấy nhãn');

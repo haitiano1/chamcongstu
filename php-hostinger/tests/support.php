@@ -31,7 +31,7 @@ try{$a->tx(function()use($a){
  $fail(fn()=>$call("/tasks/support/$id/status",['status'=>'approved','note'=>'','version'=>$v+5]),'Sai phiên bản');
  $call("/tasks/support/$id/status",['status'=>'approved','note'=>'Chiều nay mua đèn mới','version'=>$v]);
  $as($staff);verify(support_pending($a)===1,'Duyệt thì nhân viên có cập nhật mới');$fail(fn()=>$call("/tasks/support/$id/withdraw"),'Đã duyệt không rút được');
- $as($manager);verify(support_pending($a)===$base+1,'Đã duyệt vẫn tính chưa xong');$call("/tasks/support/$id/status",['status'=>'done','note'=>'','version'=>$v+1]);verify(support_pending($a)===$base,'Đã xong thì hết chờ');
+ $as($manager);verify(support_pending($a)===$base,'Đã duyệt thì hết chờ xử lý');$call("/tasks/support/$id/status",['status'=>'done','note'=>'','version'=>$v+1]);verify(support_pending($a)===$base,'Đã xong thì hết chờ');
  $fail(fn()=>$call("/tasks/support/$id/status",['status'=>'approved','note'=>'','version'=>$v+2]),'Đã xong không duyệt lại');
  $d=$call('/tasks/support/'.$id,[],'GET')[1];verify(array_column($d['messages'],'status')===[null,null,'approved','done']&&$d['request']['status']==='done','Lịch sử trao đổi + trạng thái đủ');
  // Rút yêu cầu khi còn Chờ xử lý; đã rút không trả lời được.

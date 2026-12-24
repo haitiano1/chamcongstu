@@ -717,8 +717,77 @@
 :where(html.t-valentine) .cb-recv p small{color:#64748b}
 :where(html.t-valentine) .cb-recv-pick .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
 :where(html.t-valentine) .booking-recv-tag{color:#c0262d}
+:where(html.t-valentine) .booking-recv-tag.ok{color:#15803d}
 :where(html.t-valentine) .booking-recv-form{border:1px solid #f3c98b;background:#fffaf1}
 :where(html.t-valentine) .booking-recv-note{color:#64748b}
+:where(html.t-valentine) .booking-credit{border:1px solid #ede5e7;background:#fafbfd}
+:where(html.t-valentine) .booking-credit-head b{color:#263955}
+:where(html.t-valentine) .booking-credit-head small{color:#64748b}
+:where(html.t-valentine) .workflow-dialog .booking-credit-row{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .booking-credit-row strong{color:#263955}
+:where(html.t-valentine) .booking-credit-row em{color:#64748b}
+:where(html.t-valentine) .booking-credit-row small{color:#64748b}
+:where(html.t-valentine) .booking-credit-row small.out,:where(html.t-valentine) .break-preview .out{color:#b42318}
+:where(html.t-valentine) .break-preview p{background:#f7f3f3;color:#334155}
+:where(html.t-valentine) .break-list li{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .break-list li small{color:#64748b}
+:where(html.t-valentine) .credit-out li{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .credit-out li:first-child{border-top:0}
+:where(html.t-valentine) .credit-out li strong{color:#263955}
+:where(html.t-valentine) .credit-out li em{color:#b42318}
+:where(html.t-valentine) .self-quick button{border:1px solid #eadfe1;background:#fcf8f8;color:#33435a}
+:where(html.t-valentine) .self-head b{color:#17733f}
+:where(html.t-valentine) .self-list li{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .self-list li>div{color:#263955}
+:where(html.t-valentine) .self-list small{color:#64748b}
+:where(html.t-valentine) .self-day{color:#33435a}
+:where(html.t-valentine) .self-amt{color:#17733f}
+:where(html.t-valentine) .self-list li.off .self-amt,:where(html.t-valentine) .self-list li.off div>span,:where(html.t-valentine) .self-list li.off .self-day,:where(html.t-valentine) div.self-off strong,:where(html.t-valentine) b.self-off{color:#94a3b8}
+:where(html.t-valentine) .self-list .slip-icon.sure{color:#b42318}
+:where(html.t-valentine) .self-person{border:1px solid #f1e6e8}
+:where(html.t-valentine) .self-person>summary::before{color:#8b9ab0}
+:where(html.t-valentine) .self-person>summary span{color:#64748b}
+:where(html.t-valentine) .self-person>summary b{color:#17733f}
+:where(html.t-valentine) .self-lines li{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .self-lines li:first-child{border-top:0}
+:where(html.t-valentine) .self-lines strong{color:#33435a}
+:where(html.t-valentine) .self-lines em{color:#52627a}
+:where(html.t-valentine) .self-cta{border-color:#d6ebdf;background:#f5fbf7}
+:where(html.t-valentine) .rs-group-edit input[readonly]{background:#f9f6f6;color:#52627a}
+:where(html.t-valentine) .rule-settings-dialog form .rs-kind{color:#263955}
+:where(html.t-valentine) .ps-list li{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .ps-list b{color:#14233a}
+:where(html.t-valentine) .ps-list small{color:#64748b}
+:where(html.t-valentine) .ps-list .ps-del{color:#b42318}
+:where(html.t-valentine) .ps-now{color:#64748b}
+:where(html.t-valentine) .ps-log{color:#52627a}
+:where(html.t-valentine) .log-mark-chip{background:#fff3d6;color:#8a5a00}
+:where(html.t-valentine) .log-mark-chip.done{background:#e8f6ee;color:#17733f}
+:where(html.t-valentine) .log-mark-count{background:#d92d20;color:#fff}
+:where(html.t-valentine) .log-marks-other{color:#8a5a00}
+:where(html.t-valentine) .log-mark-item{border:1px solid #f0dcae;background:#fffdf6}
+:where(html.t-valentine) .log-mark-item.done{border-color:#efe6e8;background:#fdf9fa}
+:where(html.t-valentine) .log-mark-top{color:#33435a}
+:where(html.t-valentine) .log-mark-top em{color:#64748b}
+:where(html.t-valentine) .log-mark-top em.minus{color:#b42318}
+:where(html.t-valentine) .log-mark-item p{color:#263955}
+:where(html.t-valentine) .log-mark-item small{color:#52627a}
+:where(html.t-valentine) .tip-edit{border:0;background:none;color:#912e47}
+:where(html.t-valentine) .tip-split button{border:1px solid #d6deea;background:#fff;color:#64748b}
+:where(html.t-valentine) .tip-split button.on{border-color:#912e47;background:#f9f0f1;color:#912e47}
+:where(html.t-valentine) .tip-split small{color:#64748b}
+:where(html.t-valentine) .tip-split small.tip-miss{color:#b45309}
+:where(html.t-valentine) .tip-split small.out{color:#b42318}
+:where(html.t-valentine) .tip-person em{color:#475569}
+:where(html.t-valentine) .tip-person b{color:#0f6b3d}
+:where(html.t-valentine) .booking-tip{border:1px solid #ede5e7;background:#fafbfd}
+:where(html.t-valentine) .workflow-dialog .booking-tip label{color:#263955}
+:where(html.t-valentine) .tip-pick>span{color:#475569}
+:where(html.t-valentine) .workflow-dialog .break-cut{border:1px solid #f3d1cc;background:#fff8f7}
+:where(html.t-valentine) .break-cut b{color:#263955}
+:where(html.t-valentine) .break-cut small{color:#b42318}
+:where(html.t-valentine) .ts-detail .ts-cut{color:#b45309}
+:where(html.t-valentine) .slip-cuts li{color:#b42318}
 /* studio-journal.css */
 :where(html.t-valentine) .booking-page,:where(html.t-valentine) .event-log-page{--ui-border:#f1e1e4;--ui-blue:#973049;color:var(--ui-ink)}
 :where(html.t-valentine) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -929,6 +998,16 @@
 :where(html.t-valentine) .booking-cash-view img{border:1px solid #eaecf0}
 :where(html.t-valentine) .booking-card .booking-card-pkg{color:#c0262d}
 :where(html.t-valentine) .booking-card.cancelled .booking-card-pkg{color:inherit}
+:where(html.t-valentine) .booking-pay-pick button{border:1px solid #f0c36a;background:#fff;color:#7a2e0e}
+:where(html.t-valentine) .booking-debt{border:1px solid #f3b4ad;background:#fff6f5}
+:where(html.t-valentine) .booking-debt h2{color:#b42318}
+:where(html.t-valentine) .booking-card-free{color:#0f766e}
+:where(html.t-valentine) .booking-free{border:1px solid #ede3e4}
+:where(html.t-valentine) .booking-free summary{color:#14233a}
+:where(html.t-valentine) .booking-free summary span{color:#7a879b}
+:where(html.t-valentine) .booking-free.on{border-color:#99d5cd;background:#f0fdfa}
+:where(html.t-valentine) .booking-free.on b{color:#0f766e}
+:where(html.t-valentine) .booking-free.on small{color:#64748b}
 /* tasks.css */
 :where(html.t-valentine) .task-count{background:#d92d20;color:#fff}
 :where(html.t-valentine) .task-tabs{background:#f7f3f3}
@@ -1080,6 +1159,9 @@
 :where(html.t-valentine) .support-quick-chip:hover{background:#f9f0f1}
 :where(html.t-valentine) .support-quick-chip.add{color:#7a273b}
 :where(html.t-valentine) .support-quick-list li{border:1px solid #efe6e8}
+:where(html.t-valentine) .daily-source{border:0}
+:where(html.t-valentine) .daily-source legend{color:#5b6b82}
+:where(html.t-valentine) .daily-source small{color:#64748b}
 /* availability.css */
 :where(html.t-valentine) .avail-week-bar small{color:#64748b}
 :where(html.t-valentine) .avail-count{color:#52627a}
@@ -1230,6 +1312,29 @@
 :where(html.t-valentine) .update-error{color:#b3372c}
 :where(html.t-valentine) .update-history summary{color:#5b6d84}
 :where(html.t-valentine) .log-entry-points.log-notice{background:#faf3f4;color:#702337}
+:where(html.t-valentine) .role-card header{border:0;background:none;box-shadow:none}
+:where(html.t-valentine) .role-card h2{color:#14233a}
+:where(html.t-valentine) .role-card header p{color:#912e47}
+:where(html.t-valentine) .role-card h3{color:#5b6b82}
+:where(html.t-valentine) .role-card li{color:#14233a}
+:where(html.t-valentine) .role-view fieldset{border:0}
+:where(html.t-valentine) .role-view label{border:1px solid #ede3e4}
+:where(html.t-valentine) .role-view label:has(input:checked){border-color:#912e47;background:#fcf6f7}
+:where(html.t-valentine) .role-view label b{color:#14233a}
+:where(html.t-valentine) .role-view label small{color:#64748b}
+:where(html.t-valentine) .my-role{border:1px solid #efe6e8}
+:where(html.t-valentine) .my-role h3{color:#14233a}
+:where(html.t-valentine) .my-role li{color:#14233a}
+:where(html.t-valentine) .my-role article{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .my-role article strong{color:#14233a}
+:where(html.t-valentine) .my-role article small{color:#64748b}
+:where(html.t-valentine) .my-role details{border-top:1px solid #f5f0f1}
+:where(html.t-valentine) .my-role summary,:where(html.t-valentine) .account-pass summary{color:#14233a}
+:where(html.t-valentine) .my-role summary{color:#912e47}
+:where(html.t-valentine) .my-role summary span,:where(html.t-valentine) .account-pass summary span{color:#7a879b}
+:where(html.t-valentine) .account-pass{border:1px solid #efe6e8}
+:where(html.t-valentine) .avatar-dot{background:#dc2626;border:2px solid #fff}
+:where(html.t-valentine) .role-new{border:1px solid #edd1d8;background:#fcf6f7}
 /* meetings.css */
 :where(html.t-valentine) .meeting-row{border:1px solid #efe6e8;background:#fff;color:inherit}
 :where(html.t-valentine) .meeting-row:hover{background:#fdf9fa}

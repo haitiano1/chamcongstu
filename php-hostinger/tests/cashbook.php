@@ -3,6 +3,7 @@
 foreach(['bootstrap','telegram','bookings','people-finance','tasks','availability','meetings'] as $f)require_once __DIR__.'/../site/nhansu-private/lib/'.$f.'.php';
 $a=new App('/var/nhansu-private');$n=0;function verify($v,$message){global $n;if(!$v)throw new RuntimeException('FAIL: '.$message);$n++;}
 try{$a->tx(function()use($a){
+ $a->meta('booking_deposit_from','2099-01-01'); // cọc bắt buộc thử ở booking-deposit.php
  $a->run('DELETE FROM {{rule_settings}}');rule_settings_rows(true);$a->run("DELETE FROM {{meta}} WHERE `key` IN ('list_cash_in','list_cash_out')");rule_list_items('',true);
  $admin=$a->one("SELECT * FROM {{users}} WHERE role='admin' AND archived=0 ORDER BY id LIMIT 1");
  $staff=$a->one("SELECT * FROM {{users}} WHERE role='employee' AND archived=0 AND status!='inactive' ORDER BY id LIMIT 1");

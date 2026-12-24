@@ -11,11 +11,17 @@ const AVAIL_SHIFTS=['day_first','day_second'];
 // Ca bắt buộc không lưu vào shift_availability; mọi chỗ đọc ca đăng ký đi qua avail_shifts() để luôn có đủ, kể cả nhân viên mới.
 const AVAIL_WEEKEND_FROM='2026-11-09';
 function avail_forced(string $day): bool {return $day>=AVAIL_WEEKEND_FROM&&rule_setting('avail_weekend',substr($day,0,7))===1&&(int)date('N',strtotime($day.'T00:00:00Z'))>=6;}
+// Ngày bắt buộc trong khoảng: ngày => 'weekend' | 'outdoor' (có ca ngoại cảnh, chủ dự án chốt 24/12/2026).
+function avail_locked(App $a,string $from,string $to): array {
+ $out=[];foreach(function_exists('outdoor_lock_days')?outdoor_lock_days($a,$from,$to):[] as $d)$out[$d]='outdoor';
+ for($d=$from;$d<=$to;$d=date('Y-m-d',strtotime($d.'T00:00:00Z')+86400))if(avail_forced($d))$out[$d]??='weekend';ksort($out);return $out;
+}
+function avail_locked_fail(string $why): never {fail($why==='outdoor'?'Ngày này có ca ngoại cảnh, không được nghỉ nên không bỏ được ca.':'Thứ 7, Chủ nhật bắt buộc đi làm, không bỏ được ca.',409);}
 function avail_shifts(App $a,string $from,string $to,array $users): array {
  if(!$users)return [];$in=implode(',',array_fill(0,count($users),'?'));$out=[];
  foreach($a->all("SELECT user_id,day,shift,created_at FROM {{shift_availability}} WHERE day>=? AND day<=? AND user_id IN ($in)",[$from,$to,...$users]) as $r)$out[$r['day'].'|'.$r['shift'].'|'.$r['user_id']]=$r;
  $staff=array_map('intval',array_column($a->all("SELECT id FROM {{users}} WHERE role='employee' AND id IN ($in)",$users),'id'));
- for($d=$from;$d<=$to;$d=date('Y-m-d',strtotime($d.'T00:00:00Z')+86400))if(avail_forced($d))foreach($staff as $u)foreach(AVAIL_SHIFTS as $s)$out[$d.'|'.$s.'|'.$u]??=['user_id'=>$u,'day'=>$d,'shift'=>$s,'created_at'=>0];
+ foreach(array_keys(avail_locked($a,$from,$to)) as $d)foreach($staff as $u)foreach(AVAIL_SHIFTS as $s)$out[$d.'|'.$s.'|'.$u]??=['user_id'=>$u,'day'=>$d,'shift'=>$s,'created_at'=>0];
  ksort($out);return array_values($out);
 }
 function avail_week(mixed $value): string {
@@ -99,7 +105,7 @@ function availability_routes(App $a,string $path,array $b,string $method): ?arra
   $week=avail_week($_GET['week']??$thisWeek);$days=avail_days($week);
   $mine=avail_shifts($a,$days[0],$days[6],[$me]);
   $myCancels=$a->all('SELECT day,shift,cancelled_at,reason FROM {{shift_cancellations}} WHERE user_id=? AND day>=? AND day<=? ORDER BY cancelled_at',[$me,$days[0],$days[6]]);
-  $out=['week_start'=>$week,'days'=>$days,'this_week'=>$thisWeek,'now'=>$now,'min'=>rule_setting('avail_min'),'urgent_days'=>rule_setting('avail_urgent_days'),'forced_days'=>array_values(array_filter($days,'avail_forced')),'mine'=>['shifts'=>$mine,'cancels'=>$myCancels]+avail_committed($a,$me,$week,$now),'can_manage'=>$manager];
+  $out=['week_start'=>$week,'days'=>$days,'this_week'=>$thisWeek,'now'=>$now,'min'=>rule_setting('avail_min'),'urgent_days'=>rule_setting('avail_urgent_days'),'forced_days'=>array_keys($locked=avail_locked($a,$days[0],$days[6])),'forced_why'=>(object)$locked,'mine'=>['shifts'=>$mine,'cancels'=>$myCancels]+avail_committed($a,$me,$week,$now),'can_manage'=>$manager];
   if($manager){
    $people=$a->all("SELECT id,name,employee_code,role FROM {{users}} WHERE archived=0 AND status!='inactive' AND role='employee' ORDER BY name");
    $all=avail_shifts($a,$days[0],$days[6],array_map('intval',array_column($people,'id')));$cancels=avail_cancel_rows($a,$days[0],$days[6]);
@@ -115,7 +121,7 @@ function availability_routes(App $a,string $path,array $b,string $method): ?arra
   if(!$a->one("SELECT 1 FROM {{users}} WHERE id=? AND role='employee' AND archived=0 AND status!='inactive'",[$user]))fail('Chỉ đăng ký ca cho tài khoản Nhân viên đang làm.');
   $day=valid_day($b['day']??null);$shift=$b['shift']??'';if(!in_array($shift,AVAIL_SHIFTS,true))fail('Ca không hợp lệ.');$on=$b['on']??null;if(!is_bool($on))fail('Thiếu trạng thái chọn ca.');
   $week=avail_week_of($day);$t=strtotime($thisWeek.'T00:00:00Z');if($week<date('Y-m-d',$t-28*86400)||$week>date('Y-m-d',$t+28*86400))fail('Chỉ đăng ký được trong khoảng 4 tuần trước tới 4 tuần tới.');
-  if(avail_forced($day)){if($on)return [200,['ok'=>true]];fail('Thứ 7, Chủ nhật bắt buộc đi làm, không bỏ được ca.',409);}
+  if($why=avail_locked($a,$day,$day)[$day]??null){if($on)return [200,['ok'=>true]];avail_locked_fail($why);}
   $active=(bool)$a->one('SELECT 1 FROM {{shift_availability}} WHERE user_id=? AND day=? AND shift=?',[$user,$day,$shift]);
   if($on&&!$active){$a->run('INSERT INTO {{shift_availability}}(user_id,day,shift,created_at) VALUES(?,?,?,?)',[$user,$day,$shift,$now]);avail_audit($a,$user,$day,$shift,'manager_added');}
   if(!$on&&$active){$a->run('DELETE FROM {{shift_availability}} WHERE user_id=? AND day=? AND shift=?',[$user,$day,$shift]);avail_audit($a,$user,$day,$shift,'manager_removed');}
@@ -126,7 +132,7 @@ function availability_routes(App $a,string $path,array $b,string $method): ?arra
   $day=valid_day($b['day']??null);$shift=$b['shift']??'';if(!in_array($shift,AVAIL_SHIFTS,true))fail('Ca không hợp lệ.');$on=$b['on']??null;if(!is_bool($on))fail('Thiếu trạng thái chọn ca.');
   $week=avail_week_of($day);if($week<$thisWeek||$week>date('Y-m-d',strtotime($thisWeek.'T00:00:00Z')+28*86400))fail('Chỉ đăng ký được tuần này và 4 tuần tới.');
   if(avail_shift_start($day,$shift)<=$now)fail('Ca này đã bắt đầu hoặc đã qua, không thay đổi được.',409);
-  if(avail_forced($day)){if($on)return [200,['ok'=>true]];fail('Thứ 7, Chủ nhật bắt buộc đi làm, không bỏ được ca.',409);}
+  if($why=avail_locked($a,$day,$day)[$day]??null){if($on)return [200,['ok'=>true]];avail_locked_fail($why);}
   $active=(bool)$a->one('SELECT 1 FROM {{shift_availability}} WHERE user_id=? AND day=? AND shift=?',[$me,$day,$shift]);
   if($on){
    if($active)return [200,['ok'=>true]];
@@ -166,7 +172,7 @@ function availability_routes(App $a,string $path,array $b,string $method): ?arra
   $cid=$b['id']??null;if(!is_int($cid))fail('Dữ liệu không hợp lệ.');$c=$a->one('SELECT user_id,day FROM {{shift_cancellations}} WHERE id=?',[$cid]);if(!$c)fail('Không còn lượt nghỉ gấp này. Tải lại.',409);
   $user=$c['user_id'];$key='cancel_'.$cid;$row=null;foreach(avail_cancel_rows($a,$c['day'],$c['day'],$user) as $r)if($r['id']===$cid)$row=$r;
   if(!$row)fail('Không còn lượt nghỉ gấp này. Tải lại.',409);if($row['event_log_id'])return [200,['id'=>$row['event_log_id'],'already_saved'=>true]];
-  $id=uuid_v4();$result=log_routes($a,'/event-log',['id'=>$id,'user_id'=>$user,'event_date'=>local_day($row['cancelled_at']),'category'=>'absence','description'=>input_text($b['description']??null,'Nội dung ghi nhận',5,2000),'deduction'=>$b['deduction']??0,'rule_id'=>$b['rule_id']??null,'offense'=>null],'POST');
+  $id=uuid_v4();$result=log_routes($a,'/event-log',['id'=>$id,'user_id'=>$user,'event_date'=>local_day($row['cancelled_at']),'category'=>'absence','description'=>input_text($b['description']??null,'Nội dung ghi nhận',5,2000),'deduction'=>$b['deduction']??0,'rule_id'=>$b['rule_id']??null,'offense'=>null,'month_mark'=>$b['month_mark']??false],'POST');
   $a->run('INSERT INTO {{attendance_issue_links}} VALUES(?,?)',[$key,$id]);return $result;
  }
  fail('Không tìm thấy chức năng Đăng ký ca.',404);

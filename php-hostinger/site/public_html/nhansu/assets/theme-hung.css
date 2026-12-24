@@ -717,8 +717,77 @@
 :where(html.t-hung) .cb-recv p small{color:#64748b}
 :where(html.t-hung) .cb-recv-pick .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
 :where(html.t-hung) .booking-recv-tag{color:#c0262d}
+:where(html.t-hung) .booking-recv-tag.ok{color:#15803d}
 :where(html.t-hung) .booking-recv-form{border:1px solid #f3c98b;background:#fffaf1}
 :where(html.t-hung) .booking-recv-note{color:#64748b}
+:where(html.t-hung) .booking-credit{border:1px solid #ede9e5;background:#fafbfd}
+:where(html.t-hung) .booking-credit-head b{color:#263955}
+:where(html.t-hung) .booking-credit-head small{color:#64748b}
+:where(html.t-hung) .workflow-dialog .booking-credit-row{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .booking-credit-row strong{color:#263955}
+:where(html.t-hung) .booking-credit-row em{color:#64748b}
+:where(html.t-hung) .booking-credit-row small{color:#64748b}
+:where(html.t-hung) .booking-credit-row small.out,:where(html.t-hung) .break-preview .out{color:#b42318}
+:where(html.t-hung) .break-preview p{background:#f7f5f3;color:#334155}
+:where(html.t-hung) .break-list li{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .break-list li small{color:#64748b}
+:where(html.t-hung) .credit-out li{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .credit-out li:first-child{border-top:0}
+:where(html.t-hung) .credit-out li strong{color:#263955}
+:where(html.t-hung) .credit-out li em{color:#b42318}
+:where(html.t-hung) .self-quick button{border:1px solid #eae4df;background:#fcf9f8;color:#33435a}
+:where(html.t-hung) .self-head b{color:#17733f}
+:where(html.t-hung) .self-list li{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .self-list li>div{color:#263955}
+:where(html.t-hung) .self-list small{color:#64748b}
+:where(html.t-hung) .self-day{color:#33435a}
+:where(html.t-hung) .self-amt{color:#17733f}
+:where(html.t-hung) .self-list li.off .self-amt,:where(html.t-hung) .self-list li.off div>span,:where(html.t-hung) .self-list li.off .self-day,:where(html.t-hung) div.self-off strong,:where(html.t-hung) b.self-off{color:#94a3b8}
+:where(html.t-hung) .self-list .slip-icon.sure{color:#b42318}
+:where(html.t-hung) .self-person{border:1px solid #f1ebe6}
+:where(html.t-hung) .self-person>summary::before{color:#8b9ab0}
+:where(html.t-hung) .self-person>summary span{color:#64748b}
+:where(html.t-hung) .self-person>summary b{color:#17733f}
+:where(html.t-hung) .self-lines li{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .self-lines li:first-child{border-top:0}
+:where(html.t-hung) .self-lines strong{color:#33435a}
+:where(html.t-hung) .self-lines em{color:#52627a}
+:where(html.t-hung) .self-cta{border-color:#d6ebdf;background:#f5fbf7}
+:where(html.t-hung) .rs-group-edit input[readonly]{background:#f9f7f6;color:#52627a}
+:where(html.t-hung) .rule-settings-dialog form .rs-kind{color:#263955}
+:where(html.t-hung) .ps-list li{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .ps-list b{color:#14233a}
+:where(html.t-hung) .ps-list small{color:#64748b}
+:where(html.t-hung) .ps-list .ps-del{color:#b42318}
+:where(html.t-hung) .ps-now{color:#64748b}
+:where(html.t-hung) .ps-log{color:#52627a}
+:where(html.t-hung) .log-mark-chip{background:#fff3d6;color:#8a5a00}
+:where(html.t-hung) .log-mark-chip.done{background:#e8f6ee;color:#17733f}
+:where(html.t-hung) .log-mark-count{background:#d92d20;color:#fff}
+:where(html.t-hung) .log-marks-other{color:#8a5a00}
+:where(html.t-hung) .log-mark-item{border:1px solid #f0dcae;background:#fffdf6}
+:where(html.t-hung) .log-mark-item.done{border-color:#efeae6;background:#fdfbf9}
+:where(html.t-hung) .log-mark-top{color:#33435a}
+:where(html.t-hung) .log-mark-top em{color:#64748b}
+:where(html.t-hung) .log-mark-top em.minus{color:#b42318}
+:where(html.t-hung) .log-mark-item p{color:#263955}
+:where(html.t-hung) .log-mark-item small{color:#52627a}
+:where(html.t-hung) .tip-edit{border:0;background:none;color:#8b5435}
+:where(html.t-hung) .tip-split button{border:1px solid #d6deea;background:#fff;color:#64748b}
+:where(html.t-hung) .tip-split button.on{border-color:#8b5435;background:#f9f4f0;color:#8b5435}
+:where(html.t-hung) .tip-split small{color:#64748b}
+:where(html.t-hung) .tip-split small.tip-miss{color:#b45309}
+:where(html.t-hung) .tip-split small.out{color:#b42318}
+:where(html.t-hung) .tip-person em{color:#475569}
+:where(html.t-hung) .tip-person b{color:#0f6b3d}
+:where(html.t-hung) .booking-tip{border:1px solid #ede9e5;background:#fafbfd}
+:where(html.t-hung) .workflow-dialog .booking-tip label{color:#263955}
+:where(html.t-hung) .tip-pick>span{color:#475569}
+:where(html.t-hung) .workflow-dialog .break-cut{border:1px solid #f3d1cc;background:#fff8f7}
+:where(html.t-hung) .break-cut b{color:#263955}
+:where(html.t-hung) .break-cut small{color:#b42318}
+:where(html.t-hung) .ts-detail .ts-cut{color:#b45309}
+:where(html.t-hung) .slip-cuts li{color:#b42318}
 /* studio-journal.css */
 :where(html.t-hung) .booking-page,:where(html.t-hung) .event-log-page{--ui-border:#f1e8e1;--ui-blue:#905736;color:var(--ui-ink)}
 :where(html.t-hung) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -929,6 +998,16 @@
 :where(html.t-hung) .booking-cash-view img{border:1px solid #eaecf0}
 :where(html.t-hung) .booking-card .booking-card-pkg{color:#c0262d}
 :where(html.t-hung) .booking-card.cancelled .booking-card-pkg{color:inherit}
+:where(html.t-hung) .booking-pay-pick button{border:1px solid #f0c36a;background:#fff;color:#7a2e0e}
+:where(html.t-hung) .booking-debt{border:1px solid #f3b4ad;background:#fff6f5}
+:where(html.t-hung) .booking-debt h2{color:#b42318}
+:where(html.t-hung) .booking-card-free{color:#0f766e}
+:where(html.t-hung) .booking-free{border:1px solid #ede8e3}
+:where(html.t-hung) .booking-free summary{color:#14233a}
+:where(html.t-hung) .booking-free summary span{color:#7a879b}
+:where(html.t-hung) .booking-free.on{border-color:#99d5cd;background:#f0fdfa}
+:where(html.t-hung) .booking-free.on b{color:#0f766e}
+:where(html.t-hung) .booking-free.on small{color:#64748b}
 /* tasks.css */
 :where(html.t-hung) .task-count{background:#d92d20;color:#fff}
 :where(html.t-hung) .task-tabs{background:#f7f5f3}
@@ -1080,6 +1159,9 @@
 :where(html.t-hung) .support-quick-chip:hover{background:#f9f4f0}
 :where(html.t-hung) .support-quick-chip.add{color:#74472c}
 :where(html.t-hung) .support-quick-list li{border:1px solid #efeae6}
+:where(html.t-hung) .daily-source{border:0}
+:where(html.t-hung) .daily-source legend{color:#5b6b82}
+:where(html.t-hung) .daily-source small{color:#64748b}
 /* availability.css */
 :where(html.t-hung) .avail-week-bar small{color:#64748b}
 :where(html.t-hung) .avail-count{color:#52627a}
@@ -1230,6 +1312,29 @@
 :where(html.t-hung) .update-error{color:#b3372c}
 :where(html.t-hung) .update-history summary{color:#5b6d84}
 :where(html.t-hung) .log-entry-points.log-notice{background:#faf6f3;color:#6b4129}
+:where(html.t-hung) .role-card header{border:0;background:none;box-shadow:none}
+:where(html.t-hung) .role-card h2{color:#14233a}
+:where(html.t-hung) .role-card header p{color:#8b5435}
+:where(html.t-hung) .role-card h3{color:#5b6b82}
+:where(html.t-hung) .role-card li{color:#14233a}
+:where(html.t-hung) .role-view fieldset{border:0}
+:where(html.t-hung) .role-view label{border:1px solid #ede8e3}
+:where(html.t-hung) .role-view label:has(input:checked){border-color:#8b5435;background:#fcf9f6}
+:where(html.t-hung) .role-view label b{color:#14233a}
+:where(html.t-hung) .role-view label small{color:#64748b}
+:where(html.t-hung) .my-role{border:1px solid #efeae6}
+:where(html.t-hung) .my-role h3{color:#14233a}
+:where(html.t-hung) .my-role li{color:#14233a}
+:where(html.t-hung) .my-role article{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .my-role article strong{color:#14233a}
+:where(html.t-hung) .my-role article small{color:#64748b}
+:where(html.t-hung) .my-role details{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .my-role summary,:where(html.t-hung) .account-pass summary{color:#14233a}
+:where(html.t-hung) .my-role summary{color:#8b5435}
+:where(html.t-hung) .my-role summary span,:where(html.t-hung) .account-pass summary span{color:#7a879b}
+:where(html.t-hung) .account-pass{border:1px solid #efeae6}
+:where(html.t-hung) .avatar-dot{background:#dc2626;border:2px solid #fff}
+:where(html.t-hung) .role-new{border:1px solid #ebdcd3;background:#fcf9f6}
 /* meetings.css */
 :where(html.t-hung) .meeting-row{border:1px solid #efeae6;background:#fff;color:inherit}
 :where(html.t-hung) .meeting-row:hover{background:#fdfbf9}
