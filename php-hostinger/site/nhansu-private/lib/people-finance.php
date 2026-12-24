@@ -253,6 +253,40 @@ function bonus_self_routes(App $a,string $path,array $b,string $method): ?array 
  }
  return null;
 }
+// Nhập thưởng cho Tất cả (chủ dự án yêu cầu 24/12/2026): mỗi người cùng số tiền, một người lỗi thì không ghi ai.
+// Khoản mà nhóm thưởng của người đó không có (VD Nóng / Khen của nhóm Trực Fanpage) thì ghi thành khoản riêng cùng tên ở payroll_custom_bonuses.
+function bonus_add_all(App $a,array $b): array {
+ $items=$b['items']??null;if(!is_array($items)||!array_is_list($items)||!$items||count($items)>50)fail('Chọn nhân viên nhận thưởng.');
+ $users=[];foreach($items as $i){if(!is_array($i)||!is_int($i['user_id']??null)||isset($users[$i['user_id']]))fail('Danh sách nhân viên không hợp lệ.');$users[$i['user_id']]=entry_uuid($i['id']??null);}
+ unset($b['items']);
+ return $a->tx(function()use($a,$b,$users){
+  foreach($users as $user=>$id){
+   $one=['id'=>$id,'user_id'=>$user]+$b;
+   try{bonus_target($a,$user);if(bonus_kind_own($a,$b,$user))bonus_add_own($a,$one);else payroll_bonus_routes($a,'/payroll/bonuses/add',$one,'POST');}
+   catch(HttpError $e){$name=(string)$a->scalar('SELECT name FROM {{users}} WHERE id=?',[$user]);fail(($name!==''?$name.': ':'').$e->getMessage().' Chưa ghi cho ai.',$e->status);}
+  }
+  return [201,['ok'=>true,'count'=>count($users)]];
+ });
+}
+function bonus_kind_own(App $a,array $b,int $user): bool {
+ $kind=$b['kind']??'';if(!is_string($kind)||!isset(PAYROLL_BONUS_KINDS[$kind])||$kind==='ot_rate'||$kind==='retouch'||in_array($kind,PAYROLL_AUTO_KINDS,true))return false;
+ return substr(valid_day($b['day']??null),0,7)>=PROGRESS_BONUS_FROM&&!in_array($kind,profile_kinds(payroll_profile($a,$user)),true);
+}
+function bonus_add_own(App $a,array $b): void {
+ $user=$b['user_id'];if($a->one('SELECT id FROM {{payroll_bonus_entries}} WHERE id=?',[$b['id']]))return;
+ $day=valid_day($b['day']??null);if($day>local_day(now_ms()))fail('Ngày thưởng phải từ hôm nay trở về trước.');$month=substr($day,0,7);
+ if($a->closure($month))fail('Tháng này đã chốt lương. Admin cần mở lại trước khi nhập thưởng.',409);
+ $amount=$b['amount']??null;if(!is_int($amount)||$amount===0||abs($amount)>100000000)fail('Số tiền cần khác 0 và không quá 100.000.000đ.');
+ $note=input_text($b['note']??'','Ghi chú',0,300);$name=PAYROLL_BONUS_KINDS[$b['kind']];$now=now_ms();$by=$a->user['id'];
+ $old=$a->one('SELECT id,amount FROM {{payroll_custom_bonuses}} WHERE month=? AND user_id=? AND name=? ORDER BY created_at LIMIT 1 FOR UPDATE',[$month,$user,$name]);$had=(int)($old['amount']??0);$new=$had+$amount;
+ if($new<0)fail($name.' tháng này mới có '.number_format($had,0,',','.').'đ, không trừ bớt quá số đó.');
+ if($new>100000000)fail('Tổng '.$name.' trong tháng không quá 100.000.000đ.');
+ if(!$old)$a->run('INSERT INTO {{payroll_custom_bonuses}}(id,month,user_id,name,amount,note,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)',[uuid_v4(),$month,$user,$name,$new,'',$by,$now,$by,$now]);
+ elseif($new===0)$a->run('DELETE FROM {{payroll_custom_bonuses}} WHERE id=?',[$old['id']]);
+ else $a->run('UPDATE {{payroll_custom_bonuses}} SET amount=?,updated_by=?,updated_at=? WHERE id=?',[$new,$by,$now,$old['id']]);
+ bonus_entry_add($a,$b['id'],$month,$day,$user,'custom',$amount,mb_substr($name.($note!==''?' · '.$note:''),0,300));
+ $a->audit($user,'bonus_custom:'.$month.':'.$name.':'.$had.'>'.$new);
+}
 function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?array {
  if(($r=bonus_self_routes($a,$path,$b,$method))!==null)return $r;
  if(($r=payroll_line_routes($a,$path,$b,$method))!==null)return $r;
@@ -263,7 +297,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
   $labels=array_column(bonus_self_config($a)['items'],'label','key');foreach($entries as &$e)if((int)$e['self'])$e['label']=$labels[$e['kind']]??$e['kind'];unset($e);
   $mine=$staff?bonus_self_kinds($a,$me):[];$self=$mine?['kinds'=>(object)$mine,'max'=>rule_setting('bonus_self_max',$month)]:null;
   $people=[];
-  if($can){$totals=payroll_bonuses($a,$month);
+  if($can){$totals=payroll_bonuses($a,$month);$custom=payroll_custom($a,$month);
    $tips=$month>=PROGRESS_BONUS_FROM?tip_month($a,$month):null;$outdoor=$tips?outdoor_month($a,$month,now_ms()):[];$profiles=$tips?payroll_profiles($a):[];$auto=[...PAYROLL_AUTO_KINDS,'retouch'];
    foreach(finance_people($a) as $u){if($staff&&(int)$u['id']===$me)continue;$items=$totals[(int)$u['id']]['items']??[];unset($items['ot_rate']);
     if($tips&&($share=tip_share($a,$month,(int)$u['id'],$tips))!==null)$items['tips']=$share;
@@ -272,6 +306,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
     if($tips){$items['retouch']=$photos*rule_setting('retouch_vnd',$month);$items['meal']=max(0,rule_setting('meal_vnd',$month)+($items['meal']??0));$profile=$profiles[(int)$u['id']]??'photo';$kinds=array_values(array_diff(profile_kinds($profile),$auto));
      // Khung Nhập thưởng chỉ hiện các khoản nhập tay được theo nhóm; khoản tự tính (Tips, Ngoại cảnh, Chỉnh ảnh, Ca không khách, Trực Fanpage) xem trên phiếu.
      $items=array_intersect_key($items,array_flip($kinds));}
+    if($sum=array_sum(array_column($custom[(int)$u['id']]??[],'amount')))$items['custom']=$sum;
     $people[]=['id'=>(int)$u['id'],'name'=>$u['name'],'items'=>$items,'total'=>array_sum($items),'kinds'=>$kinds];}}
   return [200,['month'=>$month,'can_enter'=>$can,'closed'=>(bool)$a->closure($month),'kinds'=>array_diff_key(array_slice(PAYROLL_BONUS_KINDS,1,null,true),$month>=PROGRESS_BONUS_FROM?array_flip([...PAYROLL_AUTO_KINDS,'retouch']):[]),'people'=>$people,'entries'=>$entries,'me'=>$me,'self'=>$self]];
  }
@@ -290,6 +325,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
  }
  if($path==='/payroll/bonuses/add'&&$method==='POST'){
   if(!bonus_can_enter($a))fail('Bạn chưa được Admin cấp quyền Nhập thưởng.',403);
+  if(isset($b['items']))return bonus_add_all($a,$b);
   $id=entry_uuid($b['id']??null);
   if($a->one('SELECT id FROM {{payroll_bonus_entries}} WHERE id=?',[$id]))return [200,['ok'=>true,'already_saved'=>true]];
   $day=valid_day($b['day']??null);if($day>local_day(now_ms())||$day<'2026-01-01')fail('Ngày thưởng phải từ hôm nay trở về trước.');$month=substr($day,0,7);

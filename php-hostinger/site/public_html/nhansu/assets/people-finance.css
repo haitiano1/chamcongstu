@@ -428,3 +428,4 @@ button.cb-cal-day.has:hover{background:#f7f9fc}
 .break-row:has(input:checked) em{display:block}
 .break-row.locked{cursor:default;opacity:.75}
 .break-day{display:grid;gap:14px}.break-day>*{margin:0!important}
+.bonus-entry-form>.bonus-all{grid-column:1/-1;margin:0}

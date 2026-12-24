@@ -41,6 +41,21 @@ try{$a->tx(function()use($a){
  verify($total($huy,'praise')===80000&&(int)$last['amount']===50000&&str_contains($last['note'],'30.000đ → 80.000đ'),'Sửa tổng ghi chênh lệch +50k');
  verify(!$a->one("SELECT 1 FROM {{payroll_bonus_entries}} WHERE user_id=? AND kind='ot_rate'",[$huy['id']]),'Đơn giá OT không vào lịch sử thưởng');
 
+ // Nhập cho Tất cả: cùng số tiền mỗi người, một người lỗi thì không ghi ai.
+ $fan=$make('fan','employee');$a->run("INSERT INTO {{payroll_profiles}}(user_id,profile,updated_by,updated_at) VALUES(?,'fanpage',?,?) ON DUPLICATE KEY UPDATE profile='fanpage'",[$fan['id'],$admin['id'],now_ms()]);
+ $all=fn(string $kind,int $amount,array $us,array $ids=[])=>$route('/payroll/bonuses/add',['day'=>local_day(now_ms()),'kind'=>$kind,'amount'=>$amount,'note'=>'cả đội','items'=>array_map(fn($u,$i)=>['id'=>$ids[$i]??uuid_v4(),'user_id'=>(int)$u['id']],$us,array_keys($us))]);
+ $own=fn()=>(int)($a->scalar("SELECT amount FROM {{payroll_custom_bonuses}} WHERE month=? AND user_id=? AND name=?",[$month,$fan['id'],PAYROLL_BONUS_KINDS['full_day']])?:0);
+ $ids=[uuid_v4(),uuid_v4(),uuid_v4()];$r=$all('full_day',50000,[$huy,$tin,$fan],$ids);
+ verify($r[0]===201&&$r[1]['count']===3&&$total($huy,'full_day')===50000&&$total($tin,'full_day')===50000&&$own()===50000,'Tất cả: mỗi người +50k, nhóm Fanpage thành khoản riêng');
+ $all('full_day',50000,[$huy,$tin,$fan],$ids);verify($total($huy,'full_day')===50000&&$own()===50000,'Tất cả gửi lại cùng mã không cộng 2 lần');
+ $slip=array_values(array_filter(payroll_apply($a,$month,$a->summaries($month)),fn($p)=>(int)$p['id']===(int)$fan['id']))[0];verify(array_sum(array_column($slip['custom_bonuses'],'amount'))===50000,'Khoản riêng vào phiếu lương');
+ $msg=denied(fn()=>$all('full_day',-60000,[$huy,$fan]),400,'Tất cả trừ quá thì bị chặn');verify(str_contains($msg,'TB huy')&&$total($huy,'full_day')===50000,'Báo rõ người lỗi, không đổi ai');
+ $all('full_day',-50000,[$huy,$tin,$fan]);verify($total($huy,'full_day')===0&&$own()===0&&!$a->one('SELECT 1 FROM {{payroll_custom_bonuses}} WHERE user_id=?',[$fan['id']]),'Tất cả trừ bớt về như cũ');
+ denied(fn()=>$all('full_day',1000,[$huy,$huy]),400,'Trùng người bị chặn');denied(fn()=>$all('tips',1000,[$huy,$fan]),400,'Khoản tự tính không nhập được');
+ $as($tin);denied(fn()=>$all('full_day',1000,[$huy,$tin]),403,'Tất cả không gồm chính mình');$as($m);
+ // Dọn dòng thử vừa ghi (denied chạy trong giao dịch chung nên không tự hoàn tác).
+ $a->run("DELETE FROM {{payroll_bonuses}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run('DELETE FROM {{payroll_bonus_entries}} WHERE user_id=?',[$fan['id']]);$a->run('UPDATE {{users}} SET archived=1 WHERE id=?',[$fan['id']]);
+
  // Danh sách: Tín thấy người khác (không có mình), Huy chỉ thấy lịch sử của mình.
  $_GET['month']=$month;
  $as($tin);$r=$route('/payroll/bonus-entries',[],'GET')[1];$ids=array_column($r['people'],'id');
