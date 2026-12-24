@@ -34,6 +34,15 @@ try{$a->tx(function()use($a){
  $row=array_values(array_filter(payroll_apply($a,$month,$a->summaries($month)),fn($p)=>(int)$p['id']===$u))[0];verify(count($row['booking_excluded'])===3&&count($row['outdoor_excluded'])===1&&$row['days']===1&&(float)$row['workdays']===1.0,'Phiếu lương có danh sách, công giữ nguyên '.json_encode([$row['booking_excluded'],$row['workdays']]));
  verify(isset(visible_summary(['role'=>'employee'],$row)['booking_excluded']),'Nhân viên thấy lý do');
  $_GET=['date'=>$day];$list=array_column(booking_routes($a,'/bookings',[],'GET')[1]['rows'],null,'id');verify($list[$b9]['credits'][0]['counted']===false&&$list[$b16]['credits'][0]['counted']===true,'Popup trả credits');
+ // Off ngang theo ca: chọn ca, tick khách không chụp
+ $_GET=['user'=>(string)$u,'day'=>$day];$get=fn()=>array_column(booking_routes($a,'/bookings/breaks/day',[],'GET')[1]['rows'],null,'id');$g=$get();
+ verify($g[$b12]['shift']==='day_first'&&$g[$b16]['shift']==='day_second'&&$g[$ot]['shift']==='ot'&&count(array_filter($g,fn($r)=>$r['time']==='14:00'))===1&&!$g[$b9]['counted'],'Khách chia theo ca, Team một dòng');
+ $save=fn($x)=>booking_routes($a,'/bookings/breaks/shift',$x+['user_id'=>$u,'day'=>$day,'shift'=>'day_first','note'=>''],'POST')[1];$was=$calc()['units'];
+ $save(['off'=>[$b12=>true],'note'=>'đi ăn']);verify($calc()['units']===$was-2&&str_contains($get()[$b12]['text'],'Off ngang Ca 1 · đi ăn'),'Tick khách: mất hoa hồng, ghi lý do');
+ $_GET=['month'=>$month];verify(in_array('Lan',array_column(booking_routes($a,'/bookings/breaks',[],'GET')[1]['marks'],'customer_name'),true),'Hiện ở Đã ghi trong tháng');$_GET=['user'=>(string)$u,'day'=>$day];
+ $save(['off'=>[$b12=>false]]);verify($calc()['units']===$was&&!$a->one('SELECT 1 FROM {{booking_credits}} WHERE booking_id=?',[$b12]),'Bỏ tick: tính lại');
+ denied(fn()=>$save(['off'=>[$b16=>true]]),'thay đổi','Khách khác ca');denied(fn()=>$save([]),'Chưa chọn','Không có gì để lưu');denied(fn()=>$save(['cut'=>true]),'lý do','Cắt công cần lý do');
+ $save(['cut'=>true,'note'=>'Bỏ khách cuối']);verify(booking_routes($a,'/bookings/breaks/day',[],'GET')[1]['cuts']===['day_first']&&$calc()['units']===$was,'Chỉ cắt công, hoa hồng giữ');$save(['cut'=>false]);verify(booking_routes($a,'/bookings/breaks/day',[],'GET')[1]['cuts']===[],'Tính công lại');
  $admin=$a->user;$a->user=['id'=>$u,'role'=>'employee']+$admin;denied(fn()=>$set($b12,true),'quyền','Nhân viên không sửa được');verify(!isset(array_column(booking_routes($a,'/bookings',[],'GET')[1]['rows'],null,'id')[$b9]['credits']),'Nhân viên không thấy ô tick');
  throw new RuntimeException('ROLLBACK');
 });}catch(RuntimeException $e){if($e->getMessage()!=='ROLLBACK')throw $e;}

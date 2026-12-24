@@ -1244,17 +1244,11 @@ function credit_break_input(App $a,array $b): array {
  return [$user,$day,$from,$to];
 }
 function credit_note(array $b): string {$n=$b['note']??'';if(!is_string($n)||text_length(trim($n))>300)fail('Lý do tối đa 300 ký tự.');return trim($n);}
-function credit_routes(App $a,string $path,array $b,string $method): ?array {
- if(!in_array($path,['/bookings/credit','/bookings/breaks','/bookings/breaks/preview','/bookings/breaks/delete'],true))return null;
- $a->requireManager();$now=now_ms();
- // Tick / bỏ tick người chụp một khách. Trùng kết quả tự tính thì xóa dấu tay. Team: áp cho cả nhóm cùng giờ (số khách nằm ở một dòng).
- if($path==='/bookings/credit'&&$method==='POST'){
-  $id=entry_uuid($b['id']??null);$row=$a->one("SELECT * FROM {{shoot_bookings}} WHERE id=? AND status='active'",[$id]);if(!$row)fail('Không tìm thấy lịch.',404);
-  if($a->closure(substr($row['shoot_day'],0,7)))fail('Tháng này đã chốt lương, không sửa hoa hồng được.',409);
-  $want=$b['users']??null;if(!is_array($want)||!$want)fail('Chưa chọn nhân viên.');$note=credit_note($b);
-  $people=array_column(credit_people($a,[$row],$now)[$id]??[],null,'user_id');$ids=[$id];
+// Ghi tick / bỏ tick người chụp một khách ($want: user_id => bool), cả nhóm Team cùng giờ; trả số người đổi.
+function credit_mark(App $a,array $row,array $want,string $note,int $now): int {
+  $id=$row['id'];$people=array_column(credit_people($a,[$row],$now)[$id]??[],null,'user_id');$ids=[$id];
   if(booking_package_price($row['package_label'])===BOOKING_TEAM_PRICE)foreach($a->all("SELECT id,package_label FROM {{shoot_bookings}} WHERE status='active' AND shoot_day=? AND minutes=? AND id<>?",[$row['shoot_day'],$row['minutes'],$id]) as $r)if(booking_package_price($r['package_label'])===BOOKING_TEAM_PRICE)$ids[]=$r['id'];
-  $changed=$a->tx(function()use($a,$want,$people,$ids,$note,$now){$n=0;
+  return $a->tx(function()use($a,$want,$people,$ids,$note,$now){$n=0;
    foreach($want as $uid=>$on){$p=$people[(int)$uid]??null;if(!is_bool($on)||!$p)fail('Nhân viên không thuộc lịch này.');if($p['counted']===$on)continue;
     if($p['lock']==='absent')fail($p['name'].' không có chấm công trong giờ chụp. Chấm hộ hoặc sửa giờ trước.',409);if($p['lock'])fail(($p['lock']==='ot'?'Khách OT':'Lịch ngoại cảnh').' chưa bật bỏ hoa hồng ở Cài đặt quy định.',409);
     foreach($ids as $bid){
@@ -1263,10 +1257,38 @@ function credit_routes(App $a,string $path,array $b,string $method): ?array {
      $a->run('INSERT INTO {{booking_audit}}(booking_id,actor_id,action,before_json,after_json,time) VALUES(?,?,?,?,?,?)',[$bid,$a->user['id'],'credit',json_encode(['user_id'=>(int)$uid,'counted'=>!$on],JSON_THROW_ON_ERROR),json_encode(['user_id'=>(int)$uid,'counted'=>$on,'note'=>$note],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),$now]);}
     $n++;}
    return $n;});
+}
+// Off ngang theo ca (chủ dự án yêu cầu 24/12/2026, thay ô giờ off / quay lại): khách của ca hôm đó theo từng nhân viên, tick khách không chụp.
+// Khách chụp trúng lượt OT xếp vào OT. Nhóm Team cùng giờ một dòng.
+function credit_day_rows(App $a,int $user,string $day,int $now): array {
+ $rows=$a->all("SELECT * FROM {{shoot_bookings}} WHERE status='active' AND shoot_day=? ORDER BY minutes,id",[$day]);$people=credit_people($a,$rows,$now);$out=[];$team=[];
+ foreach($rows as $r)foreach($people[$r['id']]??[] as $p)if($p['user_id']===$user){$min=(int)$r['minutes'];
+  if(booking_package_price((string)$r['package_label'])===BOOKING_TEAM_PRICE){if(isset($team[$min]))continue;$team[$min]=true;}
+  $out[$r['id']]=['id'=>$r['id'],'time'=>booking_hm($min),'customer_name'=>$r['customer_name'],'package_label'=>$r['package_label'],'shift'=>$p['ot']||$min>=1140?'ot':($min<840?'day_first':'day_second'),'counted'=>$p['counted'],'lock'=>$p['lock'],'text'=>$p['text']];}
+ return $out;
+}
+function credit_routes(App $a,string $path,array $b,string $method): ?array {
+ if(!in_array($path,['/bookings/credit','/bookings/breaks','/bookings/breaks/preview','/bookings/breaks/delete','/bookings/breaks/day','/bookings/breaks/shift'],true))return null;
+ $a->requireManager();$now=now_ms();
+ // Tick / bỏ tick người chụp một khách. Trùng kết quả tự tính thì xóa dấu tay. Team: áp cho cả nhóm cùng giờ (số khách nằm ở một dòng).
+ if($path==='/bookings/credit'&&$method==='POST'){
+  $id=entry_uuid($b['id']??null);$row=$a->one("SELECT * FROM {{shoot_bookings}} WHERE id=? AND status='active'",[$id]);if(!$row)fail('Không tìm thấy lịch.',404);
+  if($a->closure(substr($row['shoot_day'],0,7)))fail('Tháng này đã chốt lương, không sửa hoa hồng được.',409);
+  $want=$b['users']??null;if(!is_array($want)||!$want)fail('Chưa chọn nhân viên.');$changed=credit_mark($a,$row,$want,credit_note($b),$now);
   return [200,['ok'=>true,'changed'=>$changed,'credits'=>credit_people($a,[$row],$now)[$id]??[]]];
  }
  if($path==='/bookings/breaks'&&$method==='GET'){$month=valid_month($_GET['month']??substr(local_day($now),0,7));
-  return [200,['month'=>$month,'closed'=>(bool)$a->closure($month),'people'=>array_map(fn($p)=>['id'=>(int)$p['id'],'name'=>$p['name']],finance_people($a)),'rows'=>$a->all('SELECT b.id,b.user_id,u.name,b.day,b.from_min,b.to_min,b.note,c.name by_name FROM {{credit_breaks}} b JOIN {{users}} u ON u.id=b.user_id LEFT JOIN {{users}} c ON c.id=b.created_by WHERE b.day>=? AND b.day<=? ORDER BY b.day DESC,b.from_min DESC',[$month.'-01',$month.'-31'])]];}
+  return [200,['month'=>$month,'closed'=>(bool)$a->closure($month),'people'=>array_map(fn($p)=>['id'=>(int)$p['id'],'name'=>$p['name']],finance_people($a)),'rows'=>$a->all('SELECT b.id,b.user_id,u.name,b.day,b.from_min,b.to_min,b.note,c.name by_name FROM {{credit_breaks}} b JOIN {{users}} u ON u.id=b.user_id LEFT JOIN {{users}} c ON c.id=b.created_by WHERE b.day>=? AND b.day<=? ORDER BY b.day DESC,b.from_min DESC',[$month.'-01',$month.'-31']),'marks'=>$a->all("SELECT m.user_id,u.name,b.shoot_day day,b.minutes,MAX(b.customer_name) customer_name FROM {{booking_credits}} m JOIN {{shoot_bookings}} b ON b.id=m.booking_id AND b.status='active' JOIN {{users}} u ON u.id=m.user_id WHERE m.state='off' AND b.shoot_day>=? AND b.shoot_day<=? GROUP BY m.user_id,u.name,b.shoot_day,b.minutes,IF(b.package_label LIKE '%349%','',b.id) ORDER BY b.shoot_day DESC,m.user_id,b.minutes",[$month.'-01',$month.'-31'])]];}
+ if($path==='/bookings/breaks/day'&&$method==='GET'){[$user,$day]=credit_break_input($a,['user_id'=>(int)($_GET['user']??0),'day'=>$_GET['day']??null,'from'=>0,'to'=>1]);
+  return [200,['closed'=>(bool)$a->closure(substr($day,0,7)),'cuts'=>array_column($a->all('SELECT shift FROM {{shift_cuts}} WHERE user_id=? AND day=?',[$user,$day]),'shift'),'rows'=>array_values(credit_day_rows($a,$user,$day,$now))]];}
+ if($path==='/bookings/breaks/shift'&&$method==='POST'){[$user,$day]=credit_break_input($a,array_intersect_key($b,['user_id'=>1,'day'=>1])+['from'=>0,'to'=>1]);$shift=$b['shift']??null;
+  $names=['day_first'=>'Ca 1','day_second'=>'Ca 2','ot'=>'OT'];if(!is_string($shift)||!isset($names[$shift]))fail('Chọn ca.');$off=$b['off']??[];$cut=$b['cut']??null;if(!is_array($off)||($cut!==null&&!is_bool($cut)))fail('Dữ liệu không hợp lệ.');if(!$off&&$cut===null)fail('Chưa chọn khách nào.');
+  if($a->closure(substr($day,0,7)))fail('Tháng này đã chốt lương, không ghi off ngang được.',409);$note=credit_note($b);
+  $n=$a->tx(function()use($a,$user,$day,$shift,$names,$off,$cut,$note,$now){$rows=credit_day_rows($a,$user,$day,$now);$n=0;
+   foreach($off as $id=>$x){if(!is_bool($x)||($rows[$id]['shift']??'')!==$shift)fail('Lịch vừa thay đổi. Mở lại rồi chọn lại.',409);
+    $n+=credit_mark($a,$a->one("SELECT * FROM {{shoot_bookings}} WHERE id=? AND status='active'",[$id]),[(string)$user=>!$x],$x?mb_substr('Off ngang '.$names[$shift].($note!==''?' · '.$note:''),0,300):$note,$now);}
+   if($cut!==null)shift_cut_set($a,$user,$day,$shift,$cut,$note);return $n;});
+  return [200,['ok'=>true,'changed'=>$n]];}
  // Khách bị ảnh hưởng trong khoảng off (khách OT / ngoại cảnh chưa bật thì không).
  if($path==='/bookings/breaks/preview'&&$method==='POST'){[$user,$day,$from,$to]=credit_break_input($a,$b);
   $rows=$a->all("SELECT * FROM {{shoot_bookings}} WHERE status='active' AND shoot_day=? AND minutes>=? AND minutes<? ORDER BY minutes,id",[$day,$from,$to]);$people=credit_people($a,$rows,$now);$out=[];

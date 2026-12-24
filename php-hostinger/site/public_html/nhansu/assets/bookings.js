@@ -5,7 +5,7 @@ import {moneyLabel,keepLabel,moneyText,moneyValue} from './money-input.js?v=2026
 import {rosterRange} from './roster.js?v=20261025-shared4';
 import {openMoneyDialog,receivedTag,needsReceived} from './cashbook.js?v=20261224-chuplai1';
 import {tipPick,bindTipPick,tipSection,bindTip} from './tip-split.js?v=20261224-tip3';
-import {creditSection,bindCredit,openBreaks} from './booking-credit.js?v=20261224-cut1';
+import {creditSection,bindCredit,openBreaks} from './booking-credit.js?v=20261224-offca1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time=v=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'}).format(v);
 const clock=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;

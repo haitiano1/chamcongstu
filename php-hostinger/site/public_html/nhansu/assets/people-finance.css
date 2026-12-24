@@ -303,7 +303,7 @@ button.cb-cal-day.has:hover{background:#f7f9fc}
 .booking-credit-row strong{font-size:14px;font-weight:600;color:#263955}
 .booking-credit-row em{font-style:normal;font-size:11px;color:#64748b}
 .booking-credit-row small{font-size:12px;line-height:1.4;color:#64748b}
-.booking-credit-row small.out,.break-preview .out{color:#b42318}
+.booking-credit-row small.out{color:#b42318}
 .booking-credit-row.locked{cursor:default}
 .booking-credit-save{display:flex;gap:8px;margin-top:6px}
 .booking-credit-save[hidden]{display:none}
@@ -311,8 +311,6 @@ button.cb-cal-day.has:hover{background:#f7f9fc}
 .booking-credit-save .booking-shot-save{flex:none;width:auto;margin:0!important;padding:0 18px}
 .booking-breaks-open{width:100%;margin-top:10px;min-height:42px}
 @media (min-width:801px){.booking-breaks-open{width:auto}}
-.break-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.break-preview p{margin:4px 0 12px;padding:10px 12px;border-radius:10px;background:#f1f5f9;font-size:14px;line-height:1.5;color:#334155}
 .break-list h3{font-size:14px;margin:20px 0 6px}
 .break-list ul,.credit-out{list-style:none;margin:0;padding:0}
 .break-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #eef2f7}
@@ -414,3 +412,19 @@ button.cb-cal-day.has:hover{background:#f7f9fc}
 .break-cut b{display:block;font-size:14px;color:#263955}.break-cut small{display:block;margin-top:2px;font-size:12px;color:#b42318}
 .ts-detail .ts-cut{display:block;padding-left:0;margin-left:0;color:#b45309}
 .slip-cuts{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}.slip-cuts li{color:#b42318}
+/* Off ngang theo ca: danh sách khách để tick */
+.break-dialog .break-shifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.break-shifts .booking-chip span{display:grid;gap:1px;justify-items:center;text-align:center}
+.break-shifts .booking-chip small{font-size:11.5px;font-weight:400;opacity:.75}
+.break-pick{border:1px solid #e3e8ef;border-radius:12px;padding:4px 14px;margin:0 0 14px}
+.break-pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;font-size:14px;color:#263955}
+.break-pick-head button{flex:none;min-height:44px}
+.workflow-dialog .break-row{display:flex;align-items:center;gap:12px;min-height:54px;margin:0;padding:8px 0;border-top:1px solid #eef2f7;cursor:pointer}
+.workflow-dialog .break-row input{width:22px;height:22px;min-height:0;margin:0;flex:none}
+.break-row>span{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.break-row strong{font-size:14.5px;font-weight:600;color:#263955}
+.break-row small{font-size:12px;line-height:1.4;color:#64748b}
+.break-row em{display:none;flex:none;font-style:normal;font-size:12px;font-weight:700;color:#b42318}
+.break-row:has(input:checked) em{display:block}
+.break-row.locked{cursor:default;opacity:.75}
+.break-day{display:grid;gap:14px}.break-day>*{margin:0!important}

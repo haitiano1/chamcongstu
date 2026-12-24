@@ -727,8 +727,7 @@
 :where(html.t-autumn) .booking-credit-row strong{color:#263955}
 :where(html.t-autumn) .booking-credit-row em{color:#64748b}
 :where(html.t-autumn) .booking-credit-row small{color:#64748b}
-:where(html.t-autumn) .booking-credit-row small.out,:where(html.t-autumn) .break-preview .out{color:#b42318}
-:where(html.t-autumn) .break-preview p{background:#f7f5f3;color:#334155}
+:where(html.t-autumn) .booking-credit-row small.out{color:#b42318}
 :where(html.t-autumn) .break-list li{border-top:1px solid #f5f2f0}
 :where(html.t-autumn) .break-list li small{color:#64748b}
 :where(html.t-autumn) .credit-out li{border-top:1px solid #f5f2f0}
@@ -788,6 +787,12 @@
 :where(html.t-autumn) .break-cut small{color:#b42318}
 :where(html.t-autumn) .ts-detail .ts-cut{color:#b45309}
 :where(html.t-autumn) .slip-cuts li{color:#b42318}
+:where(html.t-autumn) .break-pick{border:1px solid #ede9e5}
+:where(html.t-autumn) .break-pick-head{color:#263955}
+:where(html.t-autumn) .workflow-dialog .break-row{border-top:1px solid #f5f2f0}
+:where(html.t-autumn) .break-row strong{color:#263955}
+:where(html.t-autumn) .break-row small{color:#64748b}
+:where(html.t-autumn) .break-row em{color:#b42318}
 /* studio-journal.css */
 :where(html.t-autumn) .booking-page,:where(html.t-autumn) .event-log-page{--ui-border:#f1e9e1;--ui-blue:#935634;color:var(--ui-ink)}
 :where(html.t-autumn) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}

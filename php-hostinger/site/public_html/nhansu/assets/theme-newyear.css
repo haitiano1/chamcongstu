@@ -727,8 +727,7 @@
 :where(html.t-newyear) .booking-credit-row strong{color:#263955}
 :where(html.t-newyear) .booking-credit-row em{color:#64748b}
 :where(html.t-newyear) .booking-credit-row small{color:#64748b}
-:where(html.t-newyear) .booking-credit-row small.out,:where(html.t-newyear) .break-preview .out{color:#b42318}
-:where(html.t-newyear) .break-preview p{background:#f4f3f7;color:#334155}
+:where(html.t-newyear) .booking-credit-row small.out{color:#b42318}
 :where(html.t-newyear) .break-list li{border-top:1px solid #f2f0f5}
 :where(html.t-newyear) .break-list li small{color:#64748b}
 :where(html.t-newyear) .credit-out li{border-top:1px solid #f2f0f5}
@@ -788,6 +787,12 @@
 :where(html.t-newyear) .break-cut small{color:#b42318}
 :where(html.t-newyear) .ts-detail .ts-cut{color:#b45309}
 :where(html.t-newyear) .slip-cuts li{color:#b42318}
+:where(html.t-newyear) .break-pick{border:1px solid #e8e5ed}
+:where(html.t-newyear) .break-pick-head{color:#263955}
+:where(html.t-newyear) .workflow-dialog .break-row{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .break-row strong{color:#263955}
+:where(html.t-newyear) .break-row small{color:#64748b}
+:where(html.t-newyear) .break-row em{color:#b42318}
 /* studio-journal.css */
 :where(html.t-newyear) .booking-page,:where(html.t-newyear) .event-log-page{--ui-border:#e7e1f1;--ui-blue:#583b8b;color:var(--ui-ink)}
 :where(html.t-newyear) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
