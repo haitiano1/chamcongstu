@@ -3,6 +3,7 @@
 .rules-search input{width:100%;box-sizing:border-box}
 .rules-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px 0 4px;padding-bottom:2px}
 .rules-cats::-webkit-scrollbar{display:none}
+@media (min-width:801px),(pointer:fine){.rules-cats{flex-wrap:wrap;overflow:visible}}
 .rules-cats button{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid #dfe7f1;background:#fff;color:#52627a;border-radius:20px;padding:7px 12px;font-size:13px;min-height:36px}
 .rules-cats button span{font-size:11px;font-weight:600;color:#7a879b;background:#f1f5f9;border-radius:10px;padding:1px 7px}
 .rules-cats button.active{background:#1d64d8;border-color:#1d64d8;color:#fff;font-weight:600}.rules-cats button.active span{background:#ffffff2e;color:#fff}
@@ -62,10 +63,13 @@
 .log-tier .log-tier-option input{width:18px;height:18px;min-height:0;margin:0;flex:none}
 .log-tier-option span{display:grid;gap:1px;min-width:0}.log-tier-option b{font-size:14px;color:#14233a;line-height:1.3}.log-tier-option small{font-size:12px;color:#6d7b91;font-weight:600;line-height:1.3}
 .log-tier .log-tier-option:has(input:checked){border-color:#1d64d8;background:#eef4ff}
+.log-tier .log-tier-option.tier-rule:has(input:checked){border-color:#c92a2a;background:#ffebe9}
+.log-tier .log-tier-option.tier-0:has(input:checked){border-color:#3b82c4;background:#eef6ff}
 .log-tier .log-tier-option.tier-1:has(input:checked){border-color:#f59f00;background:#fff6e0}
 .log-tier .log-tier-option.tier-2:has(input:checked){border-color:#e8590c;background:#fff0e6}
 .log-tier .log-tier-option.tier-3:has(input:checked){border-color:#c92a2a;background:#ffebe9}
-.log-tier .log-tier-option:has(input:disabled){opacity:.45;cursor:not-allowed}
+.log-tier .log-tier-option.tier-custom:has(input[type=radio]:checked){border-color:#7048e8;background:#f3f0ff}.log-tier .tier-custom-box{display:flex;align-items:center;gap:4px;margin-top:2px}.log-tier .log-tier-option .tier-custom-box input{width:76px;height:32px;min-height:0;padding:3px 8px;font-size:15px;font-weight:600;border:1px solid #cfd8e6;border-radius:8px;background:#fff}
+.log-tier .log-tier-option:has(input[type=radio]:disabled){opacity:.45;cursor:not-allowed}
 .log-tier-fixed{margin:0;padding:10px 12px;border-radius:10px;background:#ffebe9;color:#b42318;font-weight:600;font-size:14px;line-height:1.5}
 .log-tier-hint{display:block;margin-top:8px;font-size:13px;color:#1d4f9c;font-weight:600;line-height:1.45}.log-tier-hint:empty{display:none}
 @media(max-width:800px){.log-tier .log-tier-options{grid-template-columns:1fr 1fr}.rule-tiers{padding:12px}.rule-tier-list{grid-template-columns:1fr 1fr;gap:6px}.rule-tier-list li{padding:8px 4px}.rule-tier-list span{font-size:11px;letter-spacing:0}.rule-tier-list b{font-size:14px}.rule-tier-list strong{font-size:19px}.rule-tier-list small{display:block;font-size:11px}}
@@ -118,3 +122,16 @@
 @media(max-width:800px){.guide-cta{flex-direction:column;align-items:stretch}.guide-cta .secondary{width:100%;min-height:46px}}
 /* Cập nhật một chạm */
 .update-card{display:grid;gap:14px;padding:18px;max-width:640px}.update-state{display:grid;gap:4px;padding:14px;border-radius:12px;border:1px solid #d6e4f5;background:#f2f7fd}.update-state strong{font-size:17px;color:#172b46}.update-state span{font-size:13px;color:#5b6d84}.update-state.ok{border-color:#cbe6d4;background:#f0f9f3}.update-state.warn{border-color:#f3dfae;background:#fff9ea}.update-label{display:block;font-size:12px;font-weight:600;color:#40536f;margin-bottom:4px}.update-list{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px;color:#26394f}.update-go{width:100%;min-height:52px;font-size:16px}.update-actions{display:flex;flex-wrap:wrap;gap:8px}.update-actions button{flex:1 1 140px;min-height:44px}.update-manual{padding:12px;border-radius:10px;border:1px solid #f3dfae;background:#fff9ea;display:grid;gap:6px;font-size:14px}.update-error{margin:0;color:#b3372c;font-size:14px}.update-history summary{cursor:pointer;font-size:13px;color:#5b6d84}.update-history .update-list{margin-top:8px;font-size:13px}
+
+.log-entry-points.log-notice{background:#eef6ff;color:#1d5fa0}
+/* Vai trò trong Studio */
+.roles-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+.role-card{margin:0;padding:18px;overflow-wrap:anywhere}.role-card header{padding:0;border:0;background:none;box-shadow:none;margin:0;min-height:0;height:auto;display:flex;align-items:center;gap:12px}.role-card header>div{flex:1;min-width:0}.role-card h2{margin:0;font-size:17px;color:#14233a}.role-card header p{margin:2px 0 0;font-size:14px;color:#1d64d8;font-weight:600}
+.role-card h3{margin:16px 0 6px;font-size:13px;color:#5b6b82}.role-card ol{margin:0 0 12px;padding-left:22px}.role-card li{padding:5px 0 5px 4px;font-size:15px;line-height:1.5;color:#14233a}
+.role-view fieldset{border:0;margin:12px 0 0;padding:0;display:grid;gap:8px}.role-view label{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 14px;border:1px solid #dfe7f1;border-radius:12px;cursor:pointer}.role-view label:has(input:checked){border-color:#1d64d8;background:#f3f8ff}.role-view input{width:20px;height:20px;flex:none;margin:1px 0 0}.role-view label b{display:block;color:#14233a;font-size:15px}.role-view label small{display:block;margin-top:2px;color:#64748b;font-size:13px}
+/* Popup avatar: vai trò của tôi, đổi mật khẩu thu gọn */
+.my-role{border:1px solid #e3e9f2;border-radius:14px;padding:14px;margin:0 0 12px;overflow-wrap:anywhere}.my-role h3{margin:0 0 6px;font-size:16px;color:#14233a}.my-role ol{margin:0;padding-left:22px}.my-role li{padding:4px 0 4px 4px;font-size:15px;line-height:1.5;color:#14233a}.my-role article{padding:12px 0;border-top:1px solid #eef2f7}.my-role article strong{display:block;color:#14233a}.my-role article small{display:block;color:#64748b;font-size:13px}
+.my-role details{margin-top:10px;border-top:1px solid #eef2f7}.my-role summary,.account-pass summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;cursor:pointer;list-style:none;font-weight:600;color:#14233a}.my-role summary{color:#1d64d8}.my-role summary::-webkit-details-marker,.account-pass summary::-webkit-details-marker{display:none}.my-role summary span,.account-pass summary span{font-size:20px;color:#7a879b;transition:transform .15s}.my-role details[open]>summary span,.account-pass[open]>summary span{transform:rotate(90deg)}
+.account-pass{border:1px solid #e3e9f2;border-radius:14px;padding:0 14px;margin:0 0 14px}.account-pass form{padding:4px 0 14px}
+.avatar-button{position:relative;overflow:visible}.avatar-dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#dc2626;border:2px solid #fff}
+.role-new{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #c9daf5;background:#f3f8ff}.role-new p{flex:1;margin:0;line-height:1.5}.role-new button{min-height:44px;padding:0 20px;width:auto;flex:none}

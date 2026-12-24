@@ -42,6 +42,31 @@ for zone, root in zones.items():
         if allowed[zone].match(name) and (root / name).is_file():
             files.append([zone, name, hashlib.sha256((root / name).read_bytes()).hexdigest()])
 
+# File JS/CSS đã đổi so với bản trước mà ?v= vẫn như cũ thì trình duyệt dùng file cũ (lỗi v1.4.24: app.js không đổi ?v=).
+def stale_versions(base='HEAD'):
+    show = lambda name: subprocess.run(['git', 'show', f'{base}:php-hostinger/site/public_html/nhansu/{name}'], cwd=repo, capture_output=True).stdout
+    ref = re.compile(r"([A-Za-z0-9_.${}-]+\.(?:js|css))\?v=([^'\"`\s]+)")
+    names = [n for z, n, _ in files if z == 'public' and (n == 'index.php' or n.endswith('.js'))]
+    now, before = set(), set()
+    for n in names:
+        now |= set(ref.findall((zones['public'] / n).read_text(encoding='utf-8')))
+        before |= set(ref.findall(show(n).decode('utf-8', 'ignore')))
+    bad = []
+    for z, n, h in files:
+        if z != 'public' or not n.endswith(('.js', '.css')):
+            continue
+        was = show(n)
+        if not was or hashlib.sha256(was).hexdigest() == h:
+            continue
+        short = n.rsplit('/', 1)[-1]
+        keys = {short} | ({'theme-${key}.css'} if short.startswith('theme-') else set())
+        bad += [f'{short} (?v={v})' for k, v in sorted(now & before) if k in keys]
+    return bad
+
+bad = stale_versions()
+if bad:
+    sys.exit('CHƯA ĐÓNG BẢN. File đã đổi nhưng ?v= còn như cũ, điện thoại sẽ dùng file cũ: ' + ', '.join(bad))
+
 path, sig = ph / 'release.json', ph / 'release.sig'
 old = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
 if old.get('version') == version and old.get('files') != files:

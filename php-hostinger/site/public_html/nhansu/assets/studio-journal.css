@@ -126,7 +126,10 @@
 .booking-team-step{display:flex;align-items:center;gap:2px;flex:none}
 .booking-team-step button{width:32px;height:32px;min-height:32px;padding:0;margin:0;border:1px solid #d6dee9;border-radius:8px;background:#f8fafc;color:#1f5fbf;font-size:18px;line-height:1;display:grid;place-items:center}
 .booking-team-step input{width:40px!important;min-height:32px;height:32px;padding:0!important;margin:0!important;text-align:center;font-size:16px;font-weight:700;border:0!important;background:transparent;box-shadow:none}
-.booking-team-total{margin:0;font-size:13px;color:#334155}.booking-team-total b{color:#14233a}
+.booking-team-total{margin:0;font-size:13px;color:#334155}.booking-team-total b{color:#14233a}.booking-team-total small{color:#b45309}
+.booking-team-money{display:flex;align-items:center;justify-content:space-between;gap:8px}.booking-team-money .text-button{flex:none;font-size:13px;padding:4px 8px}
+.booking-team-amount input{width:140px!important;min-height:36px;text-align:right;font-size:16px;font-weight:700}.cb-dep-quick{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 4px}.cb-dep-quick button{min-height:34px;padding:4px 12px;font-size:13px}
+.booking-team-auto{justify-self:start;font-size:13px;padding:2px 0}
 @media(max-width:420px){.booking-team-rows{grid-template-columns:1fr}}
 /* Khách trả tiền bằng (17/11/2026) */
 .booking-card-pay{display:block;margin-top:3px;font-size:11px;font-weight:700;color:#b54708}
@@ -134,3 +137,39 @@
 .booking-payment{margin:14px 0 0}.booking-payment>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.booking-payment .booking-chip span{width:100%;justify-content:center;padding:0 6px}.booking-payment .booking-chip input:checked+span{border-color:#039855;background:#ecfdf3;color:#027a48}
 .booking-payment.attention{padding:10px;border-radius:10px;outline:2px solid #f79009;background:#fffaeb}
 .booking-side-summary .booking-stat.unpaid strong{color:#b54708}
+
+/* Tiền mặt kèm ảnh phong bì (02/12/2026) */
+.booking-cash{display:grid;gap:8px;margin:10px 0 0}.booking-cash[hidden]{display:none}.booking-cash-retake{justify-self:start;min-height:44px}
+.booking-cash-steps{text-align:left;margin:8px 0;padding-left:22px;line-height:1.6}
+.booking-cash-thumb{max-width:100%;max-height:220px;border-radius:8px;object-fit:contain;justify-self:start}
+.booking-cash-view{margin:12px 0 0}.booking-cash-view figcaption{font-weight:600;margin:0 0 6px}.booking-cash-view img{max-width:100%;max-height:320px;border-radius:10px;border:1px solid #eaecf0}
+.booking-card .booking-card-pkg{color:#c0262d;font-weight:800}
+.booking-card.cancelled .booking-card-pkg{color:inherit;font-weight:600}
+.booking-pay-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 100%}.booking-pay-pick button{min-height:46px;padding:8px;border:1px solid #f0c36a;border-radius:10px;background:#fff;color:#7a2e0e;font-weight:700;font-size:14px}
+.booking-debt{border:1px solid #f3b4ad;background:#fff6f5}.booking-debt h2{color:#b42318}.booking-debt ul{margin:8px 0 12px;padding-left:18px;font-size:14px;line-height:1.6}
+/* Khách chụp lại · 0đ */
+.booking-card-free{display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:#0f766e}
+.booking-free{border:1px solid #dfe7f1;border-radius:12px;padding:0 14px;margin:10px 0}.booking-free summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;cursor:pointer;list-style:none;font-weight:600;color:#14233a}.booking-free summary::-webkit-details-marker{display:none}.booking-free summary span{font-size:20px;color:#7a879b}.booking-free[open] summary span{transform:rotate(90deg)}.booking-free form{display:grid;gap:12px;padding:0 0 14px}.booking-free form p{margin:0}.booking-free form .error:empty{display:none}.booking-free label{margin:0}
+.booking-free.on{display:flex;align-items:center;gap:10px;padding:12px 14px;border-color:#99d5cd;background:#f0fdfa}.booking-free.on p{flex:1;min-width:0;margin:0;display:grid;gap:3px;overflow-wrap:anywhere}.booking-free.on b{color:#0f766e}.booking-free.on small{color:#64748b;font-size:12.5px}.booking-free.on button{flex:none;min-height:44px}
+/* Tường trình (24/12/2026) */
+.stm-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4;background:#f1f3f5;color:#4a5160}
+.stm-badge.requested,.stm-badge.redo{background:#fff1e0;color:#a04b00}.stm-badge.accepted{background:#e7f6ec;color:#17683a}.stm-badge.submitted{background:#fdf6d8;color:#725a00}
+.stm-box{display:grid;gap:10px;margin-bottom:16px}.stm-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.stm-head h2{margin:0;font-size:17px}.stm-head>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.stm-head button{width:auto;min-height:42px}
+.stm-box h3{margin:6px 0 0;font-size:14px}.stm-box h3.late{color:#a04b00}.stm-box h3 span{font-weight:500}
+.stm-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.stm-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 14px;border:1px solid #e3e6ea;border-radius:12px;background:#fff;color:inherit;text-align:left;font:inherit}
+.stm-list button>span:first-child{display:grid;gap:2px;min-width:0}.stm-list strong{font-size:14px}.stm-list small{font-size:13px;color:#5f6775;overflow-wrap:anywhere}.stm-list b{flex:0 0 auto;font-size:13px}.stm-list .stm-loose{color:#a04b00}.stm-list .stm-badge{flex:0 0 auto}
+.stm-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0}.stm-photos button{padding:0;border:1px solid #e3e6ea;border-radius:10px;background:#f6f7f8;overflow:hidden;aspect-ratio:3/4;min-height:0}.stm-photos img{display:block;width:100%;height:100%;object-fit:cover;max-height:none}
+.stm-block{display:grid;gap:10px;margin:14px 0}.stm-block h4{margin:0}.stm-item{border:1px solid #e3e6ea;border-radius:12px;padding:12px 14px}.stm-item-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.stm-item p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.stm-item small{color:#5f6775}
+.meeting-log-options strong,.stm-dialog .stm-about,.stm-dialog .stm-body,.stm-item p,.meeting-logs p{color:#1f2a3d}.stm-about{margin:0;padding:10px 14px;border-radius:10px;background:#f6f7f8;overflow-wrap:anywhere}.stm-redo{margin:0;padding:10px 14px;border-radius:10px;background:#fff1e0;color:#8a4100}.stm-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.stm-detail,.stm-form{display:grid;gap:12px}.stm-detail>p{margin:0}.stm-link{display:grid;gap:10px;padding:14px;border:1px solid #f0d3ae;border-radius:12px;background:#fffaf3}.stm-review{display:grid;gap:10px}.stm-review[hidden],.stm-form [data-free][hidden],.stm-pick-buttons[hidden]{display:none}.stm-form [data-free]{display:grid;gap:12px}
+.stm-actions{display:flex;flex-wrap:wrap;gap:10px}.stm-actions button{width:auto;min-height:46px;flex:1 1 130px}.stm-old summary{cursor:pointer;min-height:40px;line-height:40px}
+.stm-pick{display:grid;gap:8px}.stm-pick .hint{margin:0}.stm-pick .hint:empty{display:none}.stm-pick-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stm-form .stm-pick-buttons label{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 10px;cursor:pointer;text-align:center;font-size:15px;font-weight:600}
+.stm-form .task-proof-grid img{aspect-ratio:3/4}
+.stm-people{border:0;margin:0;padding:0;display:grid;gap:6px}.stm-people label{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:0}.stm-people input{width:20px;height:20px;min-height:0;margin:0}
+.stm-today{border:1px solid #f0d3ae;background:#fffaf3}.stm-today h2{margin:0 0 6px;font-size:16px;color:#a04b00}.stm-today ul{margin:0 0 10px;padding-left:18px;line-height:1.6}.stm-today button{width:100%;min-height:46px}
+.stm-viewer{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#17191d;color:#fff}.stm-viewer[open]{display:grid;grid-template-rows:auto 1fr auto}.stm-viewer-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));font-size:14px}.stm-viewer button{width:auto;min-width:48px;min-height:48px;border:0;border-radius:12px;background:#2c3037;color:#fff;font-size:16px;padding:0 16px}.stm-viewer button:disabled{opacity:.35}
+.stm-viewer-body{overflow:auto;display:flex;min-height:0}.stm-viewer-body img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}.stm-viewer-body.zoom img{max-width:none;max-height:none;width:220%;cursor:zoom-out}.stm-viewer-nav{display:flex;justify-content:space-between;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.stm-viewer-nav[hidden]{display:none}
+.meeting-logs{list-style:none;margin:0;padding:0;display:grid;gap:10px}.meeting-logs>li{border:1px solid #e3e6ea;border-radius:12px;padding:12px 14px;display:grid;gap:8px}.meeting-logs p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.meeting-logs .text-button{justify-self:start;width:auto}.meeting-logs-edit{display:grid;gap:8px}.meeting-logs-edit .hint{margin:0}
+.meeting-log-options{display:grid;gap:8px;margin:12px 0}.meeting-log-options label{display:flex;flex-direction:row;align-items:flex-start;gap:12px;margin:0;padding:12px;border:1px solid #e3e6ea;border-radius:12px;cursor:pointer}.meeting-log-options input{flex:0 0 20px;width:20px;height:20px;min-height:0;margin:2px 0 0}.meeting-log-options span{display:grid;gap:4px;min-width:0}.meeting-log-options .stm-badge{display:inline-flex}.meeting-log-options small{color:#5f6775;overflow-wrap:anywhere}
+/* Điện thoại: 3 nút đầu trang Event log xuống dòng, nút ghi sự việc chiếm trọn hàng (trước bị cắt ngoài mép) */
+@media(max-width:620px){.finance-heading .log-heading-actions{flex-wrap:wrap}.log-heading-actions button{flex:1 1 auto}.log-heading-actions #log-create{flex:1 1 100%;order:-1}}
