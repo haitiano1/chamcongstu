@@ -18,14 +18,15 @@ export function supportPanel(user){const staff=user.role==='employee';return `<s
 
 // Ảnh chọn từ máy hoặc chụp: thu về JPEG cạnh dài tối đa 1280px, dưới ~180 KB (máy chủ nhận JPEG ≤ 250 KB).
 // Đọc bằng FileReader (data:) vì CSP của trang không cho ảnh blob:.
-export async function fileToJpeg(file){if(file.size>25*1024*1024)throw new Error('Ảnh quá lớn (trên 25 MB). Hãy chọn ảnh khác.');{
+// edge / target: tường trình viết tay cần ảnh lớn hơn để đọc được chữ.
+export async function fileToJpeg(file,{edge:most=1280,target=PHOTO_TARGET_BYTES}={}){if(file.size>25*1024*1024)throw new Error('Ảnh quá lớn (trên 25 MB). Hãy chọn ảnh khác.');{
  const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error('Không đọc được ảnh này.'));r.readAsDataURL(file);});
  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Không đọc được ảnh này. Hãy chọn ảnh JPG/PNG khác.'));i.src=url;});
  const w=img.naturalWidth,h=img.naturalHeight;if(Math.min(w,h)<120)throw new Error('Ảnh quá nhỏ, hãy chọn ảnh rõ hơn.');
- let edge=Math.min(1280,Math.max(w,h));
+ let edge=Math.min(most,Math.max(w,h));
  while(edge>=320){const s=edge/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);if(Math.min(c.width,c.height)<120)break;
   const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
-  for(const q of [.82,.7,.55,.4]){const v=c.toDataURL('image/jpeg',q);if(jpegDataBytes(v)<=PHOTO_TARGET_BYTES)return v;}
+  for(const q of [.82,.7,.55,.4]){const v=c.toDataURL('image/jpeg',q);if(jpegDataBytes(v)<=target)return v;}
   edge=Math.floor(edge*.8);}
  throw new Error('Ảnh quá lớn, chưa nén được. Hãy chọn ảnh khác.');
 }}

@@ -1016,6 +1016,29 @@
 :where(html.t-winter) .booking-free.on{border-color:#99d5cd;background:#f0fdfa}
 :where(html.t-winter) .booking-free.on b{color:#0f766e}
 :where(html.t-winter) .booking-free.on small{color:#64748b}
+:where(html.t-winter) .stm-badge{background:#f1f3f5;color:#4a5160}
+:where(html.t-winter) .stm-badge.requested,:where(html.t-winter) .stm-badge.redo{background:#fff1e0;color:#a04b00}
+:where(html.t-winter) .stm-badge.accepted{background:#e7f6ec;color:#17683a}
+:where(html.t-winter) .stm-badge.submitted{background:#fdf6d8;color:#725a00}
+:where(html.t-winter) .stm-box h3.late{color:#a04b00}
+:where(html.t-winter) .stm-list button{border:1px solid #e3e6ea;background:#fff;color:inherit}
+:where(html.t-winter) .stm-list small{color:#5f6775}
+:where(html.t-winter) .stm-list .stm-loose{color:#a04b00}
+:where(html.t-winter) .stm-photos button{border:1px solid #e3e6ea;background:#f6f7f8}
+:where(html.t-winter) .stm-item{border:1px solid #e3e6ea}
+:where(html.t-winter) .stm-item small{color:#5f6775}
+:where(html.t-winter) .meeting-log-options strong,:where(html.t-winter) .stm-dialog .stm-about,:where(html.t-winter) .stm-dialog .stm-body,:where(html.t-winter) .stm-item p,:where(html.t-winter) .meeting-logs p{color:#1f2a3d}
+:where(html.t-winter) .stm-about{background:#f6f7f8}
+:where(html.t-winter) .stm-redo{background:#fff1e0;color:#8a4100}
+:where(html.t-winter) .stm-link{border:1px solid #f0d3ae;background:#fffaf3}
+:where(html.t-winter) .stm-people{border:0}
+:where(html.t-winter) .stm-today{border:1px solid #f0d3ae;background:#fffaf3}
+:where(html.t-winter) .stm-today h2{color:#a04b00}
+:where(html.t-winter) .stm-viewer{border:0;background:#17191d;color:#fff}
+:where(html.t-winter) .stm-viewer button{border:0;background:#2c3037;color:#fff}
+:where(html.t-winter) .meeting-logs>li{border:1px solid #e3e6ea}
+:where(html.t-winter) .meeting-log-options label{border:1px solid #e3e6ea}
+:where(html.t-winter) .meeting-log-options small{color:#5f6775}
 /* tasks.css */
 :where(html.t-winter) .task-count{background:#d92d20;color:#fff}
 :where(html.t-winter) .task-tabs{background:#f3f4f7}

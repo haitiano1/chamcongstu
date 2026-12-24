@@ -1016,6 +1016,29 @@
 :where(html.t-newyear) .booking-free.on{border-color:#99d5cd;background:#f0fdfa}
 :where(html.t-newyear) .booking-free.on b{color:#0f766e}
 :where(html.t-newyear) .booking-free.on small{color:#64748b}
+:where(html.t-newyear) .stm-badge{background:#f1f3f5;color:#4a5160}
+:where(html.t-newyear) .stm-badge.requested,:where(html.t-newyear) .stm-badge.redo{background:#fff1e0;color:#a04b00}
+:where(html.t-newyear) .stm-badge.accepted{background:#e7f6ec;color:#17683a}
+:where(html.t-newyear) .stm-badge.submitted{background:#fdf6d8;color:#725a00}
+:where(html.t-newyear) .stm-box h3.late{color:#a04b00}
+:where(html.t-newyear) .stm-list button{border:1px solid #e3e6ea;background:#fff;color:inherit}
+:where(html.t-newyear) .stm-list small{color:#5f6775}
+:where(html.t-newyear) .stm-list .stm-loose{color:#a04b00}
+:where(html.t-newyear) .stm-photos button{border:1px solid #e3e6ea;background:#f6f7f8}
+:where(html.t-newyear) .stm-item{border:1px solid #e3e6ea}
+:where(html.t-newyear) .stm-item small{color:#5f6775}
+:where(html.t-newyear) .meeting-log-options strong,:where(html.t-newyear) .stm-dialog .stm-about,:where(html.t-newyear) .stm-dialog .stm-body,:where(html.t-newyear) .stm-item p,:where(html.t-newyear) .meeting-logs p{color:#1f2a3d}
+:where(html.t-newyear) .stm-about{background:#f6f7f8}
+:where(html.t-newyear) .stm-redo{background:#fff1e0;color:#8a4100}
+:where(html.t-newyear) .stm-link{border:1px solid #f0d3ae;background:#fffaf3}
+:where(html.t-newyear) .stm-people{border:0}
+:where(html.t-newyear) .stm-today{border:1px solid #f0d3ae;background:#fffaf3}
+:where(html.t-newyear) .stm-today h2{color:#a04b00}
+:where(html.t-newyear) .stm-viewer{border:0;background:#17191d;color:#fff}
+:where(html.t-newyear) .stm-viewer button{border:0;background:#2c3037;color:#fff}
+:where(html.t-newyear) .meeting-logs>li{border:1px solid #e3e6ea}
+:where(html.t-newyear) .meeting-log-options label{border:1px solid #e3e6ea}
+:where(html.t-newyear) .meeting-log-options small{color:#5f6775}
 /* tasks.css */
 :where(html.t-newyear) .task-count{background:#d92d20;color:#fff}
 :where(html.t-newyear) .task-tabs{background:#f4f3f7}
