@@ -145,6 +145,8 @@
 .booking-cash-view{margin:12px 0 0}.booking-cash-view figcaption{font-weight:600;margin:0 0 6px}.booking-cash-view img{max-width:100%;max-height:320px;border-radius:10px;border:1px solid #eaecf0}
 .booking-card .booking-card-pkg{color:#c0262d;font-weight:800}
 .booking-card.cancelled .booking-card-pkg{color:inherit;font-weight:600}
+.booking-card .booking-card-outdoor{color:#107a37;font-weight:800;white-space:nowrap}
+.booking-card.cancelled .booking-card-outdoor{color:inherit;font-weight:600}
 .booking-pay-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 100%}.booking-pay-pick button{min-height:46px;padding:8px;border:1px solid #f0c36a;border-radius:10px;background:#fff;color:#7a2e0e;font-weight:700;font-size:14px}
 .booking-debt{border:1px solid #f3b4ad;background:#fff6f5}.booking-debt h2{color:#b42318}.booking-debt ul{margin:8px 0 12px;padding-left:18px;font-size:14px;line-height:1.6}
 /* Khách chụp lại · 0đ */

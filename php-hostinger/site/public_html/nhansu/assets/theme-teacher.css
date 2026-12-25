@@ -1006,6 +1006,8 @@
 :where(html.t-teacher) .booking-cash-view img{border:1px solid #eaecf0}
 :where(html.t-teacher) .booking-card .booking-card-pkg{color:#c0262d}
 :where(html.t-teacher) .booking-card.cancelled .booking-card-pkg{color:inherit}
+:where(html.t-teacher) .booking-card .booking-card-outdoor{color:#107a37}
+:where(html.t-teacher) .booking-card.cancelled .booking-card-outdoor{color:inherit}
 :where(html.t-teacher) .booking-pay-pick button{border:1px solid #f0c36a;background:#fff;color:#7a2e0e}
 :where(html.t-teacher) .booking-debt{border:1px solid #f3b4ad;background:#fff6f5}
 :where(html.t-teacher) .booking-debt h2{color:#b42318}
