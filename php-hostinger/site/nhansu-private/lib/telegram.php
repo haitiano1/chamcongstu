@@ -51,6 +51,8 @@ function location_routes(App $a,string $path,string $method): ?array {if(!str_st
 // Lệnh /task, /nhacnho, /log gõ trên Telegram luôn gửi vào nhóm như trước (chủ dự án yêu cầu 14/11/2026).
 // /bonhom hoặc bot bị xóa khỏi nhóm thì ngừng gửi. Nhóm nâng cấp supergroup (đổi mã chat) thì tự đổi theo.
 const TG_GROUP_MAX_AGE=86400000;
+// Tin Tip chờ 1 phút: gõ nhầm sửa lại ngay hoặc chọn lại người chia thì chỉ gửi một tin đúng.
+const TG_TIP_WAIT=60000;
 function tg_group_chat(App $a): ?string {$c=$a->meta('telegram_group_chat');return $c!==null&&$c!==''?$c:null;}
 function tg_group_queue(App $a,string $kind,string $ref): void {
  if(!tg_group_chat($a))return;
@@ -113,6 +115,7 @@ function tg_group_text(App $a,array $q): ?array {
   return [$text,'Mở Event log','/#eventlog',$r['user_id']];
  }
  if(in_array($q['kind'],['cheer','cheerdm'],true)&&function_exists('bonus_cheer_text'))return bonus_cheer_text($a,$q['ref_id']);
+ if($q['kind']==='tip'&&function_exists('tip_cheer_text'))return tip_cheer_text($a,(int)$q['ref_id']);
  return null;
 }
 // Cron mỗi phút: gửi tối đa 20 tin; tin quá 1 ngày (cron dừng lâu) thì bỏ, không gửi dồn.
@@ -122,7 +125,7 @@ function tg_group_tick(App $a,?Telegram $tg=null,?int $clock=null): void {
  $a->run("DELETE FROM {{telegram_group_outbox}} WHERE created_at<?",[$now-30*86400000]);
  if(!$tg->configured())return;$group=tg_group_chat($a);
  if(!$group)$a->run("UPDATE {{telegram_group_outbox}} SET state='skipped' WHERE state='pending' AND kind NOT IN ('logdm','cheerdm')");
- foreach($a->all("SELECT * FROM {{telegram_group_outbox}} WHERE state='pending' ORDER BY id LIMIT 20") as $q){
+ foreach($a->all("SELECT * FROM {{telegram_group_outbox}} WHERE state='pending' AND (kind<>'tip' OR created_at<=?) ORDER BY id LIMIT 20",[$now-TG_TIP_WAIT]) as $q){
   if(!$a->run("UPDATE {{telegram_group_outbox}} SET state='sending' WHERE id=? AND state='pending'",[$q['id']])->rowCount())continue;
   $msg=tg_group_text($a,$q);
   $private=in_array($q['kind'],['logdm','cheerdm'],true);$chat=$private?($msg&&$msg[3]!==null?$a->scalar('SELECT chat_id FROM {{telegram_links}} WHERE user_id=?',[$msg[3]]):null):$group;

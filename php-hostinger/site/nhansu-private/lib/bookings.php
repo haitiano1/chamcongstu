@@ -54,6 +54,31 @@ function booking_tip_vnd(?string $label): int {
 function booking_tip_log(App $a,array $row,string $oldLabel,string $label,string $source,?int $actor): void {
  $old=booking_tip_vnd($oldLabel);$new=booking_tip_vnd($label);if($old===$new)return;
  $a->run('INSERT INTO {{booking_tip_log}}(booking_id,shoot_day,minutes,customer_name,old_amount,amount,label,source,actor_id,time) VALUES(?,?,?,?,?,?,?,?,?,?)',[$row['id'],$row['shoot_day'],(int)$row['minutes'],$row['customer_name'],$old,$new,mb_substr($label,0,50),$source,$actor,now_ms()]);
+ if($new>0&&function_exists('tg_group_queue')){$today=local_day(now_ms());$log=(int)$a->scalar('SELECT LAST_INSERT_ID()');
+  if($row['shoot_day']<=$today&&$row['shoot_day']>=gmdate('Y-m-d',strtotime($today.'T00:00:00Z')-TIP_CHEER_DAYS*86400)&&rule_setting('tip_cheer')===1)tg_group_queue($a,'tip',(string)$log);}
+}
+// Báo Tip lên box chat nhóm (chủ dự án yêu cầu 25/12/2026, chọn mẫu 2, tạo động lực): ai nhập, web hay Sheet cũng báo; sửa số thì tin ngắn; xóa Tip thì không báo.
+// Chỉ khách chụp trong 7 ngày gần nhất để nhập bù tháng cũ không dồn tin.
+const TIP_CHEER_DAYS=7;
+const TIP_CHEER_LINES=['Khách vui mới tip, cả team làm quá tốt! 🔥','Khách ra về mà cười tươi là biết hôm nay mình làm tốt rồi! 😍','Làm bằng cái tâm, khách cảm được liền. Tiếp tục nhé! 💪','Một chút tận tình, một khoản xứng đáng. Quá đỉnh! 🌟','Khách tip là khách đã thương mình rồi đó. Cảm ơn cả team! ❤️','Team mình hôm nay chất lượng ghê. Giữ phong độ nha! 🚀','Ảnh đẹp, người dễ thương, khách không tip mới lạ! 📸','Từng nụ cười với khách đều đáng giá. Cảm ơn mọi người! 🌷','Lại thêm một khách hài lòng ra về. Tự hào quá! 🏆','Công sức của cả team được khách ghi nhận rồi nè! 👏','Ting ting nghe vui tai ghê. Khách sau mình làm tốt hơn nữa nhé! 🎶','Phục vụ có tâm, niềm vui có thưởng. Cố lên cả nhà! ✨'];
+function tip_cheer_text(App $a,int $log): ?array {
+ $l=$a->one('SELECT l.*,u.name by_name FROM {{booking_tip_log}} l LEFT JOIN {{users}} u ON u.id=l.actor_id WHERE l.id=?',[$log]);
+ if(!$l||rule_setting('tip_cheer')!==1||$a->one('SELECT id FROM {{booking_tip_log}} WHERE booking_id=? AND id>?',[$l['booking_id'],$log]))return null;
+ $month=substr($l['shoot_day'],0,7);$t=tip_month($a,$month);$b=array_column($t['items'],null,'id')[$l['booking_id']]??null;if(!$b)return null;
+ $h=fn($x)=>htmlspecialchars((string)$x,ENT_NOQUOTES|ENT_SUBSTITUTE,'UTF-8');$vnd=fn($v)=>number_format((float)$v,0,',','.').'đ';$who=trim($b['customer_name']);$who=$who===''?'Khách':(str_starts_with(booking_fold($who),'khach')?$who:'Khách '.$who);
+ // Số đã báo của khách này; Sheet cấp mã mới cho dòng cũ (lịch cũ không còn hoạt động) thì vẫn là khách đó.
+ $was=$a->scalar("SELECT l.amount FROM {{booking_tip_log}} l JOIN {{telegram_group_outbox}} q ON q.kind='tip' AND q.ref_id=l.id AND q.state='sent' LEFT JOIN {{shoot_bookings}} b ON b.id=l.booking_id WHERE l.id<? AND (l.booking_id=? OR (l.shoot_day=? AND l.minutes=? AND l.customer_name=? AND COALESCE(b.status,'')<>'active')) ORDER BY l.id DESC LIMIT 1",[$log,$l['booking_id'],$l['shoot_day'],$l['minutes'],$l['customer_name']]);
+ $was=$was===false||$was===null?null:(int)$was;$sum=(int)$b['amount'];if($was===$sum)return null;
+ $last=function(string $n){$w=preg_split('/\s+/u',trim($n));return end($w);};$all=[];foreach($t['people'] as $p)$all[(int)$p['id']]=$p['name'];$short=array_count_values(array_map($last,$all));
+ $call=fn(int $u)=>$short[$last($all[$u])]>1?$all[$u]:$last($all[$u]);$n=count($b['users']);if(!$n)return null;$names=implode(', ',array_map($call,$b['users']));
+ $each='💰 '.$h($names).($n>1?' mỗi người':'').' <b>+'.$vnd(round($sum/$n)).'</b>';$button=['🎁 Xem phiếu thưởng','/#payroll',null,'HTML'];
+ $min=(int)$b['minutes'];$shift=$min<540?'':($min<840?'Ca 1':($min<1140?'Ca 2':'OT'));$pkg=trim($b['package_label']);$known=booking_package_find(booking_package_code($pkg));$pkg=$known['name']??$pkg;
+ $info='📸 '.$h($who).($shift!==''?' · '.$shift:'').' · '.booking_hm($min).($pkg!==''?' · Gói '.$h($pkg):'');$d=fn(string $x)=>substr($x,8,2).'/'.substr($x,5,2);
+ if($was!==null)return ["✏️ <b>Sửa lại Tip: ".$vnd($was).' → '.$vnd($sum)."</b>\n\n".$info.' · '.$d($l['shoot_day'])."\n".$each,...$button];
+ $shares=$t['shares'];$same=count(array_unique($shares))===1;
+ $total='📈 Tip tháng '.(int)substr($month,5,2).': <b>'.$vnd($t['total']).'</b>'.($same?' · '.(count($shares)>1?'mỗi người đã có':$h($call(array_key_first($shares))).' đã có').' <b>'.$vnd(reset($shares)).'</b>':"\n👥 ".implode(' · ',array_map(fn($u)=>$h($call($u)).' <b>'.$vnd($shares[$u]).'</b>',array_keys($shares))));
+ $day=local_day((int)$l['time']);$by=$l['source']==='sheet'?'Nhập trên Google Sheet':$h($last((string)$l['by_name'])).' nhập';
+ return ['🎉💝 <b>TING TING! KHÁCH TIP '.$vnd($sum)."</b> 💝🎉\n\n".$info."\n".$each."\n".$total."\n\n<i>".TIP_CHEER_LINES[$log%count(TIP_CHEER_LINES)]."</i>\n\n✍️ ".$by.' · '.($day===$l['shoot_day']?'':'khách ngày ').$d($l['shoot_day']),...$button];
 }
 // Tip của tháng: các lịch đang hoạt động có Tip; chia đều cho Nhân viên đang làm thuộc nhóm thưởng có khoản Tips (Đợt 4), làm tròn tới đồng.
 // Từng khách chọn được chia cho ai (chủ dự án yêu cầu 24/12/2026: không phải ca nào cũng đủ 3 người): booking_tip_splits; không có dòng = chia đều tất cả.

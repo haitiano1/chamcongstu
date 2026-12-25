@@ -4,7 +4,7 @@ const SHIFTS = [['id'=>'day_first','name'=>'Ca 1','start'=>9,'end'=>14],['id'=>'
 const PROFILE_FIELDS=['phone','department','job_title','start_date','birth_date','address','bank_name','bank_account','bank_holder','notes'];
 const CLIENT_VERSION='2026-10-20-photo2';
 // Số bản đang chạy cho Cập nhật một chạm; tools/build-release.py tự ghi theo số trên app.js.
-const APP_RELEASE='1.4.30';
+const APP_RELEASE='1.4.31';
 // Role Makeup (chủ dự án yêu cầu 02/11/2026): chỉ xem Lịch chụp trên web; mọi API khác bị chặn ở App::authenticate().
 const USER_ROLES=['admin','manager','employee','makeup'];
 // Phiên đăng nhập: 30 ngày, tự gia hạn khi còn mở app (trước 10/12/2026 là 7 ngày cố định từ lúc đăng nhập).
@@ -103,6 +103,7 @@ const RULE_SETTINGS=[
  'meeting_remind_min'=>['other','Nhắc biên bản họp cách nhau',10,'phút',1,1440,'Nút Nhắc người chưa xác nhận biên bản bấm lại được sau số phút này.'],
  'avail_remind_1'=>['avail','Nhắc chốt ca lần 1 (T7, CN)',540,'giờ',0,1439,'Telegram nhắc người chưa chốt ca tuần tới.'],
  'avail_remind_2'=>['avail','Nhắc chốt ca lần 2 (T7, CN)',1200,'giờ',0,1439,'Chủ nhật lần này gửi thêm danh sách người chưa chốt cho Admin / Quản lý.'],
+ 'tip_cheer'=>['other','Báo Tip lên box chat nhóm',1,'bật',0,1,'Có Tip mới thì bot gửi tin vào box chat nhóm cho cả team thấy. Cần chọn nhóm trước (gõ /nhom trong nhóm).'],
  'outdoor_notice'=>['other','Báo ca ngoại cảnh cho nhân viên',1,'bật',0,1,'Telegram nhắn riêng từng nhân viên khi có ca ngoại cảnh mới, trước 1 ngày, và sau khi chấm ra hôm trước.'],
  'outdoor_lock'=>['avail','Có ca ngoại cảnh thì không được nghỉ',1,'bật',0,1,'Bật: ngày có ca ngoại cảnh tự tính đã đăng ký cả 2 ca, không bỏ ca, không nghỉ gấp, không xin off được.'],
  'outdoor_notice_at'=>['other','Giờ nhắc ngoại cảnh trước 1 ngày',540,'giờ',0,1380,'Mỗi ngày tới giờ này, nếu ngày mai có ca ngoại cảnh thì nhắn từng nhân viên.'],
