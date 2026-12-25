@@ -909,7 +909,7 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
   // Lịch của tôi: kèm ca đã Đăng ký ca và ca nghỉ gấp của chính mình trong tháng để hiện trên từng ngày (chủ dự án yêu cầu 31/10/2026; chỉ để xem).
   $mine=$person!==null&&$page===1?['registered'=>array_map(fn($s)=>['day'=>$s['day'],'shift'=>$s['shift']],avail_shifts($a,$start,$end,[$person])),'urgent_cancels'=>$a->all('SELECT day,shift FROM {{shift_cancellations}} WHERE user_id=? AND day>=? AND day<=?',[$person,$start,$end])]:[];
   // Số khách mỗi ngày so với mốc Full khách ngày: luôn tính cả studio, kể cả đang xem Lịch của tôi.
-  if($page===1&&$a->user['role']!=='makeup'&&($target=rule_setting('full_day_target',substr($start,0,7)))>0&&substr($start,0,7)>=FULL_DAY_FROM)$mine['full_day']=['target'=>$target,'days'=>(object)array_map(fn($d)=>$d['customers'],full_day_counts($a,$start,$end))];
+  if($page===1&&$a->user['role']!=='makeup'&&($target=rule_setting('full_day_target',substr($start,0,7)))>0&&substr($start,0,7)>=FULL_DAY_FROM)$mine['full_day']=['target'=>$target,'kpi'=>($pt=rule_setting('kpi_point_vnd',substr($start,0,7)))>0?(int)round(rule_setting('full_day_vnd',substr($start,0,7))/$pt):0,'days'=>(object)array_map(fn($d)=>$d['customers'],full_day_counts($a,$start,$end))];
   return [200,['rows'=>$rows,'total'=>$total,'page'=>$page,'start'=>$start,'end'=>$end,'permissions'=>$perms,'tip_staff'=>$tipStaff,'default_staff'=>booking_default_staff($a)]+$mine];
  }
  return null;

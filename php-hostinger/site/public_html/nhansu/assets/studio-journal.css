@@ -180,3 +180,15 @@
 .booking-day-count{text-align:right;line-height:1.35}.booking-day-count b{font-weight:700;color:#4e6480;white-space:nowrap}.booking-day-count b.full{color:#c2410c}
 .booking-page .booking-calendar[data-mode=month] .booking-day-count{text-align:center}.booking-page .booking-calendar:not([data-mode=day]) .booking-day-count b{display:block}
 .booking-page .booking-calendar[data-mode=day] .booking-day-count{font-size:13px}
+/* Ngày full khách: dải vàng lấp lánh +KPI */
+.booking-full{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 10px;margin:0 0 10px;padding:7px 6px;border-radius:12px;border:1px solid #ffe08a;background:linear-gradient(120deg,#e8590c,#f59f00 45%,#ffd43b 60%,#f08c00 75%,#d9480f);box-shadow:0 0 0 3px rgba(255,212,59,.28),0 5px 14px rgba(232,89,12,.35);color:#5c1d00;text-align:center;line-height:1.25}
+.booking-full span{position:relative;z-index:1;padding:1px 7px;border-radius:999px;background:#fff8e1;color:#9c2f00;font-size:11px;font-weight:800;white-space:nowrap}
+.booking-full b{position:relative;z-index:1;font-size:16px;font-weight:900;white-space:nowrap;color:#fff;text-shadow:0 1px 0 #a63a00,0 2px 5px rgba(110,35,0,.75);animation:booking-full-pop 2.4s ease-in-out infinite}
+.booking-full::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:36%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-140%) skewX(-18deg);animation:booking-full-shine 3.2s ease-in-out infinite}
+.booking-full i{position:absolute;z-index:1;font-style:normal;font-size:11px;line-height:1;color:#fffbe6;opacity:0;animation:booking-full-star 2.4s ease-in-out infinite}
+.booking-full i:nth-of-type(1){top:4px;left:6px}.booking-full i:nth-of-type(2){right:7px;top:45%;font-size:14px;animation-delay:.8s}.booking-full i:nth-of-type(3){bottom:4px;left:14%;font-size:9px;animation-delay:1.5s}
+.booking-calendar[data-mode=day] .booking-full{padding:12px;gap:0 14px}.booking-calendar[data-mode=day] .booking-full span{font-size:15px;padding:3px 12px}.booking-calendar[data-mode=day] .booking-full b{font-size:26px}
+@keyframes booking-full-shine{0%,35%{transform:translateX(-140%) skewX(-18deg)}80%,100%{transform:translateX(380%) skewX(-18deg)}}
+@keyframes booking-full-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes booking-full-star{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.booking-full::before{display:none}.booking-full b,.booking-full i{animation:none}.booking-full i{opacity:.9}}

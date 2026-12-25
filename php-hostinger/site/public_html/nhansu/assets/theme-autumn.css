@@ -1052,6 +1052,11 @@
 :where(html.t-autumn) .stm-need>strong small{color:#5f6775}
 :where(html.t-autumn) .booking-day-count b{color:#4e6480}
 :where(html.t-autumn) .booking-day-count b.full{color:#c2410c}
+:where(html.t-autumn) .booking-full{border:1px solid #ffe08a;background:linear-gradient(120deg,#e8590c,#f59f00 45%,#ffd43b 60%,#f08c00 75%,#d9480f);box-shadow:0 0 0 3px rgba(255,212,59,.28),0 5px 14px rgba(232,89,12,.35);color:#5c1d00}
+:where(html.t-autumn) .booking-full span{background:#fff8e1;color:#9c2f00}
+:where(html.t-autumn) .booking-full b{color:#fff}
+:where(html.t-autumn) .booking-full::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)}
+:where(html.t-autumn) .booking-full i{color:#fffbe6}
 /* tasks.css */
 :where(html.t-autumn) .task-count{background:#d92d20;color:#fff}
 :where(html.t-autumn) .task-tabs{background:#f7f5f3}

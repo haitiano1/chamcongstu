@@ -39,9 +39,9 @@ try{$a->tx(function()use($a){
  // Cài đặt quy định: đổi mốc, tiền, số khách theo gói; 0 = tắt.
  $a->user=$admin;$g=rule_settings_routes($a,'/rule-settings',[],'GET')[1];$keys=array_column(array_filter($g['items'],fn($i)=>$i['group']==='full'),'key');verify(count($keys)===8&&count(array_unique($keys))===8,'Nhóm Full khách ngày có đủ 8 mục: '.implode(',',$keys));
  $set=fn(array $v)=>[$a->user=$admin,rule_settings_routes($a,'/rule-settings',['month_from'=>$month,'values'=>$v,'note'=>''],'POST')];
- $set(['full_day_vnd'=>120000,'full_2999'=>3]);$h=$row($huy);verify($h['full_day_count']===1&&$h['bonus_items']['full_day']===120000,'Đổi số khách gói 2999 và tiền thưởng');$set(['full_day_target'=>0]);$h=$row($huy);verify($h['bonus_items']['full_day']===0&&$h['full_day_days']===[],'Mốc 0 = tắt');$set(['full_day_target'=>10,'full_2999'=>4]);
+ $set(['full_day_vnd'=>120000,'full_2999'=>3]);$h=$row($huy);verify($h['full_day_count']===1&&$h['bonus_items']['full_day']===120000,'Đổi số khách gói 2999 và tiền thưởng');$set(['full_day_target'=>0]);$h=$row($huy);verify($h['bonus_items']['full_day']===0&&$h['full_day_days']===[],'Mốc 0 = tắt');$set(['full_day_target'=>10,'full_2999'=>4,'full_day_vnd'=>100000]);
  // GET /bookings trả số khách từng ngày của cả studio, kể cả Lịch của tôi; Makeup không có.
- $_GET=['month'=>$month,'page'=>1,'scope'=>'mine'];$a->user=$huy;$b=booking_routes($a,'/bookings',[],'GET')[1];verify($b['rows']===[]&&$b['full_day']['target']===10&&((array)$b['full_day']['days'])['2026-12-05']===10,'Lịch của tôi vẫn đếm cả studio');
+ $_GET=['month'=>$month,'page'=>1,'scope'=>'mine'];$a->user=$huy;$b=booking_routes($a,'/bookings',[],'GET')[1];verify($b['rows']===[]&&$b['full_day']['target']===10&&$b['full_day']['kpi']===100&&((array)$b['full_day']['days'])['2026-12-05']===10,'Lịch của tôi vẫn đếm cả studio');
  $a->user=$make('mk','makeup');$_GET['scope']='all';verify(!isset(booking_routes($a,'/bookings',[],'GET')[1]['full_day']),'Makeup không thấy');
  $_GET=['month'=>'2026-11'];$a->user=$huy;verify(!isset(booking_routes($a,'/bookings',[],'GET')[1]['full_day']),'Tháng trước không hiện mốc');
  throw new RuntimeException('ROLLBACK_OK');
