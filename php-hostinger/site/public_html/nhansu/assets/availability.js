@@ -13,12 +13,15 @@ const WEEKEND_RULE=`<div class="avail-warning" role="note"><strong>Không đư�
 const OUTDOOR_RULE=`<div class="avail-warning" role="note"><strong>Ngày có ca ngoại cảnh: không được nghỉ</strong><ul><li>Cả 2 ca tự tính là đã đăng ký, không bỏ ca và không nghỉ gấp được.</li><li>Ca ngoại cảnh hủy hoặc dời ngày thì ngày này trở lại bình thường, Telegram sẽ báo.</li></ul></div>`;
 const URGENT_WARNING=`<div class="avail-warning" role="alert"><strong>Bạn chắc chứ? Nghỉ ca làm gấp sẽ bị:</strong><ul><li>Phạt cảnh cáo 100 (tái phạm bị kỉ luật 300)</li><li>Mất lương cứng cố định ca đó</li><li>Mất hoa hồng khách</li><li>Giảm ngày tính thưởng chuyên cần</li></ul></div>`;
 
+// Cả team thấy ai đăng ký / ai nghỉ từng ca để khỏi nghỉ trùng (chủ dự án yêu cầu 25/12/2026); có người nghỉ hoặc có ca ngoại cảnh thì ô đỏ rực.
+const LEGEND='<p class="avail-legend"><span class="avail-tag">Tên</span> đã đăng ký <span class="avail-tag draft">Tên</span> chọn, chưa chốt <span class="avail-legend-red">Ô đỏ</span> có người nghỉ hoặc có ngoại cảnh</p>';
+
 function dialog(title,body,cls=''){const d=document.createElement('dialog');d.className='workflow-dialog finance-dialog '+cls;d.innerHTML=`<div class="dialog-heading"><h2>${esc(title)}</h2><button class="dialog-close" aria-label="Đóng" type="button">×</button></div>${body}`;document.body.append(d);d.querySelector('.dialog-close').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return d;}
 
 export function availabilityPage(user){return `<section class="finance-page avail-page" data-page="availability" hidden><div class="finance-heading"><div><span class="eyebrow">ANH GẤU STUDIO · ĐĂNG KÝ CA</span><h1>Đăng ký ca</h1><p>Thứ 7, Chủ nhật bắt buộc đi làm. Tick thêm những ca bạn chắc chắn đi làm trong tuần cho đủ tối thiểu ${RULES.avail_min} ca, rồi bấm Chốt. Ca đã chọn hiện ở Lịch chụp → Lịch của tôi.</p></div></div>
 <div class="card avail-week-bar"><button class="secondary" type="button" id="avail-prev" aria-label="Tuần trước">‹</button><div><strong id="avail-week-title">Tuần</strong><small id="avail-week-range"></small></div><button class="secondary" type="button" id="avail-next" aria-label="Tuần sau">›</button></div>
-${user.role==='employee'?`<section class="card avail-mine"><div class="avail-status"><div><span id="avail-badge" class="avail-badge"></span><p id="avail-count" class="avail-count"></p></div><div class="avail-progress"><i id="avail-progress"></i></div></div><p class="hint" id="avail-hint"></p><div id="avail-weekend"></div><div id="avail-grid" class="avail-grid" aria-live="polite"></div><button class="primary" type="button" id="avail-commit">Chốt đăng ký tuần</button></section>`:''}
-${user.role!=='employee'?`<section class="card avail-team"><div class="section-head"><h2>Đăng ký của nhân viên</h2></div><div id="avail-cancels"></div><div id="avail-team-list"></div></section>`:''}
+${user.role==='employee'?`<section class="card avail-mine"><div class="avail-status"><div><span id="avail-badge" class="avail-badge"></span><p id="avail-count" class="avail-count"></p></div><div class="avail-progress"><i id="avail-progress"></i></div></div><p class="hint" id="avail-hint"></p><div id="avail-weekend"></div>${LEGEND}<div id="avail-grid" class="avail-grid" aria-live="polite"></div><button class="primary" type="button" id="avail-commit">Chốt đăng ký tuần</button></section>`:''}
+${user.role!=='employee'?`<section class="card avail-board"><h2>Cả team từng ca</h2>${LEGEND}<div id="avail-board" class="avail-grid"></div></section><section class="card avail-team"><div class="section-head"><h2>Đăng ký của nhân viên</h2></div><div id="avail-cancels"></div><div id="avail-team-list"></div></section>`:''}
 </section>`;}
 
 export function bindAvailability({api,user,toast}){
@@ -29,13 +32,21 @@ export function bindAvailability({api,user,toast}){
  // Còn ≤ urgent_days ngày tới ngày của ca (tính theo ngày Việt Nam) thì bỏ ca là nghỉ gấp.
  const isUrgent=day=>(Date.parse(day+'T00:00:00Z')-Date.parse(new Date(data.now+7*3600000).toISOString().slice(0,10)+'T00:00:00Z'))/86400000<=data.urgent_days;
  const lockWhy=day=>data.forced_why?.[day],lockRule=day=>lockWhy(day)==='outdoor'?OUTDOOR_RULE:WEEKEND_RULE;
+ const people=(k,mode)=>(data.board||[]).filter(p=>p.id!==user.id&&p[mode].includes(k));
+ // Ngày bắt buộc thì cả team đi làm, không cần tag. Trả lớp màu + các tag tên của một ca.
+ function team(day,s){const k=day+'|'+s,outdoor=lockWhy(day)==='outdoor',must=!!lockWhy(day),off=must?[]:people(k,'off'),on=must?[]:people(k,'on');
+  return {hot:outdoor||off.length>0,tags:must?`<span class="avail-tags"><span class="avail-tag">Cả team</span></span>`:off.length||on.length?`<span class="avail-tags">${off.map(p=>`<span class="avail-tag off">${esc(p.name)} nghỉ</span>`).join('')}${on.map(p=>`<span class="avail-tag${p.committed?'':' draft'}">${esc(p.name)}</span>`).join('')}</span>`:''};}
+ const dayRow=(day,i,today,cell)=>`<div class="avail-day${day===today?' today':''}"><div class="avail-day-label"><strong>${WEEKDAY[i]}</strong><span>${dm(day)}${day===today?' · Hôm nay':''}</span></div><div class="avail-shifts">${Object.keys(SHIFT).map(cell).join('')}</div></div>`;
+ // Admin/Quản lý: cùng bảng, chỉ xem.
+ function renderBoard(){const box=$('#avail-board');if(!box)return;const today=new Date(data.now+7*3600000).toISOString().slice(0,10);
+  box.innerHTML=data.days.map((day,i)=>dayRow(day,i,today,s=>{const t=team(day,s),why=lockWhy(day);return `<div class="avail-shift view${t.hot?' hot':''}${why&&!t.hot?' must':''}"><span><b>${SHIFT[s].name}</b><small>${SHIFT[s].time}</small>${why?`<em class="avail-lock">${why==='outdoor'?'Ngoại cảnh':'Bắt buộc'}</em>`:''}</span>${t.tags||'<span class="avail-tags"><small>Chưa ai đăng ký</small></span>'}</div>`;})).join('');}
  function renderMine(){
   const grid=$('#avail-grid');if(!grid)return;const m=data.mine,on=new Set(m.shifts.map(s=>s.day+'|'+s.shift)),cancelled=new Set(m.cancels.map(c=>c.day+'|'+c.shift)),count=m.shifts.length,min=data.min,today=new Date(data.now+7*3600000).toISOString().slice(0,10),forced=new Set(data.forced_days);
   $('#avail-badge').className='avail-badge '+(m.committed?'done':'draft');$('#avail-badge').textContent=m.committed?(m.auto?'Đã khóa (tuần đã bắt đầu)':'Đã chốt'):'Chưa chốt';
   $('#avail-count').innerHTML=`<strong>${count}</strong> / ${min} ca tối thiểu`;$('#avail-progress').style.width=Math.min(100,count/min*100)+'%';$('#avail-progress').classList.toggle('ok',count>=min);
   $('#avail-hint').textContent=m.committed?`Đã chốt. Bỏ ca trước từ ${data.urgent_days+1} ngày trở lên: không bị tính (vẫn giữ tối thiểu ${min} ca). Bỏ ca trong vòng ${data.urgent_days} ngày: tính là nghỉ gấp.`:`${forced.size?`Ngày bắt buộc đã tự tính ${forced.size*2} ca. `:''}Chọn tối thiểu ${min} ca rồi bấm Chốt. Trước khi chốt có thể đổi thoải mái.`;
   {const why=Object.values(data.forced_why||{});$('#avail-weekend').innerHTML=(why.includes('outdoor')?OUTDOOR_RULE:'')+(why.includes('weekend')?WEEKEND_RULE:'');}
-  grid.innerHTML=data.days.map((day,i)=>`<div class="avail-day${day===today?' today':''}"><div class="avail-day-label"><strong>${WEEKDAY[i]}</strong><span>${dm(day)}${day===today?' · Hôm nay':''}</span></div><div class="avail-shifts">${Object.keys(SHIFT).map(s=>{const key=day+'|'+s,past=shiftStart(day,s)<=data.now,sel=on.has(key),cx=!sel&&cancelled.has(key),must=forced.has(day),locked=sel&&m.committed&&!past&&isUrgent(day);return `<button type="button" class="avail-shift${sel?' on':''}${cx?' cancelled':''}${must?' must':''}" data-day="${day}" data-shift="${s}" aria-pressed="${sel}" ${past?'disabled':''}><span class="avail-check" aria-hidden="true">${must?'🔒':sel?'✓':cx?'!':''}</span><span><b>${SHIFT[s].name}</b><small>${cx?'Nghỉ gấp':SHIFT[s].time}</small>${must?`<em class="avail-lock">${lockWhy(day)==='outdoor'?'Ngoại cảnh':'Bắt buộc'}</em>`:locked?'<em class="avail-lock">Bỏ = nghỉ gấp</em>':''}</span></button>`;}).join('')}</div></div>`).join('');
+  grid.innerHTML=data.days.map((day,i)=>dayRow(day,i,today,s=>{const t=team(day,s),key=day+'|'+s,past=shiftStart(day,s)<=data.now,sel=on.has(key),cx=!sel&&cancelled.has(key),must=forced.has(day),locked=sel&&m.committed&&!past&&isUrgent(day);return `<button type="button" class="avail-shift${sel?' on':''}${cx?' cancelled':''}${must?' must':''}${t.hot?' hot':''}" data-day="${day}" data-shift="${s}" aria-pressed="${sel}" ${past?'disabled':''}><span class="avail-check" aria-hidden="true">${must?'🔒':sel?'✓':cx?'!':''}</span><span><b>${SHIFT[s].name}</b><small>${cx?'Nghỉ gấp':SHIFT[s].time}</small>${must?`<em class="avail-lock">${lockWhy(day)==='outdoor'?'Ngoại cảnh':'Bắt buộc'}</em>`:locked?'<em class="avail-lock">Bỏ = nghỉ gấp</em>':''}</span>${t.tags}</button>`;})).join('');
   const commit=$('#avail-commit');commit.hidden=m.committed;commit.disabled=count<min;commit.textContent=count<min?`Chọn thêm ${min-count} ca để chốt`:`Chốt đăng ký tuần (${count} ca)`;
   for(const b of grid.querySelectorAll('.avail-shift'))b.onclick=()=>b.classList.contains('must')?dialog('Ca bắt buộc',lockRule(b.dataset.day)):toggle(b.dataset.day,b.dataset.shift,b.getAttribute('aria-pressed')!=='true');
  }
@@ -75,7 +86,7 @@ export function bindAvailability({api,user,toast}){
    const label=week===data.this_week?'Tuần này':week===addDays(data.this_week,7)?'Tuần sau':week<data.this_week?'Tuần trước':'Tuần '+dm(week);
    $('#avail-week-title').textContent=label;$('#avail-week-range').textContent=dm(data.days[0])+' – '+dm(data.days[6]);
    $('#avail-prev').disabled=week<=addDays(data.this_week,-28);$('#avail-next').disabled=week>=addDays(data.this_week,28);
-   renderMine();renderTeam();
+   renderMine();renderBoard();renderTeam();
   }catch(e){toast(e.message);}
  }
  $('#avail-prev').onclick=()=>{week=addDays(week,-7);load();};$('#avail-next').onclick=()=>{week=addDays(week,7);load();};

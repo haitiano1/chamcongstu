@@ -23,14 +23,17 @@ try{$a->tx(function()use($a){
  $r=$call('/attendance/outdoor',['booking_id'=>$out,'photo'=>$photo,'position'=>$far])[1];
  verify($r['type']==='in','Chấm vào ở xa studio (~5,5 km) được');
  $row=$a->one('SELECT * FROM {{outdoor_checkins}} WHERE id=?',[$r['id']]);verify($row['in_distance']>5000&&$row['in_photo']!==null,'Lưu khoảng cách + ảnh');
- verify(outdoor_today($a,$uid)[0]['state']==='open','Trạng thái đang chấm');
- $denied(fn()=>$call('/attendance/outdoor',['booking_id'=>$plain,'photo'=>$photo,'position'=>$far]),409,'Đang mở lịch khác thì chặn');
- $denied(fn()=>$call('/attendance/outdoor',['booking_id'=>$out,'photo'=>$photo,'position'=>$far]),409,'Đợi 30 giây');
+ $mine=fn(string $id)=>array_column(outdoor_today($a,$uid),null,'id')[$id]??null;
+ verify($r['late']===false&&$mine($out)['state']==='done'&&$mine($out)['in_time']===(int)$row['in_time']&&!$mine($out)['late'],'Điểm danh một lần là xong');
+ $denied(fn()=>$call('/attendance/outdoor',['booking_id'=>$out,'photo'=>$photo,'position'=>$far]),409,'Đã điểm danh thì không chấm nữa, không cần chấm ra');
+ $two=$mk('Ngoại cảnh',$start);$r3=$call('/attendance/outdoor',['booking_id'=>$two,'photo'=>$photo,'position'=>$far])[1];verify($r3['type']==='in'&&$mine($two)['state']==='done','Lịch ngoại cảnh khác điểm danh được ngay, không bị chặn');
+ $a->run("UPDATE {{outdoor_checkins}} SET status='deleted' WHERE id=?",[$r3['id']]);verify($mine($two)['state']==='ready','Lượt bị xóa thì điểm danh lại được');
+ if($min>=90){$end=$mk('Ngoại cảnh',$min-70);$r4=$call('/attendance/outdoor',['booking_id'=>$end,'photo'=>$photo,'position'=>$far])[1];verify($r4['late']&&$mine($end)['late'],'Điểm danh sau khi chụp xong thì báo rõ');$a->run("UPDATE {{outdoor_checkins}} SET status='deleted' WHERE id=?",[$r4['id']]);}
  // Có mặt: lượt đang mở tính tới lúc khách chụp xong (không quá hiện tại).
  $p=attendance_presence($a,[$uid],$day,$day,$now+3*3600000)[$uid]??[];$o=array_values(array_filter($p,fn($x)=>$x[2]==='outdoor'))[0]??null;
  verify($o&&$o[0]===(int)$row['in_time']&&$o[1]===day_time($day)+($start+60)*60000,'Có mặt tới khi khách chụp xong');
- $a->run('UPDATE {{outdoor_checkins}} SET in_time=in_time-60000 WHERE id=?',[$r['id']]);
- $r2=$call('/attendance/outdoor',['booking_id'=>$out,'photo'=>$photo,'position'=>$far])[1];verify($r2['type']==='out'&&$r2['id']===$r['id'],'Chấm ra');
+ // Không chấm ra vẫn đủ khoản Ngoại cảnh sau khi khách chụp.
+ $month=substr($day,0,7);$has=in_array($day.' '.booking_hm($start),outdoor_month($a,$month,day_time($day)+($start+90)*60000)[$uid]['days'],true);verify($has,'Tự tính Ngoại cảnh dù không chấm ra');
  // Không tính công ca: summary không thấy lượt nào.
  $month=substr($day,0,7);$before=summary($a->events($uid),$month,8000000,[]);verify($before['incomplete']===summary($a->events($uid),$month,8000000,[])['incomplete'],'Không thêm lượt ca');
  verify(!$a->one('SELECT id FROM {{events}} WHERE user_id=? AND time>=?',[$uid,$now-120000]),'Không ghi vào bảng events');

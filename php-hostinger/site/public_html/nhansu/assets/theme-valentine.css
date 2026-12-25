@@ -1261,6 +1261,15 @@
 :where(html.t-valentine) .avail-popup p strong{color:#14233a}
 :where(html.t-valentine) .avail-lock{color:#b42318}
 :where(html.t-valentine) .avail-shift.must{background:#f4f8f5}
+:where(html.t-valentine) .avail-tag{border:1px solid #2f9e5b;background:#e3f6ea;color:#166534}
+:where(html.t-valentine) .avail-tag.draft{background:#fff}
+:where(html.t-valentine) .avail-legend{color:#52627a}
+:where(html.t-valentine) .avail-legend-red{background:#e5161d;color:#fff}
+:where(html.t-valentine) .avail-shift.hot{border:1.5px solid #c20d14;background:linear-gradient(135deg,#ff3b30,#d90d17);color:#fff;box-shadow:0 4px 14px rgba(229,22,29,.4)}
+:where(html.t-valentine) .avail-shift.hot b,:where(html.t-valentine) .avail-shift.hot small,:where(html.t-valentine) .avail-shift.hot .avail-lock{color:#fff}
+:where(html.t-valentine) .avail-shift.hot .avail-check{background:#fff;border-color:#fff;color:#15803d}
+:where(html.t-valentine) .avail-shift.hot .avail-tag:not(.draft){border-color:#fff}
+:where(html.t-valentine) .avail-shift.hot .avail-tag.off{background:#fff;color:#c20d14}
 /* studio-rules.css */
 :where(html.t-valentine) .rules-cats button{border:1px solid #ede3e4;background:#fff;color:#52627a}
 :where(html.t-valentine) .rules-cats button span{color:#7a879b;background:#f7f3f3}

@@ -1041,7 +1041,8 @@ function empty_shift_telegram_tick(App $a,?Telegram $tg=null): void {
 
 // ===== Chấm công ngoại cảnh (chủ dự án yêu cầu 09/12/2026, chọn phương án a) =====
 // Lịch có chữ "ngoại cảnh" thường ở ngoài studio, có khi ngoài giờ ca (VD 6h sáng): chấm công thường bị chặn vì giờ ca và bán kính GPS studio.
-// Nút Chấm công ngoại cảnh: nhân viên thuộc nhóm thưởng có khoản Ngoại cảnh (hoặc là thợ của lịch) chấm vào / ra quanh giờ chụp
+// Nút Điểm danh ngoại cảnh: nhân viên thuộc nhóm thưởng có khoản Ngoại cảnh (hoặc là thợ của lịch) điểm danh MỘT lần quanh giờ chụp,
+// không cần chấm ra (chủ dự án chốt 25/12/2026): có mặt tính tới lúc khách chụp xong. Lượt cũ có giờ ra (out_*) vẫn giữ và tính như cũ.
 // (outdoor_early_min trước giờ chụp tới cùng số phút sau khi chụp xong), vẫn chụp mặt + GPS nhưng không xét bán kính studio (lưu vị trí, khoảng cách).
 // Chỉ ghi có mặt (bảng outdoor_checkins, không phải events): KHÔNG tính công ca, không tính ngày đi làm, không phải OT; chỉ dùng cho
 // có mặt trong giờ chụp (attendance_presence) → tự tính Ngoại cảnh + hoa hồng khách. Telegram báo Admin/Quản lý kèm ảnh + bản đồ.
@@ -1050,7 +1051,7 @@ function outdoor_eligible(App $a,int $user,array $booking): bool {
  return payroll_group_has(payroll_profile($a,$user),'outdoor')||(bool)$a->one('SELECT booking_id FROM {{booking_staff}} WHERE booking_id=? AND user_id=?',[$booking['id'],$user]);
 }
 function outdoor_span(array $b): array {$from=day_time($b['shoot_day'])+(int)$b['minutes']*60000;return [$from,$from+booking_length($b['package_label'],$b['note'])*60000];}
-function outdoor_open(App $a,int $user): ?array {return $a->one("SELECT id,booking_id,shoot_day,in_time FROM {{outdoor_checkins}} WHERE user_id=? AND status='active' AND out_time IS NULL ORDER BY in_time DESC LIMIT 1",[$user]);}
+function outdoor_done(App $a,int $user,string $booking): ?int {$t=$a->scalar("SELECT in_time FROM {{outdoor_checkins}} WHERE user_id=? AND booking_id=? AND status='active' ORDER BY in_time LIMIT 1",[$user,$booking]);return $t?(int)$t:null;}
 // Vị trí: kiểm tra như chấm công thường (vị trí mới, sai số) nhưng không chặn theo bán kính studio; trả [lat,lng,sai số,khoảng cách tới studio].
 function outdoor_position(App $a,mixed $p,int $now): array {
  foreach(['latitude','longitude','accuracy','timestamp'] as $f)if(!is_array($p)||!isset($p[$f])||!is_numeric($p[$f])||!is_finite((float)$p[$f]))fail('Chưa lấy được vị trí. Bật vị trí chính xác rồi thử lại.');
@@ -1063,13 +1064,12 @@ function outdoor_position(App $a,mixed $p,int $now): array {
 }
 // Lịch ngoại cảnh của người này đang trong khung chấm (hôm qua tới hôm nay), kèm trạng thái; trả trong /me (outdoor).
 function outdoor_today(App $a,int $user,?int $now=null): array {
- $now??=now_ms();$today=local_day($now);$yesterday=gmdate('Y-m-d',strtotime($today.'T00:00:00Z')-86400);$early=rule_setting('outdoor_early_min')*60000;$open=outdoor_open($a,$user);$out=[];
+ $now??=now_ms();$today=local_day($now);$yesterday=gmdate('Y-m-d',strtotime($today.'T00:00:00Z')-86400);$early=rule_setting('outdoor_early_min')*60000;$out=[];
  foreach($a->all("SELECT * FROM {{shoot_bookings}} WHERE status='active' AND shoot_day>=? AND shoot_day<=? ORDER BY shoot_day,minutes",[$yesterday,$today]) as $b){
-  $mine=$open&&$open['booking_id']===$b['id'];[$from,$to]=outdoor_span($b);
-  if(!$mine&&($now<$from-$early||$now>$to+$early))continue;if(!outdoor_eligible($a,$user,$b))continue;
-  $last=$a->one("SELECT in_time,out_time FROM {{outdoor_checkins}} WHERE user_id=? AND booking_id=? AND status='active' ORDER BY in_time DESC LIMIT 1",[$user,$b['id']]);
+  [$from,$to]=outdoor_span($b);if($now<$from-$early||$now>$to+$early)continue;if(!outdoor_eligible($a,$user,$b))continue;
+  $in=outdoor_done($a,$user,$b['id']);
   $out[]=['id'=>$b['id'],'day'=>$b['shoot_day'],'time'=>booking_hm((int)$b['minutes']),'end'=>booking_hm(intdiv($to-day_time($b['shoot_day']),60000)%1440),'customer_name'=>$b['customer_name'],'package_label'=>$b['package_label'],
-   'state'=>$mine?'open':($last?'done':'ready'),'in_time'=>$mine?(int)$open['in_time']:($last?(int)$last['in_time']:null),'out_time'=>$mine?null:($last?(int)$last['out_time']:null),'blocked'=>$open&&!$mine];}
+   'state'=>$in?'done':'ready','in_time'=>$in,'late'=>$in&&$in>=$to];}
  return $out;
 }
 function outdoor_routes(App $a,string $path,array $b,string $method): ?array {
@@ -1078,16 +1078,12 @@ function outdoor_routes(App $a,string $path,array $b,string $method): ?array {
   if($a->user['role']!=='employee')fail('Chấm công ngoại cảnh dành cho tài khoản Nhân viên.',403);$uid=(int)$a->user['id'];
   $id=entry_uuid($b['booking_id']??null);$bk=$a->one('SELECT * FROM {{shoot_bookings}} WHERE id=?',[$id]);if(!$bk)fail('Không tìm thấy lịch.',404);
   $photo=normalize_photo($b['photo']??null);[$lat,$lng,$acc,$dist]=outdoor_position($a,$b['position']??null,$now);
-  $open=outdoor_open($a,$uid);
-  if($open){if($open['booking_id']!==$id)fail('Bạn đang chấm ngoại cảnh cho lịch khác. Chấm ra lịch đó trước.',409);
-   if($now-(int)$open['in_time']<30000)fail('Vui lòng đợi 30 giây trước lần chấm tiếp theo.',409);
-   $a->run('UPDATE {{outdoor_checkins}} SET out_time=?,out_photo=?,out_lat=?,out_lng=?,out_accuracy=?,out_distance=? WHERE id=?',[$now,base64_decode(substr($photo,strpos($photo,',')+1)),$lat,$lng,$acc,$dist,$open['id']]);
-   return [200,['ok'=>true,'type'=>'out','time'=>$now,'id'=>(int)$open['id']]];}
   if(!outdoor_eligible($a,$uid,$bk))fail('Lịch này không phải lịch ngoại cảnh của bạn.',403);
+  if($in=outdoor_done($a,$uid,$id))fail('Bạn đã điểm danh lịch này lúc '.late_hm($in).'. Không cần chấm ra.',409);
   [$from,$to]=outdoor_span($bk);$early=rule_setting('outdoor_early_min')*60000;
-  if($now<$from-$early)fail('Chỉ chấm vào ngoại cảnh từ '.late_hm($from-$early).'.',409);if($now>$to+$early)fail('Đã quá giờ chấm ngoại cảnh của lịch này ('.late_hm($to+$early).'). Gửi Quản lý chấm hộ.',409);
+  if($now<$from-$early)fail('Chỉ điểm danh ngoại cảnh từ '.late_hm($from-$early).'.',409);if($now>$to+$early)fail('Đã quá giờ điểm danh ngoại cảnh của lịch này ('.late_hm($to+$early).'). Gửi Quản lý chấm hộ.',409);
   $a->run('INSERT INTO {{outdoor_checkins}}(user_id,booking_id,shoot_day,in_time,in_photo,in_lat,in_lng,in_accuracy,in_distance) VALUES(?,?,?,?,?,?,?,?,?)',[$uid,$id,$bk['shoot_day'],$now,base64_decode(substr($photo,strpos($photo,',')+1)),$lat,$lng,$acc,$dist]);
-  return [201,['ok'=>true,'type'=>'in','time'=>$now,'id'=>(int)$a->scalar('SELECT LAST_INSERT_ID()')]];
+  return [201,['ok'=>true,'type'=>'in','late'=>$now>=$to,'time'=>$now,'id'=>(int)$a->scalar('SELECT LAST_INSERT_ID()')]];
  }
  if(preg_match('~^/attendance/outdoor/(\d+)/photo/(in|out)$~D',$path,$m)&&$method==='GET'){
   $row=$a->one('SELECT user_id,'.$m[2].'_photo p FROM {{outdoor_checkins}} WHERE id=?',[(int)$m[1]]);if(!$row||!$row['p'])fail('Không có ảnh.',404);
@@ -1118,17 +1114,18 @@ function outdoor_presence(App $a,array $users,string $from,string $to,int $now):
   $out[(int)$r['user_id']][]=[(int)$r['in_time'],$end,'outdoor',null,null];}
  return $out;
 }
-// Cron: báo Admin/Quản lý mỗi lượt chấm vào / ra ngoại cảnh (kèm ảnh, vị trí). Chỉ xét lượt trong 6 tiếng gần nhất; đánh dấu trước khi gửi để không lặp.
+// Cron: báo Admin/Quản lý mỗi lượt điểm danh ngoại cảnh (kèm ảnh, vị trí). Chỉ xét lượt trong 6 tiếng gần nhất; đánh dấu trước khi gửi để không lặp.
 function outdoor_telegram_tick(App $a,?int $clock=null,?Telegram $tg=null): void {
  if(!class_exists('Telegram'))return;$tg??=new Telegram($a);if(!$tg->configured())return;$now=$clock??now_ms();
  $managers=$a->all("SELECT u.id,l.chat_id FROM {{users}} u JOIN {{telegram_links}} l ON l.user_id=u.id WHERE u.role IN ('admin','manager') AND u.archived=0 AND u.status!='inactive' ORDER BY u.id");
  foreach($a->all("SELECT o.*,u.name,b.minutes,b.customer_name,b.package_label,b.note FROM {{outdoor_checkins}} o JOIN {{users}} u ON u.id=o.user_id LEFT JOIN {{shoot_bookings}} b ON b.id=o.booking_id WHERE o.status='active' AND ((o.notified_in=0 AND o.in_time>?) OR (o.notified_out=0 AND o.out_time IS NOT NULL AND o.out_time>?)) ORDER BY o.id LIMIT 10",[$now-6*3600000,$now-6*3600000]) as $o){
   $side=!$o['notified_in']?'in':'out';$a->run('UPDATE {{outdoor_checkins}} SET notified_'.$side.'=1 WHERE id=?',[$o['id']]);if(!$managers)continue;
   $lat=$o[$side.'_lat'];$lng=$o[$side.'_lng'];$dist=$o[$side.'_distance'];
-  $text="📍 Anh Gấu Studio · Ngoại cảnh\n".$o['name'].($side==='in'?' chấm vào':' chấm ra').' lúc '.late_hm((int)$o[$side.'_time']).' · '.late_day_label($o['shoot_day'])
+  $text="📍 Anh Gấu Studio · Ngoại cảnh\n".$o['name'].($side==='in'?' điểm danh':' chấm ra').' lúc '.late_hm((int)$o[$side.'_time']).' · '.late_day_label($o['shoot_day'])
    ."\nLịch ".($o['minutes']!==null?booking_line($o):'(đã xóa)')
    .($dist!==null?"\nCách studio ".($dist>=1000?number_format($dist/1000,1,',','.').' km':$dist.' m'):'')
    .($lat!==null?"\nVị trí: https://maps.google.com/?q=".$lat.','.$lng:'')
+   .($side==='in'&&$o['minutes']!==null&&(int)$o['in_time']>=outdoor_span($o)[1]?"\n⚠ Điểm danh sau khi khách chụp xong nên chưa tự tính.":'')
    ."\nChỉ ghi có mặt để tính Ngoại cảnh + hoa hồng khách, không tính công ca.";
   foreach($managers as $m){if((int)$m['id']===(int)$o['user_id'])continue;
    try{$jpeg=$a->scalar('SELECT '.$side.'_photo FROM {{outdoor_checkins}} WHERE id=?',[$o['id']]);if(!$jpeg||!$tg->photo($m['chat_id'],$jpeg,$text))$tg->call('sendMessage',['chat_id'=>$m['chat_id'],'text'=>$text,'disable_web_page_preview'=>true]);}

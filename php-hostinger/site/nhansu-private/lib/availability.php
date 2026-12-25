@@ -93,6 +93,18 @@ function availability_telegram_tick(App $a,?int $clock=null,?Telegram $tg=null):
  $text="📋 Anh Gấu Studio · Chưa chốt ca tuần $label (".count($pending)." người)\n".implode("\n",array_map(fn($p)=>'• '.$p['name'].': '.$p['count'].'/'.rule_setting('avail_min').' ca'.($p['chat_id']?'':' · chưa nối Telegram'),$pending));
  foreach($a->all("SELECT u.id,l.chat_id FROM {{users}} u JOIN {{telegram_links}} l ON l.user_id=u.id WHERE u.role IN ('admin','manager') AND u.archived=0 AND u.status!='inactive' ORDER BY u.id") as $m){if($sent>=25)return;if(avail_telegram_send($a,$tg,(int)$m['id'],(string)$m['chat_id'],$day,'avail_list',$text,$now))$sent++;}
 }
+// Bảng chung cả team (chủ dự án yêu cầu 25/12/2026: công khai để khỏi nghỉ trùng người khác): ai đăng ký, ai nghỉ từng ca. Chỉ tên và ca, không có lý do nghỉ.
+// off = đã bấm Chốt mà không chọn ca đó, hoặc đã nghỉ gấp; chưa chốt (hoặc tuần tự khóa) thì chưa coi là nghỉ.
+function avail_board(App $a,array $days): array {
+ $people=$a->all("SELECT id,name FROM {{users}} WHERE archived=0 AND status!='inactive' AND role='employee' ORDER BY name");if(!$people)return [];
+ $on=[];foreach(avail_shifts($a,$days[0],$days[6],array_map('intval',array_column($people,'id'))) as $s)$on[(int)$s['user_id']][$s['day'].'|'.$s['shift']]=true;
+ $cx=[];foreach($a->all('SELECT user_id,day,shift FROM {{shift_cancellations}} WHERE day>=? AND day<=?',[$days[0],$days[6]]) as $c)$cx[(int)$c['user_id']][$c['day'].'|'.$c['shift']]=true;
+ $done=array_flip(array_map('intval',array_column($a->all('SELECT user_id FROM {{availability_weeks}} WHERE week_start=?',[$days[0]]),'user_id')));
+ $last=function(string $n){$w=preg_split('/\s+/u',trim($n));return end($w);};$short=array_count_values(array_map(fn($p)=>$last($p['name']),$people));$out=[];
+ foreach($people as $p){$id=(int)$p['id'];$mine=$on[$id]??[];$off=[];foreach($days as $d)foreach(AVAIL_SHIFTS as $s){$k=$d.'|'.$s;if(!isset($mine[$k])&&(isset($done[$id])||isset($cx[$id][$k])))$off[]=$k;}
+  $n=$last($p['name']);$out[]=['id'=>$id,'name'=>$short[$n]>1?$p['name']:$n,'committed'=>isset($done[$id]),'on'=>array_keys($mine),'off'=>$off];}
+ return $out;
+}
 function availability_routes(App $a,string $path,array $b,string $method): ?array {
  if($path!=='/availability'&&!str_starts_with($path,'/availability/'))return null;
  $me=$a->user['id'];$manager=$a->user['role']!=='employee';$now=now_ms();$thisWeek=avail_this_week($now);
@@ -105,7 +117,7 @@ function availability_routes(App $a,string $path,array $b,string $method): ?arra
   $week=avail_week($_GET['week']??$thisWeek);$days=avail_days($week);
   $mine=avail_shifts($a,$days[0],$days[6],[$me]);
   $myCancels=$a->all('SELECT day,shift,cancelled_at,reason FROM {{shift_cancellations}} WHERE user_id=? AND day>=? AND day<=? ORDER BY cancelled_at',[$me,$days[0],$days[6]]);
-  $out=['week_start'=>$week,'days'=>$days,'this_week'=>$thisWeek,'now'=>$now,'min'=>rule_setting('avail_min'),'urgent_days'=>rule_setting('avail_urgent_days'),'forced_days'=>array_keys($locked=avail_locked($a,$days[0],$days[6])),'forced_why'=>(object)$locked,'mine'=>['shifts'=>$mine,'cancels'=>$myCancels]+avail_committed($a,$me,$week,$now),'can_manage'=>$manager];
+  $out=['week_start'=>$week,'days'=>$days,'this_week'=>$thisWeek,'now'=>$now,'min'=>rule_setting('avail_min'),'urgent_days'=>rule_setting('avail_urgent_days'),'forced_days'=>array_keys($locked=avail_locked($a,$days[0],$days[6])),'forced_why'=>(object)$locked,'mine'=>['shifts'=>$mine,'cancels'=>$myCancels]+avail_committed($a,$me,$week,$now),'board'=>avail_board($a,$days),'can_manage'=>$manager];
   if($manager){
    $people=$a->all("SELECT id,name,employee_code,role FROM {{users}} WHERE archived=0 AND status!='inactive' AND role='employee' ORDER BY name");
    $all=avail_shifts($a,$days[0],$days[6],array_map('intval',array_column($people,'id')));$cancels=avail_cancel_rows($a,$days[0],$days[6]);

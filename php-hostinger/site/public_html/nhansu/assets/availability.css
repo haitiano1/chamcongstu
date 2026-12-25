@@ -60,3 +60,14 @@
 .avail-lock{white-space:nowrap;font-size:10.5px}
 @media(max-width:480px){.avail-shift.must{padding:8px;gap:7px}}
 .avail-shift.must{background:#f4f8f5;border-style:dashed}
+/* Bảng chung cả team: tag tên từng ca, ô đỏ rực khi có người nghỉ hoặc có ngoại cảnh (25/12/2026) */
+.avail-shift{flex-wrap:wrap}.avail-shift.view{cursor:default}.avail-board h2{margin:0 0 6px}
+.avail-tags{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%}
+.avail-tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid #2f9e5b;background:#e3f6ea;color:#166534;font-size:11.5px;font-weight:700;line-height:1.4;white-space:nowrap}
+.avail-tag.draft{border-style:dashed;background:#fff}
+.avail-legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:8px 0 0;font-size:12.5px;color:#52627a}.avail-legend .avail-tag:not(:first-child),.avail-legend-red{margin-left:6px}
+.avail-legend-red{padding:2px 8px;border-radius:7px;background:#e5161d;color:#fff;font-weight:700}
+.avail-shift.hot{border:1.5px solid #c20d14;background:linear-gradient(135deg,#ff3b30,#d90d17);color:#fff;box-shadow:0 4px 14px rgba(229,22,29,.4)}
+.avail-shift.hot b,.avail-shift.hot small,.avail-shift.hot .avail-lock{color:#fff}
+.avail-shift.hot .avail-check{background:#fff;border-color:#fff;color:#15803d}
+.avail-shift.hot .avail-tag:not(.draft){border-color:#fff}.avail-shift.hot .avail-tag.off{background:#fff;color:#c20d14}

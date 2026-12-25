@@ -4,7 +4,7 @@ const SHIFTS = [['id'=>'day_first','name'=>'Ca 1','start'=>9,'end'=>14],['id'=>'
 const PROFILE_FIELDS=['phone','department','job_title','start_date','birth_date','address','bank_name','bank_account','bank_holder','notes'];
 const CLIENT_VERSION='2026-10-20-photo2';
 // Số bản đang chạy cho Cập nhật một chạm; tools/build-release.py tự ghi theo số trên app.js.
-const APP_RELEASE='1.4.31';
+const APP_RELEASE='1.4.32';
 // Role Makeup (chủ dự án yêu cầu 02/11/2026): chỉ xem Lịch chụp trên web; mọi API khác bị chặn ở App::authenticate().
 const USER_ROLES=['admin','manager','employee','makeup'];
 // Phiên đăng nhập: 30 ngày, tự gia hạn khi còn mở app (trước 10/12/2026 là 7 ngày cố định từ lúc đăng nhập).
@@ -87,7 +87,7 @@ const RULE_SETTINGS=[
  'checkin_close_min'=>['att','Đóng điểm danh sau',60,'phút',0,600,'Chấm vào lần đầu quá số phút này sau khách đầu tiên thì không tính công (Ghi có mặt).'],
  'empty_min_minutes'=>['att','Ca không khách: ở lại tối thiểu',120,'phút',0,600,''],
  'empty_note_min'=>['att','Ca không khách: ghi việc ít nhất',10,'ký tự',0,500,''],
- 'outdoor_early_min'=>['att','Ngoại cảnh: chấm vào trước giờ chụp',60,'phút',0,600,'Nút Chấm công ngoại cảnh hiện từ số phút này trước giờ chụp tới sau giờ chụp xong cùng số phút.'],
+ 'outdoor_early_min'=>['att','Ngoại cảnh: điểm danh trước giờ chụp',60,'phút',0,600,'Nút Điểm danh ngoại cảnh hiện từ số phút này trước giờ chụp tới sau giờ chụp xong cùng số phút.'],
  'outdoor_accuracy'=>['att','Ngoại cảnh: sai số GPS tối đa',300,'m',20,5000,'Chấm công ngoại cảnh không xét bán kính studio, chỉ cần GPS đủ chính xác để lưu vị trí.'],
  'avail_min'=>['avail','Số ca tối thiểu / tuần',10,'ca',0,14,'Phải tick đủ mới bấm Chốt.'],
  'avail_urgent_days'=>['avail','Nghỉ gấp nếu bỏ ca trong',2,'ngày',0,14,'Bỏ ca đã chốt trong số ngày này là nghỉ gấp.'],
