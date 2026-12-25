@@ -20,14 +20,14 @@ try{$a->tx(function()use($a){
  verify($p['bonus_total']===$was+50000&&count($p['custom_bonuses'])===1&&$p['custom_bonuses'][0]['name']==='Nóng / Khen'&&count($p['custom_bonuses'][0]['lines'])===2,'Tín ghi được, cộng Tổng thưởng');
  denied(fn()=>$go($tin,'/payroll/bonuses/self/delete',['id'=>$id]),404,'Không xóa dòng người khác');
  $go($huy,'/payroll/bonuses/self/delete',['id'=>$id]);verify($sum()===50000,'Tự xóa thì trừ lại');denied(fn()=>$go($huy,'/payroll/bonuses/self/delete',['id'=>$id]),409,'Không xóa 2 lần');
- $_GET=['month'=>$month];$r=$go($huy,'/payroll/bonus-entries',[],'GET')[1];$e=array_column($r['entries'],null,'id');verify(count($e)===2&&$e[$id]['deleted_at']!==null&&$e[$id]['deleted_by_name']==='BS huy','Lịch sử giữ dòng đã xóa');verify(array_keys((array)$r['self']['kinds'])===['praise','referral','full_day'],'Khoản tự ghi');
+ $_GET=['month'=>$month];$r=$go($huy,'/payroll/bonus-entries',[],'GET')[1];$e=array_column($r['entries'],null,'id');verify(count($e)===2&&$e[$id]['deleted_at']!==null&&$e[$id]['deleted_by_name']==='BS huy','Lịch sử giữ dòng đã xóa');verify(array_keys((array)$r['self']['kinds'])===['praise','referral'],'Khoản tự ghi');
  $r=$go($tin,'/payroll/bonus-entries',[],'GET')[1];verify(count($r['entries'])===2,'Chỉ thấy dòng của mình');$go($tin,'/payroll/bonuses/self/delete',['id'=>$tid]);verify($row($tin)['bonus_total']===$was+30000,'Xóa dòng riêng thì trừ lại');
  $go($m,'/payroll/bonuses/self/delete',['id'=>$id2,'note'=>'Sai ngày']);verify($sum()===0&&!isset($row()['bonus_lines']),'Quản lý xóa');
  // Cài đặt: thêm khoản, tắt từng người, tắt khoản, tắt cả mục.
  $save=function(bool $on,array $items)use($a,$m){$a->user=$m;return rule_settings_extra_routes($a,'/rule-settings/bonus-self',['on'=>$on,'items'=>$items],'',now_ms());};
- $items=bonus_self_config($a)['items'];$items[0]['off']=[(int)$huy['id']];$items[2]['hidden']=true;$save(true,[...$items,['key'=>null,'label'=>'Quay TikTok','hidden'=>false,'off'=>[]]]);
+ $items=bonus_self_config($a)['items'];$items[0]['off']=[(int)$huy['id']];$items[1]['hidden']=true;$save(true,[...$items,['key'=>null,'label'=>'Quay TikTok','hidden'=>false,'off'=>[]]]);
  $new=array_search('Quay TikTok',bonus_self_kinds($a,(int)$huy['id']),true);verify($new&&!isset(bonus_self_kinds($a,(int)$huy['id'])['praise'])&&isset(bonus_self_kinds($a,(int)$tin['id'])['praise']),'Bật tắt theo người');
- denied(fn()=>$self($huy,20000),400,'Tắt với Huy');denied(fn()=>$self($tin,20000,'abc','full_day'),400,'Khoản đã tắt');
+ denied(fn()=>$self($huy,20000),400,'Tắt với Huy');denied(fn()=>$self($tin,20000,'abc','referral'),400,'Khoản đã tắt');denied(fn()=>$self($huy,20000,'abc','full_day'),400,'Full khách ngày tự tính, không tự ghi');
  $was=$row()['bonus_total'];$self($huy,40000,'Quay clip',$new);verify($row()['bonus_total']===$was+40000&&$row()['custom_bonuses'][0]['name']==='Quay TikTok','Khoản mới cộng vào thưởng');
  $save(false,bonus_self_config($a)['items']);denied(fn()=>$self($huy,20000,'abc',$new),403,'Tắt cả mục');verify($row()['bonus_total']===$was+40000,'Tắt thì dòng đã ghi vẫn tính');
  throw new RuntimeException('ROLLBACK');

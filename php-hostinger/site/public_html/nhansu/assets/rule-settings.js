@@ -9,7 +9,7 @@ const stamp=v=>v?new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',da
 // Giá trị áp dụng cho tháng (mốc gần nhất ≤ tháng, không có thì mặc định).
 const valueAt=(item,month)=>{let v=item.default;for(const m of item.marks)if(m.month_from<=month)v=m.value;return v;};
 
-const ICON={kpi:'⚠️',pay:'💰',units:'📸',att:'🕘',avail:'📅',book:'🎞️',other:'🔔'};
+const ICON={kpi:'⚠️',pay:'💰',units:'📸',full:'🏆',att:'🕘',avail:'📅',book:'🎞️',other:'🔔'};
 const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 // Hiện số gọn: 500.000đ, 20 điểm, ×2, 50%, 28 ngày, 1 suất.
 const fmt=(v,unit)=>v===null||v===undefined?'—':unit==='giờ'?hm(v):unit==='bật'?(v?'Bật':'Tắt'):unit==='đ'?`${num(v)}đ`:unit==='lần'?`×${num(v)}`:unit==='%'?`${num(v)}%`:`${num(v)} <small>${esc(unit)}</small>`;
@@ -104,7 +104,7 @@ export function bindRuleSettings({api,toast}){
  }
  // Nhân viên tự ghi thưởng: công tắc chung, bật / tắt từng khoản, từng người, thêm khoản mới.
  function editSelf(){
-  const c=data.bonus_self,fixed=['praise','referral','full_day'];
+  const c=data.bonus_self,fixed=['praise','referral'];
   const card=i=>`<fieldset class="rs-group-edit" data-key="${esc(i.key||'')}"><div class="rs-list-row"><input data-f="label" value="${esc(i.label)}" maxlength="60" placeholder="Tên khoản, VD: Quay TikTok" aria-label="Tên khoản" ${fixed.includes(i.key)?'readonly':''}><label class="rs-use"><input type="checkbox" data-f="use" ${i.hidden?'':'checked'}> Bật</label>${i.key?'':'<button type="button" class="rs-row-del" aria-label="Bỏ khoản">✕</button>'}</div><div class="rs-kinds">${data.staff.map(p=>`<label class="rs-kind"><input type="checkbox" value="${p.id}" ${i.off.includes(p.id)?'':'checked'}><span>${esc(p.name)}</span></label>`).join('')}</div></fieldset>`;
   const d=dialogShell('✍️ Nhân viên tự ghi thưởng',`<label class="rs-kind rs-master"><input type="checkbox" name="on" ${c.on?'checked':''}><span>Cho nhân viên tự ghi thưởng</span></label><p class="hint">Tick người được ghi ở từng khoản. Tắt chỉ chặn ghi mới, dòng đã ghi vẫn tính vào thưởng.</p><div class="rs-group-cards">${c.items.map(card).join('')}</div><button type="button" class="secondary rs-list-add">＋ Thêm khoản</button>`,'Lưu');
   const wrap=d.querySelector('.rs-group-cards'),bind=()=>{for(const b of wrap.querySelectorAll('.rs-row-del'))b.onclick=()=>b.closest('fieldset').remove();};

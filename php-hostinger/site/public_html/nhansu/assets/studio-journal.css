@@ -176,3 +176,7 @@
 @media(max-width:620px){.finance-heading .log-heading-actions{flex-wrap:wrap}.log-heading-actions button{flex:1 1 auto}.log-heading-actions #log-create{flex:1 1 100%;order:-1}}
 /* Form ghi log: up bản tường trình */
 .stm-need{display:grid;gap:10px;padding:14px;border:1px solid #e3e6ea;border-radius:12px}.stm-need .hint{margin:0}.stm-need>strong small{font-weight:500;color:#5f6775}.stm-need [data-body][hidden],.stm-need [data-note][hidden]{display:none}.stm-need [data-body]{display:grid;gap:12px}.stm-pick-buttons label{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 10px;cursor:pointer;text-align:center;font-size:15px;font-weight:600}.stm-pick .task-proof-grid img{aspect-ratio:3/4}.stm-pick .error:empty{display:none}
+/* Số khách trong ngày so với mốc Full khách ngày */
+.booking-day-count{text-align:right;line-height:1.35}.booking-day-count b{font-weight:700;color:#4e6480;white-space:nowrap}.booking-day-count b.full{color:#c2410c}
+.booking-page .booking-calendar[data-mode=month] .booking-day-count{text-align:center}.booking-page .booking-calendar:not([data-mode=day]) .booking-day-count b{display:block}
+.booking-page .booking-calendar[data-mode=day] .booking-day-count{font-size:13px}

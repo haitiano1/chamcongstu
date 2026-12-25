@@ -44,29 +44,30 @@ try{$a->tx(function()use($a){
  // Nhập cho Tất cả: cùng số tiền mỗi người, một người lỗi thì không ghi ai.
  $fan=$make('fan','employee');$a->run("INSERT INTO {{payroll_profiles}}(user_id,profile,updated_by,updated_at) VALUES(?,'fanpage',?,?) ON DUPLICATE KEY UPDATE profile='fanpage'",[$fan['id'],$admin['id'],now_ms()]);
  $all=fn(string $kind,int $amount,array $us,array $ids=[])=>$route('/payroll/bonuses/add',['day'=>local_day(now_ms()),'kind'=>$kind,'amount'=>$amount,'note'=>'cả đội','items'=>array_map(fn($u,$i)=>['id'=>$ids[$i]??uuid_v4(),'user_id'=>(int)$u['id']],$us,array_keys($us))]);
- $own=fn()=>(int)($a->scalar("SELECT amount FROM {{payroll_custom_bonuses}} WHERE month=? AND user_id=? AND name=?",[$month,$fan['id'],PAYROLL_BONUS_KINDS['full_day']])?:0);
- $ids=[uuid_v4(),uuid_v4(),uuid_v4()];$r=$all('full_day',50000,[$huy,$tin,$fan],$ids);
- verify($r[0]===201&&$r[1]['count']===3&&$total($huy,'full_day')===50000&&$total($tin,'full_day')===50000&&$own()===50000,'Tất cả: mỗi người +50k, nhóm Fanpage thành khoản riêng');
- $all('full_day',50000,[$huy,$tin,$fan],$ids);verify($total($huy,'full_day')===50000&&$own()===50000,'Tất cả gửi lại cùng mã không cộng 2 lần');
+ $old="'".implode("','",array_column($a->all("SELECT id FROM {{payroll_bonus_entries}} WHERE kind='referral' AND user_id=?",[$huy['id']]),'id'))."'";
+ $own=fn()=>(int)($a->scalar("SELECT amount FROM {{payroll_custom_bonuses}} WHERE month=? AND user_id=? AND name=?",[$month,$fan['id'],PAYROLL_BONUS_KINDS['referral']])?:0);
+ $ids=[uuid_v4(),uuid_v4(),uuid_v4()];$r=$all('referral',50000,[$huy,$tin,$fan],$ids);
+ verify($r[0]===201&&$r[1]['count']===3&&$total($huy,'referral')===50000&&$total($tin,'referral')===50000&&$own()===50000,'Tất cả: mỗi người +50k, nhóm Fanpage thành khoản riêng');
+ $all('referral',50000,[$huy,$tin,$fan],$ids);verify($total($huy,'referral')===50000&&$own()===50000,'Tất cả gửi lại cùng mã không cộng 2 lần');
  $slip=array_values(array_filter(payroll_apply($a,$month,$a->summaries($month)),fn($p)=>(int)$p['id']===(int)$fan['id']))[0];verify(array_sum(array_column($slip['custom_bonuses'],'amount'))===50000,'Khoản riêng vào phiếu lương');
- $msg=denied(fn()=>$all('full_day',-60000,[$huy,$fan]),400,'Tất cả trừ quá thì bị chặn');verify(str_contains($msg,'TB huy')&&$total($huy,'full_day')===50000,'Báo rõ người lỗi, không đổi ai');
- $all('full_day',-50000,[$huy,$tin,$fan]);verify($total($huy,'full_day')===0&&$own()===0&&!$a->one('SELECT 1 FROM {{payroll_custom_bonuses}} WHERE user_id=?',[$fan['id']]),'Tất cả trừ bớt về như cũ');
- denied(fn()=>$all('full_day',1000,[$huy,$huy]),400,'Trùng người bị chặn');denied(fn()=>$all('tips',1000,[$huy,$fan]),400,'Khoản tự tính không nhập được');
- $as($tin);denied(fn()=>$all('full_day',1000,[$huy,$tin]),403,'Tất cả không gồm chính mình');$as($m);
+ $msg=denied(fn()=>$all('referral',-60000,[$huy,$fan]),400,'Tất cả trừ quá thì bị chặn');verify(str_contains($msg,'TB huy')&&$total($huy,'referral')===50000,'Báo rõ người lỗi, không đổi ai');
+ $all('referral',-50000,[$huy,$tin,$fan]);verify($total($huy,'referral')===0&&$own()===0&&!$a->one('SELECT 1 FROM {{payroll_custom_bonuses}} WHERE user_id=?',[$fan['id']]),'Tất cả trừ bớt về như cũ');
+ denied(fn()=>$all('referral',1000,[$huy,$huy]),400,'Trùng người bị chặn');denied(fn()=>$all('tips',1000,[$huy,$fan]),400,'Khoản tự tính không nhập được');
+ $as($tin);denied(fn()=>$all('referral',1000,[$huy,$tin]),403,'Tất cả không gồm chính mình');$as($m);
  // Dọn dòng thử vừa ghi (denied chạy trong giao dịch chung nên không tự hoàn tác).
- $a->run("DELETE FROM {{payroll_bonuses}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run('DELETE FROM {{payroll_bonus_entries}} WHERE user_id=?',[$fan['id']]);$a->run('UPDATE {{users}} SET archived=1 WHERE id=?',[$fan['id']]);
+ $a->run("DELETE FROM {{payroll_bonuses}} WHERE kind='referral' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='referral' AND id NOT IN ($old) AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run('DELETE FROM {{payroll_bonus_entries}} WHERE user_id=?',[$fan['id']]);$a->run('UPDATE {{users}} SET archived=1 WHERE id=?',[$fan['id']]);
 
  // Chúc mừng trên Telegram: có box chat thì vào nhóm, không thì nhắn riêng; Trừ bớt / gửi lại không báo.
  $fake=new class($a) extends Telegram {public array $sent=[];public function configured(): bool {return true;}public function call(string $m,array $p=[],bool $b=true): mixed {$this->sent[]=$p;return ['ok'=>true];}};
  $a->run('DELETE FROM {{telegram_group_outbox}}');tg_group_set($a,'-100777','Nhóm thử');
- $c=['icon'=>'🎄','wish'=>'Noel <an lành>','show_amount'=>true];$cheer=fn(int $amt,string $id,array $x=[])=>$route('/payroll/bonuses/add',$x+['id'=>$id,'day'=>local_day(now_ms()),'user_id'=>(int)$huy['id'],'kind'=>'full_day','amount'=>$amt,'note'=>'Thưởng Noel','cheer'=>$c]);
+ $c=['icon'=>'🎄','wish'=>'Noel <an lành>','show_amount'=>true];$cheer=fn(int $amt,string $id,array $x=[])=>$route('/payroll/bonuses/add',$x+['id'=>$id,'day'=>local_day(now_ms()),'user_id'=>(int)$huy['id'],'kind'=>'referral','amount'=>$amt,'note'=>'Thưởng Noel','cheer'=>$c]);
  $cid=uuid_v4();$cheer(200000,$cid);$cheer(200000,$cid);$cheer(-100000,uuid_v4());tg_group_tick($a,$fake);tg_group_tick($a,$fake);
  $t=$fake->sent[0]['text']??'';verify(count($fake->sent)===1&&$fake->sent[0]['chat_id']==='-100777'&&$fake->sent[0]['parse_mode']==='HTML','Gửi đúng một tin vào nhóm');
  verify(str_contains($t,'CHÚC MỪNG HUY!')&&str_contains($t,'+200.000đ')&&!str_contains($t,'mỗi người')&&str_contains($t,'Noel &lt;an lành&gt;')&&str_contains($t,'Nhập bởi TB quanly'),'Nội dung tin chúc mừng: '.$t);
- $route('/payroll/bonuses/add',['day'=>local_day(now_ms()),'kind'=>'full_day','amount'=>70000,'note'=>'','cheer'=>['show_amount'=>false]+$c,'items'=>[['id'=>uuid_v4(),'user_id'=>(int)$huy['id']],['id'=>uuid_v4(),'user_id'=>(int)$tin['id']]]]);
+ $route('/payroll/bonuses/add',['day'=>local_day(now_ms()),'kind'=>'referral','amount'=>70000,'note'=>'','cheer'=>['show_amount'=>false]+$c,'items'=>[['id'=>uuid_v4(),'user_id'=>(int)$huy['id']],['id'=>uuid_v4(),'user_id'=>(int)$tin['id']]]]);
  $fake->sent=[];tg_group_tick($a,$fake);verify(count($fake->sent)===1&&str_contains($fake->sent[0]['text'],'HUY, TIN!')&&!str_contains($fake->sent[0]['text'],'70.000'),'Tất cả: một tin chung, ẩn được số tiền');
  tg_group_set($a,null);$a->run("INSERT INTO {{telegram_links}}(user_id,chat_id,linked_at) VALUES(?,'990011',?)",[$huy['id'],now_ms()]);$fake->sent=[];
- $route('/payroll/bonuses/add',['day'=>local_day(now_ms()),'kind'=>'full_day','amount'=>10000,'note'=>'','cheer'=>$c,'items'=>[['id'=>uuid_v4(),'user_id'=>(int)$huy['id']],['id'=>uuid_v4(),'user_id'=>(int)$tin['id']]]]);
+ $route('/payroll/bonuses/add',['day'=>local_day(now_ms()),'kind'=>'referral','amount'=>10000,'note'=>'','cheer'=>$c,'items'=>[['id'=>uuid_v4(),'user_id'=>(int)$huy['id']],['id'=>uuid_v4(),'user_id'=>(int)$tin['id']]]]);
  tg_group_tick($a,$fake);verify(count($fake->sent)===1&&$fake->sent[0]['chat_id']==='990011'&&str_contains($fake->sent[0]['text'],'MỪNG HUY!'),'Không có nhóm: nhắn riêng người đã liên kết');
  // Khoản tự nhập tên: cộng dồn theo tên, tin chúc mừng ghi tên đó, trùng tên khoản có sẵn thì vào khoản đó.
  $fake->sent=[];$mine=fn(int $amt,string $name,array $x=[])=>$route('/payroll/bonuses/add',$x+['id'=>uuid_v4(),'day'=>local_day(now_ms()),'user_id'=>(int)$huy['id'],'kind'=>'custom','kind_name'=>$name,'amount'=>$amt,'note'=>'']);
@@ -75,10 +76,10 @@ try{$a->tx(function()use($a){
  tg_group_tick($a,$fake);verify(str_contains($fake->sent[0]['text']??'','🎁 Quà Noel 2026 &amp; Tết: <b>+150.000đ'),'Tin chúc mừng ghi tên khoản tự nhập');
  $_GET['month']=$month;$list=$route('/payroll/bonus-entries',[],'GET')[1];verify(in_array('Quà Noel 2026 & Tết',$list['custom_names'],true),'Nhớ tên đã nhập để chọn lại');
  denied(fn()=>$mine(-300000,'Quà Noel 2026 & Tết'),400,'Không trừ quá khoản tự nhập');$mine(-200000,'Quà Noel 2026 & Tết');verify($cus()===[],'Trừ hết thì bỏ khoản');
- $mine(5000,'full KHÁCH ngày');verify($cus()===[]&&$total($huy,'full_day')>0,'Trùng tên khoản có sẵn thì vào khoản đó');denied(fn()=>$mine(1000,' '),400,'Thiếu tên khoản');
+ $mine(5000,'giới THIỆU khách');verify($cus()===[]&&$total($huy,'referral')>0,'Trùng tên khoản có sẵn thì vào khoản đó');denied(fn()=>$mine(1000,' '),400,'Thiếu tên khoản');
  $a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='custom' AND user_id=?",[$huy['id']]);
  denied(fn()=>$cheer(1000,uuid_v4(),['cheer'=>['icon'=>'x','wish'=>'','show_amount'=>true]]),400,'Icon lạ bị chặn');
- $a->run('DELETE FROM {{telegram_links}}');$a->run("DELETE FROM {{payroll_bonuses}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='full_day' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);
+ $a->run('DELETE FROM {{telegram_links}}');$a->run("DELETE FROM {{payroll_bonuses}} WHERE kind='referral' AND user_id IN (?,?)",[$huy['id'],$tin['id']]);$a->run("DELETE FROM {{payroll_bonus_entries}} WHERE kind='referral' AND id NOT IN ($old) AND user_id IN (?,?)",[$huy['id'],$tin['id']]);
 
  // Danh sách: Tín thấy người khác (không có mình), Huy chỉ thấy lịch sử của mình.
  $_GET['month']=$month;

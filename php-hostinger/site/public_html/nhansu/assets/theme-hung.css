@@ -796,6 +796,14 @@
 :where(html.t-hung) .bonus-cheer .cheer-body textarea{border:1px solid #dfe3e8;background:#fff;color:inherit}
 :where(html.t-hung) .cheer-preview{border:1px solid #f0dfbd;background:#fffaf0;color:#3d3526}
 :where(html.t-hung) .cheer-preview p{color:inherit}
+:where(html.t-hung) .full-days>li{border-top:1px solid #f5f2f0}
+:where(html.t-hung) .full-days>li:first-child{border-top:0}
+:where(html.t-hung) .full-days summary{color:#33435a}
+:where(html.t-hung) .full-days summary b{color:#107a37}
+:where(html.t-hung) .full-days summary em{color:#b42318}
+:where(html.t-hung) .full-days ul li{color:#52627a}
+:where(html.t-hung) .bd-item .full-days summary span{color:#5f7568}
+:where(html.t-hung) .bd-item .full-days ul li span:last-child{color:#7c8ca2}
 /* studio-journal.css */
 :where(html.t-hung) .booking-page,:where(html.t-hung) .event-log-page{--ui-border:#f1e8e1;--ui-blue:#905736;color:var(--ui-ink)}
 :where(html.t-hung) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -1042,6 +1050,8 @@
 :where(html.t-hung) .meeting-log-options small{color:#5f6775}
 :where(html.t-hung) .stm-need{border:1px solid #e3e6ea}
 :where(html.t-hung) .stm-need>strong small{color:#5f6775}
+:where(html.t-hung) .booking-day-count b{color:#4e6480}
+:where(html.t-hung) .booking-day-count b.full{color:#c2410c}
 /* tasks.css */
 :where(html.t-hung) .task-count{background:#d92d20;color:#fff}
 :where(html.t-hung) .task-tabs{background:#f7f5f3}

@@ -143,7 +143,9 @@ function booking_month_commissions(App $a,string $month,int $now): array {
 // Khoản tự tính, khóa không sửa tay từ PROGRESS_BONUS_FROM (chủ dự án chốt 02/11/2026, "để nó set cứng"): Tiền khách Tips (Tip tháng chia đều),
 // Ngoại cảnh (150k/lịch có chấm công), Ca làm không có khách (số ca × lương 1/2 ngày), Trực Fanpage (2.000.000đ/tháng).
 const PAYROLL_AUTO_KINDS=['tips','outdoor','no_customer','fanpage'];
-const PAYROLL_AUTO_WHY=['tips'=>'tự chia từ Tip của lịch khách','outdoor'=>'tự tính từ lịch ngoại cảnh có chấm công','no_customer'=>'tự tính: số ca × lương 1/2 ngày','fanpage'=>'cố định 2.000.000đ/tháng'];
+// Full khách ngày tự tính từ tháng FULL_DAY_FROM (12/2026, bookings.php); tháng trước vẫn nhập tay.
+function payroll_auto_kinds(string $month): array {return $month<PROGRESS_BONUS_FROM?[]:($month<FULL_DAY_FROM?PAYROLL_AUTO_KINDS:[...PAYROLL_AUTO_KINDS,'full_day']);}
+const PAYROLL_AUTO_WHY=['full_day'=>'tự tính từ số khách mỗi ngày ở Lịch chụp','tips'=>'tự chia từ Tip của lịch khách','outdoor'=>'tự tính từ lịch ngoại cảnh có chấm công','no_customer'=>'tự tính: số ca × lương 1/2 ngày','fanpage'=>'cố định 2.000.000đ/tháng'];
 // Nhóm thưởng (chủ dự án chốt 02/11/2026): Thợ chụp (Huy, Cường) có mọi khoản thưởng; Trực Fanpage (Tín) chỉ có Chuyên cần,
 // Ca làm không có khách, Tiền khách Tips (Tip chia 3), Ăn uống 300.000đ (thêm 03/11/2026) và Thưởng trực Fanpage 2.000.000đ (không Ngoại cảnh, Chỉnh ảnh, OT, hoa hồng khách…).
 // Chọn trong hồ sơ nhân viên (bảng payroll_profiles, mặc định Thợ chụp); lần đầu tự đặt Tín là Trực Fanpage.
@@ -199,12 +201,13 @@ function bonus_set(App $a,string $month,int $user,string $kind,int $amount): voi
 }
 // Nhân viên tự ghi thưởng (chủ dự án yêu cầu 24/12/2026: gửi yêu cầu rồi duyệt quá phiền): mỗi lần một dòng ngày + số tiền + lý do, cộng ngay, không duyệt;
 // cuối tháng Admin/Quản lý rà từng dòng, sai thì xóa. Xóa là trừ lại khỏi tổng tháng, dòng vẫn còn trong lịch sử (gạch ngang, ai xóa).
-const BONUS_SELF_KINDS=['praise','referral','full_day'];
+// Full khách ngày bỏ khỏi tự ghi từ 25/12/2026 vì đã tự tính; dòng đã ghi trước đó vẫn còn trong lịch sử.
+const BONUS_SELF_KINDS=['praise','referral'];
 // Bật / tắt ở Cài đặt quy định → Nhân viên tự ghi thưởng (chủ dự án yêu cầu 24/12/2026: linh hoạt, không viết cứng), meta 'bonus_self':
 // {on, items:[{key,label,hidden,off:[user_id bị tắt]}]}. Mặc định bật, 3 khoản, mọi nhân viên.
 function bonus_self_config(App $a): array {
  $items=array_map(fn($k)=>['key'=>$k,'label'=>PAYROLL_BONUS_KINDS[$k],'hidden'=>false,'off'=>[]],BONUS_SELF_KINDS);$s=json_decode((string)$a->meta('bonus_self'),true);
- if(is_array($s)&&is_array($s['items']??null)&&$s['items'])$items=array_map(fn($x)=>['key'=>(string)$x['key'],'label'=>(string)$x['label'],'hidden'=>!empty($x['hidden']),'off'=>array_map('intval',$x['off']??[])],$s['items']);
+ if(is_array($s)&&is_array($s['items']??null)&&$s['items'])$items=array_map(fn($x)=>['key'=>(string)$x['key'],'label'=>(string)$x['label'],'hidden'=>!empty($x['hidden']),'off'=>array_map('intval',$x['off']??[])],array_values(array_filter($s['items'],fn($x)=>($x['key']??'')!=='full_day')));
  return ['on'=>!is_array($s)||!empty($s['on']),'items'=>$items];
 }
 function bonus_self_kinds(App $a,int $user): array {
@@ -216,7 +219,7 @@ function bonus_self_month(App $a,string $month): array {
  foreach($a->all('SELECT e.user_id,e.kind,e.day,e.amount,e.note,e.created_at,s.own FROM {{payroll_bonus_entries}} e JOIN {{bonus_self_lines}} s ON s.entry_id=e.id WHERE e.month=? AND s.deleted_at IS NULL ORDER BY e.day,e.created_at',[$month]) as $r){
   $u=(int)$r['user_id'];$k=$r['kind'];$line=['day'=>$r['day'],'amount'=>(int)$r['amount'],'note'=>$r['note']];
   if(!(int)$r['own']){$out['kind'][$u][$k][]=$line;continue;}
-  $out['own'][$u][$k]??=['id'=>'self-'.$k,'name'=>$labels[$k]??$k,'amount'=>0,'note'=>'','by'=>'','at'=>0,'self'=>true,'lines'=>[]];$out['own'][$u][$k]['amount']+=$line['amount'];$out['own'][$u][$k]['at']=(int)$r['created_at'];$out['own'][$u][$k]['lines'][]=$line;}
+  $out['own'][$u][$k]??=['id'=>'self-'.$k,'name'=>$labels[$k]??PAYROLL_BONUS_KINDS[$k]??$k,'amount'=>0,'note'=>'','by'=>'','at'=>0,'self'=>true,'lines'=>[]];$out['own'][$u][$k]['amount']+=$line['amount'];$out['own'][$u][$k]['at']=(int)$r['created_at'];$out['own'][$u][$k]['lines'][]=$line;}
  return $out;
 }
 function bonus_self_routes(App $a,string $path,array $b,string $method): ?array {
@@ -304,7 +307,8 @@ function bonus_add_all(App $a,array $b): array {
 }
 function bonus_kind_own(App $a,array $b,int $user): bool {
  $kind=$b['kind']??'';if($kind==='custom')return true;if(!is_string($kind)||!isset(PAYROLL_BONUS_KINDS[$kind])||$kind==='ot_rate'||$kind==='retouch'||in_array($kind,PAYROLL_AUTO_KINDS,true))return false;
- return substr(valid_day($b['day']??null),0,7)>=PROGRESS_BONUS_FROM&&!in_array($kind,profile_kinds(payroll_profile($a,$user)),true);
+ $month=substr(valid_day($b['day']??null),0,7);if(in_array($kind,payroll_auto_kinds($month),true))return false;
+ return $month>=PROGRESS_BONUS_FROM&&!in_array($kind,profile_kinds(payroll_profile($a,$user)),true);
 }
 function bonus_add_own(App $a,array $b): void {
  $user=$b['user_id'];if($a->one('SELECT id FROM {{payroll_bonus_entries}} WHERE id=?',[$b['id']]))return;
@@ -328,11 +332,11 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
   $month=valid_month($_GET['month']??'');$can=bonus_can_enter($a);$me=(int)$a->user['id'];$staff=$a->user['role']==='employee';
   $where='e.month=?';$params=[$month];if(!$can){$where.=' AND e.user_id=?';$params[]=$me;}
   $entries=$a->all('SELECT e.id,e.day,e.user_id,e.kind,e.amount,e.note,e.created_at,u.name,c.name created_by_name,(s.entry_id IS NOT NULL) self,s.deleted_at,s.delete_note,x.name deleted_by_name FROM {{payroll_bonus_entries}} e JOIN {{users}} u ON u.id=e.user_id LEFT JOIN {{users}} c ON c.id=e.created_by LEFT JOIN {{bonus_self_lines}} s ON s.entry_id=e.id LEFT JOIN {{users}} x ON x.id=s.deleted_by WHERE '.$where.' ORDER BY e.day DESC,e.created_at DESC LIMIT 1000',$params);
-  $labels=array_column(bonus_self_config($a)['items'],'label','key');foreach($entries as &$e)if((int)$e['self'])$e['label']=$labels[$e['kind']]??$e['kind'];unset($e);
+  $labels=array_column(bonus_self_config($a)['items'],'label','key');foreach($entries as &$e)if((int)$e['self'])$e['label']=$labels[$e['kind']]??PAYROLL_BONUS_KINDS[$e['kind']]??$e['kind'];unset($e);
   $mine=$staff?bonus_self_kinds($a,$me):[];$self=$mine?['kinds'=>(object)$mine,'max'=>rule_setting('bonus_self_max',$month)]:null;
   $people=[];
   if($can){$totals=payroll_bonuses($a,$month);$custom=payroll_custom($a,$month);
-   $tips=$month>=PROGRESS_BONUS_FROM?tip_month($a,$month):null;$outdoor=$tips?outdoor_month($a,$month,now_ms()):[];$profiles=$tips?payroll_profiles($a):[];$auto=[...PAYROLL_AUTO_KINDS,'retouch'];
+   $tips=$month>=PROGRESS_BONUS_FROM?tip_month($a,$month):null;$outdoor=$tips?outdoor_month($a,$month,now_ms()):[];$profiles=$tips?payroll_profiles($a):[];$auto=[...payroll_auto_kinds($month),'retouch'];
    foreach(finance_people($a) as $u){if($staff&&(int)$u['id']===$me)continue;$items=$totals[(int)$u['id']]['items']??[];unset($items['ot_rate']);
     if($tips&&($share=tip_share($a,$month,(int)$u['id'],$tips))!==null)$items['tips']=$share;
     if(isset($outdoor[(int)$u['id']]))$items['outdoor']=$outdoor[(int)$u['id']]['amount'];
@@ -342,7 +346,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
      $items=array_intersect_key($items,array_flip($kinds));}
     if($sum=array_sum(array_column($custom[(int)$u['id']]??[],'amount')))$items['custom']=$sum;
     $people[]=['id'=>(int)$u['id'],'name'=>$u['name'],'items'=>$items,'total'=>array_sum($items),'kinds'=>$kinds,'custom'=>array_map(fn($c)=>['name'=>$c['name'],'amount'=>$c['amount']],$custom[(int)$u['id']]??[])];}}
-  return [200,['month'=>$month,'can_enter'=>$can,'closed'=>(bool)$a->closure($month),'kinds'=>array_diff_key(array_slice(PAYROLL_BONUS_KINDS,1,null,true),$month>=PROGRESS_BONUS_FROM?array_flip([...PAYROLL_AUTO_KINDS,'retouch']):[]),'people'=>$people,'custom_names'=>$can?bonus_custom_names($a):[],'cheer'=>$can?['group'=>function_exists('tg_group_chat')&&tg_group_chat($a)!==null,'linked'=>array_map('intval',array_column($a->all('SELECT user_id FROM {{telegram_links}}'),'user_id')),'by'=>$a->user['name']]:null,'entries'=>$entries,'me'=>$me,'self'=>$self]];
+  return [200,['month'=>$month,'can_enter'=>$can,'closed'=>(bool)$a->closure($month),'kinds'=>array_diff_key(array_slice(PAYROLL_BONUS_KINDS,1,null,true),$month>=PROGRESS_BONUS_FROM?array_flip([...payroll_auto_kinds($month),'retouch']):[]),'people'=>$people,'custom_names'=>$can?bonus_custom_names($a):[],'cheer'=>$can?['group'=>function_exists('tg_group_chat')&&tg_group_chat($a)!==null,'linked'=>array_map('intval',array_column($a->all('SELECT user_id FROM {{telegram_links}}'),'user_id')),'by'=>$a->user['name']]:null,'entries'=>$entries,'me'=>$me,'self'=>$self]];
  }
  // Nhật ký Tip (chủ dự án yêu cầu 02/11/2026): bấm "Tiền khách Tips" trên phiếu lương / phiếu thưởng xem tổng Tip tháng,
  // Tip từng khách (ngày, ca, giờ) và ai nhập, lúc nào. Mọi role xem lịch khách đầy đủ nên cùng xem được nhật ký này.
@@ -367,7 +371,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
   if($a->closure($month))fail('Tháng này đã chốt lương. Admin cần mở lại trước khi nhập thưởng.',409);
   $user=bonus_target($a,$b['user_id']??null);$kind=$b['kind']??'';
   if(!is_string($kind)||$kind==='ot_rate'||!isset(PAYROLL_BONUS_KINDS[$kind]))fail('Khoản thưởng không hợp lệ.');
-  if(in_array($kind,PAYROLL_AUTO_KINDS,true)&&$month>=PROGRESS_BONUS_FROM)fail(PAYROLL_BONUS_KINDS[$kind].' '.PAYROLL_AUTO_WHY[$kind].', không nhập tay.');
+  if(in_array($kind,payroll_auto_kinds($month),true))fail(PAYROLL_BONUS_KINDS[$kind].' '.PAYROLL_AUTO_WHY[$kind].', không nhập tay.');
   if($month>=PROGRESS_BONUS_FROM&&!in_array($kind,profile_kinds(payroll_profile($a,$user)),true))fail(PAYROLL_BONUS_KINDS[$kind].' không áp dụng cho nhóm '.payroll_group_label(payroll_profile($a,$user)).'.');
   if($kind==='retouch'&&$month>=PROGRESS_BONUS_FROM)fail('Chỉnh ảnh: cuối tháng Quản lý / Admin nhập số ảnh đã chỉnh trên phiếu lương (2.000đ/ảnh).');
   $amount=$b['amount']??null;if(!is_int($amount)||$amount===0||abs($amount)>100000000)fail('Số tiền cần khác 0 và không quá 100.000.000đ.');
@@ -411,7 +415,7 @@ function payroll_bonus_routes(App $a,string $path,array $b,string $method): ?arr
   $today=local_day(now_ms());$day=$month===substr($today,0,7)?$today:($month<substr($today,0,7)?date('Y-m-t',strtotime($month.'-01T00:00:00Z')):$month.'-01');
   foreach($b['items'] as $kind=>$amount){
    // Tiền khách Tips, Ngoại cảnh tự tính từ lịch khách, khóa không sửa (chủ dự án chốt 02/11/2026: "để nó set cứng").
-   if($month>=PROGRESS_BONUS_FROM&&(in_array($kind,[...PAYROLL_AUTO_KINDS,'retouch'],true)||(!isset(PAYROLL_COUNT_KINDS[$kind])&&!in_array($kind,$groupKinds,true))))continue;
+   if($month>=PROGRESS_BONUS_FROM&&(in_array($kind,[...payroll_auto_kinds($month),'retouch'],true)||(!isset(PAYROLL_COUNT_KINDS[$kind])&&!in_array($kind,$groupKinds,true))))continue;
    $old=(int)($a->scalar('SELECT amount FROM {{payroll_bonuses}} WHERE month=? AND user_id=? AND kind=?',[$month,$b['user_id'],$kind])?:0);
    // Ăn uống: ô trên phiếu là tổng (mặc định 300.000đ ± phần đã cộng/trừ), lưu phần chênh với mặc định.
    if($base=bonus_base($kind,$month)){$shown=max(0,$base+$old);if($amount===$shown)continue;bonus_set($a,$month,$b['user_id'],$kind,$amount-$base);
@@ -474,7 +478,7 @@ function shift_credits(App $a,string $month): array {
 // Gắn KPI vào từng dòng bảng lương. $money=false: tháng đã chốt từ trước khi có KPI, chỉ thêm điểm, giữ nguyên tiền đã chốt.
 function payroll_apply(App $a,string $month,array $rows,bool $money=true): array {
  $kpi=kpi_month_deductions($a,$month);
- $progress=$month>=PROGRESS_BONUS_FROM;$bookings=$progress?booking_month_commissions($a,$month,now_ms()):[];$bonuses=$money?payroll_bonuses($a,$month):[];$tips=$money&&$progress?tip_month($a,$month):null;$outdoor=$tips?outdoor_month($a,$month,now_ms()):[];$profiles=$progress?payroll_profiles($a):[];$overrides=$money?payroll_overrides($a,$month):[];$custom=$money?payroll_custom($a,$month):[];$lines=$money?bonus_self_month($a,$month):[];foreach($lines['own']??[] as $u=>$own)$custom[$u]=[...($custom[$u]??[]),...array_values($own)];
+ $progress=$month>=PROGRESS_BONUS_FROM;$bookings=$progress?booking_month_commissions($a,$month,now_ms()):[];$bonuses=$money?payroll_bonuses($a,$month):[];$tips=$money&&$progress?tip_month($a,$month):null;$outdoor=$tips?outdoor_month($a,$month,now_ms()):[];$full=$money&&$month>=FULL_DAY_FROM?full_day_month($a,$month,now_ms()):null;$profiles=$progress?payroll_profiles($a):[];$overrides=$money?payroll_overrides($a,$month):[];$custom=$money?payroll_custom($a,$month):[];$lines=$money?bonus_self_month($a,$month):[];foreach($lines['own']??[] as $u=>$own)$custom[$u]=[...($custom[$u]??[]),...array_values($own)];
  foreach($rows as &$p){$used=$kpi[$p['id']]??0;$p['kpi_quota']=rule_setting('kpi_monthly',$month);$p['kpi_deducted']=$used;$p['kpi_left']=$p['kpi_quota']-$used;$profile=$progress?($profiles[(int)$p['id']]??'photo'):null;
   if($progress&&$p['role']==='employee'&&payroll_group_has($profile,'attendance')){$p['attendance_target']=attendance_target($month);$p['attendance_bonus_vnd']=rule_setting('attendance_bonus',$month);$p['attendance_bonus']=$p['days']>=$p['attendance_target']?$p['attendance_bonus_vnd']:0;}
   // Nhóm không có khoản Hoa hồng khách chụp (VD Trực Fanpage) thì không tính.
@@ -493,6 +497,9 @@ function payroll_apply(App $a,string $month,array $rows,bool $money=true): array
    if(in_array('retouch',$p['bonus_kinds'],true)){$p['retouch_count']=$photos;$p['retouch_rate']=$retouch;$items['retouch']=$photos*$retouch;}
    if($share!==null)$items['tips']=$share;else unset($items['tips']);
    if($o=$outdoor[(int)$p['id']]??null){$items['outdoor']=$o['amount'];$p['outdoor_count']=$o['count'];$p['outdoor_days']=$o['days'];$p['outdoor_missed']=$o['missed'];$p['outdoor_excluded']=$o['excluded'];$p['outdoor_rate']=rule_setting('outdoor_bonus',$month);}else unset($items['outdoor']);
+   // Full khách ngày tự tính: số nhập tay cũ trong tháng chỉ hiện để đối chiếu, không cộng thêm.
+   if($full!==null&&in_array('full_day',$p['bonus_kinds'],true)){$p['full_day_manual']=$items['full_day']??0;$p['full_day_target']=rule_setting('full_day_target',$month);$p['full_day_rate']=rule_setting('full_day_vnd',$month);
+    $p['full_day_days']=array_map(fn($d)=>['day'=>$d['day'],'customers'=>$d['customers'],'items'=>$d['items'],'present'=>in_array((int)$p['id'],$d['users'],true)],$full);$p['full_day_count']=count(array_filter($p['full_day_days'],fn($d)=>$d['present']));$items['full_day']=$p['full_day_count']*$p['full_day_rate'];}
    $items['fanpage']=rule_setting('fanpage_vnd',$month);$keep=[];foreach($p['bonus_kinds'] as $k)if(array_key_exists($k,$items))$keep[$k]=$items[$k];$items=$keep;}
   // Từ 11/2026 thưởng OT = hoa hồng khách OT (cả nhóm Trực Fanpage); tháng trước giữ lượt OT × đơn giá nhập tay.
   $p['ot_bonus']=$progress?($p['ot_booking_customers']??0)*($p['ot_booking_rate']??0):$p['otSessions']*$p['ot_rate'];if($progress)$p['ot_rate']=0;
@@ -507,7 +514,7 @@ function payroll_apply(App $a,string $month,array $rows,bool $money=true): array
 // mặc định; Admin/Quản lý sửa số tiền trên phiếu lương thì lưu payroll_overrides (0 = xóa khoản), Về tự tính thì bỏ dòng đó.
 // Khoản nhập tay (Nóng/Khen, Giới thiệu khách, Full khách ngày, Ăn uống, số ảnh chỉnh, đơn giá OT cũ) sửa thẳng tổng ở payroll_bonuses như trước.
 // Khoản tự thêm (tên tùy ý) ở payroll_custom_bonuses. Mỗi lần đổi ghi payroll_bonus_entries để nhân viên xem lịch sử.
-const PAYROLL_OVERRIDE_KINDS=['attendance'=>'Chuyên cần','booking'=>'Hoa hồng khách chụp','ot'=>'Hoa hồng khách OT','tips'=>'Tiền khách Tips','outdoor'=>'Ngoại cảnh','retouch'=>'Chỉnh ảnh','no_customer'=>'Ca làm không có khách','fanpage'=>'Trực Fanpage'];
+const PAYROLL_OVERRIDE_KINDS=['attendance'=>'Chuyên cần','booking'=>'Hoa hồng khách chụp','ot'=>'Hoa hồng khách OT','tips'=>'Tiền khách Tips','outdoor'=>'Ngoại cảnh','retouch'=>'Chỉnh ảnh','no_customer'=>'Ca làm không có khách','fanpage'=>'Trực Fanpage','full_day'=>'Full khách ngày'];
 const PAYROLL_LINE_MANUAL=['praise','referral','full_day','meal','ot_rate','retouch_count'];
 function payroll_overrides(App $a,string $month): array {
  $out=[];foreach($a->all('SELECT o.user_id,o.kind,o.amount,o.note,o.updated_at,u.name FROM {{payroll_overrides}} o LEFT JOIN {{users}} u ON u.id=o.updated_by WHERE o.month=?',[$month]) as $r)$out[(int)$r['user_id']][$r['kind']]=['amount'=>(int)$r['amount'],'note'=>$r['note'],'by'=>(string)$r['name'],'at'=>(int)$r['updated_at']];
@@ -560,7 +567,7 @@ function payroll_line_routes(App $a,string $path,array $b,string $method): ?arra
   return [200,['ok'=>true]];
  }
  $kind=$b['kind']??'';
- if(in_array($kind,PAYROLL_LINE_MANUAL,true)){if($amount===null)$amount=0;return payroll_bonus_routes($a,'/payroll/bonuses',['month'=>$month,'user_id'=>$user,'items'=>[$kind=>$amount]],'POST');}
+ if(in_array($kind,PAYROLL_LINE_MANUAL,true)&&!in_array($kind,payroll_auto_kinds($month),true)){if($amount===null)$amount=0;return payroll_bonus_routes($a,'/payroll/bonuses',['month'=>$month,'user_id'=>$user,'items'=>[$kind=>$amount]],'POST');}
  if(!is_string($kind)||!isset(PAYROLL_OVERRIDE_KINDS[$kind]))fail('Khoản thưởng không hợp lệ.');
  $before=payroll_line_value($a,$month,$user,$kind);
  $a->tx(function()use($a,$month,$user,$kind,$amount,$note){
@@ -980,7 +987,7 @@ function rule_settings_extra_routes(App $a,string $path,array $b,string $note,in
  if($path==='/rule-settings/bonus-self'){
   $in=$b['items']??null;if(!is_array($in)||!$in||count($in)>20)fail('Cần 1–20 khoản.');$old=bonus_self_config($a);$by=array_column($old['items'],null,'key');$names=array_column(finance_people($a),'name','id');$on=!empty($b['on']);$out=[];$labels=[];$changes=[];
   if($on!==$old['on'])$changes[]=$on?'Bật mục tự ghi':'Tắt mục tự ghi';
-  foreach($in as $x){if(!is_array($x))fail('Khoản không hợp lệ.');$key=is_string($x['key']??null)&&isset($by[$x['key']])?$x['key']:null;
+  foreach($in as $x){if(!is_array($x))fail('Khoản không hợp lệ.');if(($x['key']??null)==='full_day')continue;$key=is_string($x['key']??null)&&isset($by[$x['key']])?$x['key']:null;
    // 3 khoản gốc trùng tên trên phiếu lương nên giữ tên.
    $label=$key!==null&&in_array($key,BONUS_SELF_KINDS,true)?$by[$key]['label']:input_text($x['label']??null,'Tên khoản',1,60);$fold=mb_strtolower($label,'UTF-8');if(isset($labels[$fold]))fail('Trùng tên khoản: '.$label);$labels[$fold]=true;
    $off=$x['off']??[];if(!is_array($off))fail('Danh sách nhân viên không hợp lệ.');$off=array_values(array_unique(array_filter($off,fn($i)=>is_int($i)&&isset($names[$i]))));sort($off);$hidden=!empty($x['hidden']);
@@ -1019,8 +1026,8 @@ function rule_settings_routes(App $a,string $path,array $b,string $method): ?arr
  $rows=fn()=>$a->all('SELECT r.skey,r.month_from,r.value,r.updated_at,u.name by_name FROM {{rule_settings}} r LEFT JOIN {{users}} u ON u.id=r.updated_by ORDER BY r.month_from');
  if($path==='/rule-settings'&&$method==='GET'){
   $marks=[];foreach($rows() as $r)$marks[$r['skey']][]=['month_from'=>$r['month_from'],'value'=>(int)$r['value'],'by'=>$r['by_name']??'','at'=>(int)$r['updated_at'],'closed'=>(bool)$a->closure($r['month_from'])];
-  $keys=array_keys(array_filter(RULE_SETTINGS,fn($d)=>$d[0]!=='units'));foreach(booking_packages() as $pk)if(ctype_digit($pk['key']))$keys[]='unit_'.$pk['price'];
-  $items=[];foreach(array_unique($keys) as $k){[$g,$label,$def,$unit,$min,$max,$help]=rule_setting_def($k);if($g==='units'&&($pk=booking_package_find(substr($k,5))))$label=$pk['name'].($pk['price']===999?' / Body':'').($pk['hidden']?' (đã ẩn)':'');$items[]=['key'=>$k,'group'=>$g,'label'=>$label,'unit'=>$unit,'min'=>$min,'max'=>$max,'help'=>$help,'default'=>$def,'value'=>rule_setting($k,$month),'marks'=>$marks[$k]??[]];}
+  $keys=array_keys(array_filter(RULE_SETTINGS,fn($d,$k)=>!preg_match('/^(unit|full)_\d+$/D',$k),ARRAY_FILTER_USE_BOTH));foreach(['unit_','full_'] as $pre)foreach(booking_packages() as $pk)if(ctype_digit($pk['key']))$keys[]=$pre.$pk['price'];
+  $items=[];foreach(array_unique($keys) as $k){[$g,$label,$def,$unit,$min,$max,$help]=rule_setting_def($k);if(preg_match('/^(unit|full)_\d+$/D',$k)&&($pk=booking_package_find(substr($k,5))))$label=$pk['name'].($pk['price']===999?' / Body':'').($pk['hidden']?' (đã ẩn)':'');$items[]=['key'=>$k,'group'=>$g,'label'=>$label,'unit'=>$unit,'min'=>$min,'max'=>$max,'help'=>$help,'default'=>$def,'value'=>rule_setting($k,$month),'marks'=>$marks[$k]??[]];}
   $log=$a->all('SELECT l.skey,l.month_from,l.old_value,l.new_value,l.note,l.created_at,u.name by_name FROM {{rule_settings_log}} l LEFT JOIN {{users}} u ON u.id=l.created_by ORDER BY l.id DESC LIMIT 100');
   return [200,['month'=>$month,'groups'=>RULE_SETTING_GROUPS,'items'=>$items,'log'=>array_map(fn($l)=>['key'=>$l['skey'],'label'=>rule_setting_def($l['skey'])[1]??(RULE_LISTS[substr($l['skey'],5)][0]??RULE_EXTRA_LOG[$l['skey']]??$l['skey']),'list'=>str_starts_with($l['skey'],'list_')||isset(RULE_EXTRA_LOG[$l['skey']]),'month_from'=>$l['month_from'],'old'=>$l['old_value']===null?null:(int)$l['old_value'],'new'=>$l['new_value']===null?null:(int)$l['new_value'],'note'=>$l['note'],'by'=>$l['by_name']??'','at'=>(int)$l['created_at']],$log),'lists'=>array_map(fn($n)=>['name'=>$n,'title'=>RULE_LISTS[$n][0],'locked'=>RULE_LISTS[$n][2],'items'=>rule_list_items($n)],array_keys(RULE_LISTS)),'can_edit'=>$a->user['role']==='admin']+rule_settings_extra($a)];
  }

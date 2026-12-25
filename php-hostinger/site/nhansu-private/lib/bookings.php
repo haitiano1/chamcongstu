@@ -132,6 +132,27 @@ function outdoor_month(App $a,string $month,int $now): array {
    if($in!==null){$out[$id]['count']++;$out[$id]['amount']+=rule_setting('outdoor_bonus',$month);$out[$id]['days'][]=$key;}else $out[$id]['missed'][]=$key;}}
  return $out;
 }
+// Full khách ngày (chủ dự án chốt 25/12/2026): đếm khách cả studio từng ngày theo gói (399/699 = 1, 999/Body/1499 = 2, 2999 = 4, Team mỗi người 1;
+// sửa ở Cài đặt quy định), đủ full_day_target thì mỗi người có khoản này và có chấm công hôm đó được full_day_vnd. Tự tính từ FULL_DAY_FROM, tháng trước nhập tay.
+const FULL_DAY_FROM='2026-12';
+// Gói chưa chọn hoặc gói lạ tính 1 khách (khách tới mới chọn 399/699).
+function full_day_weight(string $label,string $month): int {$k='full_'.booking_package_price($label);return rule_setting_def($k)?rule_setting($k,$month):1;}
+// ngày => ['customers','items']; $shotAt: chỉ tính lịch đã tới giờ chụp (phiếu lương), null = mọi lịch đang hoạt động (Lịch chụp).
+function full_day_counts(App $a,string $start,string $end,?int $shotAt=null): array {
+ $rows=$a->all("SELECT id,shoot_day,minutes,customer_name,package_label FROM {{shoot_bookings}} WHERE status='active' AND shoot_day>=? AND shoot_day<=? ORDER BY shoot_day,minutes,id",[$start,$end]);
+ if($shotAt!==null)$rows=array_values(array_filter($rows,fn($r)=>day_time($r['shoot_day'])+(int)$r['minutes']*60000<=$shotAt));
+ $items=booking_customer_items($a,$rows);$out=[];
+ foreach($rows as $r){$n=$items[$r['id']]['customers']*full_day_weight($r['package_label'],substr($r['shoot_day'],0,7));$d=$r['shoot_day'];$out[$d]??=['customers'=>0,'items'=>[]];$out[$d]['customers']+=$n;
+  if($n)$out[$d]['items'][]=['time'=>booking_hm((int)$r['minutes']),'customer_name'=>$r['customer_name'],'package_label'=>$r['package_label'],'customers'=>$n];}
+ return $out;
+}
+// Các ngày full của tháng: mỗi ngày kèm 'users' = nhân viên có chấm công hôm đó (Ca 1, Ca 2, OT hoặc ngoại cảnh, kể cả chấm hộ).
+function full_day_month(App $a,string $month,int $now): array {
+ $target=rule_setting('full_day_target',$month);if($month<FULL_DAY_FROM||$target<1)return [];
+ $start=$month.'-01';$end=gmdate('Y-m-t',strtotime($start.'T00:00:00Z'));$days=array_filter(full_day_counts($a,$start,$end,$now),fn($d)=>$d['customers']>=$target);if(!$days)return [];$in=[];
+ foreach($a->all("SELECT DISTINCT user_id,work_date day FROM {{events}} WHERE type='in' AND work_date>=? AND work_date<=? UNION SELECT DISTINCT user_id,shoot_day FROM {{outdoor_checkins}} WHERE status='active' AND shoot_day>=? AND shoot_day<=?",[$start,$end,$start,$end]) as $r)$in[$r['day']][]=(int)$r['user_id'];
+ $out=[];foreach($days as $d=>$x)$out[]=['day'=>$d]+$x+['users'=>$in[$d]??[]];return $out;
+}
 function expected_shifts(App $a,int $id,string $day): array {$out=[];foreach(['day_first','day_second'] as $shift)if($e=expected_shift($a,$id,$day,$shift))$out[$shift]=$e;return $out;}
 function freeze_booking_shift(App $a,int $id,string $day,string $shift): void {
  if($a->one('SELECT user_id FROM {{booking_shift_snapshots}} WHERE user_id=? AND day=? AND shift=?',[$id,$day,$shift]))return;
@@ -887,6 +908,8 @@ function booking_routes(App $a,string $path,array $b,string $method): ?array {
    if($perms['can_create']&&$row['status']==='active'&&$row['payment_label']===''&&!isset($row['free'])&&$row['shoot_day']>=BOOKING_PAYMENT_FROM&&($row['shoot_day']<$todayDay||($row['shoot_day']===$todayDay&&(int)$row['minutes']+booking_length($row['package_label'],$row['note'])<=$nowMin)))$row['payment_due']=true;}
   // Lịch của tôi: kèm ca đã Đăng ký ca và ca nghỉ gấp của chính mình trong tháng để hiện trên từng ngày (chủ dự án yêu cầu 31/10/2026; chỉ để xem).
   $mine=$person!==null&&$page===1?['registered'=>array_map(fn($s)=>['day'=>$s['day'],'shift'=>$s['shift']],avail_shifts($a,$start,$end,[$person])),'urgent_cancels'=>$a->all('SELECT day,shift FROM {{shift_cancellations}} WHERE user_id=? AND day>=? AND day<=?',[$person,$start,$end])]:[];
+  // Số khách mỗi ngày so với mốc Full khách ngày: luôn tính cả studio, kể cả đang xem Lịch của tôi.
+  if($page===1&&$a->user['role']!=='makeup'&&($target=rule_setting('full_day_target',substr($start,0,7)))>0&&substr($start,0,7)>=FULL_DAY_FROM)$mine['full_day']=['target'=>$target,'days'=>(object)array_map(fn($d)=>$d['customers'],full_day_counts($a,$start,$end))];
   return [200,['rows'=>$rows,'total'=>$total,'page'=>$page,'start'=>$start,'end'=>$end,'permissions'=>$perms,'tip_staff'=>$tipStaff,'default_staff'=>booking_default_staff($a)]+$mine];
  }
  return null;

@@ -796,6 +796,14 @@
 :where(html.t-newyear) .bonus-cheer .cheer-body textarea{border:1px solid #dfe3e8;background:#fff;color:inherit}
 :where(html.t-newyear) .cheer-preview{border:1px solid #f0dfbd;background:#fffaf0;color:#3d3526}
 :where(html.t-newyear) .cheer-preview p{color:inherit}
+:where(html.t-newyear) .full-days>li{border-top:1px solid #f2f0f5}
+:where(html.t-newyear) .full-days>li:first-child{border-top:0}
+:where(html.t-newyear) .full-days summary{color:#33435a}
+:where(html.t-newyear) .full-days summary b{color:#107a37}
+:where(html.t-newyear) .full-days summary em{color:#b42318}
+:where(html.t-newyear) .full-days ul li{color:#52627a}
+:where(html.t-newyear) .bd-item .full-days summary span{color:#5f7568}
+:where(html.t-newyear) .bd-item .full-days ul li span:last-child{color:#7c8ca2}
 /* studio-journal.css */
 :where(html.t-newyear) .booking-page,:where(html.t-newyear) .event-log-page{--ui-border:#e7e1f1;--ui-blue:#583b8b;color:var(--ui-ink)}
 :where(html.t-newyear) .booking-connected{color:#577392;border:1px solid var(--ui-border);background:white}
@@ -1042,6 +1050,8 @@
 :where(html.t-newyear) .meeting-log-options small{color:#5f6775}
 :where(html.t-newyear) .stm-need{border:1px solid #e3e6ea}
 :where(html.t-newyear) .stm-need>strong small{color:#5f6775}
+:where(html.t-newyear) .booking-day-count b{color:#4e6480}
+:where(html.t-newyear) .booking-day-count b.full{color:#c2410c}
 /* tasks.css */
 :where(html.t-newyear) .task-count{background:#d92d20;color:#fff}
 :where(html.t-newyear) .task-tabs{background:#f4f3f7}
