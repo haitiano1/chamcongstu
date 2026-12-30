@@ -1,5 +1,5 @@
 import {apiUrl} from './paths.js';
-import {fileToJpeg} from './support.js?v=20261224-tuongtrinh1';
+import {fileToJpeg} from './support.js?v=20261230-gon1';
 // Tường trình (chủ dự án yêu cầu 24/12/2026): viết tay ra giấy rồi chụp / chọn ảnh, nộp ngay trong Event log. Cả studio xem được. Không có yêu cầu / nhắc nộp (chủ dự án bỏ 24/12/2026).
 // Dùng chung: Event log (nộp, up khi tạo log, Đã nhận / Viết lại), Biên bản họp (ảnh tường trình của sự việc liên quan), Chấm công (khung nhắc).
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

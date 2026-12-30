@@ -608,21 +608,28 @@ function task_telegram_command(App $a,Telegram $tg,array $m): bool {
 }
 // ===== Hỗ trợ (chủ dự án yêu cầu 03/11/2026, tab Việc → Hỗ trợ, #support) =====
 // Nhân viên gửi yêu cầu (loại, tiêu đề, nội dung, tối đa 3 ảnh) để bớt nhắn tin riêng; Telegram báo Admin + Quản lý.
-// Hai bên trao đổi trong yêu cầu; Admin/Quản lý Duyệt / Từ chối (bắt buộc lý do) / Đã xử lý xong, mỗi bước Telegram báo nhân viên.
+// Hai bên trao đổi trong yêu cầu; Admin/Quản lý xử lý (Đổi ca / nghỉ: Duyệt / Từ chối bắt buộc lý do; loại khác: Đã xử lý), mỗi bước Telegram báo nhân viên.
 // Nhân viên chỉ thấy yêu cầu của mình, rút được khi còn Chờ xử lý. Đường dẫn /tasks/support để nằm cùng file Việc.
 const SUPPORT_CATEGORIES=['equipment'=>'Thiết bị / cơ sở vật chất','shift'=>'Đổi ca / nghỉ','pay'=>'Lương / thưởng','other'=>'Khác'];
-const SUPPORT_STATUS=['pending'=>'Chờ xử lý','approved'=>'Đã duyệt','rejected'=>'Từ chối','done'=>'Đã xong','withdrawn'=>'Đã rút','hold'=>'Đang treo'];
+const SUPPORT_STATUS=['pending'=>'Chờ xử lý','approved'=>'Đã duyệt','rejected'=>'Từ chối','done'=>'Đã xử lý','withdrawn'=>'Đã rút','hold'=>'Chờ xử lý'];
 const SUPPORT_MAX_PHOTOS=3;
-// Treo yêu cầu (chủ dự án yêu cầu 09/12/2026): Chờ xử lý / Đã duyệt → Đang treo (ghi chú không bắt buộc), Đang treo → Duyệt / Đã xong / Từ chối.
-// Yêu cầu đang treo không tính vào số chờ xử lý của Admin/Quản lý.
-const SUPPORT_FLOW=['pending'=>['approved','rejected','done','hold'],'approved'=>['rejected','done','hold'],'hold'=>['approved','rejected','done']];
-// Câu trả lời nhanh (chủ dự án yêu cầu 09/12/2026): Admin/Quản lý bấm để điền vào ô trả lời / ghi chú; thêm, xóa bằng nút ＋, dùng chung cả studio (meta support_quick_replies).
-const SUPPORT_QUICK_DEFAULT=['Đã nhận và cuối tháng họp xem xét','Không duyệt','Yêu cầu không rõ ràng'];
-function support_quick(App $a): array {$v=json_decode((string)$a->meta('support_quick_replies'),true);return is_array($v)?array_values(array_filter($v,'is_string')):SUPPORT_QUICK_DEFAULT;}
+// Chỉ 3 trạng thái (chủ dự án yêu cầu 30/12/2026, bỏ Treo 09/12/2026): Chờ xử lý → Đổi ca / nghỉ: Đã duyệt hoặc Từ chối; loại khác: Đã xử lý (done).
+// Đã duyệt / Đã xử lý / Từ chối là kết thúc. Yêu cầu cũ còn 'hold' (Đang treo) coi như Chờ xử lý (tính vào số chờ, xử lý / rút như Chờ xử lý);
+// 'done' cũ hiện là Đã xử lý. Không sửa dữ liệu cũ. Trả lời (/reply) chỉ thêm tin nhắn, không bao giờ đổi trạng thái.
+const SUPPORT_WAITING=['pending','hold'];
+function support_targets(array $r): array {
+ if(!in_array($r['status'],SUPPORT_WAITING,true))return [];
+ return $r['category']==='shift'?['approved','rejected']:['done'];
+}
+// Câu trả lời nhanh (chủ dự án yêu cầu 09/12/2026): Admin/Quản lý bấm để điền vào ô trả lời; thêm, xóa bằng nút ＋, dùng chung cả studio (meta support_quick_replies).
+// Bỏ "Không duyệt" (chủ dự án yêu cầu 30/12/2026, trùng nút Từ chối): không còn trong mặc định, danh sách đã lưu cũng lọc ra.
+const SUPPORT_QUICK_DEFAULT=['Đã nhận và cuối tháng họp xem xét','Yêu cầu không rõ ràng'];
+function support_quick_allowed(string $t): bool {return mb_strtolower(trim($t),'UTF-8')!=='không duyệt';}
+function support_quick(App $a): array {$v=json_decode((string)$a->meta('support_quick_replies'),true);return is_array($v)?array_values(array_filter($v,fn($t)=>is_string($t)&&support_quick_allowed($t))):SUPPORT_QUICK_DEFAULT;}
 function support_manager(App $a): bool {return in_array($a->user['role'],['admin','manager'],true);}
-// Số trên nút Việc: Admin/Quản lý = yêu cầu chưa xong (Chờ xử lý, Đã duyệt); nhân viên = yêu cầu có trả lời / đổi trạng thái chưa xem.
+// Số trên nút Việc: Admin/Quản lý = yêu cầu Chờ xử lý (cả 'hold' cũ); nhân viên = yêu cầu có trả lời / đổi trạng thái chưa xem.
 function support_pending(App $a): int {
- if(support_manager($a))return (int)$a->scalar("SELECT COUNT(*) FROM {{support_requests}} WHERE status='pending'");
+ if(support_manager($a))return (int)$a->scalar("SELECT COUNT(*) FROM {{support_requests}} WHERE status IN ('pending','hold')");
  return (int)$a->scalar('SELECT COUNT(*) FROM {{support_requests}} WHERE user_id=? AND staff_notice_at>staff_seen_at',[$a->user['id']]);
 }
 // Test gắn Telegram giả lập qua support_telegram($tg); chạy thật thì tạo Telegram mới.
@@ -652,7 +659,7 @@ function support_routes(App $a,string $path,array $b,string $method): ?array {
  if($path==='/tasks/support/quick'&&$method==='POST'){
   if(!$manager)fail('Chỉ Admin hoặc Quản lý sửa câu trả lời nhanh.',403);
   $list=$b['replies']??null;if(!is_array($list)||count($list)>20)fail('Tối đa 20 câu trả lời nhanh.');
-  $out=[];foreach($list as $t){$t=input_text($t,'Câu trả lời nhanh',1,300);if(!in_array($t,$out,true))$out[]=$t;}
+  $out=[];foreach($list as $t){$t=input_text($t,'Câu trả lời nhanh',1,300);if(support_quick_allowed($t)&&!in_array($t,$out,true))$out[]=$t;}
   $a->meta('support_quick_replies',json_encode($out,JSON_UNESCAPED_UNICODE));return [200,['ok'=>true,'quick'=>$out]];
  }
  if($path==='/tasks/support'&&$method==='POST'){
@@ -681,6 +688,7 @@ function support_routes(App $a,string $path,array $b,string $method): ?array {
   header('Content-Type: image/jpeg');header('Content-Disposition: inline');header('Cache-Control: private, max-age=86400');echo $photo;exit;
  }
  if($method!=='POST')return null;
+ // Trả lời / trả lời nhanh: chỉ thêm tin nhắn vào Trao đổi, không đổi status hay version (chủ dự án yêu cầu 30/12/2026).
  if($action==='reply'){
   if(!$owner&&!$manager)fail('Bạn không trả lời được yêu cầu này.',403);if($r['status']==='withdrawn')fail('Yêu cầu đã rút.',409);
   $body=input_text($b['body']??'','Nội dung trả lời',1,2000);
@@ -690,21 +698,21 @@ function support_routes(App $a,string $path,array $b,string $method): ?array {
   return [201,['ok'=>true]];
  }
  if($action==='withdraw'){
-  if(!$owner)fail('Chỉ người gửi rút được yêu cầu.',403);if($r['status']!=='pending')fail('Chỉ rút được yêu cầu đang Chờ xử lý.',409);
-  $a->tx(function()use($a,$id,$me,$now){$a->run("UPDATE {{support_requests}} SET status='withdrawn',updated_at=?,staff_seen_at=?,closed_by=?,closed_at=?,version=version+1 WHERE id=? AND status='pending'",[$now,$now,$me,$now,$id]);
+  if(!$owner)fail('Chỉ người gửi rút được yêu cầu.',403);if(!in_array($r['status'],SUPPORT_WAITING,true))fail('Chỉ rút được yêu cầu đang Chờ xử lý.',409);
+  $a->tx(function()use($a,$id,$me,$now){$a->run("UPDATE {{support_requests}} SET status='withdrawn',updated_at=?,staff_seen_at=?,closed_by=?,closed_at=?,version=version+1 WHERE id=? AND status IN ('pending','hold')",[$now,$now,$me,$now,$id]);
    $a->run("INSERT INTO {{support_messages}}(request_id,user_id,kind,status,body,created_at) VALUES(?,?,'status','withdrawn','',?)",[$id,$me,$now]);});
   support_notify($a,null,"↩️ {$a->user['name']} đã rút yêu cầu hỗ trợ\n📝 {$r['title']}",$id);
   return [200,['ok'=>true]];
  }
  if($action==='status'){
   if(!$manager)fail('Chỉ Admin hoặc Quản lý xử lý yêu cầu.',403);
-  $to=$b['status']??'';$allowed=SUPPORT_FLOW[$r['status']]??[];
-  if(!is_string($to)||!in_array($to,$allowed,true))fail('Yêu cầu đang '.SUPPORT_STATUS[$r['status']].', không chuyển được sang trạng thái này.',409);
+  $to=$b['status']??'';$allowed=support_targets($r);
+  if(!is_string($to)||!in_array($to,$allowed,true))fail($allowed?'Yêu cầu loại này chỉ '.($r['category']==='shift'?'Duyệt hoặc Từ chối':'bấm Đã xử lý').'.':'Yêu cầu đang '.SUPPORT_STATUS[$r['status']].', không đổi trạng thái được nữa.',409);
   $note=input_text($b['note']??'','Ghi chú',$to==='rejected'?5:0,1000);if(($b['version']??null)!==(int)$r['version'])fail('Yêu cầu vừa được người khác cập nhật. Mở lại để xem bản mới.',409);
   $a->tx(function()use($a,$id,$me,$to,$note,$now,$r){$closed=in_array($to,['rejected','done'],true);
    $a->run('UPDATE {{support_requests}} SET status=?,updated_at=?,staff_notice_at=?,closed_by=?,closed_at=?,version=version+1 WHERE id=? AND version=?',[$to,$now,$now,$closed?$me:null,$closed?$now:null,$id,(int)$r['version']]);
    $a->run("INSERT INTO {{support_messages}}(request_id,user_id,kind,status,body,created_at) VALUES(?,?,'status',?,?,?)",[$id,$me,$to,$note,$now]);});
-  $icon=['approved'=>'✅','rejected'=>'❌','done'=>'✔️','hold'=>'⏸️'][$to];
+  $icon=['approved'=>'✅','rejected'=>'❌','done'=>'✔️'][$to];
   support_notify($a,(int)$r['user_id'],"$icon Yêu cầu hỗ trợ của bạn: ".SUPPORT_STATUS[$to]."\n📝 {$r['title']}\n👤 Xử lý: {$a->user['name']}".($note!==''?"\n\n".support_clip($note):''),$id);
   return [200,['ok'=>true,'status'=>$to]];
  }
