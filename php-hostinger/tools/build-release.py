@@ -3,7 +3,7 @@
   python3 php-hostinger/tools/build-release.py --note "Thêm gói Body 999k" --manual "Dán lại AnhGauSync.gs vào Apps Script"
 Số phiên bản lấy từ dòng vX.Y.Z · dd/mm/yyyy trong assets/app.js. Khóa ký chỉ nằm ở ~/anhgau-data, không đưa lên Git.
 """
-import argparse, base64, hashlib, json, re, subprocess, sys
+import argparse, base64, hashlib, json, os, re, subprocess, sys
 from pathlib import Path
 
 repo = Path(__file__).resolve().parents[2]
@@ -63,7 +63,8 @@ def stale_versions(base='HEAD'):
         bad += [f'{short} (?v={v})' for k, v in sorted(now & before) if k in keys]
     return bad
 
-bad = stale_versions()
+# GitHub Actions (.github/workflows/ky-ban.yml) so với commit ký bản trước (RELEASE_BASE) vì lúc đó HEAD đã chứa thay đổi.
+bad = stale_versions(os.environ.get('RELEASE_BASE') or 'HEAD')
 if bad:
     sys.exit('CHƯA ĐÓNG BẢN. File đã đổi nhưng ?v= còn như cũ, điện thoại sẽ dùng file cũ: ' + ', '.join(bad))
 

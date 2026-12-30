@@ -1,0 +1,60 @@
+# Tự ký bản cho Cập nhật một chạm (chủ dự án yêu cầu 30/12/2026: không có máy tính, làm hết trên điện thoại).
+# Khi push lên nhánh làm việc hoặc main mà số vX.Y.Z trong assets/app.js mới hơn release.json, chạy build-release.py
+# với khóa ký lấy từ secret UPDATE_SIGNING_KEY rồi commit release.json, release.sig, APP_RELEASE, kiemtra-capnhat.php.
+# Ghi chú "Có gì mới" lấy từ php-hostinger/release-note.txt (mỗi dòng một ghi chú; dòng bắt đầu "Làm tay:" là việc làm tay),
+# ký xong thì file được làm trống. Chỉ chạy khi push (không chạy cho PR từ fork) nên secret không lộ.
+name: Ký bản cập nhật
+on:
+  push:
+    branches: [cap-nhat-2026-10-27-viec-mobile, main]
+    paths: ['php-hostinger/site/**', 'php-hostinger/release-note.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ky-ban-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Kiểm tra có bản mới cần ký
+        id: check
+        run: |
+          app=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+ · [0-9]{2}/[0-9]{2}/[0-9]{4}' php-hostinger/site/public_html/nhansu/assets/app.js | head -1 | sed -E 's/^v([0-9.]+) .*/\1/')
+          rel=$(python3 -c "import json;print(json.load(open('php-hostinger/release.json'))['version'])")
+          echo "app.js v$app · release.json v$rel"
+          if [ -z "$app" ] || [ "$app" = "$rel" ]; then echo "need=no" >> "$GITHUB_OUTPUT"; echo "Không có bản mới cần ký."; else echo "need=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Ký bản
+        if: steps.check.outputs.need == 'yes'
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$UPDATE_SIGNING_KEY" ]; then
+            echo "::warning::Chưa có secret UPDATE_SIGNING_KEY (Settings → Secrets and variables → Actions). Bản chưa được ký."
+            exit 0
+          fi
+          umask 077; mkdir -p "$HOME/anhgau-data"
+          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$HOME/anhgau-data/update-signing-key.pem"
+          export RELEASE_BASE=$(git log -1 --format=%H -- php-hostinger/release.json)
+          args=()
+          if [ -f php-hostinger/release-note.txt ]; then
+            while IFS= read -r line || [ -n "$line" ]; do
+              line="${line%$'\r'}"; [ -z "${line// }" ] && continue
+              case "$line" in "Làm tay:"*) args+=(--manual "$(echo "${line#Làm tay:}" | sed 's/^ *//')");; *) args+=(--note "$line");; esac
+            done < php-hostinger/release-note.txt
+          fi
+          [ ${#args[@]} -eq 0 ] && args=(--note "Cập nhật nhỏ")
+          status=0; python3 php-hostinger/tools/build-release.py "${args[@]}" || status=$?
+          rm -f "$HOME/anhgau-data/update-signing-key.pem"
+          [ $status -eq 0 ] || exit $status
+          : > php-hostinger/release-note.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add php-hostinger/release.json php-hostinger/release.sig php-hostinger/release-note.txt php-hostinger/site/nhansu-private/lib/rules.php php-hostinger/site/public_html/nhansu/kiemtra-capnhat.php
+          v=$(python3 -c "import json;print(json.load(open('php-hostinger/release.json'))['version'])")
+          git commit -m "Ký bản v$v (tự động)"
+          git push origin HEAD:${GITHUB_REF_NAME}
