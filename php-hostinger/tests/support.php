@@ -25,15 +25,26 @@ try{$a->tx(function()use($a){
  $as($staff);verify(support_pending($a)===1,'Nhân viên có 1 cập nhật chưa xem');$d=$call('/tasks/support/'.$id,[],'GET')[1];verify(count($d['messages'])===1&&!$d['messages'][0]['staff']&&support_pending($a)===0,'Mở yêu cầu thì hết cập nhật mới');
  $call("/tasks/support/$id/reply",['body'=>'Đã thay pin vẫn không lên.']);verify(support_pending($a)===0,'Tự trả lời không tính cập nhật mới');
  $fail(fn()=>$call("/tasks/support/$id/status",['status'=>'done','note'=>'','version'=>1]),'Nhân viên không tự duyệt');
- // Duyệt → Đã xong; từ chối cần lý do; sai phiên bản bị chặn; trạng thái đóng không chuyển nữa.
- $as($manager);$v=(int)$call('/tasks/support/'.$id,[],'GET')[1]['request']['version'];
- $fail(fn()=>$call("/tasks/support/$id/status",['status'=>'rejected','note'=>'','version'=>$v]),'Từ chối không lý do');
- $fail(fn()=>$call("/tasks/support/$id/status",['status'=>'approved','note'=>'','version'=>$v+5]),'Sai phiên bản');
- $call("/tasks/support/$id/status",['status'=>'approved','note'=>'Chiều nay mua đèn mới','version'=>$v]);
- $as($staff);verify(support_pending($a)===1,'Duyệt thì nhân viên có cập nhật mới');$fail(fn()=>$call("/tasks/support/$id/withdraw"),'Đã duyệt không rút được');
- $as($manager);verify(support_pending($a)===$base,'Đã duyệt thì hết chờ xử lý');$call("/tasks/support/$id/status",['status'=>'done','note'=>'','version'=>$v+1]);verify(support_pending($a)===$base,'Đã xong thì hết chờ');
- $fail(fn()=>$call("/tasks/support/$id/status",['status'=>'approved','note'=>'','version'=>$v+2]),'Đã xong không duyệt lại');
- $d=$call('/tasks/support/'.$id,[],'GET')[1];verify(array_column($d['messages'],'status')===[null,null,'approved','done']&&$d['request']['status']==='done','Lịch sử trao đổi + trạng thái đủ');
+ // Trả lời không đổi trạng thái (chủ dự án yêu cầu 30/12/2026): status, version giữ nguyên, chỉ thêm tin nhắn.
+ $as($manager);$st=fn($x)=>$a->one('SELECT status,version FROM {{support_requests}} WHERE id=?',[$x]);$was=$st($id);
+ $call("/tasks/support/$id/reply",['body'=>'Đã nhận và cuối tháng họp xem xét']);verify($st($id)==$was&&$was['status']==='pending','Trả lời / trả lời nhanh không đổi trạng thái');
+ // Loại khác Đổi ca / nghỉ: chỉ Đã xử lý; Duyệt / Từ chối / Treo bị chặn; sai phiên bản bị chặn; đã xử lý thì đóng.
+ $v=(int)$was['version'];
+ foreach(['approved','rejected','hold'] as $to)$fail(fn()=>$call("/tasks/support/$id/status",['status'=>$to,'note'=>'Lý do đủ dài','version'=>$v]),"Thiết bị không $to");
+ $fail(fn()=>$call("/tasks/support/$id/status",['status'=>'done','note'=>'','version'=>$v+5]),'Sai phiên bản');
+ $call("/tasks/support/$id/status",['status'=>'done','note'=>'Chiều nay mua đèn mới','version'=>$v]);verify(support_pending($a)===$base,'Đã xử lý thì hết chờ');
+ $call("/tasks/support/$id/reply",['body'=>'Anh mua rồi nhé']);verify($st($id)['status']==='done','Trả lời sau khi xử lý không mở lại / không ghi đè trạng thái');
+ $as($staff);verify(support_pending($a)===1,'Đã xử lý thì nhân viên có cập nhật mới');$fail(fn()=>$call("/tasks/support/$id/withdraw"),'Đã xử lý không rút được');
+ $as($manager);$fail(fn()=>$call("/tasks/support/$id/status",['status'=>'done','note'=>'','version'=>$v+1]),'Đã xử lý không đổi nữa');
+ $d=$call('/tasks/support/'.$id,[],'GET')[1];verify(array_column($d['messages'],'status')===[null,null,null,'done',null]&&$d['request']['status']==='done','Lịch sử trao đổi + trạng thái đủ');
+ // Đổi ca / nghỉ: Duyệt hoặc Từ chối (bắt buộc lý do), không Đã xử lý; Đã duyệt không bị trả lời ghi đè.
+ $as($staff);$id6=uuid_v4();$call('/tasks/support',['id'=>$id6,'category'=>'shift','title'=>'Xin nghỉ thứ 6','body'=>'Em xin nghỉ ca 2 thứ 6 này.']);
+ $as($manager);$fail(fn()=>$call("/tasks/support/$id6/status",['status'=>'done','note'=>'','version'=>1]),'Đổi ca không Đã xử lý');
+ $fail(fn()=>$call("/tasks/support/$id6/status",['status'=>'rejected','note'=>'','version'=>1]),'Từ chối không lý do');
+ $call("/tasks/support/$id6/status",['status'=>'approved','note'=>'','version'=>1]);$call("/tasks/support/$id6/reply",['body'=>'Nhớ báo bạn trực thay']);
+ verify($st($id6)==['status'=>'approved','version'=>2],'Đã duyệt giữ nguyên sau khi trả lời');$fail(fn()=>$call("/tasks/support/$id6/status",['status'=>'rejected','note'=>'Đổi ý rồi nhé','version'=>2]),'Đã duyệt không đổi nữa');
+ $as($staff);$id7=uuid_v4();$call('/tasks/support',['id'=>$id7,'category'=>'shift','title'=>'Xin nghỉ thứ 7','body'=>'Em xin nghỉ ca 1 thứ 7.']);
+ $as($manager);$call("/tasks/support/$id7/status",['status'=>'rejected','note'=>'Thứ 7 đông khách','version'=>1]);verify($st($id7)['status']==='rejected','Đổi ca bị từ chối');
  // Rút yêu cầu khi còn Chờ xử lý; đã rút không trả lời được.
  $as($staff);$id2=uuid_v4();$call('/tasks/support',['id'=>$id2,'category'=>'shift','title'=>'Xin đổi ca thứ 7','body'=>'Em xin đổi ca 1 sang ca 2 thứ 7 này.']);
  $call("/tasks/support/$id2/withdraw");verify($a->scalar('SELECT status FROM {{support_requests}} WHERE id=?',[$id2])==='withdrawn','Rút yêu cầu');
@@ -56,25 +67,25 @@ try{$a->tx(function()use($a){
  verify($chats()===['chat-'.$staff['id']]&&str_contains($sent[0]['text'],'Support Manager trả lời yêu cầu của bạn')&&str_contains($sent[0]['text'],'Mai anh mua nhé.'),'Quản lý trả lời: chỉ nhân viên gửi nhận tin');
  $sent=[];$as($staff);$call("/tasks/support/$id4/reply",['body'=>'Dạ em cảm ơn.']);
  $c=$chats();sort($c);verify($c===$mgr&&str_contains($sent[0]['text'],'Support Staff trả lời yêu cầu hỗ trợ'),'Nhân viên trả lời: Admin + Quản lý nhận tin');
- $sent=[];$as($manager);$call("/tasks/support/$id4/status",['status'=>'rejected','note'=>'Studio đủ ghế rồi','version'=>1]);
- verify($chats()===['chat-'.$staff['id']]&&str_contains($sent[0]['text'],'Từ chối')&&str_contains($sent[0]['text'],'Studio đủ ghế rồi'),'Từ chối: nhân viên nhận tin kèm lý do');
+ $sent=[];$as($manager);$call("/tasks/support/$id4/status",['status'=>'done','note'=>'Đã mua thêm 2 ghế','version'=>1]);
+ verify($chats()===['chat-'.$staff['id']]&&str_contains($sent[0]['text'],'Đã xử lý')&&str_contains($sent[0]['text'],'Đã mua thêm 2 ghế'),'Đã xử lý: nhân viên nhận tin kèm ghi chú');
  $btn=$sent[0]['reply_markup']['inline_keyboard'][0][0]['url']??null;verify($btn===null||str_ends_with($btn,'/#support:'.$id4),'Nút Telegram mở đúng yêu cầu');
  // Số trên nút Việc: /tasks/summary trả thêm support.
  $as($manager);verify(($call('/tasks/summary',[],'GET')[1]['support']??null)===support_pending($a),'tasks/summary có số Hỗ trợ');
- // Treo yêu cầu: Chờ xử lý → Đang treo (không tính chờ) → Duyệt / Xong; Đang treo không treo lại; nhân viên không treo.
- $as($staff);$id5=uuid_v4();$call('/tasks/support',['id'=>$id5,'category'=>'other','title'=>'Treo thử','body'=>'Yêu cầu để thử treo.']);
- $as($manager);$before=support_pending($a);$call("/tasks/support/$id5/status",['status'=>'hold','note'=>'','version'=>1]);
- verify(support_pending($a)===$before-1,'Đang treo không tính chờ xử lý');
- $fail(fn()=>$call("/tasks/support/$id5/status",['status'=>'hold','note'=>'','version'=>2]),'Đang treo không treo lại');
- $call("/tasks/support/$id5/status",['status'=>'approved','note'=>'','version'=>2]);$call("/tasks/support/$id5/status",['status'=>'hold','note'=>'Cuối tháng xem','version'=>3]);
- $call("/tasks/support/$id5/status",['status'=>'done','note'=>'','version'=>4]);
- verify(array_column($call('/tasks/support/'.$id5,[],'GET')[1]['messages'],'status')===['hold','approved','hold','done'],'Treo → Duyệt → Treo → Xong');
+ // Yêu cầu cũ Đang treo (hold, trước 30/12/2026): tính là Chờ xử lý, không treo được nữa, xử lý / rút như Chờ xử lý.
+ $as($staff);$id5=uuid_v4();$call('/tasks/support',['id'=>$id5,'category'=>'other','title'=>'Treo cũ','body'=>'Yêu cầu treo từ bản cũ.']);
+ $as($manager);$before=support_pending($a);$a->run("UPDATE {{support_requests}} SET status='hold' WHERE id=?",[$id5]);verify(support_pending($a)===$before,'Đang treo cũ vẫn tính chờ xử lý');
+ $fail(fn()=>$call("/tasks/support/$id5/status",['status'=>'hold','note'=>'','version'=>1]),'Không treo được nữa');
+ $call("/tasks/support/$id5/status",['status'=>'done','note'=>'','version'=>1]);verify($st($id5)['status']==='done'&&support_pending($a)===$before-1,'Treo cũ → Đã xử lý');
+ $as($staff);$id8=uuid_v4();$call('/tasks/support',['id'=>$id8,'category'=>'shift','title'=>'Treo cũ 2','body'=>'Yêu cầu treo từ bản cũ.']);$a->run("UPDATE {{support_requests}} SET status='hold' WHERE id=?",[$id8]);
+ $call("/tasks/support/$id8/withdraw");verify($st($id8)['status']==='withdrawn','Treo cũ rút được như Chờ xử lý');
  // Câu trả lời nhanh: mặc định 3 câu, Quản lý sửa được, nhân viên không thấy / không sửa.
- $a->run("DELETE FROM {{meta}} WHERE `key`='support_quick_replies'");
- verify($call('/tasks/support',[],'GET')[1]['quick']===SUPPORT_QUICK_DEFAULT,'Mặc định 3 câu trả lời nhanh');
- $q=$call('/tasks/support/quick',['replies'=>['Đã nhận',' Không duyệt ','Đã nhận']])[1]['quick'];verify($q===['Đã nhận','Không duyệt']&&$call('/tasks/support',[],'GET')[1]['quick']===$q,'Lưu câu trả lời nhanh, bỏ trùng');
+ $as($manager);$a->run("DELETE FROM {{meta}} WHERE `key`='support_quick_replies'");
+ verify($call('/tasks/support',[],'GET')[1]['quick']===SUPPORT_QUICK_DEFAULT&&!in_array('Không duyệt',SUPPORT_QUICK_DEFAULT,true),'Mặc định 2 câu trả lời nhanh, không có Không duyệt');
+ $q=$call('/tasks/support/quick',['replies'=>['Đã nhận',' Không duyệt ','Đã nhận']])[1]['quick'];verify($q===['Đã nhận']&&$call('/tasks/support',[],'GET')[1]['quick']===$q,'Lưu câu trả lời nhanh, bỏ trùng, bỏ Không duyệt');
+ $a->meta('support_quick_replies',json_encode(['Đã nhận','Không duyệt'],JSON_UNESCAPED_UNICODE));verify($call('/tasks/support',[],'GET')[1]['quick']===['Đã nhận'],'Danh sách đã lưu cũ cũng ẩn Không duyệt');
  $call('/tasks/support/quick',['replies'=>[]]);verify($call('/tasks/support',[],'GET')[1]['quick']===[],'Xóa hết câu trả lời nhanh');
  $as($staff);verify($call('/tasks/support',[],'GET')[1]['quick']===[],'Nhân viên không nhận câu trả lời nhanh');$fail(fn()=>$call('/tasks/support/quick',['replies'=>['x']]),'Nhân viên không sửa câu trả lời nhanh');
  throw new RuntimeException('ROLLBACK');
 });}catch(RuntimeException $e){if($e->getMessage()!=='ROLLBACK')throw $e;}
-echo "PASS $n support checks: create, privacy, reply, approve/reject/done, withdraw, hold, quick replies, photos, counts\n";
+echo "PASS $n support checks: create, privacy, reply, reply keeps status, shift approve/reject, other done, legacy hold, withdraw, quick replies, photos, counts\n";

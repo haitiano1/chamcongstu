@@ -2,7 +2,7 @@ import {apiUrl} from './paths.js';
 import {moneyValue} from './money-input.js?v=20261103-tien1';
 import {loadRules,ruleField,bindRuleField,tierField,tierBody,tierOf,tierName,RULES,listAll,listItems,monthMarkPick} from './rule-picker.js?v=20261224-log1';
 import {localDay} from './shifts.js';
-import {bindStatements,statementChip,statementBlock,bindStatementPhotos,statementPick,bindStatementPick} from './statements.js?v=20261224-tuongtrinh2';
+import {bindStatements,statementChip,statementBlock,bindStatementPhotos,statementPick,bindStatementPick} from './statements.js?v=20261230-gon1';
 import {groupPick} from './telegram.js?v=20261114-nhom2';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>Number(v||0).toLocaleString('vi-VN')+'đ';
